@@ -75,7 +75,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #f5b800;outline-offse
 .ans button.wrong{background:var(--bad);color:#fff;text-decoration:line-through;opacity:1}
 .fb{position:absolute;inset:auto 0 42% 0;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:.25s}
 .fb.on{opacity:1;transform:none}
-.half:has(.ans.pad) .fb{inset:auto 0 64% 0}
+.half:has(.ans.pad) .fb{inset:auto 0 20% 0}
 .fb span{display:inline-block;max-width:92%;font:400 clamp(20px,6vw,28px)/1.2 'Secular One',Rubik,sans-serif;background:#fff;color:var(--ink);padding:6px 18px;border-radius:14px;box-shadow:0 8px 24px #0005}
 .strip #qnum,.strip #nqnum{white-space:nowrap}
 .strip{grid-row:2;background:var(--strip);color:#fff;display:flex;justify-content:center;align-items:center;gap:14px;padding:7px 12px;font-size:14px}
@@ -115,6 +115,12 @@ input:focus-visible,button:focus-visible{outline:3px solid #f5b800;outline-offse
 .disp.ph{color:#888;font-weight:400;font-size:15px}
 .disp.sent{background:#ffffffcc}
 .disp.res{background:var(--ok);color:#fff}
+#game .ans.pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#game .ans.pad .disp{grid-column:1/4;grid-row:1;min-height:clamp(38px,5.6vh,50px);padding:4px 8px;font-size:20px}
+#game .ans.pad .disp.ph{font-size:14px}
+#game .ans.pad .del{grid-column:4;grid-row:1;font-size:14px}
+#game .ans.pad .okk{grid-column:5;grid-row:1;font-size:15px}
+#game .ans.pad button{min-height:clamp(38px,5.6vh,50px)}
 #net .ans.pad{grid-template-columns:repeat(3,minmax(0,1fr))}
 #net .ans.two{grid-template-columns:1fr 1fr}
 #net .ans.pad button{min-height:clamp(48px,7.5vh,64px);font-size:22px}
@@ -3747,7 +3753,15 @@ function renderHalf(h,it,perm){
     ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(x=>{const b=document.createElement('button');b.dataset.key=x;b.textContent=x==='del'?'מחיקה':x==='ok'?'שליחה':x;if(x==='ok')b.className='okk';if(x==='del')b.className='del';h.ans.appendChild(b)});
   }else perm.forEach((k,j)=>{const b=document.createElement('button');b.textContent=it.o[k];b.dataset.k=j;h.ans.appendChild(b)});
   h.fb.classList.remove('on');h.lock.classList.remove('on');h.bar.style.transform='scaleX(1)';
+  h.qt.style.fontSize='';requestAnimationFrame(()=>fitQ(h));
 }
+// מקטין את גופן השאלה עד שהיא נכנסת כולה למקום הפנוי
+function fitQ(h){
+  const q=h.qt.parentElement;if(!q||!q.clientHeight)return;
+  let f=parseFloat(getComputedStyle(h.qt).fontSize);
+  while(q.scrollHeight>q.clientHeight+1&&f>12){f-=1;h.qt.style.fontSize=f+'px'}
+}
+addEventListener('resize',()=>{document.querySelectorAll('.half').forEach(el=>{const h=[...H,NE].find(x=>x&&x.el===el);if(h&&h.qt.textContent){h.qt.style.fontSize='';fitQ(h)}})});
 function showVal(h,it){h.disp.classList.remove('sent');h.disp.classList.toggle('ph',!h.val);h.disp.textContent=h.val?fmt(h.val)+(it.u?' '+it.u:''):'הקלידו מספר'+(it.u?' ('+it.u+')':'')}
 function padInput(h,it,e){
   const b=e.target.closest('button');if(!b||!h.ans.contains(b)||b.disabled)return null;
