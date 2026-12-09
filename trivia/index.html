@@ -66,7 +66,9 @@ input:focus-visible,button:focus-visible{outline:3px solid #f5b800;outline-offse
 .q{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .cat{font-size:13px;opacity:.85;margin-bottom:4px}
 .qt{font:500 clamp(18px,5vw,24px)/1.3 Rubik,sans-serif;text-wrap:balance}
-.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;transition:opacity .25s}
+.half.rd .ans{opacity:0;pointer-events:none}
+.pts{font-size:12px;color:#666;margin:6px 2px 0;line-height:1.5}
 .ans button{min-height:clamp(50px,8.5vh,70px);border-radius:14px;background:var(--card);color:var(--ink);font-weight:500;font-size:clamp(15px,4vw,17px);line-height:1.2;padding:8px;box-shadow:0 4px 0 #0003;transition:transform .08s}
 .ans button:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
 .ans button.pick{outline:4px solid var(--ink);outline-offset:-4px}
@@ -210,6 +212,9 @@ input:focus-visible,button:focus-visible{outline:3px solid #f5b800;outline-offse
     </div>
     <label class="f">רמת קושי</label>
     <div class="seg" id="diff"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
+    <label class="f">עונש על טעות</label>
+    <div class="seg" id="pen"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
+    <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה, ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
     <div id="onePane">
     <label class="f">שמות השחקנים</label>
     <div class="names">
@@ -3977,7 +3982,8 @@ const CONT=[["אפריקה", "<polygon points=\"163,59 163,65 165,69 167,72 172,
 const MOREM=[["הרצליה", 58.9, 129.0], ["כפר סבא", 64.8, 127.0], ["פתח תקווה", 62.3, 136.0], ["ראשון לציון", 54.6, 148.0], ["קריית גת", 52.0, 184.0], ["שדרות", 38.4, 193.0], ["אופקים", 40.1, 214.0], ["ירוחם", 66.5, 246.0], ["כרמיאל", 97.2, 53.0], ["מעלות", 95.5, 43.0], ["זכרון יעקב", 68.2, 88.0], ["קיסריה", 64.0, 95.0], ["מודיעין", 73.4, 155.0], ["בית שמש", 71.7, 170.0], ["עין גדי", 105.8, 199.0], ["מצדה", 102.4, 213.0], ["יוטבתה", 77.6, 355.0], ["ראש הנקרה", 81.0, 36.0]];
 const XF=[["וייטנאם", "x", "<rect width=\"300\" height=\"200\" fill=\"#DA251D\"/><polygon points=\"150.0,40.0 163.5,81.5 207.1,81.5 171.8,107.1 185.3,148.5 150.0,122.9 114.7,148.5 128.2,107.1 92.9,81.5 136.5,81.5\" fill=\"#FFFF00\"/>"], ["סין", "x", "<rect width=\"300\" height=\"200\" fill=\"#EE1C25\"/><polygon points=\"50.0,20.0 56.7,40.7 78.5,40.7 60.9,53.5 67.6,74.3 50.0,61.5 32.4,74.3 39.1,53.5 21.5,40.7 43.3,40.7\" fill=\"#FFFF00\"/><polygon points=\"100.0,10.0 102.2,16.9 109.5,16.9 103.6,21.2 105.9,28.1 100.0,23.8 94.1,28.1 96.4,21.2 90.5,16.9 97.8,16.9\" fill=\"#FFFF00\"/><polygon points=\"120.0,30.0 122.2,36.9 129.5,36.9 123.6,41.2 125.9,48.1 120.0,43.8 114.1,48.1 116.4,41.2 110.5,36.9 117.8,36.9\" fill=\"#FFFF00\"/><polygon points=\"120.0,60.0 122.2,66.9 129.5,66.9 123.6,71.2 125.9,78.1 120.0,73.8 114.1,78.1 116.4,71.2 110.5,66.9 117.8,66.9\" fill=\"#FFFF00\"/><polygon points=\"100.0,80.0 102.2,86.9 109.5,86.9 103.6,91.2 105.9,98.1 100.0,93.8 94.1,98.1 96.4,91.2 90.5,86.9 97.8,86.9\" fill=\"#FFFF00\"/>"], ["טורקיה", "x", "<rect width=\"300\" height=\"200\" fill=\"#E30A17\"/><circle cx=\"110\" cy=\"100\" r=\"50\" fill=\"#fff\"/><circle cx=\"122.5\" cy=\"100\" r=\"40\" fill=\"#E30A17\"/><polygon points=\"156.0,100.0 171.2,95.1 171.2,79.1 180.6,92.0 195.8,87.1 186.4,100.0 195.8,112.9 180.6,108.0 171.2,120.9 171.2,104.9\" fill=\"#fff\"/>"], ["סומליה", "x", "<rect width=\"300\" height=\"200\" fill=\"#4189DD\"/><polygon points=\"150.0,45.0 162.3,83.0 202.3,83.0 170.0,106.5 182.3,144.5 150.0,121.0 117.7,144.5 130.0,106.5 97.7,83.0 137.7,83.0\" fill=\"#fff\"/>"], ["צ'ילה", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#D52B1E\"/><rect width=\"100\" height=\"100\" fill=\"#0039A6\"/><polygon points=\"50.0,25.0 55.6,42.3 73.8,42.3 59.1,53.0 64.7,70.2 50.0,59.5 35.3,70.2 40.9,53.0 26.2,42.3 44.4,42.3\" fill=\"#fff\"/>"], ["קובה", "x", "<rect y=\"0\" width=\"300\" height=\"40\" fill=\"#002A8F\"/><rect y=\"40\" width=\"300\" height=\"40\" fill=\"#fff\"/><rect y=\"80\" width=\"300\" height=\"40\" fill=\"#002A8F\"/><rect y=\"120\" width=\"300\" height=\"40\" fill=\"#fff\"/><rect y=\"160\" width=\"300\" height=\"40\" fill=\"#002A8F\"/><polygon points=\"0,0 173,100 0,200\" fill=\"#CF142B\"/><polygon points=\"58.0,74.0 63.8,92.0 82.7,92.0 67.4,103.1 73.3,121.0 58.0,109.9 42.7,121.0 48.6,103.1 33.3,92.0 52.2,92.0\" fill=\"#fff\"/>"], ["פנמה", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect x=\"150\" width=\"150\" height=\"100\" fill=\"#DA121A\"/><rect y=\"100\" width=\"150\" height=\"100\" fill=\"#072357\"/><polygon points=\"75.0,28.0 79.9,43.2 95.9,43.2 83.0,52.6 87.9,67.8 75.0,58.4 62.1,67.8 67.0,52.6 54.1,43.2 70.1,43.2\" fill=\"#072357\"/><polygon points=\"225.0,128.0 229.9,143.2 245.9,143.2 233.0,152.6 237.9,167.8 225.0,158.4 212.1,167.8 217.0,152.6 204.1,143.2 220.1,143.2\" fill=\"#DA121A\"/>"], ["ישראל", "x", "<rect width=\"300\" height=\"220\" fill=\"#fff\"/><rect y=\"22\" width=\"300\" height=\"33\" fill=\"#0038b8\"/><rect y=\"165\" width=\"300\" height=\"33\" fill=\"#0038b8\"/><polygon points=\"150,62 186,124 114,124\" fill=\"none\" stroke=\"#0038b8\" stroke-width=\"9\"/><polygon points=\"150,158 114,96 186,96\" fill=\"none\" stroke=\"#0038b8\" stroke-width=\"9\"/>"], ["צ'כיה", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#D7141A\"/><polygon points=\"0,0 150,100 0,200\" fill=\"#11457E\"/>"], ["ג'מייקה", "x", "<rect width=\"300\" height=\"200\" fill=\"#009B3A\"/><polygon points=\"0,0 150,100 0,200\" fill=\"#000\"/><polygon points=\"300,0 150,100 300,200\" fill=\"#000\"/><path d=\"M0 0L300 200M300 0L0 200\" stroke=\"#FED100\" stroke-width=\"28\"/>"], ["סקוטלנד", "x", "<rect width=\"300\" height=\"200\" fill=\"#005EB8\"/><path d=\"M0 0L300 200M300 0L0 200\" stroke=\"#fff\" stroke-width=\"34\"/>"], ["כווית", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect width=\"300\" height=\"67\" fill=\"#007A3D\"/><rect y=\"133\" width=\"300\" height=\"67\" fill=\"#CE1126\"/><polygon points=\"0,0 75,67 75,133 0,200\" fill=\"#000\"/>"], ["איחוד האמירויות", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect width=\"300\" height=\"67\" fill=\"#00732F\"/><rect y=\"133\" width=\"300\" height=\"67\" fill=\"#000\"/><rect width=\"75\" height=\"200\" fill=\"#FF0000\"/>"], ["בנין", "x", "<rect width=\"300\" height=\"200\" fill=\"#FCD116\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#E8112D\"/><rect width=\"120\" height=\"200\" fill=\"#008751\"/>"], ["מדגסקר", "x", "<rect width=\"300\" height=\"200\" fill=\"#FC3D32\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#007E3A\"/><rect width=\"100\" height=\"200\" fill=\"#fff\"/>"], ["מאוריציוס", "x", "<rect y=\"0\" width=\"300\" height=\"50\" fill=\"#EA2839\"/><rect y=\"50\" width=\"300\" height=\"50\" fill=\"#1A206D\"/><rect y=\"100\" width=\"300\" height=\"50\" fill=\"#FFD500\"/><rect y=\"150\" width=\"300\" height=\"50\" fill=\"#00A551\"/>"], ["גאורגיה", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect x=\"135\" width=\"30\" height=\"200\" fill=\"#FF0000\"/><rect y=\"85\" width=\"300\" height=\"30\" fill=\"#FF0000\"/><rect x=\"55\" y=\"38\" width=\"24\" height=\"8\" fill=\"#FF0000\"/><rect x=\"63\" y=\"30\" width=\"8\" height=\"24\" fill=\"#FF0000\"/><rect x=\"221\" y=\"38\" width=\"24\" height=\"8\" fill=\"#FF0000\"/><rect x=\"229\" y=\"30\" width=\"8\" height=\"24\" fill=\"#FF0000\"/><rect x=\"55\" y=\"154\" width=\"24\" height=\"8\" fill=\"#FF0000\"/><rect x=\"63\" y=\"146\" width=\"8\" height=\"24\" fill=\"#FF0000\"/><rect x=\"221\" y=\"154\" width=\"24\" height=\"8\" fill=\"#FF0000\"/><rect x=\"229\" y=\"146\" width=\"8\" height=\"24\" fill=\"#FF0000\"/>"], ["אנגליה", "x", "<rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect x=\"130\" width=\"40\" height=\"200\" fill=\"#CE1124\"/><rect y=\"80\" width=\"300\" height=\"40\" fill=\"#CE1124\"/>"]];
 FL.push(...XF);MAPS.push(...MOREM);
-const TIME=15000,NTIME=20000,PAUSE=2300;
+const TIME=15000,NTIME=20000,PAUSE=2300,READ=1500;
+let PEN=0;try{PEN=localStorage.getItem('duel-pen')==='1'?1:0}catch(e){}
 const $=s=>document.querySelector(s);
 const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'זיהוי דגל'};
 const ALL=[];
@@ -4046,8 +4052,8 @@ function pickLocal(n){
   store.set([...used]);return shuffle(out);
 }
 function pickCode(code){
-  const b=codeBase(code),sel=codeSel(code),d=(b/3|0)%4,grs=groupsFor(sel,d),tot=grs.reduce((s,g)=>s+g.ix.length,0);
-  const k=b/12|0,n=CNT[b%3],r=rng(b*7919+ALL.length+(sel?hashS(sel.join('|')):0)),out=[];
+  const b=codeBase(code),sel=codeSel(code),d=(b/3|0)%4;if(PEN!==(b/12|0)%2){PEN=(b/12|0)%2;syncPen()}const grs=groupsFor(sel,d),tot=grs.reduce((s,g)=>s+g.ix.length,0);
+  const k=b/24|0,n=CNT[b%3],r=rng(b*7919+ALL.length+(sel?hashS(sel.join('|')):0)),out=[];
   for(const[gr,c]of allot(n,r,grs)){
     const P=sshuffle(gr.ix.slice(),rng(hashS(gr.k)+gr.ix.length)),cap=Math.max(1,Math.ceil(20*gr.ix.length/tot)),st=(k*cap)%P.length;
     for(let j=0;j<c;j++)out.push(P[(st+j)%P.length]);
@@ -4075,6 +4081,7 @@ function picSvg(it){
 }
 const IMGL={flag:'זיהוי דגל',map:'מפה',lm:'מקום מפורסם',lmc:'מקום מפורסם',wmap:'מפה',cont:'מפה'};
 // ---- תצוגת שאלה בחצי מסך ----
+function readPhase(halves,done){halves.forEach(h=>h.el.classList.add('rd'));const tok={};readPhase.tok=tok;setTimeout(()=>{if(readPhase.tok!==tok)return;halves.forEach(h=>h.el.classList.remove('rd'));done&&done()},READ)}
 function renderHalf(h,it,perm){
   const lb=it.t==='img'?IMGL[it.k]:TL[it.t];h.cat.textContent=(lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:'');
   h.qt.innerHTML='';
@@ -4113,22 +4120,30 @@ function lockHalf(h,it){if(it&&it.t==='num')h.ans.querySelectorAll('button').for
 function revealHalf(h,it,perm,k,txt){
   if(it.t==='num'){h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);h.disp.classList.remove('ph','sent');h.disp.classList.add('res');h.disp.textContent='התשובה: '+correctText(it)}
   else{const c=corr(perm);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');if(j===c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')})}
-  h.fbt.textContent=txt;h.fb.classList.add('on');h.lock.classList.remove('on');
+  setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');
 }
-function gains2(it,perm,picks,first){
-  if(it.t==='num'){const d=picks.map(v=>nil(v)?Infinity:Math.abs(v-it.n)),b=Math.min(d[0],d[1]);return d.map(x=>x===Infinity||x!==b?0:2+(x===0?1:0))}
-  const c=corr(perm);return picks.map((k,p)=>k===c?(first===p?2:1):0);
+// ניקוד לפי זמן: תשובה נכונה מיידית = 10, בשנייה האחרונה = 5, כפול רמת הקושי
+const DMUL=[1,1,1.2,1.5];
+const frac=(it,dt)=>nil(dt)?1:Math.min(1,Math.max(0,dt/tlim(it)));
+function numTier(it,v){if(nil(v))return 0;const e=Math.abs(v-it.n)/Math.max(1,Math.abs(it.n));return v===it.n?10:e<=.05?8:e<=.15?5:e<=.3?2:0}
+function pts(it,perm,v,dt){
+  if(nil(v))return 0;const m=DMUL[it.d||2];
+  if(it.t==='num'){const t=numTier(it,v);return t?Math.round(t*m+2*(1-frac(it,dt))):0}
+  if(v!==corr(perm))return PEN?(it.t==='tf'?-2:-3):0;
+  return Math.round((10-5*frac(it,dt))*m*(it.t==='tf'?.5:1));
 }
-function gainSolo(it,perm,v,dt){
-  if(nil(v))return 0;
-  if(it.t==='num'){const e=Math.abs(v-it.n)/Math.max(1,Math.abs(it.n));return v===it.n?3:e<=.05?2:e<=.15?1:0}
-  return v===corr(perm)?(dt<5000?2:1):0;
+function gains2(it,perm,picks,dts){
+  const g=picks.map((v,p)=>pts(it,perm,v,dts&&dts[p]));
+  if(it.t==='num'){const d=picks.map(v=>nil(v)?Infinity:Math.abs(v-it.n));[0,1].forEach(p=>{if(g[p]>0&&d[p]<d[1-p])g[p]+=2})}
+  return g;
 }
+const gainSolo=(it,perm,v,dt)=>pts(it,perm,v,dt);
+const ltr=x=>'\u2066'+x+'\u2069',setB=(el,t)=>{el.innerHTML=esc(String(t)).replace(/\u2066(.*?)\u2069/g,'<bdi dir="ltr">$1</bdi>')},sgn=x=>ltr((x>0?'+':'')+x);
 function fbDuel(it,perm,picks,p,g,oppName){
-  const k=picks[p],o=picks[1-p];
-  if(it.t==='num'){if(nil(k))return'לא נשלח'+(nil(o)?'':' · '+oppName+': '+fmt(o));return(g[p]>0?'+'+g[p]+(k===it.n?' בול!':' הכי קרוב'):'רחוק יותר')+' · '+oppName+': '+(nil(o)?'—':fmt(o))}
-  if(nil(k))return'נגמר הזמן';
-  return k===corr(perm)?(g[p]===2?'+2 ראשון!':'+1'):'טעות';
+  const k=picks[p],o=picks[1-p],og=' · '+oppName+': '+sgn(g[1-p]);
+  if(it.t==='num'){const mine=nil(k)?'לא נשלח':g[p]>0?sgn(g[p])+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי';return mine+' · '+oppName+': '+(nil(o)?'—':fmt(o)+' ('+sgn(g[1-p])+')')}
+  if(nil(k))return'נגמר הזמן'+og;
+  return(k===corr(perm)?sgn(g[p])+(g[p]>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?' מהיר!':''):'טעות'+(g[p]<0?' '+sgn(g[p]):''))+og;
 }
 
 // ---- טלפון אחד ----
@@ -4149,24 +4164,24 @@ function start(){
   H.forEach((h,p)=>{h.nm.textContent=S.names[p]});
   show('game');setTimeout(ask,350);
 }
-function scores(){H.forEach((h,p)=>{h.sc.textContent=S.sc[p];h.opp.textContent=S.names[1-p]+': '+S.sc[1-p]})}
+function scores(){H.forEach((h,p)=>{setB(h.sc,ltr(S.sc[p]));setB(h.opp,S.names[1-p]+': '+ltr(S.sc[1-p]))})}
 function ask(){
   const it=ALL[S.order[S.i]];S.it=it;S.perm=permFor(it,Math.random);
   S.picks=[null,null];S.dts=[null,null];S.first=-1;S.locked=false;
   $('#qnum').textContent='שאלה '+(S.i+1)+' מתוך '+S.order.length;
   [...$('#dots').children].forEach((d,k)=>d.classList.toggle('d',k<=S.i));
   scores();H.forEach(h=>renderHalf(h,it,S.perm));
-  S.t0=performance.now();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);
+  S.t0=performance.now()+READ;cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);readPhase(H);
 }
 function tick(now){
   if(S.locked)return;
-  const left=Math.max(0,1-(now-S.t0)/tlim(S.it));
+  const left=Math.min(1,Math.max(0,1-(now-S.t0)/tlim(S.it)));
   H.forEach(h=>h.bar.style.transform='scaleX('+left+')');
   if(left<=0){reveal();return}
   S.raf=requestAnimationFrame(tick);
 }
 function choose(p,res){
-  if(S.locked||!nil(S.picks[p]))return;
+  if(S.locked||!nil(S.picks[p])||performance.now()<S.t0)return;
   const v=res.k!==undefined?res.k:res.v;
   S.picks[p]=v;S.dts[p]=performance.now()-S.t0;markPick(H[p],S.it,v);
   H[1-p].lock.textContent=S.names[p]+' ענה/תה';H[1-p].lock.classList.add('on');
@@ -4176,7 +4191,7 @@ function choose(p,res){
 function reveal(){
   if(S.locked)return;
   S.locked=true;cancelAnimationFrame(S.raf);
-  const g=gains2(S.it,S.perm,S.picks,S.first);S.sc[0]+=g[0];S.sc[1]+=g[1];
+  const g=gains2(S.it,S.perm,S.picks,S.dts);S.sc[0]+=g[0];S.sc[1]+=g[1];
   H.forEach((h,p)=>revealHalf(h,S.it,S.perm,S.picks[p],fbDuel(S.it,S.perm,S.picks,p,g,S.names[1-p])));
   S.log.push({i:S.order[S.i],perm:S.perm,picks:S.picks.slice(),gains:g,dts:S.dts.slice()});
   scores();
@@ -4189,7 +4204,7 @@ function finish(mode,log){
   const[a,b]=S.sc;
   $('#winner').textContent=a===b?'תיקו!':(a>b?S.names[0]:S.names[1])+' ניצח/ה!';
   $('#e1').textContent=S.names[0];$('#e2').textContent=S.names[1];
-  $('#s1').textContent=a;$('#s2').textContent=b;
+  setB($('#s1'),ltr(a));setB($('#s2'),ltr(b));
   endExtras(log,S.names,S.sc,[0,1],mode);
   show('end');
 }
@@ -4215,7 +4230,7 @@ const ACH=[
 ['tie','תיקו','משחק שנגמר בתיקו',(s,g)=>g&&g.tie],
 ['allcats','כל-יודע','תשובה נכונה בכל אחד מהנושאים',s=>MAINCATS.every(c=>(s.cats[c]||[0])[0]>0)],
 ['hundred','מאה','100 תשובות נכונות בסך הכול',s=>s.correct>=100],
-['high','שיא','20 נקודות ויותר במשחק אחד',(s,g)=>g&&g.score>=20]];
+['high','שיא','150 נקודות ויותר במשחק אחד',(s,g)=>g&&g.score>=150]];
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function rightOf(e,p){const it=ALL[e.i];return it.t==='num'?e.gains[p]>0:!nil(e.picks[p])&&e.picks[p]===corr(e.perm)}
@@ -4278,7 +4293,7 @@ async function create(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
   if(!poolOk())return;
   err('');await roomReady();N.name=myName()||'אדום';
-  const k=nextK();const code=String(k*12+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
+  const k=nextK();const code=String(k*24+PEN*12+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
   if(!room){soloLobby(code);return}
   if(!await openRoom(code,'host'))return;
   N.st={role:'host',name:N.name,ph:'lobby',g:0,i:0,n:S.n2,order:[],perm:[],sc:[0,0],picks:[null,null],first:-1,hp:false,gain:[0,0]};
@@ -4288,7 +4303,7 @@ async function joinGame(){
   err('');await roomReady();const code=$('#codeIn').value.replace(/[\s\u2013\u2014]/g,m=>/\s/.test(m)?'':'-').toUpperCase();
   if(!/^\d{4}(-[0-9A-Z]{1,12})?$/.test(code)){err('הקוד צריך להיות 4 ספרות (ואם יש, גם החלק שאחרי המקף)');return}
   if(code.includes('-')&&!codeSel(code)){err('חלק הנושאים בקוד לא תקין');return}
-  N.name=myName()||'כחול';seenK(codeBase(code)/12|0);
+  N.name=myName()||'כחול';seenK(codeBase(code)/24|0);
   if(!room){soloLobby(code);return}
   if(!await openRoom(code,'guest'))return;
   N.r.presence({role:'guest',name:N.name,a:null}).catch(()=>{});
@@ -4340,13 +4355,13 @@ function hostHear(p){
   const it=ALL[s.order[s.i]];let v;
   if(it.t==='num'){v=Number(a.v);if(!Number.isInteger(v)||v<0||v>1e9)return}
   else{v=a.k|0;if(v<0||v>=s.perm.length)return;if(v===corr(s.perm)&&s.first<0)s.first=1}
-  N.pick[1]=v;N.dts[1]=performance.now()-N.t0;
+  N.pick[1]=v;{const t=Number(a.t);N.dts[1]=Number.isFinite(t)&&t>=0?Math.min(t,tlim(it)):performance.now()-N.t0}
   NE.lock.textContent=N.oppName+' ענה/תה';NE.lock.classList.add('on');
   if(!nil(N.pick[0]))setTimeout(hostReveal,250);
 }
 function hostReveal(){
   const s=N.st;if(s.ph!=='q')return;
-  const it=ALL[s.order[s.i]];s.picks=N.pick.slice();s.gain=gains2(it,s.perm,s.picks,s.first);
+  const it=ALL[s.order[s.i]];s.picks=N.pick.slice();s.gain=gains2(it,s.perm,s.picks,N.dts);
   s.sc[0]+=s.gain[0];s.sc[1]+=s.gain[1];s.ph='r';push();showReveal(s);
   N.log.push({i:s.order[s.i],perm:s.perm,picks:s.picks.slice(),gains:s.gain.slice(),dts:N.dts.slice()});
   clearTimeout(N.next);N.next=setTimeout(()=>{s.i++;if(s.i<s.n)hostAsk();else{s.ph='end';push();netEnd(s)}},it.t==='num'?PAUSE+900:PAUSE);
@@ -4375,31 +4390,31 @@ function renderQ(s){
   const it=ALL[s.order[s.i]];N.it=it;
   $('#nqnum').textContent='שאלה '+(s.i+1)+' מתוך '+s.n;
   $('#ndots').innerHTML=s.order.map((_,k)=>'<i class="'+(k<=s.i?'d':'')+'"></i>').join('');
-  netScores(s);renderHalf(NE,it,s.perm);
-  N.t0=performance.now();cancelAnimationFrame(N.raf);N.raf=requestAnimationFrame(netTick);
+  netScores(s);renderHalf(NE,it,s.perm);readPhase([NE]);
+  N.t0=performance.now()+READ;cancelAnimationFrame(N.raf);N.raf=requestAnimationFrame(netTick);
 }
 function netTick(now){
   if(!N.st||N.st.ph!=='q')return;
-  const left=Math.max(0,1-(now-N.t0)/tlim(N.it));NE.bar.style.transform='scaleX('+left+')';
+  const left=Math.min(1,Math.max(0,1-(now-N.t0)/tlim(N.it)));NE.bar.style.transform='scaleX('+left+')';
   if(left<=0){if(N.role==='host')hostReveal();else if(N.role==='solo')soloReveal();else lockHalf(NE,N.it);return}
   N.raf=requestAnimationFrame(netTick);
 }
 function netPick(res){
   const s=N.st,m=me();if(!s||s.ph!=='q')return;
+  if(performance.now()<N.t0)return;
   if(N.role!=='host'&&performance.now()-N.t0>tlim(N.it))return;
   const v=res.k!==undefined?res.k:res.v;
   if(N.role==='solo'){soloPick(v);return}
   if(!nil(N.pick[m]))return;
   N.pick[m]=v;N.dts[m]=performance.now()-N.t0;markPick(NE,N.it,v);
   if(N.role==='host'){if(N.it.t!=='num'&&v===corr(s.perm)&&s.first<0)s.first=0;s.hp=true;push();if(!nil(N.pick[1]))setTimeout(hostReveal,250)}
-  else N.r.presence({a:N.it.t==='num'?{g:s.g,i:s.i,v}:{g:s.g,i:s.i,k:v}}).catch(()=>{});
+  else{const t=Math.round(N.dts[m]);N.r.presence({a:N.it.t==='num'?{g:s.g,i:s.i,v,t}:{g:s.g,i:s.i,k:v,t}}).catch(()=>{})}
 }
-function netScores(s){const m=me();NE.sc.textContent=s.sc[m];NE.opp.textContent=N.role==='solo'?'קוד '+N.code:N.oppName+': '+s.sc[1-m]}
+function netScores(s){const m=me();setB(NE.sc,ltr(s.sc[m]));setB(NE.opp,N.role==='solo'?'קוד '+N.code:N.oppName+': '+ltr(s.sc[1-m]))}
 function showReveal(s){
   cancelAnimationFrame(N.raf);
   const it=ALL[s.order[s.i]],m=me(),k=nil(s.picks[m])?null:s.picks[m];
   let t=fbDuel(it,s.perm,s.picks,m,s.gain,N.oppName);
-  if(it.t!=='num'){const ko=s.picks[1-m];if(!nil(ko)&&ko===corr(s.perm))t+=' · '+N.oppName+' צדק/ה'}
   revealHalf(NE,it,s.perm,k,t);netScores(s);
 }
 function netEnd(s){
@@ -4437,6 +4452,10 @@ $('#topics').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(
 renderTopics();
 $('#diff').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===DIFF));
 $('#diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIFF=+b.dataset.v;$('#diff').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));try{localStorage.setItem('duel-diff',DIFF)}catch(e){}renderTopics()});
+$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));
+function syncPen(){$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));penTxt()}
+const penTxt=()=>{$('#penTxt').textContent=PEN?' טעות מורידה 3 נקודות (בנכון/לא נכון 2).':''};penTxt();
+$('#pen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PEN=+b.dataset.v;$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));try{localStorage.setItem('duel-pen',PEN)}catch(e){}penTxt()});
 function poolOk(){if(poolSize()>0)return true;$('#topicBox').classList.remove('hide');$('#topicHint').textContent='אין שאלות בשילוב הזה של נושאים ורמת קושי. בחרו עוד נושאים או רמה אחרת.';return false}
 
 // ---- היסטוריה ----
@@ -4444,8 +4463,8 @@ const HK='duel-hist';
 function getHist(){try{const v=JSON.parse(localStorage.getItem(HK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function setHist(v){try{localStorage.setItem(HK,JSON.stringify(v.slice(0,300)))}catch(e){}}
 function addHist(e){e.t=Date.now();e.id=e.t+'-'+(Math.random()*1e6|0);const v=getHist();v.unshift(e);setHist(v);return e.id}
-function nextK(){let k;try{k=parseInt(localStorage.getItem('duel-k'),10)}catch(e){}if(!(k>=0&&k<833))k=Math.random()*800|0;k=(k+1)%833;try{localStorage.setItem('duel-k',k)}catch(e){}return k}
-function seenK(k){if(!(k<833))return;try{const c=parseInt(localStorage.getItem('duel-k'),10);if(!(c>=k))localStorage.setItem('duel-k',k)}catch(e){}}
+function nextK(){let k;try{k=parseInt(localStorage.getItem('duel-k'),10)}catch(e){}if(!(k>=0&&k<416))k=Math.random()*400|0;k=(k+1)%416;try{localStorage.setItem('duel-k',k)}catch(e){}return k}
+function seenK(k){if(!(k<416))return;try{const c=parseInt(localStorage.getItem('duel-k'),10);if(!(c>=k))localStorage.setItem('duel-k',k)}catch(e){}}
 let histTab='games';
 function renderGames(){
   const v=getHist(),wins={};let ties=0;
@@ -4510,7 +4529,7 @@ function soloLobby(code){
   show('lobby');
   $('#lobbyTitle').textContent='קוד המשחק';$('#codeOut').textContent=code;$('#codeOut').classList.toggle('long',code.length>4);
   $('#pulse').classList.add('ok');
-  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%4?' · רמה: '+DN[(codeBase(code)/3|0)%4]:'');
+  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%4?' · רמה: '+DN[(codeBase(code)/3|0)%4]:'')+((codeBase(code)/12|0)%2?' · עונש על טעות':'');
   $('#lobbyHint').textContent='השחקן השני מקליד את אותו קוד. לוחצים יחד על "מתחילים". תשובה נכונה שווה נקודה, ותשובה נכונה תוך 5 שניות שווה עוד נקודה. בשאלה פתוחה: בול שווה 3, קרוב מאוד 2, קרוב 1. בסוף משווים ניקוד.';
   $('#netStart').classList.remove('hide');$('#netStart').disabled=false;$('#soloSwitch').classList.add('hide');
 }
@@ -4533,8 +4552,8 @@ function soloReveal(){
   const s=N.st;if(s.ph!=='q')return;s.ph='r';cancelAnimationFrame(N.raf);
   const it=ALL[s.order[s.i]],k=s.picks[0],g=gainSolo(it,s.perm,k,s.dt);s.sc[0]+=g;
   let t;
-  if(it.t==='num')t=nil(k)?'לא נשלח':g===3?'+3 בול!':g===2?'+2 קרוב מאוד':g===1?'+1 קרוב':'רחוק מדי ('+fmt(k)+')';
-  else t=nil(k)?'נגמר הזמן':g===2?'+2 מהיר!':g===1?'+1':'טעות';
+  if(it.t==='num')t=nil(k)?'לא נשלח':g>0?sgn(g)+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי ('+fmt(k)+')';
+  else t=nil(k)?'נגמר הזמן':k===corr(s.perm)?sgn(g)+(g>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?' מהיר!':''):'טעות'+(g<0?' '+sgn(g):'');
   revealHalf(NE,it,s.perm,k,t);netScores(s);
   N.log.push({i:s.order[s.i],perm:s.perm,picks:[k,null],gains:[g,0],dts:[s.dt,null]});
   N.next=setTimeout(()=>{s.i++;if(s.i<s.n)soloAsk();else soloEnd()},it.t==='num'?PAUSE+400:PAUSE-500);
@@ -4542,7 +4561,7 @@ function soloReveal(){
 function soloEnd(){
   const s=N.st;s.ph='end';
   $('#winner').textContent='סיימת עם '+s.sc[0]+' נקודות';
-  $('#e1').textContent=N.name;$('#s1').textContent=s.sc[0];
+  $('#e1').textContent=N.name;setB($('#s1'),ltr(s.sc[0]));
   $('.board div:last-child').classList.add('hide');$('#again').classList.add('hide');
   $('#endWait').textContent='כמה נקודות היו לשחקן השני? אפשר להוסיף ולשמור בהיסטוריה.';$('#endWait').classList.remove('hide');
   N.hid=addHist({m:'code',c:N.code,n:[N.name,''],s:[s.sc[0],null]});
