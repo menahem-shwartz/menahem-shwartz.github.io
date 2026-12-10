@@ -521,6 +521,10 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
   .home{width:min(480px,100%)}
 }
 @media (max-height:640px){.half{gap:6px;padding-top:8px}.hd{min-height:38px}.ring{width:38px;height:38px}}
+/* סידור לפי הסדר: מספר על כל כפתור */
+.ans.ord button{position:relative}
+.ans.ord button[data-o]:not([data-o=""])::after{content:attr(data-o);position:absolute;top:50%;inset-inline-start:10px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--tx);color:var(--bg,#000)}
+.ans.ord button.right::after{background:#fff;color:#0b7a3b}.ans.ord button.wrong::after{background:#fff;color:#b3261e}
 /* קבוצות והרבה שחקנים */
 .tmRow{width:100%;display:grid;gap:5px;text-align:start;margin:2px 0}
 .tmRow>b{font-size:14px}
@@ -826,14 +830,14 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </div>
 
 <script src="config.js?v=1"></script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
 const TIME=15000,NTIME=20000,PAUSE=2300,READ=1500;
 let PEN=0;try{PEN=localStorage.getItem('duel-pen')==='1'?1:0}catch(e){}
 const $=s=>document.querySelector(s);
-const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'זיהוי דגל'};
+const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'זיהוי דגל',bf:'מה קדם?',ord:'סידור לפי הסדר'};
 const ALL=[];
 // הסבר קצר שמופיע אחרי התשובה: בשורת השאלה עצמה, או במילון EXP (לפי השאלה, או השאלה|התשובה לשאלות תמונה)
 const EXPM=typeof EXP==='object'&&EXP?EXP:{};
@@ -841,6 +845,9 @@ const EXPL=it=>it&&(it.x||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it
 const xpPause=it=>{const t=EXPL(it);return t?Math.min(3800,1300+t.length*30):0};
 Q.forEach(q=>ALL.push({t:'mc',q:q[0],o:[q[1],q[2],q[3],q[4]],c:q[5],d:q[6]||2,x:q[7]||''}));
 TF.forEach(x=>ALL.push({t:'tf',q:x[0],o:x[1]?['נכון','לא נכון']:['לא נכון','נכון'],c:x[2],d:x[3]||2,x:x[4]||''}));
+// מה קדם: [המוקדם, המאוחר, נושא, קושי, הסבר] · סידור: [שאלה, [ארבעה פריטים בסדר הנכון], נושא, קושי, הסבר]
+if(typeof BF!=='undefined')BF.forEach(x=>ALL.push({t:'bf',q:'מה היה קודם?',o:[x[0],x[1]],c:x[2],d:x[3]||2,x:x[4]||''}));
+if(typeof ORD!=='undefined')ORD.forEach(x=>ALL.push({t:'ord',q:x[0],o:x[1].slice(0,4),c:x[2],d:x[3]||2,x:x[4]||''}));
 NUM.forEach(x=>ALL.push({t:'num',q:x[0],n:x[1],u:x[2],c:x[3],d:x[4]||2,x:x[5]||''}));
 FL.forEach((f,i)=>{const n=FL.length;ALL.push({t:'img',k:'flag',q:'של איזו מדינה הדגל הזה?',f:i,o:[f[0],FL[(i+5)%n][0],FL[(i+11)%n][0],FL[(i+17)%n][0]],c:'דגלים',d:f[3]||0})});
 MAPS.forEach((m,i)=>{const n=MAPS.length;ALL.push({t:'img',k:'map',q:'איזו עיר מסומנת במפה?',f:i,o:[m[0],MAPS[(i+3)%n][0],MAPS[(i+8)%n][0],MAPS[(i+15)%n][0]],c:'מפות'})});
@@ -927,7 +934,7 @@ ALL.forEach(x=>{if(x.c==='ישראל'){if(/צה"ל|רמטכ"ל|כומתה|חטי
 HF=[],EC=['ירושלים','תל אביב','חיפה','אילת','באר שבע','טבריה','לונדון','פריז','ניו יורק','רומא','טוקיו','מוסקבה','סידני','קהיר','ברלין','מדריד'];
 HF.push(...['מאלי','גינאה','גבון','סיירה לאונה','בנין','מדגסקר','מאוריציוס','ברבדוס','טרינידד וטובגו','קוסטה ריקה','האיטי','אוזבקיסטן','אזרבייג\'ן','מוזמביק','זימבבואה','בחריין','קמבודיה','רואנדה','טנזניה','קמרון','סנגל','מונגוליה','קזחסטן','לטביה','ארמניה','ליטא','אסטוניה','בולגריה','לוקסמבורג','תימן','חוף השנהב','סלובניה','סלובקיה','מלטה','סרי לנקה','קטאר','גאורגיה','בנגלדש','בלארוס']);
 ALL.forEach(x=>{if(x.d)return;if(x.k==='cont')x.d=1;else if(x.k==='flag')x.d=EF.includes(x.o[0])?1:HF.includes(x.o[0])?3:2;else if(x.k==='map'||x.k==='wmap')x.d=EC.includes(x.o[0])?1:2;else x.d=2})}
-const POOL={mc:[],tf:[],num:[],img:[]};ALL.forEach((x,i)=>POOL[x.t].push(i));
+const POOL={mc:[],tf:[],num:[],img:[],bf:[],ord:[]};ALL.forEach((x,i)=>POOL[x.t].push(i));
 const CATN={};ALL.forEach(x=>CATN[x.c]=(CATN[x.c]||0)+1);
 const MAINCATS=Object.keys(CATN).filter(c=>CATN[c]>=40).sort((a,b)=>CATN[b]-CATN[a]);
 // קבוצות לפי סוג שאלה ונושא, לבחירה פרופורציונלית
@@ -946,12 +953,17 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 function sshuffle(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(n){n=Number(n);return Math.abs(n)>=10000?n.toLocaleString('en-US'):String(n)}
-const tlim=it=>it&&it.t==='num'?NTIME:TIME;
-function permFor(it,rand){if(it.t==='num')return[];if(it.t==='tf')return it.o[0]==='נכון'?[0,1]:[1,0];return sshuffle([0,1,2,3],rand)}
+const tlim=it=>it&&(it.t==='num'||it.t==='ord')?NTIME:TIME;
+const two=it=>it&&(it.t==='tf'||it.t==='bf');
+// סידור: הבחירה היא רצף של ארבעה מקומות במסך, מקודד כמספר בבסיס 4
+const ordEnc=seq=>seq.reduce((a,j)=>a*4+j,0),ordDec=v=>[(v>>6)&3,(v>>4)&3,(v>>2)&3,v&3];
+const ordHits=(perm,v)=>nil(v)?0:ordDec(v).filter((j,i)=>perm[j]===i).length;
+const isRight=(it,perm,v)=>!nil(v)&&(it.t==='ord'?ordHits(perm,v)===4:v===corr(perm));
+function permFor(it,rand){if(it.t==='num')return[];if(it.t==='tf')return it.o[0]==='נכון'?[0,1]:[1,0];if(it.t==='bf')return sshuffle([0,1],rand);return sshuffle([0,1,2,3],rand)}
 const corr=perm=>perm.indexOf(0);
 const nil=v=>v===null||v===undefined;
-function correctText(it){return it.t==='num'?fmt(it.n)+(it.u?' '+it.u:''):it.o[0]}
-function ansText(it,perm,k){if(nil(k))return'לא ענה';return it.t==='num'?fmt(k):it.o[perm[k]]}
+function correctText(it){return it.t==='num'?fmt(it.n)+(it.u?' '+it.u:''):it.t==='ord'?it.o.join(' ← '):it.o[0]}
+function ansText(it,perm,k){if(nil(k))return'לא ענה';return it.t==='num'?fmt(k):it.t==='ord'?ordDec(k).map(j=>it.o[perm[j]]).join(' ← '):it.o[perm[k]]}
 
 // בחירת נושאים
 const CATLIST=Object.keys(CATN).sort();
@@ -1014,7 +1026,7 @@ function renderHalf(h,it,perm){
   h.qt.innerHTML='';
   if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d)}
   const sp=document.createElement('div');sp.textContent=it.q;h.qt.appendChild(sp);
-  h.ans.innerHTML='';h.ans.className='ans'+(it.t==='tf'?' two':'')+(it.t==='num'?' pad':'');h.val='';h.disp=null;
+  h.ans.innerHTML='';h.ans.className='ans'+(two(it)?' two':'')+(it.t==='num'?' pad':'')+(it.t==='ord'?' ord':'');h.ordSeq=[];h.val='';h.disp=null;
   if(it.t==='num'){
     const d=document.createElement('div');d.className='disp';h.ans.appendChild(d);h.disp=d;showVal(h,it);
     ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(x=>{const b=document.createElement('button');b.dataset.key=x;b.textContent=x==='del'?'מחיקה':x==='ok'?'שליחה':x;if(x==='ok')b.className='okk';if(x==='del')b.className='del';h.ans.appendChild(b)});
@@ -1033,7 +1045,12 @@ addEventListener('resize',()=>{document.querySelectorAll('.half').forEach(el=>{c
 function showVal(h,it){h.disp.classList.remove('sent');h.disp.classList.toggle('ph',!h.val);h.disp.textContent=h.val?fmt(h.val)+(it.u?' '+it.u:''):'הקלידו מספר'+(it.u?' ('+it.u+')':'')}
 function padInput(h,it,e){
   const b=e.target.closest('button');if(!b||!h.ans.contains(b)||b.disabled)return null;
-  if(b.dataset.k!==undefined)return{k:+b.dataset.k};
+  if(b.dataset.k!==undefined){
+    if(it&&it.t==='ord'){const j=+b.dataset.k,q=h.ordSeq||(h.ordSeq=[]);
+      if(q.includes(j)){if(q[q.length-1]===j)q.pop();else return null}else q.push(j);
+      [...h.ans.children].forEach((x,i)=>{const n=q.indexOf(i);x.dataset.o=n<0?'':n+1;x.classList.toggle('pick',n>=0)});
+      return q.length===4?{k:ordEnc(q)}:null}
+    return{k:+b.dataset.k}}
   const x=b.dataset.key;if(!x||!it||it.t!=='num')return null;
   if(x==='del')h.val=h.val.slice(0,-1);
   else if(x==='ok'){if(h.val!=='')return{v:+h.val};return null}
@@ -1042,11 +1059,13 @@ function padInput(h,it,e){
 }
 function markPick(h,it,v){
   if(it.t==='num'){h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);h.disp.classList.remove('ph');h.disp.classList.add('sent');h.disp.textContent='נשלח: '+fmt(v)+(it.u?' '+it.u:'')}
+  else if(it.t==='ord')[...h.ans.children].forEach(b=>{b.disabled=true;b.classList.add('pick')});
   else [...h.ans.children].forEach((b,j)=>b.classList.add(j===v?'pick':'dim'));
 }
 function lockHalf(h,it){if(it&&it.t==='num')h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);else[...h.ans.children].forEach(b=>b.classList.add('dim'))}
 function revealHalf(h,it,perm,k,txt){
   if(it.t==='num'){h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);h.disp.classList.remove('ph','sent');h.disp.classList.add('res');h.disp.textContent='התשובה: '+correctText(it)}
+  else if(it.t==='ord'){const sq=nil(k)?[]:ordDec(k);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');b.disabled=true;const want=perm[j]+1,got=sq.indexOf(j)+1;b.dataset.o=want;b.classList.add(got===want?'right':got?'wrong':'dim')})}
   else{const c=corr(perm);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');if(j===c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')})}
   setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');
   const xt=EXPL(it);if(xt&&!h.qt.querySelector('.xp')){const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d);requestAnimationFrame(()=>fitQ(h));
@@ -1060,8 +1079,9 @@ function numTier(it,v){if(nil(v))return 0;const e=Math.abs(v-it.n)/Math.max(1,Ma
 function pts(it,perm,v,dt){
   if(nil(v))return 0;const m=DMUL[it.d||2];
   if(it.t==='num'){const t=numTier(it,v);return t?Math.round(t*m+2*(1-frac(it,dt))):0}
-  if(v!==corr(perm))return PEN?(it.t==='tf'?-2:-3):0;
-  return Math.round((10-5*frac(it,dt))*m*(it.t==='tf'?.5:1));
+  if(it.t==='ord'){const n=ordHits(perm,v),full=Math.round((10-5*frac(it,dt))*m);return n===4?full:n===2?Math.round(full*.4):PEN?-3:0}
+  if(v!==corr(perm))return PEN?(two(it)?-2:-3):0;
+  return Math.round((10-5*frac(it,dt))*m*(two(it)?.5:1));
 }
 function gains2(it,perm,picks,dts){
   const g=picks.map((v,p)=>pts(it,perm,v,dts&&dts[p]));
@@ -1085,7 +1105,8 @@ function fbDuel(it,perm,picks,p,g,names){
   const og=many?' · '+okN+' מתוך '+names.length+' צדקו':picks.map((v,q)=>q===p?'':' · '+names[q]+': '+(it.t==='num'?(nil(v)?'—':fmt(v)+' ('+sgn(g[q])+')'):sgn(g[q]))).join('');
   if(it.t==='num'){const mine=nil(k)?'לא נשלח':g[p]>0?sgn(g[p])+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי';return mine+og}
   if(nil(k))return pickLine(LN.late)+og;
-  return(k===corr(perm)?sgn(g[p])+' '+(g[p]>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g[p]<0?' '+sgn(g[p]):''))+og;
+  if(it.t==='ord'&&!isRight(it,perm,k)&&g[p]>0)return sgn(g[p])+' חצי מהסדר נכון'+og;
+  return(isRight(it,perm,k)?sgn(g[p])+' '+(g[p]>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g[p]<0?' '+sgn(g[p]):''))+og;
 }
 
 // ---- טלפון אחד ----
@@ -1128,7 +1149,7 @@ function choose(p,res){
   const v=res.k!==undefined?res.k:res.v;
   S.picks[p]=v;S.dts[p]=performance.now()-S.t0;markPick(H[p],S.it,v);fx('buzz'+p,12);
   H[1-p].lock.textContent=S.names[p]+' ענה/תה';H[1-p].lock.classList.add('on');
-  if(S.it.t!=='num'&&v===corr(S.perm)&&S.first<0)S.first=p;
+  if(S.it.t!=='num'&&isRight(S.it,S.perm,v)&&S.first<0)S.first=p;
   if(!nil(S.picks[0])&&!nil(S.picks[1]))setTimeout(reveal,250);
 }
 function reveal(){
@@ -1162,7 +1183,8 @@ function finish(mode,log){
   endExtras(log,S.names,S.sc,S.names.map((_,i)=>i),mode);
   show('end');
 }
-H.forEach((h,p)=>h.ans.addEventListener('pointerdown',e=>{e.preventDefault();const r=padInput(h,S.it,e);if(r)choose(p,r)}));
+const canTap=p=>!S.locked&&nil(S.picks[p])&&performance.now()>=S.t0;
+H.forEach((h,p)=>h.ans.addEventListener('pointerdown',e=>{e.preventDefault();if(!canTap(p))return;const r=padInput(h,S.it,e);if(r)choose(p,r)}));
 $('#start').addEventListener('click',start);
 $('#again').addEventListener('click',()=>S.net?hostNew():start());
 $('#toSetup').addEventListener('click',()=>{if(S.net)leaveNet();show('setup')});
@@ -1187,7 +1209,7 @@ const ACH=[
 ['high','שיא','150 נקודות ויותר במשחק אחד',(s,g)=>g&&g.score>=150]];
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function rightOf(e,p){const it=ALL[e.i];return it.t==='num'?e.gains[p]>0:!nil(e.picks[p])&&e.picks[p]===corr(e.perm)}
+function rightOf(e,p){const it=ALL[e.i];return it.t==='num'?e.gains[p]>0:isRight(it,e.perm,e.picks[p])}
 function gameFacts(log,p,sc,mode){
   let correct=0,run=0,streak=0,fast=false,bull=false,def=0;const r=sc.map(()=>0);
   log.forEach(e=>{const it=ALL[e.i],ok=rightOf(e,p);
@@ -1570,7 +1592,7 @@ function hostHear(k,p){
   if(a.x){s.ans[k]=2;push();showLock(s);return}
   let v;
   if(it.t==='num'){v=Number(a.v);if(!Number.isInteger(v)||v<0||v>1e9)return}
-  else{v=a.k|0;if(v<0||v>=s.perm.length)return}
+  else{v=a.k|0;if(v<0||v>=(it.t==='ord'?256:s.perm.length))return}
   N.pick[k]=v;{const t=Number(a.t);N.dts[k]=Number.isFinite(t)&&t>=0?Math.min(t,tlim(it)):performance.now()-N.t0}
   s.ans[k]=1;push();showLock(s);
 }
@@ -1610,7 +1632,7 @@ function guestApply(p){
   }
   const key=s.ph+':'+s.g+':'+s.i+':'+s.q;
   if(key===N.key){if(s.ph==='q'){N.st.ans=s.ans;showLock(s)}return}
-  if(s.ph==='q'||s.ph==='r'){const it=ALL[s.order[s.i]];if(!it)return;const need=it.t==='num'?0:it.t==='tf'?2:4;if(s.perm.length!==need||s.perm.some(x=>x<0||x>=need))return}
+  if(s.ph==='q'||s.ph==='r'){const it=ALL[s.order[s.i]];if(!it)return;const need=it.t==='num'?0:two(it)?2:4;if(s.perm.length!==need||s.perm.some(x=>x<0||x>=need))return}
   if(s.ph==='pick'&&(!s.pk||s.pk.o.length<2))return;
   N.key=key;N.st=s;saveNet();
   if(!$('#net').classList.contains('on')){netScreen();if(s.i===0)N.log=[]}
@@ -1645,6 +1667,7 @@ function netTick(now){
   }
   N.raf=requestAnimationFrame(netTick);
 }
+function netCanTap(){const s=N.st;if(!s||s.ph!=='q'||!N.it)return false;const t=performance.now()-N.t0;if(t<0||t>tlim(N.it))return false;return N.role==='solo'?nil(s.picks&&s.picks[0]):nil(N.pick[me()])}
 function netPick(res){
   const s=N.st,m=me();if(!s||s.ph!=='q')return;
   if(performance.now()<N.t0)return;
@@ -1664,7 +1687,7 @@ function showReveal(s){
   cancelAnimationFrame(N.raf);
   const it=ALL[s.order[s.i]],m=me(),k=nil(s.picks[m])?null:s.picks[m];
   revealHalf(NE,it,s.perm,k,fbDuel(it,s.perm,s.picks,m,s.gain,pnames(s)));netScores(s);sboard(s);
-  const ok=it.t==='num'?(s.gain[m]||0)>0:!nil(k)&&k===corr(s.perm);fx(ok?'ok':'bad',ok?30:[60,40,60]);netFx(ok,(s.gain||[])[m]||0);
+  const ok=it.t==='num'||it.t==='ord'?(s.gain[m]||0)>0:isRight(it,s.perm,k);fx(ok?'ok':'bad',ok?30:[60,40,60]);netFx(ok,(s.gain||[])[m]||0);
 }
 function teamEnd(s){
   const ts=teamScores(s);if(ts.length<2)return;
@@ -1706,7 +1729,7 @@ async function resumeNet(){
     hostAsk(s.ph!=='pick'&&s.ph!=='r');
   }else{gsend(null);lobby();$('#lobbyStatus').textContent='מתחברים מחדש למשחק…'}
 }
-NE.ans.addEventListener('pointerdown',e=>{e.preventDefault();const pk=e.target.closest('button[data-pk]');if(pk){pickTopic(+pk.dataset.pk);return}if(!N.st||N.st.ph!=='q')return;const r=padInput(NE,N.it,e);if(r)netPick(r)});
+NE.ans.addEventListener('pointerdown',e=>{e.preventDefault();const pk=e.target.closest('button[data-pk]');if(pk){pickTopic(+pk.dataset.pk);return}if(!netCanTap())return;const r=padInput(NE,N.it,e);if(r)netPick(r)});
 $('#create').addEventListener('click',create);
 $('#joinBtn').addEventListener('click',joinGame);
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame()});
@@ -1720,7 +1743,7 @@ function renderTopics(){
   const on=c=>!TOPICS||TOPICS.includes(c);
   const CN={};ALL.forEach(x=>{if(!DIFF||x.d===DIFF)CN[x.c]=(CN[x.c]||0)+1});
   const IC={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות','דגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['היסטוריה','השואה','ישראל','צה"ל','הכנסת, משפט וממשל']],['יהדות ודתות','book',['תנ"ך ויהדות','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','גוף האדם ורפואה','טכנולוגיה ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות והגות','אמנות ומוזיקה','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
+  const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות','דגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['היסטוריה','השואה','ישראל','אישים ישראלים','צה"ל','הכנסת, משפט וממשל']],['יהדות ודתות','book',['תנ"ך ויהדות','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','גוף האדם ורפואה','טכנולוגיה ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות והגות','אמנות ומוזיקה','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
   const rest=CATLIST.filter(c=>!FAM.some(f=>f[2].includes(c)));if(rest.length)FAM.push(['עוד','more',rest]);
   $('#topics').innerHTML=FAM.filter(f=>f[2].length).map(([nm,ic,cs])=>'<div class="fam"><button class="famH" data-cs="'+esc(JSON.stringify(cs))+'"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true">'+IC[ic]+'</svg>'+esc(nm)+'<small>'+cs.filter(on).length+'/'+cs.length+'</small></button><div class="tiles">'+cs.map(c=>'<button class="tchip'+(on(c)?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+on(c)+'">'+esc(c)+'<small>'+(CN[c]||0)+' שאלות</small></button>').join('')+'</div></div>').join('');
   $('#topicSum').textContent=topicSum();
@@ -1769,12 +1792,12 @@ function bars(rows){return '<div class="bars">'+rows.map(([l,c,t])=>'<div class=
 function renderStats(){
   const ST=ld('duel-stats',{}),names=Object.keys(ST).sort((a,b)=>(ST[b].games||0)-(ST[a].games||0));
   if(!names.length){$('#tabStats').innerHTML='<p class="empty">אחרי המשחק הראשון יופיעו כאן אחוזי ההצלחה של כל שחקן.</p>';return}
-  const tn={mc:'שאלות בחירה',tf:'נכון או לא נכון',num:'שאלות פתוחות',img:'שאלות תמונה'};
+  const tn={mc:'שאלות בחירה',tf:'נכון או לא נכון',num:'שאלות פתוחות',img:'שאלות תמונה',bf:'מה קדם?',ord:'סידור לפי הסדר'};
   $('#tabStats').innerHTML=names.map(n=>{const s=Object.assign(blank(),ST[n]);
     const cats=MAINCATS.concat(Object.keys(s.cats).filter(c=>!MAINCATS.includes(c))).filter(c=>s.cats[c]).map(c=>[c,s.cats[c][0],s.cats[c][1]]);
     const best=cats.filter(c=>c[2]>=3).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
     return '<div class="card"><h3>'+esc(n)+'</h3><p class="line">'+s.games+' משחקים · '+s.wins+' ניצחונות · '+pct(s.correct,s.total)+'% תשובות נכונות · שיא '+s.best+' נקודות'+(best?' · הכי חזק/ה ב'+esc(best[0]):'')+'</p>'+
-      bars(cats)+'<p class="sub2">לפי סוג שאלה</p>'+bars(['mc','tf','num','img'].filter(t=>s.types[t]).map(t=>[tn[t],s.types[t][0],s.types[t][1]]))+'</div>'}).join('');
+      bars(cats)+'<p class="sub2">לפי סוג שאלה</p>'+bars(['mc','tf','num','img','bf','ord'].filter(t=>s.types[t]).map(t=>[tn[t],s.types[t][0],s.types[t][1]]))+'</div>'}).join('');
 }
 function renderAch(){
   const A=ld('duel-ach',{}),ST=ld('duel-stats',{}),names=[...new Set(Object.keys(ST).concat(Object.keys(A)))];
@@ -1838,7 +1861,7 @@ function soloReveal(){
   const it=ALL[s.order[s.i]],k=s.picks[0],g=gainSolo(it,s.perm,k,s.dt);s.sc[0]+=g;
   let t;
   if(it.t==='num')t=nil(k)?'לא נשלח':g>0?sgn(g)+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי ('+fmt(k)+')';
-  else t=nil(k)?pickLine(LN.late):k===corr(s.perm)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g<0?' '+sgn(g):'');
+  else t=nil(k)?pickLine(LN.late):it.t==='ord'&&g>0&&!isRight(it,s.perm,k)?sgn(g)+' חצי מהסדר נכון':isRight(it,s.perm,k)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g<0?' '+sgn(g):'');
   revealHalf(NE,it,s.perm,k,t);netScores(s);
   N.log.push({i:s.order[s.i],perm:s.perm,picks:[k,null],gains:[g,0],dts:[s.dt,null]});
   N.next=setTimeout(()=>{s.i++;if(s.i<s.n)soloAsk();else soloEnd()},(it.t==='num'?PAUSE+400:PAUSE-500)+xpPause(it));
@@ -1879,7 +1902,7 @@ function countUp(h,from,to){
 }
 function revealFx(g){
   MUS.stop();
-  const c=corr(S.perm),ok=[0,1].map(p=>S.it.t==='num'?g[p]>0:!nil(S.picks[p])&&S.picks[p]===c);
+  const ok=[0,1].map(p=>S.it.t==='num'||S.it.t==='ord'?g[p]>0:isRight(S.it,S.perm,S.picks[p]));
   if(!S.stk)S.stk=[0,0];
   H.forEach((h,p)=>{flashHalf(h,ok[p]);S.stk[p]=ok[p]?S.stk[p]+1:0;stkShow(h,S.stk[p]);countUp(h,S.sc[p]-g[p],S.sc[p])});
   const d=$('#dots').children[S.i];if(d)d.classList.add(g[0]>g[1]?'w0':g[1]>g[0]?'w1':'wt');
@@ -1898,8 +1921,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){document.querySelectorAll('.sheet').forEach(s=>s.classList.add('hide'));syncSum();return}
   if(e.metaKey||e.ctrlKey||e.altKey||(e.target&&e.target.closest&&e.target.closest('input,textarea')))return;
   const k=e.key;
-  if($('#game').classList.contains('on')&&S.it&&S.it.t!=='num'){for(let p=0;p<2;p++){const j=H[p].kb.indexOf(k);if(j>=0&&j<H[p].ans.children.length){e.preventDefault();choose(p,{k:j})}}}
-  else if($('#net').classList.contains('on')&&N.it&&N.it.t!=='num'){const j=NE.kb.indexOf(k);if(j>=0&&j<NE.ans.children.length){e.preventDefault();netPick({k:j})}}
+  if($('#game').classList.contains('on')&&S.it&&S.it.t!=='num'){for(let p=0;p<2;p++){const j=H[p].kb.indexOf(k);if(j>=0&&j<H[p].ans.children.length){e.preventDefault();if(!canTap(p))continue;const r=padInput(H[p],S.it,{target:H[p].ans.children[j]});if(r)choose(p,r)}}}
+  else if($('#net').classList.contains('on')&&N.it&&N.it.t!=='num'){const j=NE.kb.indexOf(k);if(j>=0&&j<NE.ans.children.length){e.preventDefault();if(!netCanTap())return;const r=padInput(NE,N.it,{target:NE.ans.children[j]});if(r)netPick(r)}}
 });
 // גיליונות הגדרות ונושאים
 function syncSum(){
