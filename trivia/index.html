@@ -82,6 +82,7 @@ h1 .b{color:var(--b);text-shadow:0 0 calc(28px * var(--glow)) rgba(91,124,255,ca
 .seg.modes button b{font-size:16px}
 .seg.modes button small{font-size:12px;color:var(--mut);line-height:1.4}
 .seg.modes button svg{width:26px;height:26px;stroke:var(--mut)}
+label.f .fs{font:500 11px var(--body);color:var(--mut);margin-inline-start:6px;letter-spacing:0}
 .seg.modes button[data-v=one].sel{color:var(--tx);border-color:color-mix(in srgb,var(--a) 75%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--a) 22%,transparent),var(--glass));box-shadow:0 0 calc(24px * var(--glow)) rgba(255,64,82,.25),var(--hard)}
 .seg.modes button[data-v=one].sel svg{stroke:var(--a)}
 .seg.modes button[data-v=two].sel{color:var(--tx);border-color:color-mix(in srgb,var(--b) 75%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 24%,transparent),var(--glass));box-shadow:0 0 calc(24px * var(--glow)) rgba(91,124,255,.28),var(--hard)}
@@ -188,6 +189,11 @@ background:radial-gradient(420px 300px at 50% 22%,color-mix(in srgb,var(--pc) 30
 .qt{font:700 clamp(18px,5vw,25px)/1.3 var(--body);text-wrap:balance}
 .ans{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none;transition:opacity .25s;position:relative;z-index:2}
 .half.rd .ans{opacity:0;pointer-events:none}
+.half:not(.rd) .ans:not(.pad) button{animation:ansIn .34s cubic-bezier(.2,.8,.2,1) both}
+.half:not(.rd) .ans:not(.pad) button:nth-child(2){animation-delay:.05s}.half:not(.rd) .ans:not(.pad) button:nth-child(3){animation-delay:.1s}.half:not(.rd) .ans:not(.pad) button:nth-child(4){animation-delay:.15s}
+@keyframes ansIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.qt.qin{animation:qIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
 .ans button{position:relative;min-height:clamp(50px,8.5vh,68px);border-radius:var(--r1);border:var(--bw) solid var(--line2);background:var(--glass);color:var(--tx);font-weight:500;font-size:clamp(14px,4vw,17px);line-height:1.2;padding:8px 10px;box-shadow:var(--hard);transition:transform .08s,background .2s,border-color .2s,box-shadow .2s,opacity .2s}
 .ans button:active{transform:scale(.97)}
 .ans button.pick{border-color:color-mix(in srgb,var(--pc) 85%,var(--tx));background:color-mix(in srgb,var(--pc) 30%,transparent);color:var(--tx);font-weight:700;box-shadow:0 0 calc(22px * var(--glow)) color-mix(in srgb,var(--pc) 55%,transparent),var(--hard)}
@@ -268,6 +274,12 @@ background:radial-gradient(420px 300px at 50% 22%,color-mix(in srgb,var(--pc) 30
 .panel{width:min(460px,100%);margin:auto;background:var(--panelA);color:var(--tx);border:var(--bw) solid var(--line);border-radius:calc(var(--r1) + 6px);padding:24px 20px;box-shadow:0 30px 80px rgba(0,0,0,calc(.6 * var(--glow))),var(--hard);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .sub{text-align:center;margin:0 0 12px;color:var(--mut);font:500 12px var(--mono);letter-spacing:.2em}
 #end .panel{text-align:center;position:relative;overflow:hidden}
+.endq{font:500 clamp(14px,4vw,17px)/1.35 var(--body);color:var(--tx2);margin:-6px auto 14px;max-width:30em;min-height:1.3em;opacity:0}
+.endq.on{animation:xpIn .5s .5s ease-out both}
+.quip{position:absolute;top:64px;inset-inline:0;margin:auto;width:max-content;max-width:88%;text-align:center;font:600 clamp(13px,3.8vw,15px)/1.3 var(--body);color:var(--tx);padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--pc) 22%,rgba(10,10,20,.82));border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:5;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.25,1.2)}
+.quip.on{opacity:1;transform:none}
+html[data-theme=minimal] .quip{background:#fff;color:#111;border-color:#ddd}
+html[data-theme=brutal] .quip{background:#ffd60a;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111;border-radius:6px}
 .crown{font:700 clamp(54px,17vw,78px)/.95 var(--disp);margin:6px 0 16px;text-shadow:0 0 calc(30px * var(--glow)) rgba(255,255,255,.35)}
 .crown.sm{font-size:clamp(40px,12vw,56px)}
 .board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
@@ -692,8 +704,8 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
         <div class="seg" id="cu"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
         <p class="hint">כשפעיל: לפני כל שאלה שלישית, מי שבמקום האחרון בוחר את הנושא של השאלה הבאה.</p>
       </div>
-      <label class="f">רמת קושי</label>
-      <div class="seg" id="diff"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
+      <label class="f">רמת קושי <small class="fs">אפשר לבחור שתיים</small></label>
+      <div class="seg" id="diff" role="group" aria-label="רמת קושי"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
       <label class="f">עונש על טעות</label>
       <div class="seg" id="pen"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
       <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה, ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
@@ -789,6 +801,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
   <div class="panel">
     <p class="sub" style="margin:0">סוף המשחק</p>
     <div class="crown" id="winner"></div>
+    <p class="endq" id="endQuip"></p>
     <div id="confetti" aria-hidden="true"></div>
     <div id="podium" class="hide"></div>
     <div class="awards hide" id="awards"></div>
@@ -990,9 +1003,13 @@ let TOPICS=null;try{const t=JSON.parse(localStorage.getItem('duel-topics')||'nul
 if(TOPICS&&(!TOPICS.length||TOPICS.length===CATLIST.length))TOPICS=null;
 function maskOf(sel){let m=0n;CATLIST.forEach((c,i)=>{if(sel.includes(c))m|=1n<<BigInt(i)});return m.toString(36).toUpperCase()}
 function selOf(mask){let m=0n;for(const ch of mask.toLowerCase()){const d=parseInt(ch,36);if(isNaN(d))return null;m=m*36n+BigInt(d)}const r=CATLIST.filter((c,i)=>(m>>BigInt(i))&1n);return r.length?r:null}
-let DIFF=0;try{DIFF=+localStorage.getItem('duel-diff')||0;if(!(DIFF>=0&&DIFF<=3))DIFF=0}catch(e){}
+let DIFF=0;try{DIFF=+localStorage.getItem('duel-diff')||0;if(!(DIFF>=0&&DIFF<=6))DIFF=0}catch(e){}
 const DN=['','קל','בינוני','קשה'];
-const groupsFor=(sel,d)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(d)g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>ALL[i].d===d)})).filter(x=>x.ix.length);return g};
+// רמות: DIFF הוא קוד 0..6 (0 הכול, 1-3 רמה אחת, 4 קל+בינוני, 5 בינוני+קשה, 6 קל+קשה). הקודים 0-3 זהים לישנים
+const DMASK=[7,1,2,4,3,6,5,7],DCODE={7:0,1:1,2:2,4:3,3:4,6:5,5:6,0:0};
+const dOk=(d,code)=>!code||!!((DMASK[code]>>((d||2)-1))&1);
+const DL=code=>code&&DMASK[code]!==7?['קל','בינוני','קשה'].filter((_,i)=>DMASK[code]>>i&1).join(' + '):'כל הרמות';
+const groupsFor=(sel,d)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(d)g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>dOk(ALL[i].d,d))})).filter(x=>x.ix.length);return g};
 const poolSize=()=>groupsFor(TOPICS&&TOPICS.length?TOPICS:null,DIFF).reduce((s,g)=>s+g.ix.length,0);
 const codeBase=code=>parseInt(String(code).slice(0,4),10)||0;
 const codeSel=code=>{const i=String(code).indexOf('-');return i<0?null:selOf(String(code).slice(i+1))};
@@ -1018,8 +1035,8 @@ function pickLocal(n){
   store.set([...used]);return shuffle(out);
 }
 function pickCode(code){
-  const b=codeBase(code),sel=codeSel(code),d=(b/3|0)%4;if(PEN!==(b/12|0)%2){PEN=(b/12|0)%2;syncPen()}const grs=groupsFor(sel,d),tot=grs.reduce((s,g)=>s+g.ix.length,0);
-  const k=b/24|0,n=CNT[b%3],r=rng(b*7919+ALL.length+(sel?hashS(sel.join('|')):0)),out=[];
+  const b=codeBase(code),sel=codeSel(code),d=(b/3|0)%8;if(PEN!==(b/24|0)%2){PEN=(b/24|0)%2;syncPen()}const grs=groupsFor(sel,d),tot=grs.reduce((s,g)=>s+g.ix.length,0);
+  const k=b/48|0,n=CNT[b%3],r=rng(b*7919+ALL.length+(sel?hashS(sel.join('|')):0)),out=[];
   for(const[gr,c]of allot(n,r,grs)){
     const P=sshuffle(gr.ix.slice(),rng(hashS(gr.k)+gr.ix.length)),cap=Math.max(1,Math.ceil(20*gr.ix.length/tot)),st=(k*cap)%P.length;
     for(let j=0;j<c;j++)out.push(P[(st+j)%P.length]);
@@ -1051,7 +1068,7 @@ const IMGL={flag:'זיהוי דגל',map:'מפה',ph:'תמונה',wmap:'מפה',
 function readPhase(halves,done){halves.forEach(h=>h.el.classList.add('rd'));const tok={};readPhase.tok=tok;setTimeout(()=>{if(readPhase.tok!==tok)return;halves.forEach(h=>h.el.classList.remove('rd'));done&&done()},READ)}
 function renderHalf(h,it,perm){
   const lb=it.t==='img'?(it.lb||IMGL[it.k]):TL[it.t];h.cat.textContent=(lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:'');
-  h.qt.innerHTML='';
+  h.qt.innerHTML='';h.qt.classList.remove('qin');void h.qt.offsetWidth;h.qt.classList.add('qin');
   if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d);const im=d.querySelector('img');if(im&&h.el.closest('#net'))im.addEventListener('load',()=>{h.qt.style.fontSize='';fitQ(h)},{once:true})}
   const sp=document.createElement('div');sp.textContent=it.q;h.qt.appendChild(sp);
   h.ans.innerHTML='';h.ans.className='ans'+(two(it)?' two':'')+(it.t==='num'?' pad':'')+(it.t==='ord'?' ord':'');h.ordSeq=[];h.val='';h.disp=null;
@@ -1139,10 +1156,76 @@ let SND=1;try{SND=localStorage.getItem('duel-snd')==='0'?0:1}catch(e){}
 let AC=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 document.addEventListener('pointerdown',()=>{if(SND)ac()},true);
-function tone(f,d,at,type,vol){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
-const FX={ok:()=>{tone(660,.1);tone(990,.16,.09)},bad:()=>{tone(220,.22,0,'square',.08);tone(165,.28,.12,'square',.08)},tick:()=>tone(880,.06,0,'sine',.12),go:()=>{tone(523,.1);tone(784,.2,.1)},tap:()=>tone(520,.04,0,'sine',.08),streak:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.13,i*.07,'triangle',.15)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.13))};
+// מנוע צליל: כל הצלילים עוברים דרך מדחס עדין והד קצר, כדי שיישמעו מלאים ולא כמו צפצוף
+let BUS=null,REV=null;
+function bus(){const c=AC;if(!c)return null;if(!BUS){
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.2;
+  BUS=c.createGain();BUS.gain.value=.9;BUS.connect(comp);comp.connect(c.destination);
+  const len=c.sampleRate*1.4|0,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  const cv=c.createConvolver();cv.buffer=ir;REV=c.createGain();REV.gain.value=.22;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;REV.connect(cv);cv.connect(lp);lp.connect(BUS)}
+  return BUS}
+function tone(f,d,at,type,vol,rev){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(bus());if(rev&&REV)g.connect(REV);o.start(t);o.stop(t+d+.02)}
+// פעמון: צליל יסוד עם עליונים מעט לא הרמוניים, דעיכה ארוכה והד
+function bell(f,at,d,vol){const c=AC;if(!c)return;const t=c.currentTime+(at||0),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(bus());if(REV)g.connect(REV);
+  [[1,1],[2.01,.42],[3.02,.18],[4.17,.08]].forEach(([m,a])=>{const o=c.createOscillator(),v=c.createGain();o.frequency.value=f*m;v.gain.value=a;o.connect(v);v.connect(g);o.start(t);o.stop(t+d+.05)})}
+// מיתר מנוגן: גל משולש עם מסנן שנסגר מהר
+function pluck(f,at,d,vol,bright){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),o2=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain();
+  o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f;o2.detune.value=7;fl.type='lowpass';fl.Q.value=2;fl.frequency.setValueAtTime(bright||4200,t);fl.frequency.exponentialRampToValueAtTime(380,t+d*.9);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(bus());if(REV)g.connect(REV);[o,o2].forEach(x=>{x.start(t);x.stop(t+d+.03)})}
+// משב: רעש שעובר במסנן שזז, למעברים
+function whoosh(at,d,vol,up){const c=AC;if(!c)return;const t=c.currentTime+(at||0),n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noiseBuf();f.type='bandpass';f.Q.value=1.4;
+  f.frequency.setValueAtTime(up?400:3200,t);f.frequency.exponentialRampToValueAtTime(up?3600:350,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.6);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(bus());n.start(t);n.stop(t+d+.02)}
+const FX={
+  ok:()=>{pluck(784,0,.28,.16);bell(1175,.07,1.1,.12);bell(1568,.12,.9,.05)},
+  bad:()=>{const c=AC,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(196,t);o.frequency.exponentialRampToValueAtTime(110,t+.32);f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(f);f.connect(g);g.connect(bus());o.start(t);o.stop(t+.45);nz(0,.12,.18,260,'lowpass')},
+  tick:()=>{tone(1850,.035,0,'sine',.07);nz(0,.025,.05,6200,'highpass')},
+  go:()=>{whoosh(0,.32,.09,true);[523,659,784].forEach((f,i)=>bell(f,.24+i*.012,1.2,.06))},
+  tap:()=>{tone(2400,.02,0,'sine',.05);nz(0,.015,.04,4200)},
+  streak:()=>{[659,784,988,1319].forEach((f,i)=>pluck(f,i*.075,.35,.12,5200));bell(2637,.3,1,.05)},
+  win:()=>{}};
 function fx(k,vib){if(!SND)return;try{if(ac()&&FX[k])FX[k]()}catch(e){}if(vib)try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}}
-const LN={ok:['בול!','יש!','מוח על!','נכון!','יפה!','תותח/ית!'],fast:['ברק!','מהיר מהאור!','איזו מהירות!','בלי לחשוב פעמיים!'],bad:['אאוץ\'','לא הפעם','כמעט…','פספוס','אוי'],late:['השעון ניצח','נגמר הזמן','מאוחר מדי']};
+const LN={ok:['בול!','יש!','נכון!','יפה!','מדויק','בדיוק ככה','קלאסה','נקי','ידעת או ניחשת? לא משנה','זה היה קל מדי?'],
+  fast:['ברק!','לא היה צריך את השעון','עוד לפני שסיימנו לשאול','שיא מהירות','רפלקסים של חתול'],
+  bad:['אאוץ\'','לא הפעם','כמעט…','פספוס','קרוב, אבל לא','נשאיר את זה בינינו','הוויקיפדיה בוכה בשקט','השאלה הזאת הייתה מכשילה'],
+  late:['השעון ניצח','נגמר הזמן','חשבת עמוק מדי','הזמן לא מחכה לאף אחד']};
+// הערות מצב: מופיעות מעל השאלה אחרי חשיפת התשובה. {n} מוחלף בשם
+const QP={
+  s3:['{n} בשוונג','שלוש ברצף. מישהו פה התכונן','{n} בטעינה מלאה'],
+  s5:['{n} בלתי ניתן/ת לעצירה','חמש ברצף. מישהו בודק אם יש עזרה מבחוץ?','{n} על הגל'],
+  s8:['שמונה ברצף. זה כבר לא הוגן','{n}, ההרשמה ל"מי רוצה להיות מיליונר" פתוחה'],
+  broke:['והרצף נגמר. היה יפה כל עוד זה נמשך','סוף הרצף. גם לטובים זה קורה','הרצף נשבר. נשים פרחים'],
+  lead:['{n} עוקף/ת!','מהפך! {n} בראש','{n} לוקח/ת את ההובלה','חילופי משמרות בצמרת: {n} מוביל/ה'],
+  lost:['איבדת את ההובלה. זמני, כמובן','מישהו עקף. קורה גם למובילים'],
+  allBad:['אף אחד לא ידע. נעמיד פנים שהשאלה לא הייתה','כולם טעו. לפחות אתם מסכימים על משהו','הנקודה הזאת הלכה לאיבוד בדרך'],
+  allOk:['כולם צדקו. משעמם, אבל מרשים','תיקו בידע. נמשיך לשאלה הבאה']};
+const EQ={
+  crush:['זה לא היה קרב, זו הייתה הרצאה','{w} ניצח/ה בפער שמחייב בדיקה','{l}, יש סיבוב נוסף. רק אומרים'],
+  close:['הוכרע על חוט השערה','{l}, עוד שאלה אחת וזה היה שלך','צמוד עד השנייה האחרונה'],
+  win:['ניצחון נקי','{w} לוקח/ת את זה בכבוד','מוח אחד היה חד יותר היום'],
+  tie:['שוויון מושלם. אין ברירה, צריך סיבוב הכרעה','אותו מספר נקודות. גם זה סוג של אהבה'],
+  zero:['{l} סיים/ה עם {s} נקודות. גם זה הישג, בדרכו'],
+  solo:[[.9,'כמעט מושלם. מרשים'],[.6,'יפה מאוד. רוב הידע במקום'],[.3,'יש על מה לעבוד, ויש עוד הרבה שאלות'],[0,'הצד הטוב: מכאן אפשר רק לעלות']]};
+const LAST={};function pickQ(k,v){const a=QP[k]||EQ[k];let t=pickLine(a);if(a.length>1&&t===LAST[k])t=pickLine(a);LAST[k]=t;return t.replace(/\{(\w)\}/g,(_,c)=>v&&v[c]!==undefined?v[c]:'')}
+function quip(h,txt){if(!h||!txt)return;let e=h.el.querySelector('.quip');if(!e){e=document.createElement('div');e.className='quip';h.el.appendChild(e)}
+  e.textContent=txt;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);fx('quip')}
+// בוחר הערה אחת לכל שחקן לפי מה שקרה בשאלה: רצף, עקיפה, או שכולם טעו
+function quipFor(p,names,prev,now,stk,oks){
+  const lead=a=>{const m=Math.max(...a);const w=a.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return w.length===1&&m>0?w[0]:-1};
+  const b=lead(prev),a=lead(now),v={n:names[p]};
+  if(stk[p]===8)return pickQ('s8',v);if(stk[p]===5)return pickQ('s5',v);if(stk[p]===3)return pickQ('s3',v);
+  if(a===p&&b!==p&&b>=0)return pickQ('lead',v);if(b===p&&a!==p&&a>=0)return pickQ('lost',v);
+  return '';
+}
+// הערה משותפת לכל השחקנים, כשכולם טעו או כולם צדקו. אותה הערה בכל המסכים של אותה שאלה
+function groupQuip(oks,seed){if(oks.length<2)return '';const r=((seed*9301+49297)%233280)/233280;
+  if(oks.every(x=>!x)&&r<.45)return QP.allBad[seed%QP.allBad.length];if(oks.every(x=>x)&&r<.2)return QP.allOk[seed%QP.allOk.length];return ''}
+function endQuip(names,sc,correct,total){
+  const e=$('#endQuip');if(!e)return;let t='';
+  if(names.length<2){const r=total?correct/total:0;t=EQ.solo.find(x=>r>=x[0])[1]}
+  else{const o=sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a]),w=o[0],l=o[o.length-1],gap=sc[w]-sc[o[1]],v={w:names[w],l:names[l],s:sc[l]};
+    if(gap===0)t=pickQ('tie',v);else if(sc[l]<=0&&Math.random()<.5)t=pickQ('zero',v);
+    else if(gap>=Math.max(30,sc[w]*.4))t=pickQ('crush',v);else if(gap<=6)t=pickQ('close',v);else t=pickQ('win',v)}
+  e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function pickLine(a){return a[Math.random()*a.length|0]}
 function fbDuel(it,perm,picks,p,g,names){
   const k=picks[p],many=names.length>3,okN=g.filter(x=>x>0).length;
@@ -1223,8 +1306,8 @@ function finish(mode,log){
   addHist({m:mode,n:S.names.slice(),s:S.sc.slice()});
   $('#oppIn').classList.add('hide');
   $('#endWait').textContent='מי שיצר את המשחק יכול להתחיל סיבוב נוסף.';
-  const wt=winTxt(S.names,S.sc);$('#winner').textContent=wt;$('#winner').classList.toggle('sm',wt.length>14);board(S.names,S.sc);podium(S.names,S.sc,S.names.length>=2);fx(/^תיקו/.test(wt)?'tie':'win',[40,60,40]);
-  endExtras(log,S.names,S.sc,S.names.map((_,i)=>i),mode);
+  const wt=winTxt(S.names,S.sc);$('#winner').textContent=wt;$('#winner').classList.toggle('sm',wt.length>14);board(S.names,S.sc);podium(S.names,S.sc,S.names.length>=2);{let lose=false;try{lose=!!(S.net&&!S.teams&&(N.role==='guest'||N.role==='host')&&S.sc[me()]<Math.max(...S.sc))}catch(e){}fx(/^תיקו/.test(wt)?'tie':lose?'lose':'win',[40,60,40])}
+  endExtras(log,S.names,S.sc,S.names.map((_,i)=>i),mode);try{endQuip(S.names,S.sc)}catch(e){}
   show('end');
 }
 const canTap=p=>!S.locked&&nil(S.picks[p])&&performance.now()>=S.t0;
@@ -1422,7 +1505,7 @@ async function create(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
   if(needName()||!poolOk())return;
   err('');await roomReady();N.name=myName();
-  const k=nextK();const code=String(k*24+PEN*12+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
+  const k=nextK();const code=String(k*48+PEN*24+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
   if(!room){soloLobby(code);return}
   {const ok=await openRoom(code,'host');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   N.st={role:'host',name:N.name,ph:'lobby',g:0,i:0,q:0,n:S.n2,cu:CU,tm:0,order:[],perm:[],pl:[{id:N.id,n:N.name,tm:-1}],sc:[0],picks:[null],ans:[0],gain:[0]};
@@ -1435,7 +1518,7 @@ async function joinGame(){
   if(!/^\d{4}(-[0-9A-Z]{1,12})?$/.test(code)){err('הקוד צריך להיות 4 ספרות (ואם יש, גם החלק שאחרי המקף)');return}
   if(code.includes('-')&&!codeSel(code)){err('חלק הנושאים בקוד לא תקין');return}
   if(needName())return;
-  await roomReady();N.name=myName();seenK(codeBase(code)/24|0);
+  await roomReady();N.name=myName();seenK(codeBase(code)/48|0);
   if(!room){soloLobby(code);return}
   {const ok=await openRoom(code,'guest');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   gsend(null);saveNet();
@@ -1611,7 +1694,7 @@ function hostAsk(skip){
 // בחירת נושא: מי שבמקום האחרון (לבד) בוחר נושא לשאלה הבאה
 function catsAvail(){
   const used=new Set(N.st.order),m={};
-  ALL.forEach((x,j)=>{if(used.has(j)||(TOPICS&&!TOPICS.includes(x.c))||(DIFF&&x.d!==DIFF))return;(m[x.c]=m[x.c]||[]).push(j)});return m;
+  ALL.forEach((x,j)=>{if(used.has(j)||(TOPICS&&!TOPICS.includes(x.c))||!dOk(x.d,DIFF))return;(m[x.c]=m[x.c]||[]).push(j)});return m;
 }
 function startPick(){
   const s=N.st,mn=Math.min(...s.sc),low=s.sc.map((x,i)=>x===mn?i:-1).filter(i=>i>=0&&(i===0||N.live.has(s.pl[i].id)));
@@ -1797,7 +1880,7 @@ $('#soloSwitch').addEventListener('click',()=>soloLobby(N.code));
 function topicSum(){if(!TOPICS)return'כל הנושאים';return TOPICS.length<=2?TOPICS.join(', '):TOPICS.length+' נושאים נבחרו'}
 function renderTopics(){
   const on=c=>!TOPICS||TOPICS.includes(c);
-  const CN={};ALL.forEach(x=>{if(!DIFF||x.d===DIFF)CN[x.c]=(CN[x.c]||0)+1});
+  const CN={};ALL.forEach(x=>{if(dOk(x.d,DIFF))CN[x.c]=(CN[x.c]||0)+1});
   const IC={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
   const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות','דגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['העולם העתיק','ימי הביניים והעת החדשה','המאה ה-20 ואילך','השואה','ציונות ותולדות המדינה','ארץ ישראל','צה"ל','פוליטיקה, משפט וממשל']],['יהדות ודתות','book',['תנ"ך ויהדות','חז"ל, הלכה ומנהג','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','גוף האדם ורפואה','מתמטיקה וחידות','טכנולוגיה, תקשורת ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות','הגות, ציטוטים ומדעי הרוח','מוזיקה','אמנות ואדריכלות','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
   const rest=CATLIST.filter(c=>!FAM.some(f=>f[2].includes(c)));if(rest.length)FAM.push(['עוד','more',rest]);
@@ -1812,8 +1895,12 @@ $('#tAll').addEventListener('click',()=>setTopics(null));
 $('#tNone').addEventListener('click',()=>{TOPICS=[];renderTopics();$('#topics').querySelectorAll('.tchip').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});$('#topicSum').textContent='בחרו נושא';$('#topicHint').textContent='בחרו לפחות נושא אחד'});
 $('#topics').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;const c=b.dataset.c;let t=TOPICS?TOPICS.slice():CATLIST.slice();if(TOPICS&&!TOPICS.length)t=[];t=t.includes(c)?t.filter(x=>x!==c):t.concat(c);if(!t.length){TOPICS=[];renderTopics();$('#topicSum').textContent='בחרו נושא';return}setTopics(t)});
 renderTopics();
-$('#diff').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===DIFF));
-$('#diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIFF=+b.dataset.v;$('#diff').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));try{localStorage.setItem('duel-diff',DIFF)}catch(e){}renderTopics()});
+// אפשר לבחור רמה אחת או שתיים. "הכול" מנקה את הבחירה, ובחירה של שלושתן שווה ל"הכול"
+const diffSync=()=>{const m=DIFF?DMASK[DIFF]:0;$('#diff').querySelectorAll('button').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('sel',v===0?!m:!!(m>>(v-1)&1));x.setAttribute('aria-pressed',x.classList.contains('sel'))})};
+diffSync();
+$('#diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;
+  let m=DIFF?DMASK[DIFF]:0;if(v===0)m=0;else{m^=1<<(v-1);if(m===7)m=0}
+  DIFF=DCODE[m]||0;diffSync();try{localStorage.setItem('duel-diff',DIFF)}catch(e){}renderTopics();try{syncSum()}catch(e){}});
 $('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));
 function syncPen(){$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));penTxt()}
 const penTxt=()=>{$('#penTxt').textContent=PEN?' טעות מורידה 3 נקודות (בנכון/לא נכון 2).':''};penTxt();
@@ -1825,7 +1912,7 @@ const HK='duel-hist';
 function getHist(){try{const v=JSON.parse(localStorage.getItem(HK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function setHist(v){try{localStorage.setItem(HK,JSON.stringify(v.slice(0,300)))}catch(e){}}
 function addHist(e){e.t=Date.now();e.id=e.t+'-'+(Math.random()*1e6|0);const v=getHist();v.unshift(e);setHist(v);return e.id}
-function nextK(){let k;try{k=parseInt(localStorage.getItem('duel-k'),10)}catch(e){}if(!(k>=0&&k<416))k=Math.random()*400|0;k=(k+1)%416;try{localStorage.setItem('duel-k',k)}catch(e){}return k}
+function nextK(){let k;try{k=parseInt(localStorage.getItem('duel-k'),10)}catch(e){}if(!(k>=0&&k<208))k=Math.random()*200|0;k=(k+1)%208;try{localStorage.setItem('duel-k',k)}catch(e){}return k}
 function seenK(k){if(!(k<416))return;try{const c=parseInt(localStorage.getItem('duel-k'),10);if(!(c>=k))localStorage.setItem('duel-k',k)}catch(e){}}
 let histTab='games';
 function renderGames(){
@@ -1893,7 +1980,7 @@ function soloLobby(code){
   show('lobby');
   $('#lobbyTitle').textContent='קוד המשחק';$('#codeOut').textContent=code;$('#codeOut').classList.toggle('long',code.length>4);
   $('#pulse').classList.add('ok');
-  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%4?' · רמה: '+DN[(codeBase(code)/3|0)%4]:'')+((codeBase(code)/12|0)%2?' · עונש על טעות':'');
+  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%8?' · רמה: '+DL((codeBase(code)/3|0)%8):'')+((codeBase(code)/24|0)%2?' · עונש על טעות':'');
   $('#lobbyHint').textContent='שאר השחקנים מקלידים את אותו קוד. לוחצים יחד על "מתחילים". הניקוד כמו במשחק הרגיל, ובסוף משווים.';
   $('#netStart').classList.remove('hide');$('#netStart').disabled=false;$('#soloSwitch').classList.add('hide');
 }
@@ -1919,6 +2006,7 @@ function soloReveal(){
   if(it.t==='num')t=nil(k)?'לא נשלח':g>0?sgn(g)+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי ('+fmt(k)+')';
   else t=nil(k)?pickLine(LN.late):it.t==='ord'&&g>0&&!isRight(it,s.perm,k)?sgn(g)+' חצי מהסדר נכון':isRight(it,s.perm,k)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g<0?' '+sgn(g):'');
   revealHalf(NE,it,s.perm,k,t);netScores(s);
+  {const was=N.stk||0,ok=g>0;N.stk=ok?was+1:0;stkShow(NE,N.stk);const q=[3,5,8].includes(N.stk)?pickQ('s'+N.stk,{n:N.name}):was>=3&&!ok?pickQ('broke'):'';if(q)setTimeout(()=>quip(NE,q),650)}
   N.log.push({i:s.order[s.i],perm:s.perm,picks:[k,null],gains:[g,0],dts:[s.dt,null]});
   N.next=setTimeout(()=>{s.i++;if(s.i<s.n)soloAsk();else soloEnd()},(it.t==='num'?PAUSE+400:PAUSE-500)+xpPause(it));
 }
@@ -1930,7 +2018,7 @@ function soloEnd(){
   $('#endWait').textContent='כמה נקודות היו לשחקן השני? אפשר להוסיף ולשמור בהיסטוריה.';$('#endWait').classList.remove('hide');
   N.hid=addHist({m:'code',c:N.code,n:[N.name,''],s:[s.sc[0],null]});
   $('#oppIn').classList.remove('hide');$('#oppScore').value='';
-  endExtras(N.log,[N.name,''],[s.sc[0],0],[0],'code');
+  endExtras(N.log,[N.name,''],[s.sc[0],0],[0],'code');try{endQuip([N.name],[s.sc[0]],N.log.filter(e=>(e.gains[0]|0)>0).length,N.log.length)}catch(e){}
   show('end');
 }
 $('#lobbyBack').addEventListener('click',()=>{leaveNet();show('setup')});
@@ -1959,16 +2047,20 @@ function countUp(h,from,to){
 function revealFx(g){
   MUS.stop();
   const ok=[0,1].map(p=>S.it.t==='num'||S.it.t==='ord'?g[p]>0:isRight(S.it,S.perm,S.picks[p]));
-  if(!S.stk)S.stk=[0,0];
+  if(!S.stk)S.stk=[0,0];const was=S.stk.slice(),prev=S.sc.map((x,i)=>x-g[i]);
   H.forEach((h,p)=>{flashHalf(h,ok[p]);S.stk[p]=ok[p]?S.stk[p]+1:0;stkShow(h,S.stk[p]);countUp(h,S.sc[p]-g[p],S.sc[p])});
+  const gq=groupQuip(ok,(S.i|0)*7+(S.sc[0]|0)),qs=H.map((h,p)=>quipFor(p,S.names,prev,S.sc,S.stk,ok)||(was[p]>=3&&!ok[p]?pickQ('broke'):'')||gq);
+  if(qs.some(Boolean))setTimeout(()=>H.forEach((h,p)=>quip(h,qs[p])),650);
   const d=$('#dots').children[S.i];if(d)d.classList.add(g[0]>g[1]?'w0':g[1]>g[0]?'w1':'wt');
   if(S.stk.some(x=>x===3||x===5||x===8))setTimeout(()=>fx('streak',[30,40,30]),260);
   else if(ok.some((o,p)=>o&&S.dts[p]!=null&&S.dts[p]<tlim(S.it)*.3))setTimeout(()=>fx('fast'),200);
 }
 function netFx(ok,gain){
   MUS.stop();if(ok&&N.dts&&N.dts[me()]!=null&&N.dts[me()]<tlim(N.it)*.3)setTimeout(()=>fx('fast'),200);
-  flashHalf(NE,ok);N.stk=ok?(N.stk||0)+1:0;stkShow(NE,N.stk);
+  const was=N.stk||0;flashHalf(NE,ok);N.stk=ok?(N.stk||0)+1:0;stkShow(NE,N.stk);
   const m=me(),to=(N.st&&N.st.sc&&N.st.sc[m])||0;countUp(NE,to-(gain||0),to);
+  const s=N.st;if(s&&s.sc&&s.gain&&s.sc.length>1){const prev=s.sc.map((x,i)=>x-(s.gain[i]||0)),stk=s.sc.map((_,i)=>i===m?N.stk:0),oks=s.gain.map(x=>(x|0)>0);
+    const t=quipFor(m,pnames(s),prev,s.sc,stk,oks)||(was>=3&&!ok?pickQ('broke'):'')||groupQuip(oks,(s.g|0)*31+(s.i|0)*7+(s.sc[0]|0));if(t)setTimeout(()=>quip(NE,t),650)}
   if([3,5,8].includes(N.stk))setTimeout(()=>fx('streak',[30,40,30]),260);
 }
 // מקלדת במחשב: האדום 1-4, הכחול 7-0, ובמשחק בכמה טלפונים 1-4
@@ -1983,7 +2075,7 @@ document.addEventListener('keydown',e=>{
 // גיליונות הגדרות ונושאים
 function syncSum(){
   const two=!$('#twoPane').classList.contains('hide'),n=two?(S.n2||20):S.n;
-  $('#setSum').textContent=n+' שאלות · '+['כל הרמות','קל','בינוני','קשה'][DIFF]+(PEN?' · עונש':'')+' · צליל '+(SND?'פועל':'כבוי');
+  $('#setSum').textContent=n+' שאלות · '+DL(DIFF)+(PEN?' · עונש':'')+' · צליל '+(SND?'פועל':'כבוי');
 }
 function syncMode(){const two=!$('#twoPane').classList.contains('hide');$('#oneSet').classList.toggle('hide',two);$('#twoSet').classList.toggle('hide',!two);syncSum()}
 new MutationObserver(syncMode).observe($('#twoPane'),{attributes:true,attributeFilter:['class']});
@@ -1997,7 +2089,7 @@ $('#histBtn').addEventListener('click',()=>{if(histTab!=='games'){histTab='games
 // ---- טבלת שיאים ----
 // במשחק בחדר או במצב קוד, ההגדרות נקבעות לפי הקוד של המשחק (של מי שיצר אותו), לא לפי ההגדרות המקומיות
 function gameCfg(){
-  if(S.net&&N.code){const b=codeBase(N.code),sel=codeSel(N.code);return{diff:(b/3|0)%4,pen:!!((b/12|0)%2),topics:sel?sel.length:0}}
+  if(S.net&&N.code){const b=codeBase(N.code),sel=codeSel(N.code);return{diff:(b/3|0)%8%7,pen:!!((b/24|0)%2),topics:sel?sel.length:0}}
   return{diff:DIFF|0,pen:!!PEN,topics:TOPICS?TOPICS.length:0};
 }
 const DEFN=new Set(['','אדום','כחול','ירוק','כתום','שחקן']);
@@ -2031,7 +2123,7 @@ async function renderLb(){
   const el=$('#tabLb'),pn={week:'השבוע',month:'החודש',all:'כל הזמנים'};
   const head='<div class="seg lbseg" id="lbN">'+[10,15,20].map(n=>'<button data-v="'+n+'"'+(n===LBN?' class="sel"':'')+'>'+n+' שאלות</button>').join('')+'</div>'+
     (HAS_DB?'<div class="seg lbseg" id="lbP">'+Object.keys(pn).map(k=>'<button data-v="'+k+'"'+(k===LBP?' class="sel"':'')+'>'+pn[k]+'</button>').join('')+'</div>':'');
-  const row=(r,i)=>'<li><u>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</u><span class="who">'+esc(r.name)+'</span><b dir="ltr">'+r.score+'</b><span class="meta">'+r.correct+'/'+r.n+' נכונות'+(r.diff?' · '+DN[r.diff]:'')+(r.topics?' · נושאים נבחרים':'')+(r.mode==='team'?' · קבוצות':'')+' · '+new Date(r.created_at||r.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+'</span></li>';
+  const row=(r,i)=>'<li><u>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</u><span class="who">'+esc(r.name)+'</span><b dir="ltr">'+r.score+'</b><span class="meta">'+r.correct+'/'+r.n+' נכונות'+(r.diff?' · '+DL(r.diff):'')+(r.topics?' · נושאים נבחרים':'')+(r.mode==='team'?' · קבוצות':'')+' · '+new Date(r.created_at||r.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+'</span></li>';
   const local=()=>{const v=(ld('duel-lb-local',{v:[]}).v||[]).filter(r=>r.n===LBN).slice(0,30);
     return '<p class="hint lbnote">השיאים מהמכשיר הזה</p>'+(v.length?'<ol class="lb">'+v.map(row).join('')+'</ol>':'<p class="empty">עוד אין כאן שיאים של '+LBN+' שאלות.</p>')};
   if(!HAS_DB){el.innerHTML=head+local();return}
@@ -2131,23 +2223,26 @@ setTheme(document.documentElement.dataset.theme);
 // ---- סאונד: פסקול שמאיץ, באזרים, תופים, ג'ינגלים ----
 let MUSON=1;try{MUSON=localStorage.getItem('duel-mus')==='0'?0:1}catch(e){}
 let NB=null;function noiseBuf(){if(!NB&&AC){NB=AC.createBuffer(1,AC.sampleRate*.6|0,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
-function nz(at,d,vol,freq,type,dest){const c=AC;if(!c)return;const t=c.currentTime+(at||0),n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noiseBuf();f.type=type||'bandpass';f.frequency.value=freq||1800;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(dest||c.destination);n.start(t);n.stop(t+d+.02)}
-function kick(at,vol,dest){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest||c.destination);o.start(t);o.stop(t+.24)}
+function nz(at,d,vol,freq,type,dest){const c=AC;if(!c)return;const t=c.currentTime+(at||0),n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noiseBuf();f.type=type||'bandpass';f.frequency.value=freq||1800;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(dest||bus());n.start(t);n.stop(t+d+.02)}
+function kick(at,vol,dest){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest||bus());o.start(t);o.stop(t+.24)}
 const midi=m=>440*Math.pow(2,(m-69)/12);
 Object.assign(FX,{
-  buzz0:()=>{tone(196,.11,0,'sawtooth',.06);tone(392,.07,0,'square',.03)},
-  buzz1:()=>{tone(262,.11,0,'sawtooth',.06);tone(523,.07,0,'square',.03)},
-  buzz:()=>{tone(330,.07,0,'square',.05);tone(247,.1,.06,'square',.05)},
-  fast:()=>[1319,1568,2093,2637].forEach((f,i)=>tone(f,.1,i*.045,'sine',.09)),
-  hit:()=>{kick(0,.5);nz(0,.12,.25,1900)},
-  drum:()=>{for(let i=0;i<18;i++){const at=i*(.085-i*.0025);nz(at,.07,.12+i*.012,1700+i*40)}kick(1.25,.6);nz(1.25,.9,.28,6500,'highpass')},
-  win:()=>{const n=[[60,0],[64,.13],[67,.26],[72,.39],[67,.62],[72,.75]];n.forEach(([m,at])=>{tone(midi(m),.22,at,'triangle',.16);tone(midi(m+12),.12,at,'square',.03)});
-    [[60,64,67,72]].forEach(ch=>ch.forEach(m=>tone(midi(m),.9,.95,'triangle',.08)));kick(.95,.5);nz(.95,1.2,.22,7000,'highpass');nz(.4,.08,.12,2000);nz(.65,.08,.12,2000)},
-  tie:()=>{tone(392,.25,0,'triangle',.14);tone(370,.25,.22,'triangle',.14);tone(349,.5,.44,'triangle',.14)},
+  buzz0:()=>{tone(392,.06,0,'sine',.09);nz(0,.03,.08,2600)},
+  buzz1:()=>{tone(523,.06,0,'sine',.09);nz(0,.03,.08,3000)},
+  buzz:()=>{tone(330,.05,0,'sine',.07);tone(247,.07,.05,'sine',.06);nz(0,.03,.05,2000)},
+  fast:()=>[1319,1568,2093,2637,3136].forEach((f,i)=>bell(f,i*.04,.6,.04)),
+  hit:()=>{kick(0,.5);nz(0,.12,.2,1900)},
+  drum:()=>{for(let i=0;i<18;i++){const at=i*(.085-i*.0025);nz(at,.07,.1+i*.011,1700+i*40)}kick(1.25,.6);nz(1.25,.9,.22,6500,'highpass');bell(523,1.25,1.4,.05)},
+  win:()=>{[[60,0],[64,.12],[67,.24],[72,.36]].forEach(([m,at])=>pluck(midi(m),at,.5,.15,5200));
+    [60,64,67,72,76].forEach((m,i)=>bell(midi(m),.62+i*.015,2.2,.06));kick(.62,.5);nz(.62,1.4,.16,7000,'highpass');whoosh(.3,.4,.05,true)},
+  tie:()=>{bell(659,0,1.2,.08);bell(622,.28,1.2,.08);bell(587,.56,1.6,.08)},
+  lose:()=>{[[64,0],[62,.2],[57,.42]].forEach(([m,at])=>pluck(midi(m),at,.6,.12,1800));bell(midi(45),.7,1.8,.05)},
+  lead:()=>{pluck(587,0,.22,.12,3000);pluck(880,.1,.4,.14,4200)},
+  quip:()=>{whoosh(0,.22,.035,true);tone(1760,.06,.12,'sine',.03,1)},
   last:()=>{FX.drum()}
 });
 const MUS={on:false,next:0,step:0,int:0,timer:null,g:null,
-  ensure(){const c=ac();if(!c)return null;if(!this.g){this.g=c.createGain();this.g.gain.value=0;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;this.g.connect(f);f.connect(c.destination)}return c},
+  ensure(){const c=ac();if(!c)return null;if(!this.g){this.g=c.createGain();this.g.gain.value=0;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;this.g.connect(f);f.connect(bus())}return c},
   live(){return $('#game').classList.contains('on')||$('#net').classList.contains('on')},
   go(left){this.int=Math.min(1,Math.max(0,1-left));if(this.on||!SND||!MUSON||!this.live()||document.hidden)return;const c=this.ensure();if(!c)return;
     this.on=true;this.step=0;this.next=c.currentTime+.06;this.g.gain.cancelScheduledValues(c.currentTime);this.g.gain.setTargetAtTime(.2,c.currentTime,.25);clearInterval(this.timer);this.timer=setInterval(()=>this.sched(),25)},

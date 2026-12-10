@@ -11,7 +11,7 @@ create table if not exists public.scores (
   n           int     not null check (n in (10, 15, 20)),
   correct     int     not null check (correct between 0 and 20),
   mode        text    not null check (mode in ('one', 'live', 'code', 'team')),
-  diff        int     not null default 0 check (diff between 0 and 3),
+  diff        int     not null default 0 check (diff between 0 and 6),
   pen         boolean not null default false,
   topics      int     not null default 0 check (topics between 0 and 60),
   device      text    check (char_length(device) <= 16),
