@@ -6,7 +6,7 @@
 <title>קרב מוחות · טריוויה</title>
 <meta name="claude:search" content="משחק טריוויה בעברית לשניים עד ארבעה שחקנים, בטלפון אחד או בטלפון לכל שחקן. אלפי שאלות אמריקאיות, נכון או לא נכון, שאלות מספר, דגלים ומפות, בעשרות נושאים. ניקוד לפי מהירות, לוח דירוג חי, פודיום בסוף ושמירת היסטוריה. חידון, משחק ידע כללי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Secular+One&family=Heebo:wght@300;400;500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Suez+One&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Secular+One&family=Heebo:wght@300;400;500;800&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('duel-theme')||'neon'}catch(e){document.documentElement.dataset.theme='neon'}</script>
 <meta name="theme-color" content="#07070c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,7 +28,7 @@
 --selBg:#f1f1f6;--selTx:#07070c;--strip:#000;--stripTx:#c4c4d6;--track:rgba(255,255,255,.14);
 --ok:#1fbf68;--okLine:#7dffb5;--okTx:#fff;--bad:#5a1f2a;--badLine:#ff6b78;--badTx:#ffd0d5;--fbBg:rgba(8,8,15,.88);
 --bw:1px;--r1:20px;--r2:14px;--r3:10px;--hard:0 0 0 transparent;--glow:1;
---disp:Karantina,'Secular One',Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+--disp:Fredoka,Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
 --h1:clamp(88px,27vw,124px);--h1lh:.85;--h2:40px}
 html[data-theme=brutal]{color-scheme:light;
 --a:#ff4d4d;--b:#3d5afe;--c:#18b85a;--d:#ff8a00;
@@ -38,7 +38,7 @@ html[data-theme=brutal]{color-scheme:light;
 --selBg:#111;--selTx:#fff;--strip:#111;--stripTx:#fff;--track:#e6dfcf;
 --ok:#22c55e;--okLine:#111;--okTx:#111;--bad:#111;--badLine:#111;--badTx:#fff;--fbBg:#ffd60a;
 --bw:3px;--r1:4px;--r2:4px;--r3:2px;--hard:4px 4px 0 #111;--glow:0;
---disp:'Secular One',Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:Rubik,system-ui,sans-serif;
+--disp:'Suez One','Secular One',Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:Rubik,system-ui,sans-serif;
 --h1:clamp(64px,19vw,84px);--h1lh:.95;--h2:34px}
 html[data-theme=minimal]{color-scheme:light;
 --a:#e5484d;--b:#3e63dd;--c:#2f9e5b;--d:#e07a1f;
@@ -456,7 +456,8 @@ html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
 html[data-theme=neon] .mark{filter:drop-shadow(0 0 10px rgba(255,64,82,.45)) drop-shadow(0 0 14px rgba(91,124,255,.35))}
 html[data-theme=neon] .mark{animation:markIn .9s cubic-bezier(.2,.9,.2,1) both}
 @keyframes markIn{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}}
-html[data-theme=neon] h1{line-height:.9}
+html[data-theme=neon] h1{line-height:1;font-size:clamp(64px,19vw,92px);letter-spacing:-.01em}
+html[data-theme=neon] .sheetIn h2,html[data-theme=neon] .crown,html[data-theme=neon] #hist h2{font-weight:600}
 html[data-theme=neon] h1 span,html[data-theme=brutal] h1 span{display:block}
 html[data-theme=brutal] .mark .bm-s{stroke:#111;stroke-width:4}html[data-theme=brutal] .mark .bm-f{stroke:#111}
 html[data-theme=brutal] .mark .bm-l .bm-s{fill:var(--a)}html[data-theme=brutal] .mark .bm-r .bm-s{fill:var(--b)}
@@ -7054,19 +7055,19 @@ if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator
 // כרטיס תוצאה לשיתוף
 async function shareCard(){
   const n=S.names||[],sc=S.sc||[],W=1080,HH=1350,c=document.createElement('canvas');c.width=W;c.height=HH;const x=c.getContext('2d');
-  try{await Promise.all([document.fonts.load('700 200px Karantina'),document.fonts.load('700 60px Rubik'),document.fonts.load('700 60px "JetBrains Mono"')])}catch(e){}
+  try{await Promise.all([document.fonts.load('700 200px Fredoka'),document.fonts.load('700 60px Rubik'),document.fonts.load('700 60px "JetBrains Mono"')])}catch(e){}
   x.fillStyle='#07070c';x.fillRect(0,0,W,HH);
   const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,HH)};
   glow(0,0,820,'rgba(62,99,255,.5)');glow(W,HH,880,'rgba(255,64,82,.5)');
   x.textAlign='center';x.textBaseline='alphabetic';x.direction='rtl';
-  x.font='700 250px Karantina, Rubik, sans-serif';
+  x.font='700 250px Fredoka, Rubik, sans-serif';
   x.textAlign='center';
-  x.shadowBlur=50;x.font='700 190px Karantina, Rubik, sans-serif';
+  x.shadowBlur=50;x.font='700 190px Fredoka, Rubik, sans-serif';
   x.shadowColor='#ff4052';x.fillStyle='#ff4052';x.fillText('קרב',W/2,210);
   x.shadowColor='#5b7cff';x.fillStyle='#5b7cff';x.fillText('מוחות',W/2,370);
   x.shadowBlur=0;x.textAlign='center';
   x.font='500 40px "JetBrains Mono", Rubik, monospace';x.fillStyle='#c3c3d4';x.fillText('טריוויה',W/2,425);
-  x.font='700 130px Karantina, Rubik, sans-serif';x.fillStyle='#fff';x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=30;x.fillText($('#winner').textContent||'',W/2,560);x.shadowBlur=0;
+  x.font='700 130px Fredoka, Rubik, sans-serif';x.fillStyle='#fff';x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=30;x.fillText($('#winner').textContent||'',W/2,560);x.shadowBlur=0;
   const cols=['#ff4052','#5b7cff','#2fd27a','#ff9f2e'],idx=n.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),mx=Math.max(1,...sc.map(v=>Math.max(0,v)));
   idx.forEach((i,r)=>{const y=650+r*140;
     x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.beginPath();x.roundRect(120,y,840,110,28);x.fill();x.stroke();
