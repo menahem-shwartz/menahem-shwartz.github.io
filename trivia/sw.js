@@ -1,7 +1,7 @@
 // Offline support for דו-קרב טריוויה.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v2';
+const V = 'duel-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

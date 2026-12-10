@@ -496,7 +496,7 @@ html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
         <button id="joinBtn">הצטרפות</button>
       </div>
       <p class="err" id="err"></p>
-      <div class="warn hide" id="noRoom">כאן אין חיבור חי בין הטלפונים, אז משחקים במצב קוד: כל אחד משחק בטלפון שלו באותן שאלות בדיוק, ובסוף משווים ניקוד.</div>
+      <div class="warn hide" id="noRoom">החיבור החי לא זמין כרגע (אולי בגלל האינטרנט או חוסם פרסומות), אז משחקים במצב קוד: כל אחד משחק בטלפון שלו באותן שאלות בדיוק, ובסוף משווים ניקוד.</div>
     </div>
     <div class="sect"><span>נושאים</span><small id="topicN"></small></div>
     <button class="topicBtn" id="topicBtn" aria-expanded="false"><span id="topicSum">כל הנושאים</span><b>בחירה ‹</b></button>
@@ -540,14 +540,14 @@ html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
       <div class="seg" id="thSeg"><button data-theme-pick="neon">אולפן בלילה</button><button data-theme-pick="brutal">ברוטליזם</button><button data-theme-pick="minimal">מינימליזם</button></div>
       <div id="oneSet">
         <label class="f">כמה שאלות?</label>
-        <div class="seg" id="cnt"><button data-v="10" class="sel">10</button><button data-v="15">15</button><button data-v="20">20</button></div>
+        <div class="seg" id="cnt"><button data-v="10">10</button><button data-v="15">15</button><button data-v="20" class="sel">20</button></div>
         <label class="f">איך יושבים?</label>
         <div class="seg" id="mode"><button data-v="face" class="sel">אחד מול השני</button><button data-v="side">זה לצד זה</button></div>
         <p class="hint" id="modeHint">החצי הכחול מתהפך, אז מניחים את הטלפון על השולחן ביניכם.</p>
       </div>
       <div id="twoSet" class="hide">
         <label class="f">כמה שאלות? (קובע מי שיוצר את המשחק)</label>
-        <div class="seg" id="cnt2"><button data-v="10" class="sel">10</button><button data-v="15">15</button><button data-v="20">20</button></div>
+        <div class="seg" id="cnt2"><button data-v="10">10</button><button data-v="15">15</button><button data-v="20" class="sel">20</button></div>
         <label class="f">בחירת נושא לשחקן בפיגור</label>
         <div class="seg" id="cu"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
         <p class="hint">כשפעיל: לפני כל שאלה שלישית, מי שבמקום האחרון בוחר את הנושא של השאלה הבאה.</p>
@@ -6135,7 +6135,7 @@ const hashS=s=>{let x=5381;for(const ch of s)x=(x*33+ch.charCodeAt(0))>>>0;retur
 const halves=[...document.querySelectorAll('#game .half')].sort((x,y)=>x.dataset.p-y.dataset.p);
 const mkHalf=h=>({el:h,bar:h.querySelector('.bar i'),nm:h.querySelector('.nm'),sc:h.querySelector('.sc'),opp:h.querySelector('.opp'),lock:h.querySelector('.lock'),cat:h.querySelector('.cat'),qt:h.querySelector('.qt'),ans:h.querySelector('.ans'),fb:h.querySelector('.fb'),fbt:h.querySelector('.fb span'),val:'',disp:null});
 const H=halves.map(mkHalf);
-const S={n:10,mode:'face',names:['',''],order:[],i:0,sc:[0,0],picks:[null,null],dts:[null,null],first:-1,locked:true,t0:0,raf:0,next:0,it:null,perm:[],log:[]};
+const S={n:20,mode:'face',names:['',''],order:[],i:0,sc:[0,0],picks:[null,null],dts:[null,null],first:-1,locked:true,t0:0,raf:0,next:0,it:null,perm:[],log:[]};
 
 const QID=ALL.map(x=>(hashS(x.t+'|'+(x.k||'')+'|'+x.q+'|'+(x.o?x.o[0]:x.n))>>>0).toString(36));const QIX=new Map(QID.map((id,i)=>[id,i]));
 const store={get(){try{const v=JSON.parse(localStorage.getItem('duel-used2')||'[]');return Array.isArray(v)?v.map(id=>QIX.get(id)).filter(i=>i!==undefined):[]}catch(e){return[]}},set(v){try{localStorage.setItem('duel-used2',JSON.stringify(v.map(i=>QID[i])))}catch(e){}}};
@@ -6418,10 +6418,41 @@ function endExtras(log,names,sc,locals,mode){
 
 // ---- שני טלפונים ----
 let room=null;
-const roomP=(window.claude&&typeof claude.use==='function')?Promise.resolve(claude.use('room')).catch(()=>null):Promise.resolve(null);
+// ---- משחק חי באתר עצמו: חדר משותף דרך שרת MQTT ציבורי (באותו ממשק של החדר ב-claude.ai) ----
+function mqttRoom(){
+  const BROKERS=(()=>{const q=new URLSearchParams(location.search).get('mqtt');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt']})();
+  const LIB='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+  let libP=null;
+  const loadLib=()=>libP||(libP=new Promise((res,rej)=>{if(window.mqtt)return res(window.mqtt);const s=document.createElement('script');s.src=LIB;s.onload=()=>window.mqtt?res(window.mqtt):rej(new Error('lib'));s.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.appendChild(s)}));
+  const tryBroker=(lib,url,id,base)=>new Promise((res,rej)=>{
+    const c=lib.connect(url,{clientId:'duel_'+id+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:2500,connectTimeout:6000,will:{topic:base+id,payload:'',retain:true,qos:1}});
+    const t=setTimeout(()=>{c.end(true);rej(new Error('timeout'))},6500);
+    c.once('connect',()=>{clearTimeout(t);res(c)});c.once('error',()=>{});
+  });
+  return {fallback:true,async join(name){
+    const lib=await loadLib(),me=Math.random().toString(36).slice(2,10),base='menahem-duel/v1/'+String(name).replace(/[^a-z0-9-]/gi,'')+'/';
+    let c=null;for(const u of BROKERS){try{c=await tryBroker(lib,u,me,base);break}catch(e){}}
+    if(!c)throw new Error('no broker');
+    const peers=new Map();let cbs=[],closes=[],mine=null,gone=false;
+    const emit=()=>{const now=Date.now();for(const [k,v] of peers)if(now-v.t>30000)peers.delete(k);const ch={peers:[...peers.values()].map(v=>({sameTab:false,presence:v.p}))};cbs.forEach(f=>{try{f(ch)}catch(e){}})};
+    const pub=()=>new Promise(r=>{if(gone||!mine)return r();c.publish(base+me,JSON.stringify({t:Date.now(),p:mine}),{qos:1,retain:true},()=>r())});
+    c.subscribe(base+'+',{qos:1});
+    c.on('connect',()=>{c.subscribe(base+'+',{qos:1});pub()});
+    c.on('message',(topic,msg)=>{const id=topic.slice(base.length);if(id===me)return;if(!msg||!msg.length){if(peers.delete(id))emit();return}
+      try{const v=JSON.parse(msg.toString());if(v&&v.p&&Date.now()-(v.t||0)<30000){peers.set(id,v);emit()}}catch(e){}});
+    c.on('offline',()=>closes.forEach(f=>{try{f()}catch(e){}}));
+    const hb=setInterval(()=>{pub();emit()},8000);
+    return {
+      presence(p){mine=p;return pub()},
+      onPeers(cb,onClose){cbs.push(cb);if(onClose)closes.push(onClose);setTimeout(emit,0);return()=>{cbs=cbs.filter(f=>f!==cb);closes=closes.filter(f=>f!==onClose)}},
+      leave(){gone=true;clearInterval(hb);return new Promise(r=>{try{c.publish(base+me,'',{qos:1,retain:true},()=>c.end(false,{},()=>r()))}catch(e){r()}setTimeout(r,1500)})}
+    };
+  }};
+}
+const roomP=(window.claude&&typeof claude.use==='function')?Promise.resolve(claude.use('room')).catch(()=>null):Promise.resolve(/^https?:$/.test(location.protocol)?mqttRoom():null);
 roomP.then(r=>{room=r;if(!r)$('#noRoom').classList.remove('hide')});
 seg('#play','play',()=>{const two=S.play==='two';$('#onePane').classList.toggle('hide',two);$('#twoPane').classList.toggle('hide',!two)});
-seg('#cnt2','n2');S.n2=10;
+seg('#cnt2','n2');S.n2=20;
 try{const n=JSON.parse(localStorage.getItem('duel-names')||'null');if(n)$('#me').value=n[0]||''}catch(e){}
 const NE=mkHalf($('#nhalf'));NE.note=NE.el.querySelector('.note');NE.nt=NE.el.querySelector('.note span');
 const MAXP=4,PCOL=['אדום','כחול','ירוק','כתום'],PCV=['var(--a)','var(--b)','var(--c)','var(--d)'];
@@ -6440,7 +6471,7 @@ $('#me').addEventListener('input',()=>{$('#me').classList.remove('bad');if($('#e
 function err(t){$('#err').textContent=t||''}
 async function openRoom(code,role){
   if(!room){$('#noRoom').classList.remove('hide');return false}
-  try{N.r=await room.join('duel-'+String(code).toLowerCase())}catch(e){err('לא הצלחנו להתחבר. נסו שוב בעוד רגע.');return false}
+  try{N.r=await room.join('duel-'+String(code).toLowerCase())}catch(e){if(room&&room.fallback){room=null;$('#noRoom').classList.remove('hide');return 'solo'}err('לא הצלחנו להתחבר. נסו שוב בעוד רגע.');return false}
   N.role=role;N.code=code;S.net=true;N.st=null;N.key='';N.host=null;N.live=new Set();N.pres={};N.full=false;N.me=role==='host'?0:-1;N.lastA=null;N.lastCh=null;N.rvk='';N.sentX='';
   N.unsub=N.r.onPeers(onPeers,()=>{note('החיבור נותק')});
   return true;
@@ -6452,7 +6483,7 @@ async function create(){
   err('');await roomReady();N.name=myName();
   const k=nextK();const code=String(k*24+PEN*12+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
   if(!room){soloLobby(code);return}
-  if(!await openRoom(code,'host'))return;
+  {const ok=await openRoom(code,'host');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   N.st={role:'host',name:N.name,ph:'lobby',g:0,i:0,q:0,n:S.n2,cu:CU,order:[],perm:[],pl:[{id:N.id,n:N.name}],sc:[0],picks:[null],ans:[0],gain:[0]};
   push();lobby();
 }
@@ -6465,7 +6496,7 @@ async function joinGame(){
   if(needName())return;
   await roomReady();N.name=myName();seenK(codeBase(code)/24|0);
   if(!room){soloLobby(code);return}
-  if(!await openRoom(code,'guest'))return;
+  {const ok=await openRoom(code,'guest');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   gsend(null);saveNet();
   lobby();
 }
@@ -6953,7 +6984,7 @@ document.addEventListener('keydown',e=>{
 });
 // גיליונות הגדרות ונושאים
 function syncSum(){
-  const two=!$('#twoPane').classList.contains('hide'),n=two?(S.n2||10):S.n;
+  const two=!$('#twoPane').classList.contains('hide'),n=two?(S.n2||20):S.n;
   $('#setSum').textContent=n+' שאלות · '+['כל הרמות','קל','בינוני','קשה'][DIFF]+(PEN?' · עונש':'')+' · צליל '+(SND?'פועל':'כבוי');
 }
 function syncMode(){const two=!$('#twoPane').classList.contains('hide');$('#oneSet').classList.toggle('hide',two);$('#twoSet').classList.toggle('hide',!two);syncSum()}
