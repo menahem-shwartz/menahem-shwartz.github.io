@@ -351,6 +351,8 @@ html[data-theme=minimal] .pulse.ok{background:var(--c)}
 #net .qt{font-size:clamp(20px,6vw,28px)}
 #net .ans{grid-template-columns:1fr}
 #net .ans button{min-height:clamp(54px,9vh,72px);font-size:18px}
+#net .half:has(.flag) .ans:not(.pad){grid-template-columns:1fr 1fr}
+#net .half:has(.flag) .ans:not(.pad) button{min-height:clamp(52px,8vh,66px);font-size:clamp(14px,4.2vw,17px)}
 .sboard{grid-row:2;display:flex;gap:6px;padding:6px 8px;background:var(--strip);overflow-x:auto}
 .sboard span{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--r2);color:#fff;font-size:13px;border:1px solid transparent}
 .sboard span.mine{border-color:#fff;box-shadow:0 0 calc(14px * var(--glow)) rgba(255,255,255,.35)}
@@ -830,7 +832,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </div>
 
 <script src="config.js?v=1"></script>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1024,7 +1026,7 @@ function readPhase(halves,done){halves.forEach(h=>h.el.classList.add('rd'));cons
 function renderHalf(h,it,perm){
   const lb=it.t==='img'?(it.lb||IMGL[it.k]):TL[it.t];h.cat.textContent=(lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:'');
   h.qt.innerHTML='';
-  if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d)}
+  if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d);const im=d.querySelector('img');if(im&&h.el.closest('#net'))im.addEventListener('load',()=>{h.qt.style.fontSize='';fitQ(h)},{once:true})}
   const sp=document.createElement('div');sp.textContent=it.q;h.qt.appendChild(sp);
   h.ans.innerHTML='';h.ans.className='ans'+(two(it)?' two':'')+(it.t==='num'?' pad':'')+(it.t==='ord'?' ord':'');h.ordSeq=[];h.val='';h.disp=null;
   if(it.t==='num'){
@@ -1036,8 +1038,24 @@ function renderHalf(h,it,perm){
   h.qt.style.fontSize='';requestAnimationFrame(()=>fitQ(h));
 }
 // מקטין את גופן השאלה עד שהיא נכנסת כולה למקום הפנוי
+// במשחק בטלפונים נפרדים: התמונה ממלאת את כל המקום הפנוי בין הכותרת לתשובות
+function fitFlag(h){
+  if(!h.el.closest('#net'))return;const q=h.qt.parentElement,f=h.qt.querySelector('.flag');if(!q||!f)return;
+  const m=f.querySelector('svg,img');if(!m)return;
+  let ar=0;if(m.tagName==='IMG')ar=m.naturalWidth?m.naturalHeight/m.naturalWidth:0;else{const v=m.viewBox&&m.viewBox.baseVal;ar=v&&v.width?v.height/v.width:0}
+  if(!ar){m.style.height='';return}
+  const hOf=e=>{const cs=getComputedStyle(e);return e.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)};
+  let rest=0;[...q.children].forEach(c=>{if(c!==h.qt)rest+=hOf(c)});
+  [...h.qt.children].forEach(c=>{if(c!==f)rest+=hOf(c)});
+  [...f.children].forEach(c=>{if(c!==m)rest+=hOf(c)});
+  const cs=getComputedStyle(m),mv=parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)+parseFloat(getComputedStyle(f).marginBottom||0);
+  const avail=q.clientHeight-rest-mv-6,byW=f.clientWidth*ar;
+  const hh=Math.max(90,Math.min(avail,byW,m.tagName==='IMG'?520:560));
+  m.style.height=Math.floor(hh)+'px';m.style.width='auto';m.style.maxWidth='100%';
+}
 function fitQ(h){
   const q=h.qt.parentElement;if(!q||!q.clientHeight)return;
+  fitFlag(h);
   let f=parseFloat(getComputedStyle(h.qt).fontSize);
   while(q.scrollHeight>q.clientHeight+1&&f>12){f-=1;h.qt.style.fontSize=f+'px'}
 }
