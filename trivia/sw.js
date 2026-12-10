@@ -1,8 +1,8 @@
-// Offline support for דו-קרב טריוויה.
+// Offline support for קרב מוחות.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v5';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const V = 'duel-v6';
+const CORE = ['./', './index.html', './data.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -17,12 +17,14 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   const page = r.mode === 'navigate' || (u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname));
-  if (page) {
+  // The page, the question bank and the config: network first, so updates arrive; cache when offline.
+  const own = u.origin === location.origin && /\/(data|config)\.js$/.test(u.pathname);
+  if (page || own) {
+    const key = page ? './index.html' : '.' + u.pathname.slice(u.pathname.lastIndexOf('/'));
     e.respondWith(fetch(r).then(res => {
-      const copy = res.clone();
-      caches.open(V).then(c => c.put('./index.html', copy));
+      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match('./index.html')));
+    }).catch(() => caches.match(key)));
     return;
   }
   const cacheable = (u.origin === location.origin && /\/(ph|icons)\//.test(u.pathname)) || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
