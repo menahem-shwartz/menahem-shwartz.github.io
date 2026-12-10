@@ -469,14 +469,31 @@ html[data-theme=minimal] .mark .bm-z{fill:#111;stroke:#111}
 .tag{letter-spacing:.02em!important;font:500 15px var(--body)!important;color:var(--tx2)!important;margin-top:14px!important}
 html[data-theme=neon] .tag{color:#c9c9da!important}
 .live i{display:none}
-/* rivalry card */
-.rival{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r1);border:var(--bw) dashed var(--line2);background:var(--glass);box-shadow:var(--hard)}
-.rival .vs{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.rival .vs small{font-size:12px;color:var(--mut)}
-.rival .vs b{font:700 17px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rival .vs b em{font:700 20px var(--mono);font-style:normal;color:var(--a)}.rival .vs b em+em{color:var(--b)}
-.rival .rnext{flex:none;width:40px;min-height:44px;border-radius:var(--r2);background:var(--glass2);color:var(--tx);font:700 22px var(--body);box-shadow:var(--hard)}
-.rival .rgo{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r2);background:var(--a);color:#fff;font:700 15px var(--body);box-shadow:0 0 calc(18px * var(--glow)) rgba(255,64,82,.45),var(--hard)}
+/* rivalry card: a small scoreboard; each side keeps its own box so digits never trade places */
+.rival{margin-top:12px;display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;border-radius:var(--r1);border:var(--bw) solid var(--line);background:var(--glass);box-shadow:var(--hard)}
+.rival.slide{animation:pop .3s ease-out}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;font:500 12px var(--body);color:var(--mut)}
+.rnav{display:flex;gap:6px}
+.rnav button{width:36px;height:32px;border-radius:var(--r3);border:var(--bw) solid var(--line);background:var(--glass2);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--hard)}
+.rnav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.rp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:var(--r2);min-width:0;position:relative}
+.rp.r1{background:color-mix(in srgb,var(--a) 14%,transparent)}.rp.r2{background:color-mix(in srgb,var(--b) 14%,transparent)}
+.rp .rn{max-width:100%;font:600 15px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp .rs{font:700 40px/1 var(--mono);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.rp.r1 .rs{color:var(--a)}.rp.r2 .rs{color:var(--b)}
+.rp.top{box-shadow:inset 0 0 0 2px color-mix(in srgb,#ffd34d 70%,transparent)}
+.rp.top::before{content:"";position:absolute;top:-9px;width:22px;height:14px;background:#ffd34d;clip-path:polygon(0 100%,0 25%,25% 60%,50% 0,75% 60%,100% 25%,100% 100%)}
+.rvs{font:700 13px var(--body);color:var(--mut);letter-spacing:.05em}
+.rfoot{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.rlead{font:600 13px var(--body);color:var(--tx)}
+.rlast{font-size:12px;color:var(--mut)}.rlast b{font-family:var(--mono);font-weight:700;color:var(--tx2)}
+.rival .rgo{min-height:46px;border-radius:var(--r2);background:var(--a);color:#fff;font:700 16px var(--body);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 calc(18px * var(--glow)) rgba(255,64,82,.4),var(--hard)}
+.rival .rgo svg{width:16px;height:16px;fill:currentColor}
+html[data-theme=brutal] .rp.top{box-shadow:inset 0 0 0 3px #111}
+html[data-theme=brutal] .rp.top::before{background:#ffd60a;outline:0}
+html[data-theme=minimal] .rp.r1,html[data-theme=minimal] .rp.r2{background:var(--field)}
+html[data-theme=minimal] .rival .rgo{background:#111;border-radius:999px}
 /* end-of-game awards */
 .awards{display:grid;gap:8px;margin:6px 0 4px;text-align:start}
 .awards h3{margin:0;font:700 15px var(--body);text-align:center}
@@ -7143,38 +7160,48 @@ function lastCue(){cue('שאלה אחרונה!','last',1450);fx('last',[20,20,20
 
 // ---- נגיעות של משחק: משפט פתיחה, יריבות, פרסי משחק ----
 {const T=['מי פה הכי חכם?',ALL.length.toLocaleString('en-US')+' שאלות. אפס רחמים.','מוכנים להתבייש מול החברים?','בלי גוגל. בלי תירוצים.','רק מוח אחד יוצא מנצח.','הידע שלך נגד הידע שלהם.','נראה אותך עונה על זה.'];$('#tagline').textContent=T[Math.random()*T.length|0]}
-// יריבויות: כל זוג שחקנים ששיחקו יחד, בכל מצב משחק. מוצג הזוג שכתוב עכשיו בשדות השמות, ואם אין, הזוג האחרון. החץ עובר בין יריבויות
-let RIV={list:[],k:0,shown:''};
+// יריבויות: כל זוג שחקנים ששיחקו יחד, בכל מצב משחק. ימין = השם בשדה הראשון (אדום), שמאל = השדה השני (כחול)
+let RIV={list:[],key:''};
 function rivPairs(){
   const m=new Map();
   getHist().forEach(e=>{if(!e||!Array.isArray(e.n)||!Array.isArray(e.s))return;
     const ps=e.n.map((n,i)=>({n:String(n||'').trim(),s:e.s[i]})).filter(x=>x.n&&typeof x.s==='number');
     for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const x=ps[i],y=ps[j];if(x.n===y.n)continue;
       const [p,q]=[x,y].sort((u,v)=>u.n.localeCompare(v.n,'he')),k=p.n+'|'+q.n;
-      const r=m.get(k)||{a:p.n,b:q.n,wa:0,wb:0,g:0,t:0};r.g++;r.t=Math.max(r.t,e.t||0);if(p.s>q.s)r.wa++;else if(q.s>p.s)r.wb++;m.set(k,r)}});
+      const r=m.get(k)||{k,a:p.n,b:q.n,wa:0,wb:0,g:0,t:0,last:null};r.g++;if(p.s>q.s)r.wa++;else if(q.s>p.s)r.wb++;
+      if((e.t||0)>=r.t){r.t=e.t||0;r.last={[p.n]:p.s,[q.n]:q.s}}m.set(k,r)}});
   return [...m.values()].sort((u,v)=>v.t-u.t);
 }
-function rivalry(){
+function rivFind(x,y){return RIV.list.find(r=>(r.a===x&&r.b===y)||(r.a===y&&r.b===x))}
+function rivSet(r){const lf=r.wb>r.wa;$('#n1').value=lf?r.b:r.a;$('#n2').value=lf?r.a:r.b;rivalry(true)}
+function rivalry(force){
   const el=$('#rival');if(!el)return;
-  const n1=$('#n1').value.trim(),n2=$('#n2').value.trim();
   RIV.list=rivPairs();
-  let r=null;
-  if(n1&&n2){r=RIV.list.find(x=>(x.a===n1&&x.b===n2)||(x.a===n2&&x.b===n1));
-    if(!r){if(n1===n2){el.classList.add('hide');return}
-      el.innerHTML='<div class="vs"><small>יריבות חדשה</small><b>'+esc(n1)+' נגד '+esc(n2)+': המשחק הראשון ביניכם</b></div>';el.classList.remove('hide');RIV.shown='';return}}
-  else if(n1||n2){const w=n1||n2;r=RIV.list.find(x=>x.a===w||x.b===w)||null}
-  if(!r)r=RIV.list[RIV.k%Math.max(1,RIV.list.length)]||null;
-  if(!r){el.classList.add('hide');return}
-  // מי מופיע מימין: מי שכתוב בשדה הראשון, אחרת מי שמוביל
-  let L=r.a,R=r.b,wl=r.wa,wr=r.wb;if((n1&&n1===r.b)||(!n1&&r.wb>r.wa)){L=r.b;R=r.a;wl=r.wb;wr=r.wa}
-  const lead=wl===wr?'שוויון':(wl>wr?L:R)+' מוביל/ה';
-  const more=RIV.list.length>1;
-  el.innerHTML='<div class="vs"><small>יריבות · '+r.g+' משחקים · '+esc(lead)+'</small><b>'+esc(L)+' <em>'+wl+'</em> : <em>'+wr+'</em> '+esc(R)+'</b></div>'+(more?'<button class="rnext" aria-label="יריבות אחרת">‹</button>':'')+'<button class="rgo">נקמה!</button>';
-  el.classList.remove('hide');RIV.shown=L+'|'+R;
-  el.querySelector('.rgo').onclick=()=>{if(S.play==='two'){$('#play button[data-v=one]').click()}$('#n1').value=L;$('#n2').value=R;$('#start').click()};
-  const nx=el.querySelector('.rnext');if(nx)nx.onclick=()=>{const i=RIV.list.indexOf(r),q=RIV.list[(i+1)%RIV.list.length];RIV.k=(i+1)%RIV.list.length;const lf=q.wb>q.wa;$('#n1').value=lf?q.b:q.a;$('#n2').value=lf?q.a:q.b;rivalry()};
+  const n1=$('#n1').value.trim(),n2=$('#n2').value.trim();
+  let r=null,R1=n1,R2=n2;
+  if(n1&&n2)r=rivFind(n1,n2);
+  else if(n1||n2){const w=n1||n2;r=RIV.list.find(x=>x.a===w||x.b===w)||null;if(r){R1=w;R2=r.a===w?r.b:r.a;if(!n1){R1=R2;R2=w}}}
+  else{r=RIV.list[0]||null;if(r){const lf=r.wb>r.wa;R1=lf?r.b:r.a;R2=lf?r.a:r.b}}
+  const key=r?r.k+'#'+R1+'#'+r.g:(n1&&n2?'new#'+n1+'#'+n2:'none');
+  if(key===RIV.key&&!force)return;RIV.key=key;
+  if(!r&&!(n1&&n2&&n1!==n2)){el.classList.add('hide');return}
+  const w1=r?(r.a===R1?r.wa:r.wb):0,w2=r?(r.a===R1?r.wb:r.wa):0,d=r?r.g-w1-w2:0;
+  const idx=r?RIV.list.indexOf(r):-1,many=RIV.list.length>1;
+  const nav=many?'<span class="rnav"><button class="rprev" aria-label="היריבות הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="rnext" aria-label="היריבות הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></span>':'';
+  const head=r?(r.g===1?'משחק אחד':r.g+' משחקים')+(d?' · '+(d===1?'תיקו אחד':d+' תיקו'):''):'יריבות חדשה';
+  const lead=!r?'המשחק הראשון ביניכם':w1===w2?'שוויון מוחלט':(w1>w2?R1:R2)+' מוביל/ה';
+  const last=r&&r.last?'<small class="rlast">המשחק האחרון: <bdi>'+esc(R1)+'</bdi> <b dir="ltr">'+r.last[R1]+'</b> · <bdi>'+esc(R2)+'</bdi> <b dir="ltr">'+r.last[R2]+'</b></small>':'';
+  const side=(n,w,c,top)=>'<div class="rp '+c+(top?' top':'')+'"><span class="rn">'+esc(n)+'</span><b class="rs" dir="ltr">'+w+'</b></div>';
+  el.innerHTML='<div class="rhead"><span>'+(r?'יריבות · '+head:head)+'</span>'+nav+'</div>'+
+    '<div class="rboard">'+side(R1,w1,'r1',r&&w1>w2)+'<span class="rvs">נגד</span>'+side(R2,w2,'r2',r&&w2>w1)+'</div>'+
+    '<div class="rfoot"><small class="rlead">'+esc(lead)+'</small>'+last+'</div>'+
+    (r?'<button class="rgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>'+(w1===w2?'משחק הכרעה!':'משחק נקמה!')+'</button>':'');
+  el.classList.remove('hide');
+  const go=el.querySelector('.rgo');if(go)go.onclick=()=>{if(S.play==='two')$('#play button[data-v=one]').click();$('#n1').value=R1;$('#n2').value=R2;$('#start').click()};
+  const step=dl=>{if(!RIV.list.length)return;const i=idx<0?0:(idx+dl+RIV.list.length)%RIV.list.length;el.classList.remove('slide');void el.offsetWidth;el.classList.add('slide');rivSet(RIV.list[i])};
+  const pv=el.querySelector('.rprev'),nx=el.querySelector('.rnext');if(pv)pv.onclick=()=>step(-1);if(nx)nx.onclick=()=>step(1);
 }
-{let t=0;['#n1','#n2'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(rivalry,250)}))}
+{let t=0;['#n1','#n2'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(rivalry,350)}))}
 rivalry();
 const AWI={fast:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',streak:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>',aim:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',brave:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'};
 function awards(log,names,ps){
