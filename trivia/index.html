@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>דו-קרב טריוויה</title>
+<title>קרב מוחות · טריוויה</title>
 <meta name="claude:search" content="משחק טריוויה בעברית לשניים עד ארבעה שחקנים, בטלפון אחד או בטלפון לכל שחקן. אלפי שאלות אמריקאיות, נכון או לא נכון, שאלות מספר, דגלים ומפות, בעשרות נושאים. ניקוד לפי מהירות, לוח דירוג חי, פודיום בסוף ושמירת היסטוריה. חידון, משחק ידע כללי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Secular+One&family=Heebo:wght@300;400;500;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="דו-קרב">
+<meta name="apple-mobile-web-app-title" content="קרב מוחות">
 <style>
 /* Three looks, one structure. Every color, font, radius and shadow comes from the variables below;
    html[data-theme] swaps them. neon = late-night TV studio (default), brutal = neo-brutalism, minimal = premium minimal. */
@@ -445,6 +445,45 @@ html[data-theme=minimal] .cue.last span{background:#111;color:#fff;box-shadow:no
 html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
 
 /* ---------- wide screens ---------- */
+
+/* brand mark + home details */
+.mark{display:block;width:84px;height:70px;margin:0 auto 6px;overflow:visible}
+.mark .bm-s{stroke-width:3.5;stroke-linejoin:round}
+.mark .bm-f{fill:none;stroke-width:3;stroke-linecap:round}
+.mark .bm-l .bm-s{fill:color-mix(in srgb,var(--a) 22%,transparent);stroke:var(--a)}.mark .bm-l .bm-f{stroke:var(--a)}
+.mark .bm-r .bm-s{fill:color-mix(in srgb,var(--b) 22%,transparent);stroke:var(--b)}.mark .bm-r .bm-f{stroke:var(--b)}
+.mark .bm-z{fill:#ffd34d;stroke:#ffd34d;stroke-width:1.5;stroke-linejoin:round}
+html[data-theme=neon] .mark{filter:drop-shadow(0 0 10px rgba(255,64,82,.45)) drop-shadow(0 0 14px rgba(91,124,255,.35))}
+html[data-theme=neon] .mark{animation:markIn .9s cubic-bezier(.2,.9,.2,1) both}
+@keyframes markIn{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}}
+html[data-theme=neon] h1{line-height:.9}
+html[data-theme=neon] h1 span,html[data-theme=brutal] h1 span{display:block}
+html[data-theme=brutal] .mark .bm-s{stroke:#111;stroke-width:4}html[data-theme=brutal] .mark .bm-f{stroke:#111}
+html[data-theme=brutal] .mark .bm-l .bm-s{fill:var(--a)}html[data-theme=brutal] .mark .bm-r .bm-s{fill:var(--b)}
+html[data-theme=brutal] .mark .bm-z{fill:#ffd60a;stroke:#111;stroke-width:3}
+html[data-theme=brutal] h1 .b{display:inline-block}
+html[data-theme=minimal] .mark{margin:0 0 14px;width:64px;height:54px}
+html[data-theme=minimal] .mark .bm-s{fill:none;stroke:#111;stroke-width:3}html[data-theme=minimal] .mark .bm-f{stroke:#111}
+html[data-theme=minimal] .mark .bm-z{fill:#111;stroke:#111}
+.tag{letter-spacing:.02em!important;font:500 15px var(--body)!important;color:var(--tx2)!important;margin-top:14px!important}
+html[data-theme=neon] .tag{color:#c9c9da!important}
+.live i{display:none}
+/* rivalry card */
+.rival{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r1);border:var(--bw) dashed var(--line2);background:var(--glass);box-shadow:var(--hard)}
+.rival .vs{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rival .vs small{font-size:12px;color:var(--mut)}
+.rival .vs b{font:700 17px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rival .vs b em{font:700 20px var(--mono);font-style:normal;color:var(--a)}.rival .vs b em+em{color:var(--b)}
+.rival button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r2);background:var(--a);color:#fff;font:700 15px var(--body);box-shadow:0 0 calc(18px * var(--glow)) rgba(255,64,82,.45),var(--hard)}
+/* end-of-game awards */
+.awards{display:grid;gap:8px;margin:6px 0 4px;text-align:start}
+.awards h3{margin:0;font:700 15px var(--body);text-align:center}
+.aw{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r2);background:var(--glass);border:var(--bw) solid var(--line);box-shadow:var(--hard);animation:pop .4s ease-out both}
+.aw:nth-child(3){animation-delay:.12s}.aw:nth-child(4){animation-delay:.24s}.aw:nth-child(5){animation-delay:.36s}
+.aw svg{width:28px;height:28px;flex:none;stroke:#ffd34d;fill:none;stroke-width:1.8}
+html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx)}
+.aw span{display:flex;flex-direction:column;min-width:0}
+.aw b{font-size:15px}.aw small{font-size:12px;color:var(--mut)}
 @media (min-width:900px) and (hover:hover){
   #game{grid-template-rows:auto 1fr;grid-template-columns:1fr 1fr}
   #game .strip{grid-row:1;grid-column:1/-1}
@@ -473,23 +512,25 @@ html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
       <button class="icbtn" id="setOpen" aria-label="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></span>
     </div>
     <div class="brand">
-      <h1><span class="r">דו</span>-<span class="b">קרב</span></h1>
-      <p class="tag">טריוויה</p>
+      <svg class="mark" viewBox="0 0 120 100" aria-hidden="true"><g class="bm-l"><path class="bm-s" d="M57 12C44 5 28 9 24 21C12 21 5 33 9 44C1 52 3 67 14 73C14 85 28 93 40 89C46 95 55 93 57 87Z"/><path class="bm-f" d="M30 30C39 31 41 40 34 46M18 58C28 55 36 61 33 70M45 22C50 33 44 43 51 51M42 64C48 68 47 77 52 80"/></g><g class="bm-r" transform="translate(120 0) scale(-1 1)"><path class="bm-s" d="M57 12C44 5 28 9 24 21C12 21 5 33 9 44C1 52 3 67 14 73C14 85 28 93 40 89C46 95 55 93 57 87Z"/><path class="bm-f" d="M30 30C39 31 41 40 34 46M18 58C28 55 36 61 33 70M45 22C50 33 44 43 51 51M42 64C48 68 47 77 52 80"/></g><path class="bm-z" d="M64 4L53 47H63L55 96L74 38H63L71 4Z"/></svg>
+      <h1><span class="r">קרב</span> <span class="b">מוחות</span></h1>
+      <p class="tag" id="tagline">מי פה הכי חכם?</p>
     </div>
     <div class="seg modes" id="play">
-      <button data-v="one" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 12h12"/></svg><b>טלפון אחד</b><small>שניים, פנים מול פנים</small></button><button data-v="two"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="9" height="15" rx="2"/><rect x="13" y="4" width="9" height="15" rx="2"/></svg><b>טלפון לכל אחד</b><small>עד 4 שחקנים, בקישור או בקוד</small></button>
+      <button data-v="one" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 12h12"/></svg><b>ראש בראש</b><small>טלפון אחד באמצע השולחן</small></button><button data-v="two"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="9" height="15" rx="2"/><rect x="13" y="4" width="9" height="15" rx="2"/></svg><b>כל אחד מהטלפון שלו</b><small>עד 4 חברים, בקישור או בקוד</small></button>
     </div>
     <div id="onePane">
       <div class="names">
-        <input id="n1" maxlength="12" placeholder="שחקן אדום" autocomplete="off" aria-label="שם השחקן האדום">
-        <input id="n2" maxlength="12" placeholder="שחקן כחול" autocomplete="off" aria-label="שם השחקן הכחול">
+        <input id="n1" maxlength="12" placeholder="השם שלך" autocomplete="off" aria-label="שם השחקן האדום">
+        <input id="n2" maxlength="12" placeholder="והיריב/ה?" autocomplete="off" aria-label="שם השחקן הכחול">
       </div>
-      <button class="go" id="start" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>משחק מהיר</button>
+      <button class="go" id="start" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>יאללה, מתחילים</button>
+      <div class="rival hide" id="rival"></div>
     </div>
     <div id="twoPane" class="hide">
       <p class="invited hide" id="invited">הוזמנתם למשחק! כתבו את השם שלכם ולחצו "הצטרפות".</p>
       <input id="me" class="single" maxlength="12" placeholder="השם שלך (חובה)" autocomplete="off" aria-label="השם שלך">
-      <button class="go red" id="create" style="margin-top:12px">יצירת משחק חדש</button>
+      <button class="go red" id="create" style="margin-top:12px">פותחים חדר</button>
       <p class="or">או הצטרפות עם קוד</p>
       <div class="join" style="margin-top:12px">
         <input id="codeIn" maxlength="14" placeholder="0000" autocomplete="off" autocapitalize="characters" dir="ltr" aria-label="קוד משחק">
@@ -644,6 +685,7 @@ html[data-theme=minimal] .sheet{background:rgba(0,0,0,.25)}
     <div class="crown" id="winner"></div>
     <div id="confetti" aria-hidden="true"></div>
     <div id="podium" class="hide"></div>
+    <div class="awards hide" id="awards"></div>
     <div class="board">
       <div id="b1"><span class="nm" id="e1"></span><b id="s1"></b></div>
       <div id="b2"><span class="nm" id="e2"></span><b id="s2"></b></div>
@@ -6273,11 +6315,13 @@ document.addEventListener('pointerdown',()=>{if(SND)ac()},true);
 function tone(f,d,at,type,vol){const c=AC;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
 const FX={ok:()=>{tone(660,.1);tone(990,.16,.09)},bad:()=>{tone(220,.22,0,'square',.08);tone(165,.28,.12,'square',.08)},tick:()=>tone(880,.06,0,'sine',.12),go:()=>{tone(523,.1);tone(784,.2,.1)},tap:()=>tone(520,.04,0,'sine',.08),streak:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.13,i*.07,'triangle',.15)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.13))};
 function fx(k,vib){if(!SND)return;try{if(ac()&&FX[k])FX[k]()}catch(e){}if(vib)try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}}
+const LN={ok:['בול!','יש!','מוח על!','נכון!','יפה!','תותח/ית!'],fast:['ברק!','מהיר מהאור!','איזו מהירות!','בלי לחשוב פעמיים!'],bad:['אאוץ\'','לא הפעם','כמעט…','פספוס','אוי'],late:['השעון ניצח','נגמר הזמן','מאוחר מדי']};
+function pickLine(a){return a[Math.random()*a.length|0]}
 function fbDuel(it,perm,picks,p,g,names){
   const k=picks[p],og=picks.map((v,q)=>q===p?'':' · '+names[q]+': '+(it.t==='num'?(nil(v)?'—':fmt(v)+' ('+sgn(g[q])+')'):sgn(g[q]))).join('');
   if(it.t==='num'){const mine=nil(k)?'לא נשלח':g[p]>0?sgn(g[p])+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי';return mine+og}
-  if(nil(k))return'נגמר הזמן'+og;
-  return(k===corr(perm)?sgn(g[p])+(g[p]>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?' מהיר!':''):'טעות'+(g[p]<0?' '+sgn(g[p]):''))+og;
+  if(nil(k))return pickLine(LN.late)+og;
+  return(k===corr(perm)?sgn(g[p])+' '+(g[p]>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g[p]<0?' '+sgn(g[p]):''))+og;
 }
 
 // ---- טלפון אחד ----
@@ -6285,7 +6329,7 @@ function seg(id,key,cb){const box=$(id);box.addEventListener('click',e=>{const b
 seg('#cnt','n');
 seg('#mode','mode',()=>{$('#modeHint').textContent=S.mode==='face'?'החצי הכחול מתהפך, אז מניחים את הטלפון על השולחן ביניכם.':'שני החצאים ישרים, טוב כשיושבים צמוד ומחזיקים את הטלפון ביחד.'});
 try{const n=JSON.parse(localStorage.getItem('duel-names')||'null');if(n){$('#n1').value=n[0]||'';$('#n2').value=n[1]||''}}catch(e){}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.sheet').forEach(s=>s.classList.add('hide'));wake(id==='game'||id==='net');if(id!=='game'&&id!=='net')MUS.stop()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.sheet').forEach(s=>s.classList.add('hide'));wake(id==='game'||id==='net');if(id!=='game'&&id!=='net')MUS.stop();if(id==='setup'&&typeof rivalry==='function')try{rivalry()}catch(e){}}
 
 function start(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
@@ -6414,6 +6458,7 @@ function endExtras(log,names,sc,locals,mode){
   $('#sumBox').open=false;
   let nw=[];locals.forEach(p=>{if(names[p])nw=nw.concat(recordStats(names[p],log,p,gameFacts(log,p,sc,mode)))});
   showChips(nw);
+  awards(log,names,two?names.map((_,i)=>i):[0]);
 }
 
 // ---- שני טלפונים ----
@@ -6919,7 +6964,7 @@ function soloReveal(){
   const it=ALL[s.order[s.i]],k=s.picks[0],g=gainSolo(it,s.perm,k,s.dt);s.sc[0]+=g;
   let t;
   if(it.t==='num')t=nil(k)?'לא נשלח':g>0?sgn(g)+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי ('+fmt(k)+')';
-  else t=nil(k)?'נגמר הזמן':k===corr(s.perm)?sgn(g)+(g>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?' מהיר!':''):'טעות'+(g<0?' '+sgn(g):'');
+  else t=nil(k)?pickLine(LN.late):k===corr(s.perm)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(it.t==='tf'?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g<0?' '+sgn(g):'');
   revealHalf(NE,it,s.perm,k,t);netScores(s);
   N.log.push({i:s.order[s.i],perm:s.perm,picks:[k,null],gains:[g,0],dts:[s.dt,null]});
   N.next=setTimeout(()=>{s.i++;if(s.i<s.n)soloAsk();else soloEnd()},it.t==='num'?PAUSE+400:PAUSE-500);
@@ -7015,13 +7060,12 @@ async function shareCard(){
   glow(0,0,820,'rgba(62,99,255,.5)');glow(W,HH,880,'rgba(255,64,82,.5)');
   x.textAlign='center';x.textBaseline='alphabetic';x.direction='rtl';
   x.font='700 250px Karantina, Rubik, sans-serif';
-  const wR=x.measureText('דו').width,wD=x.measureText('-').width,wB=x.measureText('קרב').width,tot=wR+wD+wB;let rx=W/2+tot/2;
-  x.textAlign='right';x.shadowBlur=50;
-  x.shadowColor='#ff4052';x.fillStyle='#ff4052';x.fillText('דו',rx,300);rx-=wR;
-  x.shadowColor='transparent';x.fillStyle='#f1f1f6';x.fillText('-',rx,300);rx-=wD;
-  x.shadowColor='#5b7cff';x.fillStyle='#5b7cff';x.fillText('קרב',rx,300);
+  x.textAlign='center';
+  x.shadowBlur=50;x.font='700 190px Karantina, Rubik, sans-serif';
+  x.shadowColor='#ff4052';x.fillStyle='#ff4052';x.fillText('קרב',W/2,210);
+  x.shadowColor='#5b7cff';x.fillStyle='#5b7cff';x.fillText('מוחות',W/2,370);
   x.shadowBlur=0;x.textAlign='center';
-  x.font='500 40px "JetBrains Mono", Rubik, monospace';x.fillStyle='#c3c3d4';x.fillText('ט ר י ו ו י ה',W/2,380);
+  x.font='500 40px "JetBrains Mono", Rubik, monospace';x.fillStyle='#c3c3d4';x.fillText('טריוויה',W/2,425);
   x.font='700 130px Karantina, Rubik, sans-serif';x.fillStyle='#fff';x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=30;x.fillText($('#winner').textContent||'',W/2,560);x.shadowBlur=0;
   const cols=['#ff4052','#5b7cff','#2fd27a','#ff9f2e'],idx=n.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),mx=Math.max(1,...sc.map(v=>Math.max(0,v)));
   idx.forEach((i,r)=>{const y=650+r*140;
@@ -7032,11 +7076,11 @@ async function shareCard(){
   x.textAlign='center';x.font='500 34px "JetBrains Mono", monospace';x.fillStyle='#a7a7bd';x.fillText('menahem-shwartz.github.io/trivia',W/2,HH-70);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
   const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://menahem-shwartz.github.io/trivia/';
-  const text=($('#winner').textContent||'')+' · '+idx.map(i=>n[i]+' '+sc[i]).join(' · ')+'\nמי בא לדו-קרב? '+url;
-  const file=new File([blob],'duel-trivia.png',{type:'image/png'});
+  const text=($('#winner').textContent||'')+' · '+idx.map(i=>n[i]+' '+sc[i]).join(' · ')+'\nמי בא לקרב מוחות? '+url;
+  const file=new File([blob],'krav-mohot.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e.name==='AbortError')return}
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duel-trivia.png';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='krav-mohot.png';document.body.appendChild(a);a.click();a.remove();
 }
 $('#shareBtn').addEventListener('click',()=>shareCard().catch(()=>{}));
 // ---- ערכות עיצוב ----
@@ -7094,6 +7138,33 @@ function countIn(done){
   let c=3;const step=()=>{if(!$('#game').classList.contains('on'))return;if(c>0){cue(String(c),'big',680);fx('hit',15);c--;setTimeout(step,720)}else{cue('יאללה!','big',620);fx('go',40);setTimeout(()=>{if($('#game').classList.contains('on'))done()},420)}};step();
 }
 function lastCue(){cue('שאלה אחרונה!','last',1450);fx('last',[20,20,20,20,20,80])}
+
+// ---- נגיעות של משחק: משפט פתיחה, יריבות, פרסי משחק ----
+{const T=['מי פה הכי חכם?',ALL.length.toLocaleString('en-US')+' שאלות. אפס רחמים.','מוכנים להתבייש מול החברים?','בלי גוגל. בלי תירוצים.','רק מוח אחד יוצא מנצח.','הידע שלך נגד הידע שלהם.','נראה אותך עונה על זה.'];$('#tagline').textContent=T[Math.random()*T.length|0]}
+function rivalry(){
+  const el=$('#rival'),h=getHist().filter(e=>e&&e.m==='one'&&Array.isArray(e.n)&&e.n.length===2&&e.n[0]&&e.n[1]);
+  if(!h.length){el.classList.add('hide');return}
+  const [a,b]=h[0].n,key=[a,b].slice().sort().join('|');let wa=0,wb=0;
+  h.forEach(e=>{if([e.n[0],e.n[1]].slice().sort().join('|')!==key)return;const ia=e.n.indexOf(a),ib=e.n.indexOf(b);if(e.s[ia]>e.s[ib])wa++;else if(e.s[ib]>e.s[ia])wb++});
+  const lead=wa===wb?'שוויון מוחלט':(wa>wb?a:b)+' מוביל/ה';
+  el.innerHTML='<div class="vs"><small>היריבות שלכם · '+esc(lead)+'</small><b>'+esc(a)+' <em>'+wa+'</em> : <em>'+wb+'</em> '+esc(b)+'</b></div><button id="rematch">נקמה!</button>';
+  el.classList.remove('hide');
+  $('#rematch').onclick=()=>{$('#n1').value=a;$('#n2').value=b;$('#start').click()};
+}
+rivalry();
+const AWI={fast:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',streak:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>',aim:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',brave:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'};
+function awards(log,names,ps){
+  const el=$('#awards');if(!log||!log.length||ps.length<1){el.classList.add('hide');return}
+  const st=ps.map(p=>{let ok=0,tt=0,nt=0,run=0,best=0;const cat={};log.forEach(e=>{const r=rightOf(e,p);if(r){ok++;run++;best=Math.max(best,run);const it=ALL[e.i];cat[it.c]=(cat[it.c]||0)+1;const d=e.dts&&e.dts[p];if(d!=null){tt+=d;nt++}}else run=0});return{p,ok,acc:ok/log.length,avg:nt>=2?tt/nt:Infinity,best,cat}});
+  const out=[];const nm=p=>esc(names[p]||'');
+  const f=st.filter(s=>s.avg<Infinity).sort((a,b)=>a.avg-b.avg)[0];if(f)out.push(['fast','הכי מהיר/ה',nm(f.p)+' · '+(f.avg/1000).toFixed(1)+' שניות בממוצע לתשובה נכונה']);
+  const s=st.slice().sort((a,b)=>b.best-a.best)[0];if(s&&s.best>=3)out.push(['streak','רצף הכי ארוך',nm(s.p)+' · '+s.best+' נכונות ברצף']);
+  const a=st.slice().sort((a,b)=>b.acc-a.acc)[0];if(a&&a.ok)out.push(['aim','הכי מדויק/ת',nm(a.p)+' · '+Math.round(a.acc*100)+'% תשובות נכונות']);
+  let king=null;st.forEach(x=>Object.entries(x.cat).forEach(([c,v])=>{if(v>=3&&(!king||v>king.v))king={p:x.p,c,v}}));if(king)out.push(['crown','שולט/ת ב'+esc(king.c),nm(king.p)+' · '+king.v+' נכונות בנושא']);
+  if(!out.length){el.classList.add('hide');return}
+  el.innerHTML='<h3>פרסי המשחק</h3>'+out.slice(0,4).map(([i,t,d])=>'<div class="aw"><svg viewBox="0 0 24 24" aria-hidden="true">'+AWI[i]+'</svg><span><b>'+t+'</b><small>'+d+'</small></span></div>').join('');
+  el.classList.remove('hide');
+}
 (function(){const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===v));
   set('#snd',SND);set('#cu',CU);
   $('#snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SND=+b.dataset.v;set('#snd',SND);try{localStorage.setItem('duel-snd',SND)}catch(x){}if(SND){ac();fx('ok',30)}});
