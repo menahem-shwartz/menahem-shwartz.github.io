@@ -832,7 +832,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </div>
 
 <script src="config.js?v=1"></script>
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1761,7 +1761,7 @@ function renderTopics(){
   const on=c=>!TOPICS||TOPICS.includes(c);
   const CN={};ALL.forEach(x=>{if(!DIFF||x.d===DIFF)CN[x.c]=(CN[x.c]||0)+1});
   const IC={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות','דגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['היסטוריה','השואה','ישראל','אישים ישראלים','צה"ל','הכנסת, משפט וממשל']],['יהדות ודתות','book',['תנ"ך ויהדות','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','גוף האדם ורפואה','טכנולוגיה ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות והגות','אמנות ומוזיקה','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
+  const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות','דגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['היסטוריה','השואה','ישראל','אישים ישראלים','צה"ל','הכנסת, משפט וממשל','פוליטיקה עולמית']],['יהדות ודתות','book',['תנ"ך ויהדות','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','גוף האדם ורפואה','טכנולוגיה ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות והגות','אמנות ומוזיקה','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','תקשורת ועיתונות','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
   const rest=CATLIST.filter(c=>!FAM.some(f=>f[2].includes(c)));if(rest.length)FAM.push(['עוד','more',rest]);
   $('#topics').innerHTML=FAM.filter(f=>f[2].length).map(([nm,ic,cs])=>'<div class="fam"><button class="famH" data-cs="'+esc(JSON.stringify(cs))+'"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true">'+IC[ic]+'</svg>'+esc(nm)+'<small>'+cs.filter(on).length+'/'+cs.length+'</small></button><div class="tiles">'+cs.map(c=>'<button class="tchip'+(on(c)?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+on(c)+'">'+esc(c)+'<small>'+(CN[c]||0)+' שאלות</small></button>').join('')+'</div></div>').join('');
   $('#topicSum').textContent=topicSum();
