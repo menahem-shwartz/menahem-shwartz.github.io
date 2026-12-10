@@ -889,7 +889,7 @@ const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'
 const ALL=[];
 // הסבר קצר שמופיע אחרי התשובה: בשורת השאלה עצמה, או במילון EXP (לפי השאלה, או השאלה|התשובה לשאלות תמונה)
 const EXPM=typeof EXP==='object'&&EXP?EXP:{};
-const EXPL=it=>it&&(it.x||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it.q]))||'';
+const EXPL=it=>it&&(it.x||(it.o&&it.f!=null&&EXPM[it.q+'|'+it.o[0]+'|'+it.f])||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it.q]))||'';
 const xpPause=it=>{const t=EXPL(it);return t?Math.min(3800,1300+t.length*30):0};
 Q.forEach(q=>ALL.push({t:'mc',q:q[0],o:[q[1],q[2],q[3],q[4]],c:q[5],d:q[6]||2,x:q[7]||''}));
 TF.forEach(x=>ALL.push({t:'tf',q:x[0],o:x[1]?['נכון','לא נכון']:['לא נכון','נכון'],c:x[2],d:x[3]||2,x:x[4]||''}));
