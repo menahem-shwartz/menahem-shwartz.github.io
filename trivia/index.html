@@ -475,7 +475,8 @@ html[data-theme=neon] .tag{color:#c9c9da!important}
 .rival .vs small{font-size:12px;color:var(--mut)}
 .rival .vs b{font:700 17px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rival .vs b em{font:700 20px var(--mono);font-style:normal;color:var(--a)}.rival .vs b em+em{color:var(--b)}
-.rival button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r2);background:var(--a);color:#fff;font:700 15px var(--body);box-shadow:0 0 calc(18px * var(--glow)) rgba(255,64,82,.45),var(--hard)}
+.rival .rnext{flex:none;width:40px;min-height:44px;border-radius:var(--r2);background:var(--glass2);color:var(--tx);font:700 22px var(--body);box-shadow:var(--hard)}
+.rival .rgo{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r2);background:var(--a);color:#fff;font:700 15px var(--body);box-shadow:0 0 calc(18px * var(--glow)) rgba(255,64,82,.45),var(--hard)}
 /* end-of-game awards */
 .awards{display:grid;gap:8px;margin:6px 0 4px;text-align:start}
 .awards h3{margin:0;font:700 15px var(--body);text-align:center}
@@ -7142,16 +7143,38 @@ function lastCue(){cue('שאלה אחרונה!','last',1450);fx('last',[20,20,20
 
 // ---- נגיעות של משחק: משפט פתיחה, יריבות, פרסי משחק ----
 {const T=['מי פה הכי חכם?',ALL.length.toLocaleString('en-US')+' שאלות. אפס רחמים.','מוכנים להתבייש מול החברים?','בלי גוגל. בלי תירוצים.','רק מוח אחד יוצא מנצח.','הידע שלך נגד הידע שלהם.','נראה אותך עונה על זה.'];$('#tagline').textContent=T[Math.random()*T.length|0]}
-function rivalry(){
-  const el=$('#rival'),h=getHist().filter(e=>e&&e.m==='one'&&Array.isArray(e.n)&&e.n.length===2&&e.n[0]&&e.n[1]);
-  if(!h.length){el.classList.add('hide');return}
-  const [a,b]=h[0].n,key=[a,b].slice().sort().join('|');let wa=0,wb=0;
-  h.forEach(e=>{if([e.n[0],e.n[1]].slice().sort().join('|')!==key)return;const ia=e.n.indexOf(a),ib=e.n.indexOf(b);if(e.s[ia]>e.s[ib])wa++;else if(e.s[ib]>e.s[ia])wb++});
-  const lead=wa===wb?'שוויון מוחלט':(wa>wb?a:b)+' מוביל/ה';
-  el.innerHTML='<div class="vs"><small>היריבות שלכם · '+esc(lead)+'</small><b>'+esc(a)+' <em>'+wa+'</em> : <em>'+wb+'</em> '+esc(b)+'</b></div><button id="rematch">נקמה!</button>';
-  el.classList.remove('hide');
-  $('#rematch').onclick=()=>{$('#n1').value=a;$('#n2').value=b;$('#start').click()};
+// יריבויות: כל זוג שחקנים ששיחקו יחד, בכל מצב משחק. מוצג הזוג שכתוב עכשיו בשדות השמות, ואם אין, הזוג האחרון. החץ עובר בין יריבויות
+let RIV={list:[],k:0,shown:''};
+function rivPairs(){
+  const m=new Map();
+  getHist().forEach(e=>{if(!e||!Array.isArray(e.n)||!Array.isArray(e.s))return;
+    const ps=e.n.map((n,i)=>({n:String(n||'').trim(),s:e.s[i]})).filter(x=>x.n&&typeof x.s==='number');
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const x=ps[i],y=ps[j];if(x.n===y.n)continue;
+      const [p,q]=[x,y].sort((u,v)=>u.n.localeCompare(v.n,'he')),k=p.n+'|'+q.n;
+      const r=m.get(k)||{a:p.n,b:q.n,wa:0,wb:0,g:0,t:0};r.g++;r.t=Math.max(r.t,e.t||0);if(p.s>q.s)r.wa++;else if(q.s>p.s)r.wb++;m.set(k,r)}});
+  return [...m.values()].sort((u,v)=>v.t-u.t);
 }
+function rivalry(){
+  const el=$('#rival');if(!el)return;
+  const n1=$('#n1').value.trim(),n2=$('#n2').value.trim();
+  RIV.list=rivPairs();
+  let r=null;
+  if(n1&&n2){r=RIV.list.find(x=>(x.a===n1&&x.b===n2)||(x.a===n2&&x.b===n1));
+    if(!r){if(n1===n2){el.classList.add('hide');return}
+      el.innerHTML='<div class="vs"><small>יריבות חדשה</small><b>'+esc(n1)+' נגד '+esc(n2)+': המשחק הראשון ביניכם</b></div>';el.classList.remove('hide');RIV.shown='';return}}
+  else if(n1||n2){const w=n1||n2;r=RIV.list.find(x=>x.a===w||x.b===w)||null}
+  if(!r)r=RIV.list[RIV.k%Math.max(1,RIV.list.length)]||null;
+  if(!r){el.classList.add('hide');return}
+  // מי מופיע מימין: מי שכתוב בשדה הראשון, אחרת מי שמוביל
+  let L=r.a,R=r.b,wl=r.wa,wr=r.wb;if((n1&&n1===r.b)||(!n1&&r.wb>r.wa)){L=r.b;R=r.a;wl=r.wb;wr=r.wa}
+  const lead=wl===wr?'שוויון':(wl>wr?L:R)+' מוביל/ה';
+  const more=RIV.list.length>1;
+  el.innerHTML='<div class="vs"><small>יריבות · '+r.g+' משחקים · '+esc(lead)+'</small><b>'+esc(L)+' <em>'+wl+'</em> : <em>'+wr+'</em> '+esc(R)+'</b></div>'+(more?'<button class="rnext" aria-label="יריבות אחרת">‹</button>':'')+'<button class="rgo">נקמה!</button>';
+  el.classList.remove('hide');RIV.shown=L+'|'+R;
+  el.querySelector('.rgo').onclick=()=>{if(S.play==='two'){$('#play button[data-v=one]').click()}$('#n1').value=L;$('#n2').value=R;$('#start').click()};
+  const nx=el.querySelector('.rnext');if(nx)nx.onclick=()=>{const i=RIV.list.indexOf(r),q=RIV.list[(i+1)%RIV.list.length];RIV.k=(i+1)%RIV.list.length;const lf=q.wb>q.wa;$('#n1').value=lf?q.b:q.a;$('#n2').value=lf?q.a:q.b;rivalry()};
+}
+{let t=0;['#n1','#n2'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(rivalry,250)}))}
 rivalry();
 const AWI={fast:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',streak:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>',aim:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',brave:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'};
 function awards(log,names,ps){
