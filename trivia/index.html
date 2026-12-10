@@ -1276,7 +1276,7 @@ function mqttRoom(){
   let libP=null;
   const loadLib=()=>libP||(libP=new Promise((res,rej)=>{if(window.mqtt)return res(window.mqtt);const s=document.createElement('script');s.src=LIB;s.onload=()=>window.mqtt?res(window.mqtt):rej(new Error('lib'));s.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.appendChild(s)}));
   const tryBroker=(lib,url,id,base)=>new Promise((res,rej)=>{
-    const c=lib.connect(url,{clientId:'duel_'+id+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:2500,connectTimeout:6000,will:{topic:base+id,payload:'',retain:true,qos:1}});
+    const c=lib.connect(url,{clientId:'duel_'+id+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:1000,connectTimeout:6000,will:{topic:base+id,payload:'',retain:true,qos:1}});
     const t=setTimeout(()=>{c.end(true);rej(new Error('timeout'))},6500);
     c.once('connect',()=>{clearTimeout(t);res(c)});c.once('error',()=>{});
   });
@@ -1285,13 +1285,16 @@ function mqttRoom(){
     let c=null;for(const u of BROKERS){try{c=await tryBroker(lib,u,me,base);break}catch(e){}}
     if(!c)throw new Error('no broker');
     const peers=new Map();let cbs=[],closes=[],mine=null,gone=false;
-    const emit=()=>{const now=Date.now();for(const [k,v] of peers)if(now-v.t>30000)peers.delete(k);const ch={peers:[...peers.values()].map(v=>({sameTab:false,presence:v.p}))};cbs.forEach(f=>{try{f(ch)}catch(e){}})};
+    const emit=()=>{const now=Date.now();for(const [k,v] of peers)if(now-v.rt>30000)peers.delete(k);const ch={peers:[...peers.values()].map(v=>({sameTab:false,presence:v.p}))};cbs.forEach(f=>{try{f(ch)}catch(e){}})};
     const pub=()=>new Promise(r=>{if(gone||!mine)return r();c.publish(base+me,JSON.stringify({t:Date.now(),p:mine}),{qos:1,retain:true},()=>r())});
     c.subscribe(base+'+',{qos:1});
     c.on('connect',()=>{c.subscribe(base+'+',{qos:1});pub()});
     c.on('message',(topic,msg)=>{const id=topic.slice(base.length);if(id===me)return;if(!msg||!msg.length){if(peers.delete(id))emit();return}
-      try{const v=JSON.parse(msg.toString());if(v&&v.p&&Date.now()-(v.t||0)<30000){peers.set(id,v);emit()}}catch(e){}});
-    c.on('offline',()=>closes.forEach(f=>{try{f()}catch(e){}}));
+      // השעון של כל טלפון יכול לסטות קצת, לכן בודקים טריות לפי זמן הקבלה. הודעה שמורה ישנה מאוד (משחק קודם) לא נכנסת
+      try{const v=JSON.parse(msg.toString());if(v&&v.p&&Math.abs(Date.now()-(v.t||0))<600000){v.rt=Date.now();peers.set(id,v);emit()}}catch(e){}});
+    let offT=null;
+    c.on('offline',()=>{clearTimeout(offT);offT=setTimeout(()=>closes.forEach(f=>{try{f()}catch(e){}}),6000)});
+    c.on('connect',()=>{clearTimeout(offT);offT=null});
     const hb=setInterval(()=>{pub();emit()},8000);
     return {
       presence(p){mine=p;return pub()},
@@ -1384,7 +1387,7 @@ function err(t){$('#err').textContent=t||''}
 async function openRoom(code,role){
   if(!room){$('#noRoom').classList.remove('hide');return false}
   try{N.r=await room.join('duel-'+String(code).toLowerCase())}catch(e){if(room&&room.fallback){room=null;$('#noRoom').classList.remove('hide');return 'solo'}err('לא הצלחנו להתחבר. נסו שוב בעוד רגע.');return false}
-  N.role=role;N.code=code;S.net=true;N.st=null;N.key='';N.host=null;N.live=new Set();N.pres={};N.full=false;N.me=role==='host'?0:-1;N.lastA=null;N.lastCh=null;N.rvk='';N.sentX='';
+  N.role=role;N.code=code;S.net=true;N.st=null;N.key='';N.host=null;N.live=new Set();N.pres={};N.seen={};N.lastPres={};N.hostSeen=0;N.peersCh=null;clearTimeout(N.graceT);N.full=false;N.me=role==='host'?0:-1;N.lastA=null;N.lastCh=null;N.rvk='';N.sentX='';
   N.unsub=N.r.onPeers(onPeers,()=>{note('החיבור נותק')});
   return true;
 }
@@ -1483,12 +1486,19 @@ function lobbyStatus(){
     $('#lobbyHint').textContent=!on?'אם זה לוקח יותר מכמה שניות, בדקו שהקוד נכון.':N.full?'אפשר עד '+MAXP+' שחקנים בחדר אחד.':N.me<0?'המשחק כבר התחיל. תצטרפו מהסיבוב הבא.':'מחכים ש'+hn+' יתחיל/תתחיל את המשחק.';
   }
 }
+const GRACE=12000;
 function onPeers(ch){
   const ps=ch.peers.filter(p=>!p.sameTab&&p.presence);
   if(N.role==='host'){
     const s=N.st;if(!s)return;
     const gs=ps.filter(p=>p.presence.role==='guest'&&typeof p.presence.id==='string'&&p.presence.id);
-    const ids=new Set(gs.map(p=>p.presence.id)),was=N.live;N.live=ids;N.pres={};gs.forEach(p=>{N.pres[p.presence.id]=p.presence});
+    // ניתוק קצר (רשת סלולרית, החלפת אנטנה) לא נחשב יציאה: שחקן שנעלם נשאר "מחובר" עוד GRACE מילישניות
+    const now=Date.now();N.peersCh=ch;N.seen=N.seen||{};N.lastPres=N.lastPres||{};
+    gs.forEach(p=>{N.seen[p.presence.id]=now;N.lastPres[p.presence.id]=p.presence});
+    const ids=new Set(gs.map(p=>p.presence.id));let wait=0;
+    for(const id in N.seen){if(!ids.has(id)){const age=now-N.seen[id];if(age<GRACE){ids.add(id);wait=Math.max(wait,GRACE-age)}else{delete N.seen[id];delete N.lastPres[id]}}}
+    clearTimeout(N.graceT);if(wait)N.graceT=setTimeout(()=>{if(N.peersCh)onPeers(N.peersCh)},wait+50);
+    const was=N.live;N.live=ids;N.pres={};ids.forEach(id=>{if(N.lastPres[id])N.pres[id]=N.lastPres[id]});
     if(s.ph==='lobby'||s.ph==='end'){
       let chg=false;const keep=s.pl.filter((x,i)=>i===0||ids.has(x.id));if(keep.length!==s.pl.length){chg=true;s.pl=keep}
       gs.forEach(p=>{const pr=p.presence,nm=String(pr.name||'').slice(0,12),e=s.pl.find(x=>x.id===pr.id);
@@ -1505,7 +1515,9 @@ function onPeers(ch){
       sboard(s);maybeReveal();
     }
   }else{
-    const h=ps.find(p=>p.presence.role==='host')||null,had=!!N.host;N.host=h?h.presence:null;
+    let h=ps.find(p=>p.presence.role==='host')||null;const had=!!N.host,now=Date.now();N.peersCh=ch;
+    if(h)N.hostSeen=now;else if(had&&now-(N.hostSeen||0)<GRACE){clearTimeout(N.graceT);N.graceT=setTimeout(()=>{if(N.peersCh)onPeers(N.peersCh)},GRACE-(now-N.hostSeen)+50);return}
+    N.host=h?h.presence:null;
     if($('#lobby').classList.contains('on'))lobbyStatus();
     if(had&&!h&&$('#net').classList.contains('on'))note('מי שיצר את המשחק התנתק/ה');
     if(h&&$('#net').classList.contains('on'))NE.note.classList.add('hide');
