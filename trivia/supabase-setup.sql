@@ -229,6 +229,120 @@ drop policy if exists "games: admin deletes"  on public.games;
 create policy "games: everyone reads" on public.games for select to anon, authenticated using (true);
 create policy "games: admin deletes"  on public.games for delete to authenticated using (public.is_admin());
 
+-- ---------- משחקים בזמן אמת: כל משחק נרשם מההתחלה ועד הסוף, והמנהל יכול להתערב ----------
+create table if not exists public.sessions (
+  id          uuid primary key default gen_random_uuid(),
+  secret      uuid not null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  last_seen   timestamptz not null default now(),
+  ended_at    timestamptz,
+  status      text not null default 'live' check (status in ('live', 'ended', 'aborted')),
+  mode        text not null check (mode in ('one', 'live', 'code', 'team')),
+  n           int  not null check (n between 1 and 50),
+  i           int  not null default 0,
+  phase       text check (char_length(phase) <= 8),
+  names       text[] not null,
+  scores      int[]  not null,
+  q           text check (char_length(q) <= 300),
+  paused      boolean not null default false,
+  room        text check (char_length(room) <= 24),
+  device      text check (char_length(device) <= 16),
+  settings    jsonb not null default '{}'::jsonb,
+  log         jsonb not null default '[]'::jsonb
+);
+create index if not exists sessions_live on public.sessions (status, last_seen desc);
+create index if not exists sessions_time on public.sessions (created_at desc);
+
+create table if not exists public.commands (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  session_id  uuid not null references public.sessions(id) on delete cascade,
+  kind        text not null check (kind in ('pause', 'resume', 'void', 'msg', 'end', 'score')),
+  payload     jsonb not null default '{}'::jsonb,
+  done_at     timestamptz
+);
+create index if not exists commands_pending on public.commands (session_id) where done_at is null;
+
+-- פתיחת משחק: מחזיר מזהה. הסוד נשאר רק בטלפון שפתח, ורק הוא יכול לעדכן את המשחק
+create or replace function public.session_start(p jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_dev text := left(p->>'device', 16); recent int; nm text[]; c int;
+begin
+  select count(*) into recent from sessions where device = v_dev and created_at > now() - interval '10 minutes';
+  if recent >= 30 then raise exception 'rate limit'; end if;
+  select coalesce(array_agg(left(btrim(x), 12)), '{}') into nm from jsonb_array_elements_text(coalesce(p->'names', '[]'::jsonb)) x;
+  c := coalesce(array_length(nm, 1), 0);
+  if c < 1 or c > 12 then raise exception 'bad names'; end if;
+  insert into sessions (secret, mode, n, names, scores, room, device, settings)
+  values ((p->>'secret')::uuid, p->>'mode', (p->>'n')::int, nm, array_fill(0, array[c]), left(p->>'room', 24), v_dev,
+          case when jsonb_typeof(p->'settings') = 'object' then p->'settings' else '{}'::jsonb end)
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- עדכון שוטף: שאלה נוכחית, ניקוד, שורה ביומן. מחזיר פקודות מנהל שעוד לא בוצעו
+create or replace function public.session_tick(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid := (p->>'id')::uuid; s sessions; sc int[];
+begin
+  select * into s from sessions where id = v_id and secret = (p->>'secret')::uuid;
+  if not found then raise exception 'no session'; end if;
+  if jsonb_typeof(p->'ack') = 'array' and jsonb_array_length(p->'ack') > 0 then
+    update commands set done_at = now() where session_id = v_id and done_at is null
+      and id in (select (x)::bigint from jsonb_array_elements_text(p->'ack') x);
+  end if;
+  if s.status = 'live' then
+    if jsonb_typeof(p->'scores') = 'array' then
+      select array_agg(least(greatest((x)::int, -999), 9999)) into sc from jsonb_array_elements_text(p->'scores') x;
+    end if;
+    update sessions set
+      last_seen  = now(),
+      updated_at = case when p ? 'i' or p ? 'scores' or p ? 'entry' or p ? 'paused' then now() else updated_at end,
+      i          = case when p ? 'i' then least(greatest((p->>'i')::int, 0), 50) else i end,
+      phase      = coalesce(left(p->>'phase', 8), phase),
+      q          = coalesce(left(p->>'q', 300), q),
+      scores     = coalesce(sc, scores),
+      paused     = coalesce((p->>'paused')::boolean, paused),
+      log        = case when jsonb_typeof(p->'entry') = 'object' and jsonb_array_length(log) < 60 then log || jsonb_build_array(p->'entry') else log end
+    where id = v_id;
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'kind', c.kind, 'payload', c.payload) order by c.id)
+                   from commands c where c.session_id = v_id and c.done_at is null), '[]'::jsonb);
+end $$;
+
+-- סיום: ניקוד סופי, ואם המשחק נקטע באמצע
+create or replace function public.session_end(p jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid := (p->>'id')::uuid; sc int[];
+begin
+  if jsonb_typeof(p->'scores') = 'array' then
+    select array_agg(least(greatest((x)::int, -999), 9999)) into sc from jsonb_array_elements_text(p->'scores') x;
+  end if;
+  update sessions set status = case when p->>'status' = 'aborted' then 'aborted' else 'ended' end,
+    ended_at = now(), last_seen = now(), updated_at = now(), paused = false, scores = coalesce(sc, scores)
+  where id = v_id and secret = (p->>'secret')::uuid and status = 'live';
+  update commands set done_at = now() where session_id = v_id and done_at is null;
+end $$;
+
+revoke all on function public.session_start(jsonb) from public;
+revoke all on function public.session_tick(jsonb)  from public;
+revoke all on function public.session_end(jsonb)   from public;
+grant execute on function public.session_start(jsonb) to anon, authenticated;
+grant execute on function public.session_tick(jsonb)  to anon, authenticated;
+grant execute on function public.session_end(jsonb)   to anon, authenticated;
+
+alter table public.sessions enable row level security;
+alter table public.commands enable row level security;
+drop policy if exists "sessions: admin reads"   on public.sessions;
+drop policy if exists "sessions: admin deletes" on public.sessions;
+drop policy if exists "sessions: admin updates" on public.sessions;
+create policy "sessions: admin reads"   on public.sessions for select to authenticated using (public.is_admin());
+create policy "sessions: admin updates" on public.sessions for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "sessions: admin deletes" on public.sessions for delete to authenticated using (public.is_admin());
+drop policy if exists "commands: admin all" on public.commands;
+create policy "commands: admin all" on public.commands for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ---------- הקשחה: מי יכול להריץ אילו פונקציות ----------
 alter function public.jsum(jsonb, jsonb) set search_path = public;
 revoke execute on function public.rate_limit() from public, anon, authenticated;
