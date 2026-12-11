@@ -705,6 +705,30 @@ html[data-theme=neon] #end.on .crown{background:linear-gradient(100deg,#fff 0 38
 .half.badf{animation:jolt .32s}@keyframes jolt{25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
 .face .half.pb.badf{animation:joltR .32s}@keyframes joltR{from,to{transform:rotate(180deg)}25%{transform:rotate(180deg) translateX(-3px)}55%{transform:rotate(180deg) translateX(3px)}}
 .half.susp .q{animation:breath .45s ease-in-out infinite alternate}@keyframes breath{to{transform:scale(1.015)}}
+/* כרטיס שחקן בבית */
+.prof{display:grid;gap:8px}
+.pf{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;padding:10px 12px;border-radius:var(--r2);border:var(--bw) solid color-mix(in srgb,var(--tc,var(--line)) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--tc,#888) 14%,transparent),var(--glass));box-shadow:var(--hard);animation:xpIn .35s ease-out both}
+.pf .tb,.rp .tb{grid-row:1/3;min-width:52px;height:28px;padding:0 10px;border-radius:999px;display:grid;place-items:center;font:700 12.5px var(--body);color:#111;box-shadow:0 0 calc(14px * var(--glow)) var(--tc,#888)}
+.pf .tb.new{background:var(--glass2);color:var(--tx2);box-shadow:none}
+.pf b{font:700 15px var(--body)}.pf .pr{font:700 14px var(--mono);white-space:nowrap}.pf small{grid-column:2/4;font:500 12px var(--body);color:var(--tx2)}
+.pf em,.rlist em,.rk em{font-style:normal;font:700 12px var(--mono)}.up{color:var(--c)}.dn{color:var(--a)}
+/* פודיום הדירוג */
+.rpod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:8px 0 14px}
+.rp{flex:1 1 0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.rp .tb{grid-row:auto}.rp b{font:700 14px var(--body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp bdi{font:700 18px var(--mono)}
+.rp i{display:flex;justify-content:center;width:100%;font:700 30px/1 var(--disp);font-style:normal;color:#111;padding-top:8px;border-radius:var(--r2) var(--r2) 0 0;background:var(--tc);box-shadow:0 0 calc(22px * var(--glow)) color-mix(in srgb,var(--tc) 50%,transparent),var(--hard);transform-origin:bottom;animation:rise .6s ease-out both}
+.rp.r1 i{height:96px;animation-delay:.25s}.rp.r2 i{height:70px;animation-delay:.1s}.rp.r3 i{height:52px}
+.rlist li{grid-template-columns:34px 1fr auto auto 44px}.rlist li.mine{outline:2px solid var(--b);outline-offset:-2px}
+.rk{font-weight:700;color:var(--tx)}
+.rtw{text-align:center;animation:blink 1.2s infinite}
+/* חגיגת דרגה חדשה */
+.promoOv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:scr .3s ease-out both}
+.pIn{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px;color:#fff}
+.pIn small{font:600 14px var(--body);letter-spacing:.3em;opacity:.8}
+.pBadge{font:700 clamp(54px,18vw,88px)/1 var(--disp);color:#111;background:var(--tc);padding:.12em .5em;border-radius:24px;box-shadow:0 0 60px var(--tc),0 0 140px color-mix(in srgb,var(--tc) 50%,transparent);animation:badge .9s cubic-bezier(.2,1.4,.3,1) both,glowP 1.6s 1s ease-in-out infinite alternate}
+.pIn b{font:700 22px var(--body);animation:xpIn .4s .5s both}.pIn em{font:500 15px var(--body);font-style:normal;opacity:.85;animation:xpIn .4s .65s both}.pIn .go{width:auto;padding:0 28px;margin-top:8px;animation:xpIn .4s .9s both}
+@keyframes badge{from{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}}
+@keyframes glowP{to{box-shadow:0 0 90px var(--tc),0 0 200px color-mix(in srgb,var(--tc) 60%,transparent)}}
 </style>
 </head>
 <body>
@@ -746,6 +770,7 @@ html[data-theme=neon] #end.on .crown{background:linear-gradient(100deg,#fff 0 38
       <p class="err" id="err"></p>
       <div class="warn hide" id="noRoom">החיבור החי לא זמין כרגע (אולי בגלל האינטרנט או חוסם פרסומות), אז משחקים במצב קוד: כל אחד משחק בטלפון שלו באותן שאלות בדיוק, ובסוף משווים ניקוד.</div>
     </div>
+    <div class="prof hide" id="prof" aria-live="polite"></div>
     <div class="sect"><span>נושאים</span><small id="topicN"></small></div>
     <button class="topicBtn" id="topicBtn" aria-expanded="false"><span id="topicSum">כל הנושאים</span><b>בחירה ‹</b></button>
     <button class="setBar" id="setBar"><span id="setSum"></span><b>שינוי ‹</b></button>
@@ -1401,7 +1426,7 @@ function seg(id,key,cb){const box=$(id);box.addEventListener('click',e=>{const b
 seg('#cnt','n');
 seg('#mode','mode',()=>{$('#modeHint').textContent=S.mode==='face'?'החצי הכחול מתהפך, אז מניחים את הטלפון על השולחן ביניכם.':'שני החצאים ישרים, טוב כשיושבים צמוד ומחזיקים את הטלפון ביחד.'});
 try{const n=JSON.parse(localStorage.getItem('duel-names')||'null');if(n){$('#n1').value=n[0]||'';$('#n2').value=n[1]||''}}catch(e){}
-function show(id){if(id==='setup')setTimeout(()=>{try{dailyCard()}catch(e){}},0);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.sheet').forEach(s=>s.classList.add('hide'));wake(id==='game'||id==='net');if(id!=='game'&&id!=='net')MUS.stop();if(id==='setup'&&typeof rivalry==='function')try{rivalry()}catch(e){}}
+function show(id){if(id==='setup')setTimeout(()=>{try{dailyCard()}catch(e){}try{profCard()}catch(e){}},0);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.sheet').forEach(s=>s.classList.add('hide'));wake(id==='game'||id==='net');if(id!=='game'&&id!=='net')MUS.stop();if(id==='setup'&&typeof rivalry==='function')try{rivalry()}catch(e){}}
 
 function start(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
@@ -1567,12 +1592,60 @@ function rateGame(names,sc,ps){
     d=Math.round(d);const before=rec.r;rec.r=Math.max(100,before+d);rec.n++;rec.pk=Math.max(rec.pk,rec.r);rec.d=d;R[nm]=rec;out.push({nm,before,r:rec.r,d,n:rec.n})});
   LS.set('duel-rating',R);return out;
 }
-function renderRating(out){
-  const el=$('#rating');if(!el)return;if(!out.length){el.classList.add('hide');el.innerHTML='';return}
+function renderRating(out,pending){
+  const el=$('#rating');if(!el)return;clearTimeout(renderRating.t);
+  if(pending){el.innerHTML='<h3>דירוג</h3><p class="hint rtw">מעדכנים את הדירוג…</p>';el.classList.remove('hide');return}
+  if(!out.length){el.classList.add('hide');el.innerHTML='';return}
+  const pct=r=>{const k=tierOf(r),t=TIERS[k],nx=TIERS[k+1];return nx?Math.max(4,Math.min(100,(r-t[0])/(nx[0]-t[0])*100)):100};
   el.innerHTML='<h3>דירוג</h3>'+out.map(o=>{const k=tierOf(o.r),kb=tierOf(o.before),t=TIERS[k],nx=TIERS[k+1],col=t[2];
-    const pr=nx?Math.max(4,Math.min(100,(o.r-t[0])/(nx[0]-t[0])*100)):100;
     const msg=k>kb?'עלייה לדרגת '+t[1]+'!':k<kb?'ירידה לדרגת '+t[1]:nx?'עוד '+(nx[0]-o.r)+' לדרגת '+nx[1]:'הדרגה הגבוהה ביותר';
-    return '<div class="rt'+(k>kb?' promo':'')+'" style="--tc:'+col+'"><span class="tb" style="background:'+col+'">'+t[1]+'</span><b>'+esc(o.nm)+'</b><span class="rv"><bdi>'+o.r+'</bdi><small class="'+(o.d>0?'up':o.d<0?'dn':'')+'"><bdi>'+(o.d>0?'+':'')+o.d+'</bdi></small></span><span class="pg"><i style="width:'+pr+'%;background:'+col+'"></i></span><span class="nx">'+esc(msg)+(o.n<10?' · משחק כיול '+o.n+' מתוך 10':'')+'</span></div>'}).join('');
+    const mv=o.rank&&o.rb&&o.rb!==o.rank?(o.rb>o.rank?' <em class="up">▲'+(o.rb-o.rank)+'</em>':' <em class="dn">▼'+(o.rank-o.rb)+'</em>'):'';
+    return '<div class="rt'+(k>kb?' promo':'')+'" style="--tc:'+col+'"><span class="tb" style="background:'+col+'">'+t[1]+'</span><b>'+esc(o.nm)+'</b><span class="rv"><bdi data-from="'+o.before+'" data-to="'+o.r+'">'+o.before+'</bdi><small class="'+(o.d>0?'up':o.d<0?'dn':'')+'"><bdi>'+(o.d>0?'+':'')+o.d+'</bdi></small></span><span class="pg"><i data-w="'+pct(o.r)+'" style="width:'+(k===kb?pct(o.before):k>kb?0:100)+'%;background:'+col+'"></i></span><span class="nx">'+(o.rank?'<span class="rk">מקום '+o.rank+' מתוך '+o.of+mv+'</span> · ':'')+esc(msg)+(o.n<10?' · משחק כיול '+o.n+' מתוך 10':'')+'</span></div>'}).join('');
+  el.classList.remove('hide');
+  // המספר רץ מהדירוג הקודם לחדש והפס מתמלא, כשהבלוק מופיע במסך הסיום
+  renderRating.t=setTimeout(()=>{el.querySelectorAll('bdi[data-to]').forEach(b=>{const a=+b.dataset.from,z=+b.dataset.to,t0=performance.now();const st=now=>{const q=Math.min(1,(now-t0)/900);b.textContent=Math.round(a+(z-a)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
+    el.querySelectorAll('.pg i[data-w]').forEach(i=>{i.style.width=i.dataset.w+'%'});if(out.some(o=>o.d))coinTicks(out[0].d)},$('#end').classList.contains('on')?4500:50);
+  const up=out.find(o=>tierOf(o.r)>tierOf(o.before));if(up){clearTimeout(promo.t);promo.t=setTimeout(()=>{if($('#end').classList.contains('on'))promo(up)},5600)}
+}
+// עלייה בדרגה: מסך חגיגה
+function promo(o){document.querySelectorAll('.promoOv').forEach(x=>x.remove());const t=TIERS[tierOf(o.r)],d=document.createElement('div');d.className='promoOv';
+  d.innerHTML='<div class="pIn" style="--tc:'+t[2]+'"><small>דרגה חדשה</small><span class="pBadge">'+t[1]+'</span><b>'+esc(o.nm)+'</b><em><bdi>'+o.r+'</bdi> נקודות דירוג</em><button class="go">ממשיכים</button></div>';
+  document.body.appendChild(d);fx('promo',[30,50,30,50,90]);setTimeout(confetti,350);d.addEventListener('click',()=>d.remove())}
+// ---- שרת: דירוג וסטטיסטיקה במסד הנתונים ----
+['#n1','#n2','#me'].forEach(id=>{const e=document.querySelector(id);if(e)e.addEventListener('input',()=>{clearTimeout(profCard.d);profCard.d=setTimeout(()=>profCard().catch(()=>{}),350)})});
+new MutationObserver(()=>profCard().catch(()=>{})).observe(document.getElementById('twoPane'),{attributes:true,attributeFilter:['class']});
+setTimeout(()=>profCard().catch(()=>{}),300);
+function pStats(log,p,sc,mode){const g=gameFacts(log,p,sc,mode),cats={},types={};log.forEach(e=>{const it=ALL[e.i],ok=rightOf(e,p)?1:0,c=cats[it.c]||[0,0],t=types[it.t]||[0,0];c[0]+=ok;c[1]++;cats[it.c]=c;t[0]+=ok;t[1]++;types[it.t]=t});return{correct:g.correct,total:g.total,bull:!!g.bull,streak:g.streak,cats,types}}
+const SRT=r=>({nm:String(r&&r.name||'').slice(0,12),before:r.before|0,r:r.rating|0,d:r.delta|0,n:r.rgames|0,rank:r.rank|0,of:r.of|0,rb:r.rankBefore|0,rated:!!r.rated});
+async function srvSubmit(mode,log,names,sc,ps){
+  const n=log.length,players=ps.filter(p=>names[p]&&!DEFN.has(names[p])).map(p=>Object.assign({name:String(names[p]).slice(0,12),score:sc[p]|0},pStats(log,p,sc,mode)));
+  if(!players.length||![10,15,20].includes(n))return[];
+  const c=await sb();if(!c)throw new Error('db');
+  const key=(DEV+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).slice(0,40);
+  const{data,error}=await c.rpc('submit_game',{p:{mode:S.teams?'team':mode,n,key,device:DEV,players}});if(error)throw error;
+  PLC=null;return(data&&data.players||[]).map(SRT);
+}
+let PLC=null,PLT=0;
+async function players(){
+  if(!HAS_DB)return null;if(PLC&&Date.now()-PLT<45000)return PLC;
+  try{const c=await sb();if(!c)return null;const{data,error}=await c.from('players').select('name,rating,peak,rgames,games,wins,correct,total,best,bulls,streak,cats,types,last_delta').order('rating',{ascending:false}).limit(500);if(error)return null;PLC=data||[];PLT=Date.now();return PLC}catch(e){return null}
+}
+function localPlayers(){const R=LS.get('duel-rating',{}),ST=ld('duel-stats',{}),names=new Set(Object.keys(R).concat(Object.keys(ST)));
+  return[...names].map(n=>{const r=R[n]||{},s=Object.assign(blank(),ST[n]||{});return Object.assign({},s,{name:n,rating:r.r||1000,peak:r.pk||1000,rgames:r.n||0,last_delta:r.d||0})}).sort((a,b)=>b.rating-a.rating)}
+async function allPlayers(){return(await players())||localPlayers()}
+function showRt(rt){N.rtShown=true;clearTimeout(N.rtT);renderRating((rt||[]).map(SRT).filter(o=>o.rated&&o.nm===String(N.name).slice(0,12)))}
+// ---- כרטיס שחקן במסך הבית: דרגה, מקום, ומי הבא לעקוף ----
+async function profCard(){
+  const el=$('#prof');if(!el)return;const two=!$('#twoPane').classList.contains('hide');
+  const nms=[...new Set((two?[$('#me').value]:[$('#n1').value,$('#n2').value]).map(x=>x.trim()).filter(x=>x&&!DEFN.has(x)))];
+  if(!nms.length){el.classList.add('hide');el.innerHTML='';return}
+  const tok=profCard.tok={},list=await allPlayers();if(profCard.tok!==tok)return;
+  const ranked=list.filter(x=>x.rgames>0);
+  el.innerHTML=nms.map(nm=>{const i=ranked.findIndex(x=>x.name===nm),me=list.find(x=>x.name===nm);
+    if(!me||!me.rgames)return '<div class="pf"><span class="tb new">חדש</span><b>'+esc(nm)+'</b><small>עוד אין דירוג. עשרת המשחקים הראשונים קובעים את הדרגה</small></div>';
+    const k=tierOf(me.rating),t=TIERS[k],above=i>0?ranked[i-1]:null,nx=TIERS[k+1];
+    const chase=above?'עוד '+(above.rating-me.rating+1)+' כדי לעקוף את '+above.name:'במקום הראשון. כולם רודפים אחריך';
+    return '<div class="pf" style="--tc:'+t[2]+'"><span class="tb" style="background:'+t[2]+'">'+t[1]+'</span><b>'+esc(nm)+'</b><span class="pr"><bdi>'+me.rating+'</bdi> · מקום '+(i+1)+(me.last_delta?' <em class="'+(me.last_delta>0?'up':'dn')+'">'+(me.last_delta>0?'▲':'▼')+Math.abs(me.last_delta)+'</em>':'')+'</span><small>'+esc(chase)+(nx?' · '+(nx[0]-me.rating)+' לדרגת '+nx[1]:'')+'</small></div>'}).join('');
   el.classList.remove('hide');
 }
 function showChips(list){const el=$('#newAch');el.innerHTML=list.length?'<p class="chipsT">הישגים חדשים</p>'+list.map(x=>'<span class="chip">'+esc(x)+'</span>').join(''):'';el.classList.toggle('hide',!list.length)}
@@ -1617,7 +1690,13 @@ function endExtras(log,names,sc,locals,mode){
   showChips(nw);
   awards(log,names,two?names.map((_,i)=>i):[0]);try{moments(log,names,two?names.map((_,i)=>i):[0],sc,locals,mode)}catch(e){}
   lbPrepare(mode,log,names,sc,locals);
-  try{renderRating(mode==='code'||S.teams?[]:rateGame(names,sc,mode==='live'?[me()]:locals))}catch(e){renderRating([])}
+  const rps=mode==='live'?[me()]:locals,localRate=()=>{try{renderRating(mode==='code'||S.teams?[]:rateGame(names,sc,rps))}catch(e){renderRating([])}};
+  if(!HAS_DB)localRate();
+  else if(mode==='live'&&N.role==='guest'){renderRating([],true);N.rtShown=false;clearTimeout(N.rtT);N.rtT=setTimeout(()=>{if(!N.rtShown)renderRating([])},12000)}
+  else{renderRating([],true);const all=mode==='live'?names.map((_,i)=>i):locals;
+    srvSubmit(mode,log,names,sc,all).then(r=>{const mine=mode==='live'?r.filter(o=>o.nm===String(names[me()]).slice(0,12)):r;renderRating(mine.filter(o=>o.rated));
+      if(mode==='live'&&N.role==='host'&&N.st&&N.st.ph==='end'){N.st.rt=r.map(o=>({name:o.nm,before:o.before,rating:o.r,delta:o.d,rgames:o.n,rank:o.rank,of:o.of,rankBefore:o.rb,rated:o.rated}));push()}})
+    .catch(()=>localRate())}
 }
 
 // ---- שני טלפונים ----
@@ -1926,7 +2005,7 @@ function cdShow(done){
 }
 // מארח
 function hostNew(){
-  const s=N.st;s.bt=BET;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];
+  const s=N.st;s.rt=null;s.bt=BET;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];
   s.ph='cd';s.q=(s.q|0)+1;push();netScreen();blankHalf();cdShow(()=>hostAsk());
 }
 function hostAsk(skip){
@@ -2029,7 +2108,7 @@ function guestApply(p){
   if(!pl.length)return;const P=pl.length;
   const fix=(x,f,d)=>{x=arr(x).slice(0,P).map(f);while(x.length<P)x.push(d);return x};
   const pk=p.pk&&typeof p.pk==='object'?{w:p.pk.w|0,o:arr(p.pk.o).slice(0,3).map(x=>String(x).slice(0,40))}:null;
-  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
+  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
     sc:fix(p.sc,x=>x|0,0),picks:fix(p.picks,x=>nil(x)?null:Number(x),null),ans:fix(p.ans,x=>x===1||x===2?x:0,0),gain:fix(p.gain,x=>x|0,0)};
   const m=pl.findIndex(x=>x.id===N.id);N.me=m;N.full=m<0&&P>=MAXP;
   if(s.ph==='lobby'||m<0){
@@ -2038,7 +2117,7 @@ function guestApply(p){
     return;
   }
   const key=s.ph+':'+s.g+':'+s.i+':'+s.q;
-  if(key===N.key){if(s.ph==='q'){N.st.ans=s.ans;showLock(s)}else if(s.ph==='bet'){N.st.bets=s.bets;N.st.ans=s.ans;renderBetNet(N.st)}return}
+  if(key===N.key){if(s.ph==='q'){N.st.ans=s.ans;showLock(s)}else if(s.ph==='bet'){N.st.bets=s.bets;N.st.ans=s.ans;renderBetNet(N.st)}else if(s.ph==='end'&&HAS_DB&&s.rt&&s.rt.length&&!N.rtShown)showRt(s.rt);return}
   if(s.ph==='q'||s.ph==='r'){const it=ALL[s.order[s.i]];if(!it)return;const need=it.t==='num'?0:two(it)?2:4;if(s.perm.length!==need||s.perm.some(x=>x<0||x>=need))return}
   if(s.ph==='pick'&&(!s.pk||s.pk.o.length<2))return;
   N.key=key;N.st=s;saveNet();
@@ -2113,6 +2192,7 @@ function teamEnd(s){
 function netEnd(s){
   cancelAnimationFrame(N.raf);clearInterval(N.cdT);$('#cdn').classList.add('hide');
   S.names=pnames(s);S.sc=s.sc.slice();S.teams=!!s.tm;finish('live',N.log);
+  if(N.role==='guest'&&HAS_DB&&Array.isArray(s.rt)&&s.rt.length)showRt(s.rt);
   if(s.tm)teamEnd(s);
   $('#again').classList.toggle('hide',N.role!=='host');$('#endWait').classList.toggle('hide',N.role==='host');
 }
@@ -2210,16 +2290,20 @@ function renderGames(){
 }
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 function bars(rows){return '<div class="bars">'+rows.map(([l,c,t])=>'<div class="br"><span>'+esc(l)+'</span><i><b style="width:'+pct(c,t)+'%"></b></i><span>'+(t?pct(c,t)+'%':'—')+'</span></div>').join('')+'</div>'}
-function renderStats(){
-  const RT=LS.get('duel-rating',{}),ST=ld('duel-stats',{}),names=Object.keys(ST).sort((a,b)=>(ST[b].games||0)-(ST[a].games||0));
+async function renderStats(){
+  let RT=LS.get('duel-rating',{}),ST=ld('duel-stats',{}),SRV=false;
+  if(HAS_DB){const d=await players();if(d){SRV=true;RT={};ST={};d.forEach(p=>{ST[p.name]=p;RT[p.name]={r:p.rating,n:p.rgames}})}}
+  const names=Object.keys(ST).sort((a,b)=>(ST[b].games||0)-(ST[a].games||0));
   if(!names.length){$('#tabStats').innerHTML='<p class="empty">אחרי המשחק הראשון יופיעו כאן אחוזי ההצלחה של כל שחקן.</p>';return}
+  const srcNote='<p class="hint lbnote">'+(SRV?'כל השחקנים, מכל הטלפונים':'מהמכשיר הזה')+'</p>';
   const tn={mc:'שאלות בחירה',tf:'נכון או לא נכון',num:'שאלות פתוחות',img:'שאלות תמונה',bf:'מה קדם?',ord:'סידור לפי הסדר'};
   $('#tabStats').innerHTML=names.map(n=>{const s=Object.assign(blank(),ST[n]);
     const cats=MAINCATS.concat(Object.keys(s.cats).filter(c=>!MAINCATS.includes(c))).filter(c=>s.cats[c]).map(c=>[c,s.cats[c][0],s.cats[c][1]]);
     const best=cats.filter(c=>c[2]>=3).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
-    const rr=RT[n],rk=rr?TIERS[tierOf(rr.r)]:null;
+    const rr=RT[n]&&RT[n].n!==0?RT[n]:null,rk=rr?TIERS[tierOf(rr.r)]:null;
     return '<div class="card"><h3>'+esc(n)+(rk?'<span class="tierTag" style="background:'+rk[2]+'">'+rk[1]+' · <bdi>'+rr.r+'</bdi></span>':'')+'</h3><p class="line">'+s.games+' משחקים · '+s.wins+' ניצחונות · '+pct(s.correct,s.total)+'% תשובות נכונות · שיא '+s.best+' נקודות'+(best?' · הנושא החזק: '+esc(best[0]):'')+'</p>'+
       bars(cats)+'<p class="sub2">לפי סוג שאלה</p>'+bars(['mc','tf','num','img','bf','ord'].filter(t=>s.types[t]).map(t=>[tn[t],s.types[t][0],s.types[t][1]]))+'</div>'}).join('');
+  $('#tabStats').insertAdjacentHTML('afterbegin',srcNote);
 }
 function renderAch(){
   const A=ld('duel-ach',{}),ST=ld('duel-stats',{}),names=[...new Set(Object.keys(ST).concat(Object.keys(A)))];
@@ -2229,7 +2313,7 @@ function renderAch(){
 }
 function showHist(){
   renderGames();renderStats();renderAch();
-  ['games','stats','ach','lb'].forEach(t=>{$('#tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==histTab)});if(histTab==='lb')renderLb();$('#histTitle').textContent={games:'היסטוריה',stats:'סטטיסטיקה',ach:'הישגים',lb:'טבלת שיאים'}[histTab]||'היסטוריה';
+  ['games','stats','ach','lb'].forEach(t=>{$('#tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==histTab)});if(histTab==='lb')renderLb();$('#histTitle').textContent={games:'היסטוריה',stats:'סטטיסטיקה',ach:'הישגים',lb:'דירוג ושיאים'}[histTab]||'היסטוריה';
   $('#histTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===histTab));
   const any=getHist().length||Object.keys(ld('duel-stats',{})).length;
   $('#histClear').textContent='מחיקת כל הנתונים';$('#histClear').dataset.arm='';$('#histClear').classList.toggle('hide',!any);
@@ -2407,10 +2491,24 @@ async function lbSend(){
   }catch(e){b.disabled=false;b.textContent='לא נשלח. לנסות שוב?';m.textContent='אין חיבור לשרת כרגע. הניקוד נשמר בטבלה של המכשיר הזה.'}
   m.classList.remove('hide');
 }
-let LBN=20,LBP='week';
+let LBN=20,LBP='week',LBV='rating';
+async function renderRank(el,vseg){
+  el.innerHTML=vseg+'<p class="empty">טוענים…</p>';const tok=renderRank.tok={};
+  const srv=await players(),list=(srv||localPlayers()).filter(x=>x.rgames>0).sort((a,b)=>b.rating-a.rating);if(renderRank.tok!==tok)return;
+  const mine=new Set([].concat(ld('duel-names',[])||[],[$('#me').value.trim()]).filter(Boolean));
+  const note='<p class="hint lbnote">'+(srv?'דירוג כל השחקנים, מכל הטלפונים':HAS_DB?'אין חיבור לשרת. הדירוג מהמכשיר הזה':'הדירוג מהמכשיר הזה')+'</p>';
+  if(!list.length){el.innerHTML=vseg+note+'<p class="empty">עוד אין דירוג. משחק ראש בראש או בחדר משותף פותח אותו.</p>';return}
+  const top=list.slice(0,3),ord=top.length===3?[1,0,2]:top.length===2?[1,0]:[0];
+  const pod='<div class="rpod">'+ord.map(i=>{const p=top[i],t=TIERS[tierOf(p.rating)];return '<div class="rp r'+(i+1)+'" style="--tc:'+t[2]+'"><span class="tb" style="background:'+t[2]+'">'+t[1]+'</span><b>'+esc(p.name)+'</b><bdi>'+p.rating+'</bdi><i>'+(i+1)+'</i></div>'}).join('')+'</div>';
+  const rows=list.slice(3,100).map((p,j)=>{const t=TIERS[tierOf(p.rating)],wr=p.games?Math.round((p.wins||0)/p.games*100):0;
+    return '<li class="'+(mine.has(p.name)?'mine':'')+'"><u>'+(j+4)+'</u><span class="who">'+esc(p.name)+'</span><span class="tierTag" style="background:'+t[2]+'">'+t[1]+'</span><b dir="ltr">'+p.rating+'</b>'+(p.last_delta?'<em class="'+(p.last_delta>0?'up':'dn')+'">'+(p.last_delta>0?'▲':'▼')+Math.abs(p.last_delta)+'</em>':'<em></em>')+'<span class="meta">'+p.games+' משחקים · '+wr+'% ניצחונות · שיא דירוג '+(p.peak||p.rating)+'</span></li>'}).join('');
+  el.innerHTML=vseg+note+pod+(rows?'<ol class="lb rlist">'+rows+'</ol>':'');
+}
 async function renderLb(){
+  const vseg='<div class="seg lbseg" id="lbV"><button data-v="rating"'+(LBV==='rating'?' class="sel"':'')+'>דירוג</button><button data-v="score"'+(LBV==='score'?' class="sel"':'')+'>שיאי ניקוד</button></div>';
+  if(LBV==='rating')return renderRank($('#tabLb'),vseg);
   const el=$('#tabLb'),pn={week:'השבוע',month:'החודש',all:'כל הזמנים'};
-  const head='<div class="seg lbseg" id="lbN">'+[10,15,20].map(n=>'<button data-v="'+n+'"'+(n===LBN?' class="sel"':'')+'>'+n+' שאלות</button>').join('')+'</div>'+
+  const head=vseg+'<div class="seg lbseg" id="lbN">'+[10,15,20].map(n=>'<button data-v="'+n+'"'+(n===LBN?' class="sel"':'')+'>'+n+' שאלות</button>').join('')+'</div>'+
     (HAS_DB?'<div class="seg lbseg" id="lbP">'+Object.keys(pn).map(k=>'<button data-v="'+k+'"'+(k===LBP?' class="sel"':'')+'>'+pn[k]+'</button>').join('')+'</div>':'');
   const row=(r,i)=>'<li><u>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</u><span class="who">'+esc(r.name)+'</span><b dir="ltr">'+r.score+'</b><span class="meta">'+r.correct+'/'+r.n+' נכונות'+(r.diff?' · '+DL(r.diff):'')+(r.topics?' · נושאים נבחרים':'')+(r.mode==='team'?' · קבוצות':'')+' · '+new Date(r.created_at||r.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+'</span></li>';
   const local=()=>{const v=(ld('duel-lb-local',{v:[]}).v||[]).filter(r=>r.n===LBN).slice(0,30);
@@ -2426,7 +2524,7 @@ async function renderLb(){
     el.innerHTML=head+(data&&data.length?'<ol class="lb">'+data.map(row).join('')+'</ol>':'<p class="empty">עוד אין שיאים ב'+pn[LBP]+'. אתם יכולים להיות הראשונים.</p>');
   }catch(e){if(renderLb.tok!==tok)return;el.innerHTML=head+'<p class="hint lbnote">אין חיבור לשרת כרגע.</p>'+local().replace('<p class="hint lbnote">השיאים מהמכשיר הזה</p>','')}
 }
-$('#tabLb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.closest('#lbN'))LBN=+b.dataset.v;else if(b.closest('#lbP'))LBP=b.dataset.v;else return;renderLb()});
+$('#tabLb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.closest('#lbV'))LBV=b.dataset.v;else if(b.closest('#lbN'))LBN=+b.dataset.v;else if(b.closest('#lbP'))LBP=b.dataset.v;else return;renderLb()});
 $('#lbSend').addEventListener('click',lbSend);
 $('#lbBtn').addEventListener('click',()=>{histTab='lb';showHist()});
 
@@ -2541,6 +2639,7 @@ Object.assign(FX,{
   // הפסד: ירידה רכה במינור, בלי לעקוץ
   lose:()=>{[[64,0,.3],[62,.32,.3],[60,.64,.3],[57,.96,1.4]].forEach(([m,at,d])=>brass(midi(m),at,d,.08,1300));kick(.96,.4);bell(midi(45),.96,1.8,.04)},
   // לפני הפודיום: תוף מתגבר שמסתנכרן עם עליית העמודים, ונגמר בדיוק בחשיפת המנצח
+  promo:()=>{[[60,0],[64,.1],[67,.2],[72,.3],[76,.4]].forEach(([m,at])=>brass(midi(m),at,at<.4?.12:1.6,.09));[60,67,72].forEach(m=>brass(midi(m),.4,1.6,.06));kick(.4,.8);crash(.4,2,.18);[84,88,91,96].forEach((m,i)=>bell(midi(m),.5+i*.08,1.6,.04));riser(-0,.4,.04)},
   podium:()=>{let at=0;while(at<2.62){const k=at/2.62;nz(at,.06,.05+k*.17,1500+k*700);at+=.11-k*.07}
     [.3,1.0,1.9].forEach((t,i)=>{tom(t,90+i*25,.4+i*.12)});riser(0,2.65,.05)},
   t5:()=>beat(0,.5),t4:()=>beat(0,.6),t3:()=>{beat(0,.72);beat(.42,.5)},t2:()=>{beat(0,.85);beat(.32,.6)},t1:()=>{beat(0,1);beat(.22,.75);tone(1760,.05,.45,'sine',.05)},
