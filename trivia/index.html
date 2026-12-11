@@ -750,6 +750,11 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
       </div>
       <label class="f">רמת קושי <small class="fs">אפשר לבחור שתיים</small></label>
       <div class="seg" id="diff" role="group" aria-label="רמת קושי"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
+      <label class="f">משקל הנושאים</label>
+      <div class="seg" id="eqw"><button data-v="0" class="sel">לפי גודל המאגר</button><button data-v="1">שווה לכל נושא</button></div>
+      <p class="hint" id="eqwTxt"></p>
+      <label class="f">שאלות סידור</label>
+      <div class="seg" id="ordSeg"><button data-v="0" class="sel">מופיעות</button><button data-v="1">כבויות</button></div>
       <label class="f">עונש על טעות</label>
       <div class="seg" id="pen"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
       <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה, ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
@@ -915,7 +920,7 @@ WC.forEach((m,i)=>{const n=WC.length;ALL.push({t:'img',k:'wmap',q:'איזו עי
 const CONTN=['אפריקה','דרום אמריקה','צפון אמריקה','אוסטרליה ואוקיאניה','אסיה','אירופה'];
 CONT.forEach((m,i)=>{const d=CONTN.filter(x=>x!==m[0]);ALL.push({t:'img',k:'cont',q:'איזו יבשת מודגשת במפה?',f:i,o:[m[0],d[i%5],d[(i+2)%5],d[(i+4)%5]],c:'מפת העולם'})});
 // ---- שאלות תמונה אמיתיות (ויקישיתוף) ----
-const PHC={film:'קולנוע וטלוויזיה',por:'היסטוריה',lm:'מקומות',nat:'מקומות',an:'בעלי חיים וטבע',fd:'אוכל',in:'מוזיקה',art:'אמנות ואדריכלות',obj:'היסטוריה',mem:'מקומות',syn:'היסטוריה יהודית',arch:'אמנות ואדריכלות',br:'מותגים וחברות',tr:'תחבורה',sp:'חלל',fr:'אוכל',dog:'בעלי חיים וטבע',spo:'ספורט'};
+const PHC={film:'קולנוע וטלוויזיה בעולם',por:'היסטוריה',lm:'מקומות',nat:'מקומות',an:'בעלי חיים וטבע',fd:'אוכל',in:'מוזיקה',art:'אמנות ואדריכלות',obj:'היסטוריה',mem:'מקומות',syn:'היסטוריה יהודית',arch:'אמנות ואדריכלות',br:'מותגים וחברות',tr:'תחבורה',sp:'חלל',fr:'אוכל',dog:'בעלי חיים וטבע',spo:'ספורט'};
 const PHQ={film:'לאיזה סרט או סדרה קשור המקום שבתמונה?',por:'מי מופיע ביצירה שבתמונה?',lm:'איזה אתר בתמונה?',nat:'איזה מקום בתמונה?',an:'איזו חיה בתמונה?',fd:'איזה מאכל בתמונה?',in:'איזה כלי נגינה בתמונה?',art:'איזו יצירה בתמונה?',obj:'איזה חפץ מפורסם בתמונה?',mem:'איזה מקום בתמונה?',syn:'איזה בית כנסת בתמונה?',arch:'איזה מבנה בתמונה?',br:'מה בתמונה?',tr:'איזה כלי תחבורה בתמונה?',sp:'מה רואים בתמונה?',fr:'איזה פרי בתמונה?',dog:'איזה גזע בתמונה?',spo:'לאיזה ענף ספורט שייך מה שבתמונה?'};
 // שאלה שנייה על אותה תמונה: [שאלה, קטגוריה]
 const PHQ2={art:['מי יצר את היצירה שבתמונה?','אמנות ואדריכלות'],obj:['איפה נמצא היום החפץ שבתמונה?','היסטוריה'],house:['של מי הבית שבתמונה?','היסטוריה'],grave:['מי קבור במקום שבתמונה?','היסטוריה'],syn:['באיזו עיר נמצא בית הכנסת שבתמונה?','היסטוריה יהודית'],arch:['מי תכנן את המבנה שבתמונה?','אמנות ואדריכלות'],br:['איזו חברה מייצרת את מה שבתמונה?','מותגים וחברות']};
@@ -986,9 +991,9 @@ for(let j=0;o.length<4&&j<u.length;j++)if(!o.includes(u[j]))o.push(u[j]);
 if(o.length===4)ALL.push({t:'img',k:'pic',q:p[3],f:i,o,c:p[2],d:p[5]||2,lb:p[6]||'שאלת תמונה',x:p[8]||''})})}
 // נושאים: בשאלות הטקסט הנושא כבר סופי בקובץ הנתונים. כאן רק שמות ישנים בשאלות התמונה,
 // ונושא קבוע (IMGCAT) לשאלות תמונה היסטוריות.
-const CATMAP={"היסטוריה צבאית":"המאה ה-20 ואילך","היסטוריה":"המאה ה-20 ואילך","תורה שבעל פה":"חז\"ל, הלכה ומנהג","הלכה ומנהג":"חז\"ל, הלכה ומנהג","היסטוריה יהודית":"היסטוריה והגות יהודית","ספרות והגות יהודית":"היסטוריה והגות יהודית","מיתולוגיה":"מיתולוגיה ודתות","דתות ותיאולוגיה":"מיתולוגיה ודתות","גאוגרפיה":"גאוגרפיה וכדור הארץ","כדור הארץ":"גאוגרפיה וכדור הארץ","סביבה ואקלים":"גאוגרפיה וכדור הארץ","משפט וממשל":"פוליטיקה, משפט וממשל","הכנסת ופוליטיקה":"פוליטיקה, משפט וממשל","הכנסת, משפט וממשל":"פוליטיקה, משפט וממשל","פוליטיקה עולמית":"פוליטיקה, משפט וממשל","מדע":"מדע וחלל","חלל":"מדע וחלל","המצאות וממציאים":"מדע וחלל","גוף האדם":"ביולוגיה, גוף ורפואה","רפואה ובריאות":"ביולוגיה, גוף ורפואה","גוף האדם ורפואה":"ביולוגיה, גוף ורפואה","טכנולוגיה ומחשבים":"טכנולוגיה, תקשורת ואינטרנט","אינטרנט ורשתות חברתיות":"טכנולוגיה, תקשורת ואינטרנט","טכנולוגיה ואינטרנט":"טכנולוגיה, תקשורת ואינטרנט","תקשורת ועיתונות":"טכנולוגיה, תקשורת ואינטרנט","כלכלה":"כלכלה ומותגים","מותגים וחברות":"כלכלה ומותגים","שפה ומספרים":"שפה ולשון","שפות העולם":"שפה ולשון","סלנג":"שפה ולשון","ציטוטים":"הגות, ציטוטים ומדעי הרוח","מדעי הרוח":"הגות, ציטוטים ומדעי הרוח","אמנות ומוזיקה":"אמנות ואדריכלות","ספורט":"ספורט ומשחקים","משחקים":"ספורט ומשחקים","מפת העולם":"מפות ודגלים","מפות":"מפות ודגלים","דגלים":"מפות ודגלים","מקומות":"מקומות ועתיקות"};
+const CATMAP={"היסטוריה צבאית":"המאה ה-20 ואילך","היסטוריה":"המאה ה-20 ואילך","תורה שבעל פה":"חז\"ל, הלכה ומנהג","הלכה ומנהג":"חז\"ל, הלכה ומנהג","היסטוריה יהודית":"היסטוריה והגות יהודית","ספרות והגות יהודית":"היסטוריה והגות יהודית","מיתולוגיה":"מיתולוגיה ודתות","דתות ותיאולוגיה":"מיתולוגיה ודתות","גאוגרפיה":"גאוגרפיה וכדור הארץ","כדור הארץ":"גאוגרפיה וכדור הארץ","סביבה ואקלים":"גאוגרפיה וכדור הארץ","משפט וממשל":"פוליטיקה, משפט וממשל","הכנסת ופוליטיקה":"פוליטיקה, משפט וממשל","הכנסת, משפט וממשל":"פוליטיקה, משפט וממשל","פוליטיקה עולמית":"פוליטיקה, משפט וממשל","מדע":"מדע וחלל","חלל":"מדע וחלל","המצאות וממציאים":"מדע וחלל","גוף האדם":"ביולוגיה, גוף ורפואה","רפואה ובריאות":"ביולוגיה, גוף ורפואה","גוף האדם ורפואה":"ביולוגיה, גוף ורפואה","טכנולוגיה ומחשבים":"טכנולוגיה, תקשורת ואינטרנט","אינטרנט ורשתות חברתיות":"טכנולוגיה, תקשורת ואינטרנט","טכנולוגיה ואינטרנט":"טכנולוגיה, תקשורת ואינטרנט","תקשורת ועיתונות":"טכנולוגיה, תקשורת ואינטרנט","כלכלה":"כלכלה ומותגים","מותגים וחברות":"כלכלה ומותגים","שפה ומספרים":"שפה ולשון","שפות העולם":"שפה ולשון","סלנג":"שפה ולשון","ציטוטים":"פילוסופיה, פסיכולוגיה ומדעי הרוח","מדעי הרוח":"פילוסופיה, פסיכולוגיה ומדעי הרוח","הגות, ציטוטים ומדעי הרוח":"פילוסופיה, פסיכולוגיה ומדעי הרוח","קולנוע וטלוויזיה":"קולנוע וטלוויזיה בעולם","טלוויזיה ותרבות ישראלית":"תרבות ופופ ישראלי","תנ\"ך ויהדות":"תנ\"ך","אמנות ומוזיקה":"אמנות ואדריכלות","ספורט":"ספורט ומשחקים","משחקים":"ספורט ומשחקים","מפת העולם":"מפות ודגלים","מפות":"מפות ודגלים","דגלים":"מפות ודגלים","מקומות":"מקומות ועתיקות"};
 // שמות ישנים שנשמרו בבחירת הנושאים
-const LEGACY={"אמנות ומוזיקה":["מוזיקה","אמנות ואדריכלות"],"תנ\"ך ויהדות":["תנ\"ך ויהדות","חז\"ל, הלכה ומנהג"],"היסטוריה":["העולם העתיק","ימי הביניים והעת החדשה","המאה ה-20 ואילך"],"ספרות והגות":["ספרות","הגות, ציטוטים ומדעי הרוח"],"שפה ולשון":["שפה ולשון","מתמטיקה וחידות"],"ישראל":["ארץ ישראל","ציונות ותולדות המדינה"],"אישים ישראלים":["ארץ ישראל"],"פוליטיקה עולמית":["פוליטיקה, משפט וממשל"],"הכנסת, משפט וממשל":["פוליטיקה, משפט וממשל"],"תקשורת ועיתונות":["טכנולוגיה, תקשורת ואינטרנט"],"טכנולוגיה ואינטרנט":["טכנולוגיה, תקשורת ואינטרנט"],"מפות":["מפות ודגלים"],"דגלים":["מפות ודגלים"],"גוף האדם ורפואה":["ביולוגיה, גוף ורפואה"]};
+const LEGACY={"אמנות ומוזיקה":["מוזיקה","אמנות ואדריכלות"],"תנ\"ך ויהדות":["תנ\"ך","חז\"ל, הלכה ומנהג"],"ידע כללי":[],"היסטוריה":["העולם העתיק","ימי הביניים והעת החדשה","המאה ה-20 ואילך"],"ספרות והגות":["ספרות","פילוסופיה, פסיכולוגיה ומדעי הרוח"],"שפה ולשון":["שפה ולשון","מתמטיקה וחידות"],"ישראל":["ארץ ישראל","ציונות ותולדות המדינה"],"אישים ישראלים":["ארץ ישראל"],"פוליטיקה עולמית":["פוליטיקה, משפט וממשל"],"הכנסת, משפט וממשל":["פוליטיקה, משפט וממשל"],"תקשורת ועיתונות":["טכנולוגיה, תקשורת ואינטרנט"],"טכנולוגיה ואינטרנט":["טכנולוגיה, תקשורת ואינטרנט"],"מפות":["מפות ודגלים"],"דגלים":["מפות ודגלים"],"גוף האדם ורפואה":["ביולוגיה, גוף ורפואה"]};
 {const IC=typeof IMGCAT==='object'&&IMGCAT?IMGCAT:{};ALL.forEach(x=>{if(x.t==='img'){const c=IC[x.k+'|'+x.f+'|'+x.q];if(c){x.c=c;return}}x.c=CATMAP[x.c]||x.c})}
 // שאלה שמופיעה גם כאמריקאית וגם כשאלת מספר: נשארת רק כשאלת מספר
 {const NQ=new Set(ALL.filter(x=>x.t==='num').map(x=>x.q));for(let i=ALL.length-1;i>=0;i--)if(ALL[i].t==='mc'&&NQ.has(ALL[i].q))ALL.splice(i,1)}
@@ -1032,25 +1037,36 @@ function ansText(it,perm,k){if(nil(k))return'לא ענה';return it.t==='num'?fm
 const CATLIST=Object.keys(CATN).sort();
 let TOPICS=null;try{const t=JSON.parse(localStorage.getItem('duel-topics')||'null');if(Array.isArray(t))TOPICS=[...new Set(t.flatMap(c=>LEGACY[c]||[CATMAP[c]||c]))].filter(c=>CATN[c])}catch(e){}
 if(TOPICS&&(!TOPICS.length||TOPICS.length===CATLIST.length))TOPICS=null;
-function maskOf(sel){let m=0n;CATLIST.forEach((c,i)=>{if(sel.includes(c))m|=1n<<BigInt(i)});return m.toString(36).toUpperCase()}
+// דגלים בקוד: ביטים קבועים מעל ביטי הנושאים. 40 = משקל שווה לנושאים, 41 = בלי שאלות סידור
+const FLBIT={eq:40n,noord:41n};
+function maskOf(sel,fl){let m=0n;CATLIST.forEach((c,i)=>{if(sel.includes(c))m|=1n<<BigInt(i)});if(fl){if(fl.eq)m|=1n<<FLBIT.eq;if(fl.noord)m|=1n<<FLBIT.noord}return m.toString(36).toUpperCase()}
+function maskNum(mask){let m=0n;for(const ch of String(mask).toLowerCase()){const d=parseInt(ch,36);if(isNaN(d))return null;m=m*36n+BigInt(d)}return m}
 function selOf(mask){let m=0n;for(const ch of mask.toLowerCase()){const d=parseInt(ch,36);if(isNaN(d))return null;m=m*36n+BigInt(d)}const r=CATLIST.filter((c,i)=>(m>>BigInt(i))&1n);return r.length?r:null}
 let DIFF=0;try{DIFF=+localStorage.getItem('duel-diff')||0;if(!(DIFF>=0&&DIFF<=6))DIFF=0}catch(e){}
+// משקל שווה לכל נושא (במקום לפי גודל המאגר), והסתרת שאלות סידור
+let EQW=0,NOORD=0;try{EQW=localStorage.getItem('duel-eqw')==='1'?1:0;NOORD=localStorage.getItem('duel-noord')==='1'?1:0}catch(e){}
 const DN=['','קל','בינוני','קשה'];
 // רמות: DIFF הוא קוד 0..6 (0 הכול, 1-3 רמה אחת, 4 קל+בינוני, 5 בינוני+קשה, 6 קל+קשה). הקודים 0-3 זהים לישנים
 const DMASK=[7,1,2,4,3,6,5,7],DCODE={7:0,1:1,2:2,4:3,3:4,6:5,5:6,0:0};
 const dOk=(d,code)=>!code||!!((DMASK[code]>>((d||2)-1))&1);
 const DL=code=>code&&DMASK[code]!==7?['קל','בינוני','קשה'].filter((_,i)=>DMASK[code]>>i&1).join(' + '):'כל הרמות';
-const groupsFor=(sel,d)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(d)g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>dOk(ALL[i].d,d))})).filter(x=>x.ix.length);return g};
-const poolSize=()=>groupsFor(TOPICS&&TOPICS.length?TOPICS:null,DIFF).reduce((s,g)=>s+g.ix.length,0);
+const groupsFor=(sel,d,no)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(no)g=g.filter(x=>!x.k.startsWith('ord|'));if(d)g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>dOk(ALL[i].d,d))})).filter(x=>x.ix.length);return g};
+const poolSize=()=>groupsFor(TOPICS&&TOPICS.length?TOPICS:null,DIFF,NOORD).reduce((s,g)=>s+g.ix.length,0);
 const codeBase=code=>parseInt(String(code).slice(0,4),10)||0;
-const codeSel=code=>{const i=String(code).indexOf('-');return i<0?null:selOf(String(code).slice(i+1))};
+const codeSel=code=>{const i=String(code).indexOf('-');if(i<0)return null;const r=selOf(String(code).slice(i+1));return r&&r.length<CATLIST.length?r:null};
+const codeOk=code=>{const i=String(code).indexOf('-');return i<0||!!selOf(String(code).slice(i+1))};
+const codeFlags=code=>{const i=String(code).indexOf('-'),m=i<0?null:maskNum(String(code).slice(i+1));return m===null?{eq:0,noord:0}:{eq:Number((m>>FLBIT.eq)&1n),noord:Number((m>>FLBIT.noord)&1n)}};
 // דגימה שיטתית: כל קבוצה (סוג+נושא) מקבלת מספר שאלות לפי חלקה מכלל המאגר
 // מכסה לפי סוג שאלה: כל סוג מקבל נתח קבוע מהמשחק, בלי קשר לגודלו במאגר
 const TW={mc:.56,tf:.12,img:.12,num:.08,bf:.06,ord:.06};
-function allot(n,rand,groups){groups=groups||GROUPS;const real=groups.reduce((s,g)=>s+g.ix.length,0);n=Math.min(n,real);
+function allot(n,rand,groups,eq){groups=groups||GROUPS;const real=groups.reduce((s,g)=>s+g.ix.length,0);n=Math.min(n,real);
   const tt={};groups.forEach(g=>{const t=g.k.slice(0,g.k.indexOf('|'));tt[t]=(tt[t]||0)+g.ix.length});
   const wsum=Object.keys(tt).reduce((s,t)=>s+(TW[t]||.05),0);
-  const W=g=>{const t=g.k.slice(0,g.k.indexOf('|'));return g.ix.length*((TW[t]||.05)/wsum)/(tt[t]/real)};
+  let W=g=>{const t=g.k.slice(0,g.k.indexOf('|'));return g.ix.length*((TW[t]||.05)/wsum)/(tt[t]/real)};
+  // משקל שווה: כל נושא מקבל אותו נתח מהמשחק, ובתוך הנושא החלוקה לפי סוגי השאלות שיש בו
+  if(eq){const tp={};groups.forEach(g=>{const c=g.k.slice(g.k.indexOf('|')+1);(tp[c]=tp[c]||[]).push(g.k.slice(0,g.k.indexOf('|')))});
+    const C=Object.keys(tp).length,ts={};Object.keys(tp).forEach(c=>ts[c]=tp[c].reduce((s,t)=>s+(TW[t]||.05),0));
+    W=g=>{const i=g.k.indexOf('|'),t=g.k.slice(0,i),c=g.k.slice(i+1);return real/C*(TW[t]||.05)/ts[c]}}
   const g=sshuffle(groups.slice(),rand),tot=g.reduce((s,x)=>s+W(x),0),step=tot/n,off=rand()*step,res=[];let a=0,j=0;
   for(const gr of g){const b=a+W(gr);let c=0;while(j<n&&off+j*step<b){c++;j++}if(c)res.push([gr,Math.min(c,gr.ix.length)]);a=b}return res}
 // מניעת שתי שאלות על אותה עובדה באותו משחק
@@ -1058,7 +1074,7 @@ const FW=(()=>{const st=new Set('מהו מהי מי מה איזה איזו בא�
 const sameFact=(i,arr)=>{const a=FW(i);if(a.size<3)return false;return arr.some(j=>{const b=FW(j);let k=0;a.forEach(w=>{if(b.has(w))k++});return k>=3&&k/(a.size+b.size-k)>=.5})};
 function pickLocal(n){
   const used=new Set(store.get()),out=[];
-  for(const[gr,c]of allot(n,Math.random,groupsFor(TOPICS,DIFF))){
+  for(const[gr,c]of allot(n,Math.random,groupsFor(TOPICS,DIFF,NOORD),EQW)){
     let free=gr.ix.filter(i=>!used.has(i));
     if(free.length<c){gr.ix.forEach(i=>used.delete(i));free=gr.ix.slice()}
     let k=0;for(const i of shuffle(free)){if(k>=c)break;if(sameFact(i,out))continue;out.push(i);used.add(i);k++}
@@ -1066,9 +1082,9 @@ function pickLocal(n){
   store.set([...used]);return shuffle(out);
 }
 function pickCode(code){
-  const b=codeBase(code),sel=codeSel(code),d=(b/3|0)%8;if(PEN!==(b/24|0)%2){PEN=(b/24|0)%2;syncPen()}const grs=groupsFor(sel,d),tot=grs.reduce((s,g)=>s+g.ix.length,0);
+  const b=codeBase(code),sel=codeSel(code),fl=codeFlags(code),d=(b/3|0)%8;if(PEN!==(b/24|0)%2){PEN=(b/24|0)%2;syncPen()}const grs=groupsFor(sel,d,fl.noord),tot=grs.reduce((s,g)=>s+g.ix.length,0);
   const k=b/48|0,n=CNT[b%3],r=rng(b*7919+ALL.length+(sel?hashS(sel.join('|')):0)),out=[];
-  for(const[gr,c]of allot(n,r,grs)){
+  for(const[gr,c]of allot(n,r,grs,fl.eq)){
     const P=sshuffle(gr.ix.slice(),rng(hashS(gr.k)+gr.ix.length)),cap=Math.max(1,Math.ceil(20*gr.ix.length/tot)),st=(k*cap)%P.length;
     for(let j=0;j<c;j++)out.push(P[(st+j)%P.length]);
   }
@@ -1593,7 +1609,7 @@ async function create(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
   if(needName()||!poolOk())return;
   err('');await roomReady();N.name=myName();
-  const k=nextK();const code=String(k*48+PEN*24+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS?'-'+maskOf(TOPICS):'');
+  const k=nextK();const code=String(k*48+PEN*24+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS||EQW||NOORD?'-'+maskOf(TOPICS||CATLIST,{eq:EQW,noord:NOORD}):'');
   if(!room){soloLobby(code);return}
   {const ok=await openRoom(code,'host');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   N.st={role:'host',name:N.name,ph:'lobby',g:0,i:0,q:0,n:S.n2,cu:CU,tm:0,order:[],perm:[],pl:[{id:N.id,n:N.name,tm:-1}],sc:[0],picks:[null],ans:[0],gain:[0]};
@@ -1604,7 +1620,7 @@ function gsend(a){if(N.r)N.r.presence(guestPres(a)).catch(()=>{})}
 async function joinGame(){
   err('');const code=$('#codeIn').value.replace(/[\s–—]/g,m=>/\s/.test(m)?'':'-').toUpperCase();
   if(!/^\d{4}(-[0-9A-Z]{1,12})?$/.test(code)){err('הקוד צריך להיות 4 ספרות (ואם יש, גם החלק שאחרי המקף)');return}
-  if(code.includes('-')&&!codeSel(code)){err('חלק הנושאים בקוד לא תקין');return}
+  if(!codeOk(code)){err('חלק הנושאים בקוד לא תקין');return}
   if(needName())return;
   await roomReady();N.name=myName();seenK(codeBase(code)/48|0);
   if(!room){soloLobby(code);return}
@@ -1783,7 +1799,7 @@ function hostAsk(skip){
 // בחירת נושא: מי שבמקום האחרון (לבד) בוחר נושא לשאלה הבאה
 function catsAvail(){
   const used=new Set(N.st.order),m={};
-  ALL.forEach((x,j)=>{if(used.has(j)||(TOPICS&&!TOPICS.includes(x.c))||!dOk(x.d,DIFF))return;(m[x.c]=m[x.c]||[]).push(j)});return m;
+  ALL.forEach((x,j)=>{if(used.has(j)||(TOPICS&&!TOPICS.includes(x.c))||!dOk(x.d,DIFF)||(NOORD&&x.t==='ord'))return;(m[x.c]=m[x.c]||[]).push(j)});return m;
 }
 function startPick(){
   const s=N.st,mn=Math.min(...s.sc),low=s.sc.map((x,i)=>x===mn?i:-1).filter(i=>i>=0&&(i===0||N.live.has(s.pl[i].id)));
@@ -1972,13 +1988,13 @@ function renderTopics(){
   const on=c=>!TOPICS||TOPICS.includes(c);
   const CN={};ALL.forEach(x=>{if(dOk(x.d,DIFF))CN[x.c]=(CN[x.c]||0)+1});
   const IC={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  const FAM=[['ידע כללי ועולם','globe',['ידע כללי','גאוגרפיה וכדור הארץ','מפות ודגלים','מקומות ועתיקות','שפה ולשון','אוכל','בעלי חיים וטבע']],['היסטוריה וישראל','flag',['העולם העתיק','ימי הביניים והעת החדשה','המאה ה-20 ואילך','השואה','ציונות ותולדות המדינה','ארץ ישראל','צה"ל','פוליטיקה, משפט וממשל']],['יהדות ודתות','book',['תנ"ך ויהדות','חז"ל, הלכה ומנהג','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טכנולוגיה וכלכלה','atom',['מדע וחלל','ביולוגיה, גוף ורפואה','מתמטיקה וחידות','טכנולוגיה, תקשורת ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות','הגות, ציטוטים ומדעי הרוח','מוזיקה','אמנות ואדריכלות','קולנוע וטלוויזיה','טלוויזיה ותרבות ישראלית','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
+  const FAM=[['עולם, מקומות ואוכל','globe',['גאוגרפיה וכדור הארץ','מפות ודגלים','מקומות ועתיקות','אוכל']],['היסטוריה וישראל','flag',['העולם העתיק','ימי הביניים והעת החדשה','המאה ה-20 ואילך','השואה','ציונות ותולדות המדינה','ארץ ישראל','צה"ל','פוליטיקה, משפט וממשל']],['יהדות ודתות','book',['תנ"ך','חז"ל, הלכה ומנהג','היסטוריה והגות יהודית','מיתולוגיה ודתות']],['מדע, טבע וטכנולוגיה','atom',['מדע וחלל','ביולוגיה, גוף ורפואה','בעלי חיים וטבע','מתמטיקה וחידות','טכנולוגיה, תקשורת ואינטרנט','תחבורה','כלכלה ומותגים']],['תרבות ופנאי','star',['ספרות','שפה ולשון','פילוסופיה, פסיכולוגיה ומדעי הרוח','מוזיקה','אמנות ואדריכלות','קולנוע וטלוויזיה בעולם','תרבות ופופ ישראלי','ספורט ומשחקים']]].map(f=>[f[0],f[1],f[2].filter(c=>CATLIST.includes(c))]);
   const rest=CATLIST.filter(c=>!FAM.some(f=>f[2].includes(c)));if(rest.length)FAM.push(['עוד','more',rest]);
   {const tot=Object.values(CN).reduce((a,b)=>a+b,0);const tt=$('#topicTotal');if(tt)tt.textContent='סך הכול '+tot.toLocaleString('he-IL')+' שאלות במאגר';}
   $('#topics').innerHTML=FAM.filter(f=>f[2].length).map(([nm,ic,cs])=>'<div class="fam"><button class="famH" data-cs="'+esc(JSON.stringify(cs))+'"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true">'+IC[ic]+'</svg>'+esc(nm)+'<small>'+cs.reduce((a,c)=>a+(CN[c]||0),0).toLocaleString('he-IL')+' שאלות · '+cs.filter(on).length+'/'+cs.length+'</small></button><div class="tiles">'+cs.map(c=>'<button class="tchip'+(on(c)?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+on(c)+'">'+esc(c)+'<small>'+(CN[c]||0).toLocaleString('he-IL')+' שאלות</small></button>').join('')+'</div></div>').join('');
   $('#topicSum').textContent=topicSum();
   const n=poolSize();
-  $('#topicHint').textContent=n+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(TOPICS||DIFF?'. במשחק בכמה טלפונים הבחירה נכנסת לקוד.':'')+(n===0?' · אין שאלות בבחירה הזו':'');
+  $('#topicHint').textContent=n+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(TOPICS||DIFF||EQW||NOORD?'. במשחק בכמה טלפונים הבחירה נכנסת לקוד.':'')+(n===0?' · אין שאלות בבחירה הזו':'');
 }
 function setTopics(t){TOPICS=t&&t.length&&t.length<CATLIST.length?t:null;try{localStorage.setItem('duel-topics',JSON.stringify(TOPICS||[]))}catch(e){}renderTopics()}
 $('#topicBtn').addEventListener('click',()=>{const b=$('#topicBox'),o=b.classList.toggle('hide');$('#topicBtn').setAttribute('aria-expanded',String(!o))});
@@ -1996,6 +2012,12 @@ $('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.data
 function syncPen(){$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));penTxt()}
 const penTxt=()=>{$('#penTxt').textContent=PEN?' טעות מורידה 3 נקודות (בנכון/לא נכון 2).':''};penTxt();
 $('#pen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PEN=+b.dataset.v;$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));try{localStorage.setItem('duel-pen',PEN)}catch(e){}penTxt()});
+// משקל שווה לנושאים, ושאלות סידור
+const eqwTxt=()=>{$('#eqwTxt').textContent=EQW?'כל נושא שנבחר מופיע בערך באותה תדירות, גם נושא קטן.':'נושא עם יותר שאלות במאגר מופיע יותר.'};
+function syncFlags(){$('#eqw').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===EQW));$('#ordSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===NOORD));eqwTxt()}
+syncFlags();
+$('#eqw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EQW=+b.dataset.v;try{localStorage.setItem('duel-eqw',EQW)}catch(e){}syncFlags();try{renderTopics()}catch(e){}});
+$('#ordSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NOORD=+b.dataset.v;try{localStorage.setItem('duel-noord',NOORD)}catch(e){}syncFlags();try{renderTopics();syncSum()}catch(e){}});
 function poolOk(){if(poolSize()>0)return true;$('#topicBox').classList.remove('hide');$('#topicHint').textContent='אין שאלות בשילוב הזה של נושאים ורמת קושי. בחרו עוד נושאים או רמה אחרת.';return false}
 
 // ---- היסטוריה ----
@@ -2076,7 +2098,7 @@ function soloLobby(code){
   show('lobby');
   $('#lobbyTitle').textContent='קוד המשחק';$('#codeOut').textContent=code;$('#codeOut').classList.toggle('long',code.length>4);
   $('#pulse').classList.add('ok');
-  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%8?' · רמה: '+DL((codeBase(code)/3|0)%8):'')+((codeBase(code)/24|0)%2?' · עונש על טעות':'');
+  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%8?' · רמה: '+DL((codeBase(code)/3|0)%8):'')+((codeBase(code)/24|0)%2?' · עונש על טעות':'')+(codeFlags(code).eq?' · משקל שווה לנושאים':'')+(codeFlags(code).noord?' · בלי שאלות סידור':'');
   $('#lobbyHint').textContent='שאר השחקנים מקלידים את אותו קוד. לוחצים יחד על "מתחילים". הניקוד כמו במשחק הרגיל, ובסוף משווים.';
   $('#netStart').classList.remove('hide');$('#netStart').disabled=false;$('#soloSwitch').classList.add('hide');
 }
