@@ -2,123 +2,224 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#07070c">
 <title>קרב מוחות · ניהול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icons/icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#0b0b12;--panel:#15151f;--line:#2a2a3a;--tx:#f1f1f6;--mut:#9a9ab0;--a:#ff4052;--b:#5b7cff;--c:#2fd27a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Rubik,sans-serif}
-main{width:min(860px,100%);margin:0 auto;padding:20px 16px 60px}
-h1{margin:0 0 4px;font-size:26px}
-.sub{color:var(--mut);margin:0 0 18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f18;color:var(--tx)}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--b);color:#fff;font-weight:600}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
-button.ok{background:var(--c);color:#04110a}button.bad{background:var(--a)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tabs{display:flex;gap:6px;margin:0 0 14px}
-.tabs button{background:transparent;border:1px solid var(--line);color:var(--mut)}
-.tabs button.sel{background:var(--tx);color:var(--bg)}
-.q{font-weight:600}
-.meta{color:var(--mut);font-size:13px}
-.kind{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#2a2340;color:#cdbdff;margin-inline-end:6px}
-.note{margin:6px 0;padding:8px 10px;border-radius:8px;background:#0f0f18;white-space:pre-wrap}
-.err{color:var(--a)}
-code{font-size:12px;color:var(--mut)}
-table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;font-size:14px}
+:root{color-scheme:dark;--a:#ff4052;--b:#5b7cff;--c:#2fd27a;--d:#ff9f2e;--gold:#ffd34d;
+--bg:#07070c;--panel:#11121d;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--line:rgba(255,255,255,.12);
+--tx:#f1f1f6;--tx2:#d0d0de;--mut:#9a9ab3;--r:16px;--disp:Fredoka,Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.5 var(--body);color:var(--tx);background:radial-gradient(520px 420px at 0 0,rgba(62,99,255,.22),transparent 70%),radial-gradient(520px 440px at 100% 100%,rgba(255,64,82,.18),transparent 70%),var(--bg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;transition:transform .08s,filter .1s}
+button:active{transform:scale(.96);filter:brightness(1.15)}
+button:disabled{opacity:.5}
 .hide{display:none!important}
+.wrap{width:min(640px,100%);margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
+/* header */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand{font:700 22px/1 var(--disp)}.brand .r{color:var(--a)}.brand .b{color:var(--b)}
+.brand small{display:block;font:500 11px var(--mono);letter-spacing:.3em;color:var(--mut);margin-top:4px}
+.top .sp{flex:1}
+.ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);color:var(--tx)}
+.ib svg{width:20px;height:20px}
+a.ib{text-decoration:none}
+/* login */
+.login{max-width:380px;margin:12vh auto 0;padding:24px 20px;border-radius:22px;background:rgba(17,18,29,.85);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
+.login h1{margin:0 0 4px;font:700 34px/1 var(--disp)}.login h1 .r{color:var(--a)}.login h1 .b{color:var(--b)}
+.login p{color:var(--mut);margin:0 0 18px;font-size:14px}
+.field{display:block;text-align:start;margin-bottom:12px}.field span{display:block;font-size:13px;color:var(--tx2);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:16px;outline:none}
+.field input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(91,124,255,.25)}
+.cta{width:100%;min-height:52px;border-radius:14px;background:#f6f6fb;color:#07070c;font:700 17px var(--body);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 12px 40px rgba(140,150,255,.3)}
+.err{color:#ff8a95;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.back{display:inline-block;margin-top:16px;color:var(--mut);font-size:13px}
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.dash button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line);text-align:center}
+.dash b{font:700 26px/1.1 var(--mono)}.dash span{font-size:12px;color:var(--mut)}
+.dash .hot{border-color:rgba(255,64,82,.6);background:linear-gradient(160deg,rgba(255,64,82,.2),var(--glass))}.dash .hot b{color:#ff8a95}
+h2{font:700 20px var(--body);margin:4px 2px 10px;display:flex;align-items:center;gap:8px}h2 small{font:500 13px var(--body);color:var(--mut)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);margin-bottom:12px}
+.seg button{flex:1;min-height:38px;border-radius:10px;color:var(--tx2);font-weight:500;font-size:14px}.seg button.sel{background:#f1f1f6;color:#07070c;font-weight:700}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:16px;margin-bottom:12px;outline:none}
+/* cards */
+.card{padding:14px;border-radius:var(--r);background:rgba(17,18,29,.78);border:1px solid var(--line);margin-bottom:10px;animation:in .3s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.q{font:700 16px/1.4 var(--body);margin:0 0 8px}
+.ans{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(47,210,122,.14);border:1px solid rgba(47,210,122,.4);font-size:13px;margin:0 0 8px}
+.meta{font-size:12.5px;color:var(--mut)}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kind{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(91,124,255,.16);border:1px solid rgba(91,124,255,.4);color:#c9d3ff}.kind b{font-family:var(--mono);margin-inline-start:4px}
+.note{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13.5px;white-space:pre-wrap}
+.note small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.acts button{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:11px;background:var(--glass2);border:1px solid var(--line);font-size:13.5px;font-weight:500}
+.acts .ok{background:var(--c);color:#04110a;border-color:transparent;font-weight:700}
+.acts .bad{background:rgba(255,64,82,.14);border-color:rgba(255,64,82,.5);color:#ff9aa4}
+.acts .arm{background:var(--a);color:#fff;border-color:transparent;font-weight:700}
+.status{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--glass2);color:var(--tx2);margin-inline-start:6px}
+/* players */
+.pl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px}
+.tier{min-width:56px;height:30px;padding:0 10px;border-radius:999px;display:grid;place-items:center;color:#111;font:700 12.5px var(--body)}
+.pl .nm{font:700 16px var(--body)}.pl .rt{font:700 20px var(--mono);text-align:end}.pl .meta{grid-column:2/-1}
+.up{color:var(--c)}.dn{color:#ff8a95}
+/* games */
+.gm{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0}.gm span{display:flex;gap:6px;align-items:baseline}.gm b{font:700 16px var(--mono)}.gm small{font:500 12px var(--mono)}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+/* bottom tab bar */
+.tabs{position:fixed;inset:auto 0 0 0;z-index:20;display:flex;justify-content:center;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:rgba(9,9,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tabs div{display:flex;width:min(640px,100%)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:11.5px;position:relative}
+.tabs button svg{width:22px;height:22px}.tabs button.sel{color:var(--tx)}.tabs button.sel svg{color:var(--b)}
+.tabs em{position:absolute;top:0;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--a);color:#fff;font:700 10.5px/18px var(--mono);font-style:normal}
+.toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom)) 16px;z-index:30;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:#f1f1f6;color:#07070c;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.cfg{max-width:420px;margin:14vh auto 0;text-align:center;color:#ff8a95}
 </style>
 </head>
 <body>
-<main>
-  <h1>קרב מוחות · ניהול</h1>
-  <p class="sub">דיווחים על שאלות, שיאים, שחקנים ומשחקים. הכניסה רק למשתמש שמוגדר כאדמין בבסיס הנתונים.</p>
+<div class="wrap">
+  <div class="cfg hide" id="noCfg"><p>השרת עוד לא מוגדר. ממלאים את config.js לפי ההוראות ב-SETUP.md.</p></div>
 
-  <div class="card hide" id="noCfg">
-    <p class="err">השרת עוד לא מוגדר. ממלאים את config.js לפי ההוראות ב-SETUP.md.</p>
-  </div>
-
-  <form class="card hide" id="login">
-    <label for="em">מייל</label><input id="em" type="email" autocomplete="username" required>
-    <label for="pw">סיסמה</label><input id="pw" type="password" autocomplete="current-password" required>
-    <div class="row" style="margin-top:12px"><button type="submit">כניסה</button><span class="err" id="lerr"></span></div>
+  <form class="login hide" id="login" autocomplete="on">
+    <h1><span class="r">קרב</span> <span class="b">מוחות</span></h1>
+    <p>כניסה לניהול: דיווחים, שחקנים ומשחקים</p>
+    <label class="field"><span>מייל</span><input id="em" type="email" inputmode="email" autocomplete="username" required dir="ltr"></label>
+    <label class="field"><span>סיסמה</span><input id="pw" type="password" autocomplete="current-password" required dir="ltr"></label>
+    <button class="cta" type="submit" id="go">כניסה</button>
+    <p class="err" id="lerr" aria-live="polite"></p>
+    <a class="back" href="./">‹ חזרה למשחק</a>
   </form>
 
   <section class="hide" id="app">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <div class="tabs" id="tabs"><button data-v="open" class="sel">דיווחים פתוחים</button><button data-v="done">שטופלו</button><button data-v="scores">שיאים</button><button data-v="players">שחקנים</button><button data-v="games">משחקים</button></div>
-      <button class="ghost" id="out">יציאה</button>
+    <div class="top">
+      <div class="brand"><span class="r">קרב</span> <span class="b">מוחות</span><small>ניהול</small></div>
+      <span class="sp"></span>
+      <button class="ib" id="refresh" aria-label="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <a class="ib" href="./" aria-label="חזרה למשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="ib" id="out" aria-label="יציאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
     </div>
-    <p class="meta" id="info"></p>
-    <div id="list"></div>
+    <div class="dash" id="dash"></div>
+    <div id="view"></div>
   </section>
-</main>
+</div>
+
+<nav class="tabs hide" id="tabs"><div>
+  <button data-v="reports" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>דיווחים<em class="hide" id="tRep"></em></button>
+  <button data-v="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></svg>שחקנים</button>
+  <button data-v="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/></svg>משחקים</button>
+  <button data-v="scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>שיאים</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const CFG=window.TRIVIA_CONFIG||{},$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KIND={wrong:'תשובה שגויה',multi:'כמה תשובות נכונות',typo:'כתיב או ניסוח',topic:'נושא או רמה',old:'לא עדכני',other:'אחר'};
-let db=null,tab='open';
+const TIERS=[[0,'ארד','#d39a5e'],[1050,'כסף','#c9d1db'],[1150,'זהב','#ffd34d'],[1250,'פלטינה','#7fe0d6'],[1350,'יהלום','#8ab4ff'],[1500,'אגדה','#ff7ad9']];
+const tierOf=r=>{let k=0;TIERS.forEach((t,i)=>{if(r>=t[0])k=i});return TIERS[k]};
+const MODE={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות'};
+const when=d=>{const t=new Date(d),m=(Date.now()-t)/6e4;return m<1?'עכשיו':m<60?'לפני '+Math.round(m)+' דק׳':m<1440?'לפני '+Math.round(m/60)+' שע׳':t.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})};
+let db=null,tab='reports',sub='open',q='',cache={};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
 if(!CFG.supabaseUrl||!CFG.supabaseKey||!window.supabase){$('#noCfg').classList.remove('hide');if(CFG.supabaseUrl&&!window.supabase)$('#noCfg').querySelector('p').textContent='ספריית ההתחברות לא נטענה. בדקו את החיבור לאינטרנט, או חוסם פרסומות שחוסם את cdn.jsdelivr.net, ורעננו את הדף.'}
 else{
   db=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true}});
   db.auth.getSession().then(({data})=>data.session?enter():$('#login').classList.remove('hide'));
 }
-$('#login').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';
+$('#login').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';const b=$('#go');b.disabled=true;b.textContent='מתחברים…';
   const{error}=await db.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
-  if(error){$('#lerr').textContent='הכניסה נכשלה: '+error.message;return}enter()});
+  b.disabled=false;b.textContent='כניסה';
+  if(error){$('#lerr').textContent=/invalid/i.test(error.message)?'המייל או הסיסמה לא נכונים':'הכניסה נכשלה: '+error.message;return}enter()});
 $('#out').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.v;$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));load()});
-function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');load()}
-async function load(){
-  $('#list').innerHTML='<p class="meta">טוענים…</p>';$('#info').textContent='';
-  if(tab==='players'){
-    const{data,error}=await db.from('players').select('*').order('rating',{ascending:false}).limit(500);
-    if(error)return fail(error);
-    $('#info').textContent=data.length+' שחקנים. מחיקת שחקן מוחקת את הדירוג והסטטיסטיקה שלו. איפוס מחזיר את הדירוג ל-1000.';
-    $('#list').innerHTML='<div class="card"><table><tr><th>שם</th><th>דירוג</th><th>שיא</th><th>משחקים מדורגים</th><th>משחקים</th><th>ניצחונות</th><th>נכונות</th><th></th></tr>'+data.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.rating+'</td><td>'+r.peak+'</td><td>'+r.rgames+'</td><td>'+r.games+'</td><td>'+r.wins+'</td><td>'+(r.total?Math.round(r.correct/r.total*100):0)+'%</td><td class="row"><button class="ghost" data-reset="'+esc(r.name)+'">איפוס</button><button class="bad" data-del-player="'+esc(r.name)+'">מחיקה</button></td></tr>').join('')+'</table></div>';
-    return;
-  }
-  if(tab==='games'){
-    const{data,error}=await db.from('games').select('*').order('created_at',{ascending:false}).limit(200);
-    if(error)return fail(error);
-    $('#info').textContent=data.length+' המשחקים האחרונים. מחיקת משחק לא מחזירה את הדירוג שהשתנה בו.';
-    $('#list').innerHTML='<div class="card"><table><tr><th>מתי</th><th>מצב</th><th>שחקנים</th><th>שינוי בדירוג</th><th></th></tr>'+data.map(r=>'<tr><td class="meta">'+new Date(r.created_at).toLocaleString('he-IL')+'</td><td>'+esc(r.mode)+' · '+r.n+'</td><td>'+(r.names||[]).map((n,i)=>esc(n)+' '+(r.scores||[])[i]).join(' · ')+'</td><td>'+(r.deltas||[]).map(d=>(d>0?'+':'')+d).join(' · ')+'</td><td><button class="bad" data-del-game="'+r.id+'">מחיקה</button></td></tr>').join('')+'</table></div>';
-    return;
-  }
-  if(tab==='scores'){
-    const{data,error}=await db.from('scores').select('*').order('created_at',{ascending:false}).limit(200);
-    if(error)return fail(error);
-    $('#info').textContent=data.length+' התוצאות האחרונות. מחיקה מסירה תוצאה מטבלת השיאים.';
-    $('#list').innerHTML='<div class="card"><table><tr><th>שם</th><th>ניקוד</th><th>שאלות</th><th>מצב</th><th>מתי</th><th></th></tr>'+data.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.score+'</td><td>'+r.correct+'/'+r.n+'</td><td>'+esc(r.mode)+'</td><td class="meta">'+new Date(r.created_at).toLocaleString('he-IL')+'</td><td><button class="bad" data-del-score="'+r.id+'">מחיקה</button></td></tr>').join('')+'</table></div>';
-    return;
-  }
-  let q=db.from('reports').select('*').order('created_at',{ascending:false}).limit(300);
-  q=tab==='open'?q.eq('status','open'):q.neq('status','open');
-  const{data,error}=await q;if(error)return fail(error);
-  // דיווחים על אותה שאלה מקובצים יחד
-  const g={};data.forEach(r=>{(g[r.qid]=g[r.qid]||[]).push(r)});
-  const groups=Object.values(g).sort((a,b)=>b.length-a.length);
-  $('#info').textContent=groups.length?groups.length+' שאלות, '+data.length+' דיווחים. כדי לתקן שאלה, מחפשים את הטקסט שלה בקובץ data.js.':'';
-  $('#list').innerHTML=groups.length?groups.map(rs=>{const r=rs[0];return '<div class="card"><div class="q">'+esc(r.question)+'</div><div class="meta">התשובה במשחק: '+esc(r.answer)+' · '+esc(r.cat)+' · <code>'+esc(r.qid)+'</code></div>'+
-    rs.map(x=>'<div class="note"><span class="kind">'+(KIND[x.kind]||x.kind)+'</span>'+esc(x.note||'')+' <span class="meta">· '+new Date(x.created_at).toLocaleDateString('he-IL')+(x.status!=='open'?' · '+(x.status==='fixed'?'טופל':'נדחה'):'')+'</span></div>').join('')+
-    '<div class="row" style="margin-top:8px">'+(tab==='open'?'<button class="ok" data-set="fixed" data-q="'+esc(r.qid)+'">תוקן</button><button class="ghost" data-set="rejected" data-q="'+esc(r.qid)+'">לא צריך תיקון</button>':'<button class="ghost" data-set="open" data-q="'+esc(r.qid)+'">החזרה לפתוחים</button>')+'<button class="bad" data-del="'+esc(r.qid)+'">מחיקה</button></div></div>'}).join(''):'<p class="meta">אין דיווחים כאן.</p>';
+$('#refresh').addEventListener('click',()=>{cache={};load(true)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.v;q='';$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));scrollTo({top:0});load()});
+async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#tabs').classList.remove('hide');
+  const{data,error}=await db.rpc('is_admin');if(error||!data){$('#view').innerHTML='<div class="card"><p class="q">החשבון הזה לא מוגדר כמנהל</p><p class="meta">צריך להוסיף את המייל שלו לטבלה admins במסד הנתונים.</p></div>';$('#dash').innerHTML='';return}
+  load(true)}
+async function counts(){
+  const c=(t,f)=>{let x=db.from(t).select('*',{count:'exact',head:true});return f?f(x):x};
+  const wk=new Date(Date.now()-7*864e5).toISOString();
+  const [r,p,g]=await Promise.all([c('reports',x=>x.eq('status','open')),c('players'),c('games',x=>x.gte('created_at',wk))]);
+  const n=r.count||0;$('#tRep').textContent=n>99?'99+':n;$('#tRep').classList.toggle('hide',!n);
+  $('#dash').innerHTML='<button data-go="reports" class="'+(n?'hot':'')+'"><b>'+n+'</b><span>דיווחים פתוחים</span></button><button data-go="players"><b>'+(p.count||0)+'</b><span>שחקנים</span></button><button data-go="games"><b>'+(g.count||0)+'</b><span>משחקים השבוע</span></button>';
 }
-function fail(e){$('#list').innerHTML='<p class="err">שגיאה: '+esc(e.message)+'. אם כתוב שאין הרשאה, בדקו שהמייל שלכם מופיע בטבלה admins.</p>'}
-$('#list').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;b.disabled=true;let r;
-  if(b.dataset.set==='open')r=await db.from('reports').update({status:'open'}).eq('qid',b.dataset.q);
-  else if(b.dataset.set)r=await db.from('reports').update({status:b.dataset.set}).eq('qid',b.dataset.q).eq('status','open');
-  if(b.dataset.del){if(!confirm('למחוק את כל הדיווחים על השאלה הזאת?')){b.disabled=false;return}r=await db.from('reports').delete().eq('qid',b.dataset.del)}
-  if(b.dataset.delScore){if(!confirm('למחוק את התוצאה מטבלת השיאים?')){b.disabled=false;return}r=await db.from('scores').delete().eq('id',b.dataset.delScore)}
-  if(b.dataset.delPlayer){if(!confirm('למחוק את השחקן '+b.dataset.delPlayer+' עם כל הדירוג והסטטיסטיקה?')){b.disabled=false;return}r=await db.from('players').delete().eq('name',b.dataset.delPlayer)}
-  if(b.dataset.reset){if(!confirm('לאפס את הדירוג של '+b.dataset.reset+' ל-1000?')){b.disabled=false;return}r=await db.from('players').update({rating:1000,peak:1000,rgames:0,last_delta:0}).eq('name',b.dataset.reset)}
-  if(b.dataset.delGame){if(!confirm('למחוק את המשחק מהרשימה?')){b.disabled=false;return}r=await db.from('games').delete().eq('id',b.dataset.delGame)}
-  if(r&&r.error){alert(r.error.message);b.disabled=false;return}load();
+$('#dash').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;document.querySelector('#tabs button[data-v="'+b.dataset.go+'"]').click()});
+function fail(e){$('#view').innerHTML='<div class="card"><p class="q">שגיאה</p><p class="meta">'+esc(e.message||e)+'</p></div>'}
+async function load(withCounts){
+  if(withCounts)counts().catch(()=>{});
+  const v=$('#view');if(!cache[tab])v.innerHTML='<p class="empty">טוענים…</p>';
+  try{
+    if(tab==='reports')return await reports();
+    if(tab==='players')return await playersView();
+    if(tab==='games')return await gamesView();
+    return await scoresView();
+  }catch(e){fail(e)}
+}
+// ---- דיווחים ----
+async function reports(){
+  let x=db.from('reports').select('*').order('created_at',{ascending:false}).limit(400);x=sub==='open'?x.eq('status','open'):x.neq('status','open');
+  const{data,error}=await x;if(error)throw error;cache.reports=1;
+  const g={};data.forEach(r=>{(g[r.qid]=g[r.qid]||[]).push(r)});
+  const groups=Object.values(g).sort((a,b)=>b.length-a.length||new Date(b[0].created_at)-new Date(a[0].created_at));
+  const seg='<div class="seg" id="sub"><button data-v="open"'+(sub==='open'?' class="sel"':'')+'>פתוחים</button><button data-v="done"'+(sub==='done'?' class="sel"':'')+'>טופלו</button></div>';
+  $('#view').innerHTML='<h2>דיווחים על שאלות <small>'+groups.length+' שאלות · '+data.length+' דיווחים</small></h2>'+seg+(groups.length?groups.map(rs=>{const r=rs[0],kc={};rs.forEach(x=>kc[x.kind]=(kc[x.kind]||0)+1);
+    return '<div class="card"><p class="q">'+esc(r.question)+'</p><span class="ans">התשובה במשחק: '+esc(r.answer)+'</span><div class="meta">'+esc(r.cat)+' · '+when(rs[rs.length-1].created_at)+(r.status!=='open'?'<span class="status">'+(r.status==='fixed'?'תוקן':'נדחה')+'</span>':'')+'</div>'+
+      '<div class="kinds">'+Object.entries(kc).map(([k,n])=>'<span class="kind">'+(KIND[k]||k)+(n>1?'<b>×'+n+'</b>':'')+'</span>').join('')+'</div>'+
+      rs.filter(x=>x.note).map(x=>'<div class="note">'+esc(x.note)+'<small>'+when(x.created_at)+'</small></div>').join('')+
+      '<div class="acts">'+(sub==='open'?'<button class="ok" data-set="fixed" data-q="'+esc(r.qid)+'">✓ תוקן</button><button data-set="rejected" data-q="'+esc(r.qid)+'">לא צריך תיקון</button>':'<button data-set="open" data-q="'+esc(r.qid)+'">החזרה לפתוחים</button>')+
+      '<button data-copy="'+esc(r.question)+'">העתקת השאלה</button><button class="bad" data-del="'+esc(r.qid)+'">מחיקה</button></div></div>'}).join(''):'<p class="empty">'+(sub==='open'?'אין דיווחים פתוחים 🎉':'עוד אין דיווחים שטופלו')+'</p>')+
+    (sub==='open'&&groups.length?'<p class="meta" style="text-align:center">כדי לתקן שאלה: מעתיקים אותה, מחפשים בקובץ data.js ומתקנים, ואז מסמנים "תוקן".</p>':'');
+}
+// ---- שחקנים ----
+async function playersView(){
+  const{data,error}=await db.from('players').select('*').order('rating',{ascending:false}).limit(500);if(error)throw error;cache.players=data;renderPlayers();
+}
+function renderPlayers(){
+  const data=cache.players||[],f=data.filter(p=>!q||p.name.includes(q)),pc=(a,b)=>b?Math.round(a/b*100):0;
+  const ranked=data.filter(p=>p.rgames>0);
+  $('#view').innerHTML='<h2>שחקנים <small>'+data.length+'</small></h2><input class="search" id="q" placeholder="חיפוש שם" value="'+esc(q)+'">'+(f.length?f.map(p=>{const t=tierOf(p.rating),rk=ranked.indexOf(p)+1;
+    return '<div class="card"><div class="pl"><span class="tier" style="background:'+(p.rgames?t[2]:'#55556a')+'">'+(p.rgames?t[1]:'חדש')+'</span><span class="nm">'+esc(p.name)+(rk?' <small class="meta">#'+rk+'</small>':'')+'</span><span class="rt">'+p.rating+(p.last_delta?' <small class="'+(p.last_delta>0?'up':'dn')+'">'+(p.last_delta>0?'+':'')+p.last_delta+'</small>':'')+'</span>'+
+      '<span class="meta">שיא '+p.peak+' · '+p.games+' משחקים ('+p.rgames+' מדורגים) · '+pc(p.wins,p.games)+'% ניצחונות · '+pc(p.correct,p.total)+'% נכונות · שיא ניקוד '+p.best+' · '+when(p.updated_at)+'</span></div>'+
+      '<div class="acts"><button data-reset="'+esc(p.name)+'">איפוס דירוג</button><button class="bad" data-delp="'+esc(p.name)+'">מחיקת שחקן</button></div></div>'}).join(''):'<p class="empty">'+(q?'אין שחקן בשם הזה':'עוד אין שחקנים. הם מופיעים אחרי המשחק הראשון.')+'</p>');
+  const s=$('#q');s.addEventListener('input',()=>{q=s.value.trim();const pos=s.selectionStart;renderPlayers();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)});
+}
+// ---- משחקים ----
+async function gamesView(){
+  const{data,error}=await db.from('games').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;cache.games=1;
+  $('#view').innerHTML='<h2>משחקים <small>200 האחרונים</small></h2>'+(data.length?data.map(g=>{const mx=Math.max(...(g.scores||[0]));
+    return '<div class="card"><div class="meta">'+when(g.created_at)+' · '+(MODE[g.mode]||g.mode)+' · '+g.n+' שאלות</div><div class="gm">'+(g.names||[]).map((n,i)=>{const d=(g.deltas||[])[i]||0;return '<span>'+(g.scores[i]===mx&&g.names.length>1?'🏆 ':'')+esc(n)+' <b>'+g.scores[i]+'</b>'+(d?'<small class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'')+d+'</small>':'')+'</span>'}).join('')+'</div>'+
+      '<div class="acts"><button class="bad" data-delg="'+g.id+'">מחיקה מהרשימה</button></div></div>'}).join(''):'<p class="empty">עוד אין משחקים</p>')+'<p class="meta" style="text-align:center">מחיקת משחק לא מחזירה את הדירוג שהשתנה בו. לשם כך יש "איפוס דירוג" בלשונית השחקנים.</p>';
+}
+// ---- שיאים ----
+async function scoresView(){
+  const{data,error}=await db.from('scores').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;cache.scores=1;
+  $('#view').innerHTML='<h2>טבלת שיאים <small>'+data.length+' תוצאות</small></h2>'+(data.length?data.map(r=>'<div class="card"><div class="pl"><span class="tier" style="background:#ffd34d">'+r.score+'</span><span class="nm">'+esc(r.name)+'</span><span class="meta" style="grid-column:auto">'+when(r.created_at)+'</span><span class="meta">'+r.correct+'/'+r.n+' נכונות · '+(MODE[r.mode]||r.mode)+'</span></div><div class="acts"><button class="bad" data-dels="'+r.id+'">מחיקה</button></div></div>').join(''):'<p class="empty">עוד אין תוצאות בטבלת השיאים</p>');
+}
+// ---- פעולות: מחיקה ואיפוס דורשים לחיצה שנייה ----
+function armed(b,label){if(b.dataset.armed)return true;const t=b.textContent;b.dataset.armed=1;b.classList.add('arm');b.textContent=label||'בטוח? לחצו שוב';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.armed;b.classList.remove('arm');b.textContent=t}},3200);return false}
+$('#view').addEventListener('click',async e=>{
+  const s=e.target.closest('#sub button');if(s){sub=s.dataset.v;load();return}
+  const b=e.target.closest('.acts button');if(!b)return;let r=null,msg='';
+  if(b.dataset.copy!==undefined){try{await navigator.clipboard.writeText(b.dataset.copy);toast('השאלה הועתקה')}catch(x){toast('לא הצלחתי להעתיק')}return}
+  if(b.dataset.set){b.disabled=true;r=b.dataset.set==='open'?await db.from('reports').update({status:'open'}).eq('qid',b.dataset.q):await db.from('reports').update({status:b.dataset.set}).eq('qid',b.dataset.q).eq('status','open');msg=b.dataset.set==='fixed'?'סומן כתוקן':b.dataset.set==='open'?'הוחזר לפתוחים':'סומן כלא צריך תיקון'}
+  else if(b.dataset.del){if(!armed(b))return;b.disabled=true;r=await db.from('reports').delete().eq('qid',b.dataset.del);msg='הדיווחים נמחקו'}
+  else if(b.dataset.reset){if(!armed(b,'לאפס ל-1000?'))return;b.disabled=true;r=await db.from('players').update({rating:1000,peak:1000,rgames:0,last_delta:0}).eq('name',b.dataset.reset);msg='הדירוג אופס'}
+  else if(b.dataset.delp){if(!armed(b,'למחוק לגמרי?'))return;b.disabled=true;r=await db.from('players').delete().eq('name',b.dataset.delp);msg='השחקן נמחק'}
+  else if(b.dataset.delg){if(!armed(b))return;b.disabled=true;r=await db.from('games').delete().eq('id',b.dataset.delg);msg='המשחק נמחק'}
+  else if(b.dataset.dels){if(!armed(b))return;b.disabled=true;r=await db.from('scores').delete().eq('id',b.dataset.dels);msg='התוצאה נמחקה'}
+  if(r&&r.error){toast('שגיאה: '+r.error.message);b.disabled=false;return}
+  toast(msg);cache={};load(true);
 });
 </script>
 </body>
