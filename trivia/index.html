@@ -890,7 +890,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </div>
 
 <script src="config.js?v=1"></script>
-<script src="data.js?v=24"></script>
+<script src="data.js?v=25"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -901,7 +901,7 @@ const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'
 const ALL=[];
 // הסבר קצר שמופיע אחרי התשובה: בשורת השאלה עצמה, או במילון EXP (לפי השאלה, או השאלה|התשובה לשאלות תמונה)
 const EXPM=typeof EXP==='object'&&EXP?EXP:{};
-const EXPL=it=>it&&(it.x||(it.o&&it.f!=null&&EXPM[it.q+'|'+it.o[0]+'|'+it.f])||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it.q]))||'';
+const EXPL=it=>it&&(it.x||(it.o&&it.f!=null&&EXPM[it.q+'|'+it.o[0]+'|'+it.f])||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it.q])||(it.k==='ph'&&typeof PH==='object'&&PH[it.f]&&PH[it.f][8]))||'';
 const xpPause=it=>{const t=EXPL(it);return t?Math.min(3800,1300+t.length*30):0};
 Q.forEach(q=>ALL.push({t:'mc',q:q[0],o:[q[1],q[2],q[3],q[4]],c:q[5],d:q[6]||2,x:q[7]||''}));
 TF.forEach(x=>ALL.push({t:'tf',q:x[0],o:x[1]?['נכון','לא נכון']:['לא נכון','נכון'],c:x[2],d:x[3]||2,x:x[4]||''}));
