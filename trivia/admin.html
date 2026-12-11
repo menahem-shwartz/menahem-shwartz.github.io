@@ -56,14 +56,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1p
     <div id="list"></div>
   </section>
 </main>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const CFG=window.TRIVIA_CONFIG||{},$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KIND={wrong:'תשובה שגויה',multi:'כמה תשובות נכונות',typo:'כתיב או ניסוח',topic:'נושא או רמה',old:'לא עדכני',other:'אחר'};
 let db=null,tab='open';
-if(!CFG.supabaseUrl||!CFG.supabaseKey||!window.supabase)$('#noCfg').classList.remove('hide');
+if(!CFG.supabaseUrl||!CFG.supabaseKey||!window.supabase){$('#noCfg').classList.remove('hide');if(CFG.supabaseUrl&&!window.supabase)$('#noCfg').querySelector('p').textContent='ספריית ההתחברות לא נטענה. בדקו את החיבור לאינטרנט, או חוסם פרסומות שחוסם את cdn.jsdelivr.net, ורעננו את הדף.'}
 else{
   db=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true}});
   db.auth.getSession().then(({data})=>data.session?enter():$('#login').classList.remove('hide'));
