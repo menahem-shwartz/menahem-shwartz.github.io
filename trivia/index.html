@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קרב מוחות · טריוויה</title>
 <meta name="claude:search" content="משחק טריוויה בעברית לשניים עד ארבעה שחקנים, בטלפון אחד או בטלפון לכל שחקן. אלפי שאלות אמריקאיות, נכון או לא נכון, שאלות מספר, דגלים ומפות, בעשרות נושאים. ניקוד לפי מהירות, לוח דירוג חי, פודיום בסוף ושמירת היסטוריה. חידון, משחק ידע כללי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
 --tx:#f1f1f6;--tx2:#d7d7e4;--mut:#a7a7bd;--ink:#f1f1f6;
 --cta:#f6f6fb;--ctaTx:#07070c;--ctaSh:0 0 0 1px rgba(255,255,255,.4),0 12px 40px rgba(140,150,255,.35);
 --selBg:#f1f1f6;--selTx:#07070c;--strip:#000;--stripTx:#c4c4d6;--track:rgba(255,255,255,.14);
---ok:#1fbf68;--okLine:#7dffb5;--okTx:#fff;--bad:#5a1f2a;--badLine:#ff6b78;--badTx:#ffd0d5;--fbBg:rgba(8,8,15,.88);
+--ok:#1fbf68;--okLine:#7dffb5;--okTx:#fff;--bad:#5a1f2a;--badLine:#ff6b78;--badTx:#ffd0d5;--fbBg:rgba(8,8,15,.96);
 --bw:1px;--r1:20px;--r2:14px;--r3:10px;--hard:0 0 0 transparent;--glow:1;
 --disp:Fredoka,Rubik,sans-serif;--body:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
 --h1:clamp(88px,27vw,124px);--h1lh:.85;--h2:40px}
@@ -60,6 +60,12 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .stage{background:var(--stage)}
 input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #ffb800;outline-offset:2px}
 .hide{display:none!important}
+/* מסך טעינה: מופיע רק אם המאגר מתעכב, ונעלם כשהמשחק מוכן */
+#boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--stage);color:var(--tx);opacity:0;animation:bootIn .3s .35s ease-out forwards;text-align:center}
+#boot b{display:block;font:700 clamp(48px,15vw,72px)/1 var(--disp)}#boot .r{color:var(--a)}#boot .b{color:var(--b)}
+#boot i{display:block;width:140px;height:3px;margin:22px auto 12px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--b),var(--a),transparent) 0 0/200% 100%,var(--track);animation:bootBar 1.1s linear infinite}
+#boot small{font:500 13px var(--body);color:var(--mut)}
+@keyframes bootIn{to{opacity:1}}@keyframes bootBar{to{background-position:-200% 0,0 0}}
 .mono{font-family:var(--mono)}
 /* ---------- home ---------- */
 #setup{overflow-y:auto;place-items:start center;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
@@ -139,6 +145,7 @@ label.f{display:block;font-weight:500;font-size:13px;margin:16px 0 7px;color:var
 .tchip.on{border-color:color-mix(in srgb,var(--b) 85%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 26%,transparent),var(--glass));color:var(--tx);box-shadow:0 0 calc(18px * var(--glow)) rgba(91,124,255,.25),var(--hard)}
 .tchip.on small{color:var(--tx2)}
 #topicHint{position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 4px;margin:8px 0 0}
+details.adv{margin-top:16px;border-top:var(--bw) solid var(--line);padding-top:4px}details.adv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:600 14px var(--body);color:var(--tx2);list-style:none}details.adv>summary::after{content:'‹';margin-inline-start:auto;transition:transform .2s;color:var(--mut)}details.adv[open]>summary::after{transform:rotate(-90deg)}details.adv>summary::-webkit-details-marker{display:none}
 #crBox{margin-top:14px;font-size:13px;color:var(--mut)}#crBox ol{font-size:11px;max-height:260px;overflow:auto;padding-inline-start:20px;opacity:.85}#crBox a{color:inherit}
 /* theme picker */
 .themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -239,7 +246,8 @@ html[data-theme=brutal] .daily{background:#ffd60a;color:#111;border:2px solid #1
 .ans button[data-kb]::after{content:attr(data-kb);position:absolute;top:6px;inset-inline-end:8px;font:500 10px var(--mono);color:var(--mut);display:none}
 .fb{position:absolute;inset:auto 0 42% 0;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:.25s;z-index:3}
 .fb.on{opacity:1;transform:none}
-.half:has(.ans.pad) .fb{inset:auto 0 20% 0}
+.fb .fq{display:block;margin-top:4px;font:500 clamp(13px,3.6vw,15px)/1.3 var(--body);opacity:.85;animation:xpIn .3s ease-out both}
+.half:has(.ans.pad) .fb{inset:auto 0 20% 0}#game .half:has(.ans.pad) .fb{inset:auto 0 3% 0}
 .fb span{display:inline-block;max-width:92%;font:700 clamp(17px,5vw,22px)/1.25 var(--body);background:var(--fbBg);color:#fff;padding:8px 18px;border-radius:var(--r2);border:var(--bw) solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35),var(--hard)}
 .half.okf::before,.half.badf::before{content:"";position:absolute;inset:0;pointer-events:none;animation:flash .7s ease-out forwards;z-index:1}
 .half.okf::before{background:radial-gradient(circle at 50% 60%,rgba(31,191,104,.45),transparent 70%)}
@@ -294,6 +302,8 @@ html[data-theme=brutal] .daily{background:#ffd60a;color:#111;border:2px solid #1
 #game .ans.pad .disp.ph{font-size:13px}
 #game .ans.pad .del{grid-column:4;grid-row:1}
 #game .ans.pad .okk{grid-column:5;grid-row:1}
+#game .ans.pad.dec .disp{grid-column:1/3}#game .ans.pad .dot{grid-column:3;grid-row:1}
+#net .ans.pad.dec .okk{grid-column:1/-1}
 #game .ans.pad button{min-height:clamp(38px,5.6vh,50px)}
 #net .ans.pad{grid-template-columns:repeat(3,minmax(0,1fr))}
 #net .ans.two{grid-template-columns:1fr 1fr}
@@ -301,6 +311,7 @@ html[data-theme=brutal] .daily{background:#ffd60a;color:#111;border:2px solid #1
 /* cue: countdown, last question */
 .cue{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;font:700 clamp(46px,14vw,92px)/1 var(--disp);color:#fff;text-align:center;padding:20px}
 .cue.big{font-size:clamp(120px,40vw,220px)}
+.cue.duo{grid-template-rows:1fr 1fr;align-items:center}.cue.duo span:first-child{transform:rotate(180deg)}.cue.duo.big{font-size:clamp(90px,28vw,160px)}.cue.duo:not(.big){font-size:clamp(34px,10vw,60px)}
 .cue.on{animation:cueIn .65s cubic-bezier(.2,.9,.2,1) both}
 .cue span{display:inline-block;padding:.12em .4em;border-radius:var(--r1);background:rgba(0,0,0,.55);text-shadow:0 0 calc(40px * var(--glow)) var(--b)}
 .cue.last span{background:var(--a);text-shadow:none;box-shadow:0 0 calc(60px * var(--glow)) var(--a),var(--hard)}
@@ -491,6 +502,10 @@ html[data-theme=minimal] .ans:not(.pad) button.pick{background:color-mix(in srgb
 html[data-theme=minimal] .ans:not(.pad) button.right{border-radius:10px;border-color:transparent;animation:none}
 html[data-theme=minimal] .ans:not(.pad) button.right::before{content:"✓ ";color:var(--c)}
 html[data-theme=minimal] .ans:not(.pad) button.wrong{border-radius:10px;border-color:transparent}
+/* בטלפון אחד יש חצי מסך לכל שחקן: שתי עמודות, כדי שלשאלה ולהסבר יישאר מקום */
+html[data-theme=minimal] #game .ans:not(.pad){grid-template-columns:1fr 1fr;gap:6px}
+html[data-theme=minimal] #game .ans:not(.pad) button,html[data-theme=minimal] #game .ans:not(.pad) button:last-child{border:1px solid var(--line);border-radius:10px;text-align:center;min-height:clamp(44px,7vh,56px)}
+html[data-theme=minimal] .ans.ord:not(.pad) button{padding-inline:42px 10px}html[data-theme=minimal] #game .ans:not(.pad) button.right{border-color:var(--okLine)}html[data-theme=minimal] #game .ans:not(.pad) button.wrong{border-color:var(--badLine)}
 html[data-theme=minimal] .ans.two{grid-template-columns:1fr}
 html[data-theme=minimal] .half.okf::before,html[data-theme=minimal] .half.badf::before{opacity:.5}
 html[data-theme=minimal] .strip .dots i{height:3px;background:rgba(255,255,255,.22)}
@@ -578,7 +593,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 }
 @media (max-height:640px){.half{gap:6px;padding-top:8px}.hd{min-height:38px}.ring{width:38px;height:38px}}
 /* סידור לפי הסדר: מספר על כל כפתור */
-.ans.ord button{position:relative}
+.ans.ord button{position:relative;padding-inline:42px 10px}
 .ans.ord button[data-o]:not([data-o=""])::after{content:attr(data-o);position:absolute;top:50%;inset-inline-start:10px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--tx);color:var(--bg,#000)}
 .ans.ord button.right::after{background:#fff;color:#0b7a3b}.ans.ord button.wrong::after{background:#fff;color:#b3261e}
 /* קבוצות והרבה שחקנים */
@@ -656,6 +671,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </style>
 </head>
 <body>
+<div id="boot" aria-live="polite"><div><b><span class="r">קרב</span> <span class="b">מוחות</span></b><i></i><small>טוען את מאגר השאלות…</small></div></div>
 
 <section id="setup" class="screen on stage">
   <div class="home">
@@ -676,7 +692,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
     <div id="onePane">
       <div class="names">
         <input id="n1" maxlength="12" placeholder="השם שלך" autocomplete="off" aria-label="שם השחקן האדום">
-        <input id="n2" maxlength="12" placeholder="והיריב/ה?" autocomplete="off" aria-label="שם השחקן הכחול">
+        <input id="n2" maxlength="12" placeholder="ומי נגדך?" autocomplete="off" aria-label="שם השחקן הכחול">
       </div>
       <button class="go" id="start" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>יאללה, מתחילים</button>
       <div class="rival hide" id="rival"></div>
@@ -732,8 +748,6 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
     <div class="sheetIn">
       <div class="grab"></div>
       <h2>הגדרות</h2>
-      <label class="f">ערכת עיצוב</label>
-      <div class="seg" id="thSeg"><button data-theme-pick="neon">אולפן בלילה</button><button data-theme-pick="brutal">ברוטליזם</button><button data-theme-pick="minimal">מינימליזם</button></div>
       <div id="oneSet">
         <label class="f">כמה שאלות?</label>
         <div class="seg" id="cnt"><button data-v="10">10</button><button data-v="15">15</button><button data-v="20" class="sel">20</button></div>
@@ -750,6 +764,12 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
       </div>
       <label class="f">רמת קושי <small class="fs">אפשר לבחור שתיים</small></label>
       <div class="seg" id="diff" role="group" aria-label="רמת קושי"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
+      <label class="f">צליל ורטט</label>
+      <div class="seg" id="snd"><button data-v="1" class="sel">פועל</button><button data-v="0">כבוי</button></div>
+      <label class="f">מוזיקת רקע בזמן שאלה</label>
+      <div class="seg" id="musSeg"><button data-v="1" class="sel">פועלת</button><button data-v="0">כבויה</button></div>
+      <p class="hint">הקצב מאיץ ככל שהזמן אוזל. אפשר להשתיק גם מתוך המשחק.</p>
+      <details class="adv"><summary>הגדרות מתקדמות</summary>
       <label class="f">משקל הנושאים</label>
       <div class="seg" id="eqw"><button data-v="0" class="sel">לפי גודל המאגר</button><button data-v="1">שווה לכל נושא</button></div>
       <p class="hint" id="eqwTxt"></p>
@@ -757,12 +777,9 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
       <div class="seg" id="ordSeg"><button data-v="0" class="sel">מופיעות</button><button data-v="1">כבויות</button></div>
       <label class="f">עונש על טעות</label>
       <div class="seg" id="pen"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
-      <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה, ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
-      <label class="f">צליל ורטט</label>
-      <div class="seg" id="snd"><button data-v="1" class="sel">פועל</button><button data-v="0">כבוי</button></div>
-      <label class="f">מוזיקת רקע בזמן שאלה</label>
-      <div class="seg" id="musSeg"><button data-v="1" class="sel">פועלת</button><button data-v="0">כבויה</button></div>
-      <p class="hint">הקצב מאיץ ככל שהזמן אוזל. אפשר להשתיק גם מתוך המשחק.</p>
+      <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה (בשאלות שנה: לפי מספר השנים), ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
+      </details>
+      <details class="adv"><summary>חוקי המשחק</summary>
       <ul class="rules">
         <li>כל אחד עונה בחצי המסך שלו, ואי אפשר לשנות תשובה.</li>
         <li>תשובה נכונה שווה עד 10 נקודות: ככל שעונים מהר יותר, מקבלים יותר.</li>
@@ -770,6 +787,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
         <li>יש גם שאלות נכון או לא נכון, שאלות תמונה (דגלים, מפות, צורות של מדינות, אתרים, יצירות אמנות, חפצים מפורסמים, חיות, מאכלים, כלי נגינה ועוד) ושאלות פתוחות: מקלידים מספר, ומקבלים נקודות לפי הקרבה לתשובה.</li>
         <li>במחשב: השחקן האדום עונה במקשים 1–4 והכחול במקשים 7–0.</li>
       </ul>
+      </details>
       <details id="crBox"><summary>קרדיטים לתמונות (ויקישיתוף)</summary><ol id="phCr"></ol></details>
       <button class="go" data-close>סיום</button>
     </div>
@@ -779,7 +797,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 <section id="game" class="screen face">
   <div class="half pb" data-p="1">
     <div class="bar"><i></i></div>
-    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="מוביל/ה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
+    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="בהובלה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
     <div class="q"><div class="cat"></div><div class="qt"></div></div>
     <div class="ans"></div>
     <div class="fb"><span></span></div>
@@ -787,7 +805,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
   <div class="strip"><span id="qnum"></span><div class="dots" id="dots"></div><button class="mus" aria-label="מוזיקת רקע"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button><button id="quit">יציאה</button></div>
   <div class="half pa" data-p="0">
     <div class="bar"><i></i></div>
-    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="מוביל/ה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
+    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="בהובלה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
     <div class="q"><div class="cat"></div><div class="qt"></div></div>
     <div class="ans"></div>
     <div class="fb"><span></span></div>
@@ -825,7 +843,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
   <div class="cdn hide" id="cdn" aria-live="polite"></div>
   <div class="half host" id="nhalf">
     <div class="bar"><i></i></div>
-    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="מוביל/ה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
+    <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="בהובלה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
     <div class="q"><div class="cat"></div><div class="qt"></div></div>
     <div class="ans"></div>
     <div class="fb"><span></span></div>
@@ -895,11 +913,11 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 </div>
 
 <script src="config.js?v=1"></script>
-<script src="data.js?v=27"></script>
+<script src="data.js?v=28"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
-const TIME=15000,NTIME=20000,PAUSE=2900,READ=2000,SUSP=900;
+const TIME=15000,NTIME=20000,PAUSE=2900,READ=2000,SUSP=900,XPDELAY=1900;
 let PEN=0;try{PEN=localStorage.getItem('duel-pen')==='1'?1:0}catch(e){}
 const $=s=>document.querySelector(s);
 const TL={mc:'',tf:'נכון או לא נכון',num:'שאלה פתוחה',img:'זיהוי דגל',bf:'מה קדם?',ord:'סידור לפי הסדר'};
@@ -907,13 +925,15 @@ const ALL=[];
 // הסבר קצר שמופיע אחרי התשובה: בשורת השאלה עצמה, או במילון EXP (לפי השאלה, או השאלה|התשובה לשאלות תמונה)
 const EXPM=typeof EXP==='object'&&EXP?EXP:{};
 const EXPL=it=>it&&(it.x||(it.o&&it.f!=null&&EXPM[it.q+'|'+it.o[0]+'|'+it.f])||(it.o&&EXPM[it.q+'|'+it.o[0]])||(it.t!=='img'&&EXPM[it.q])||(it.k==='ph'&&typeof PH==='object'&&PH[it.f]&&PH[it.f][8]))||'';
-const xpPause=it=>{const t=EXPL(it);return t?Math.min(3800,1300+t.length*30):0};
+const xpPause=it=>{const t=EXPL(it);return t?Math.min(4400,1900+t.length*30):0};
 Q.forEach(q=>ALL.push({t:'mc',q:q[0],o:[q[1],q[2],q[3],q[4]],c:q[5],d:q[6]||2,x:q[7]||''}));
 TF.forEach(x=>ALL.push({t:'tf',q:x[0],o:x[1]?['נכון','לא נכון']:['לא נכון','נכון'],c:x[2],d:x[3]||2,x:x[4]||''}));
 // מה קדם: [המוקדם, המאוחר, נושא, קושי, הסבר] · סידור: [שאלה, [ארבעה פריטים בסדר הנכון], נושא, קושי, הסבר]
 if(typeof BF!=='undefined')BF.forEach(x=>ALL.push({t:'bf',q:'מה היה קודם?',o:[x[0],x[1]],c:x[2],d:x[3]||2,x:x[4]||''}));
 if(typeof ORD!=='undefined')ORD.forEach(x=>ALL.push({t:'ord',q:x[0],o:x[1].slice(0,4),c:x[2],d:x[3]||2,x:x[4]||''}));
-NUM.forEach(x=>ALL.push({t:'num',q:x[0],n:x[1],u:x[2],c:x[3],d:x[4]||2,x:x[5]||''}));
+// שאלות "באיזו שנה": הקרבה נמדדת בשנים ולא באחוזים, אחרת כל תשובה בטווח של מאות שנים מקבלת נקודות
+const YRQ=/באיזו שנה|באיזה שנה|באיזו שנת|מאיזו שנה|משנת|בשנת/;
+NUM.forEach(x=>ALL.push({t:'num',q:x[0],n:x[1],u:x[2],c:x[3],d:x[4]||2,x:x[5]||'',yr:(x[2]===''||x[2]==='לפנה"ס')&&Number.isInteger(x[1])&&YRQ.test(x[0])}));
 FL.forEach((f,i)=>{const n=FL.length;ALL.push({t:'img',k:'flag',q:'של איזו מדינה הדגל הזה?',f:i,o:[f[0],FL[(i+5)%n][0],FL[(i+11)%n][0],FL[(i+17)%n][0]],c:'דגלים',d:f[3]||0})});
 MAPS.forEach((m,i)=>{const n=MAPS.length;ALL.push({t:'img',k:'map',q:'איזו עיר מסומנת במפה?',f:i,o:[m[0],MAPS[(i+3)%n][0],MAPS[(i+8)%n][0],MAPS[(i+15)%n][0]],c:'מפות'})});
 WC.forEach((m,i)=>{const n=WC.length;ALL.push({t:'img',k:'wmap',q:'איזו עיר מסומנת במפה?',f:i,o:[m[0],WC[(i+7)%n][0],WC[(i+15)%n][0],WC[(i+23)%n][0]],c:'מפת העולם'})});
@@ -1031,7 +1051,7 @@ function permFor(it,rand){if(it.t==='num')return[];if(it.t==='tf')return it.o[0]
 const corr=perm=>perm.indexOf(0);
 const nil=v=>v===null||v===undefined;
 function correctText(it){return it.t==='num'?fmt(it.n)+(it.u?' '+it.u:''):it.t==='ord'?it.o.join(' ← '):it.o[0]}
-function ansText(it,perm,k){if(nil(k))return'לא ענה';return it.t==='num'?fmt(k):it.t==='ord'?ordDec(k).map(j=>it.o[perm[j]]).join(' ← '):it.o[perm[k]]}
+function ansText(it,perm,k){if(nil(k))return'בלי תשובה';return it.t==='num'?fmt(k):it.t==='ord'?ordDec(k).map(j=>it.o[perm[j]]).join(' ← '):it.o[perm[k]]}
 
 // בחירת נושאים
 const CATLIST=Object.keys(CATN).sort();
@@ -1124,12 +1144,12 @@ function readPhase(halves,done){halves.forEach(h=>h.el.classList.add('rd'));cons
 function renderHalf(h,it,perm){
   const lb=it.t==='img'?(it.lb||IMGL[it.k]):TL[it.t];h.cat.textContent=(lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:'');
   h.qt.innerHTML='';h.qt.classList.remove('qin');void h.qt.offsetWidth;h.qt.classList.add('qin');
-  if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d);const im=d.querySelector('img');if(im&&h.el.closest('#net'))im.addEventListener('load',()=>{h.qt.style.fontSize='';fitQ(h)},{once:true})}
+  if(it.t==='img'){const d=document.createElement('div');d.className='flag'+(it.k==='ph'?' ph':'')+(it.k==='pic'?' pic':'')+(it.k==='pic'&&String(PICS[it.f][1])[0]==='@'?' gmap':'')+(it.k==='map'?' map':'')+(it.k==='wmap'||it.k==='cont'?' wmap':'');d.innerHTML=picSvg(it);h.qt.appendChild(d);const im=d.querySelector('img');if(im)im.addEventListener('load',()=>{h.qt.style.fontSize='';fitQ(h)},{once:true})}
   const sp=document.createElement('div');sp.textContent=it.q;h.qt.appendChild(sp);
-  h.ans.innerHTML='';h.ans.className='ans'+(two(it)?' two':'')+(it.t==='num'?' pad':'')+(it.t==='ord'?' ord':'');h.ordSeq=[];h.val='';h.disp=null;
+  h.ans.innerHTML='';h.ans.className='ans'+(two(it)?' two':'')+(it.t==='num'?' pad':'')+(it.t==='num'&&!Number.isInteger(it.n)?' dec':'')+(it.t==='ord'?' ord':'');h.ordSeq=[];h.val='';h.disp=null;
   if(it.t==='num'){
     const d=document.createElement('div');d.className='disp';h.ans.appendChild(d);h.disp=d;showVal(h,it);
-    ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(x=>{const b=document.createElement('button');b.dataset.key=x;b.textContent=x==='del'?'מחיקה':x==='ok'?'שליחה':x;if(x==='ok')b.className='okk';if(x==='del')b.className='del';h.ans.appendChild(b)});
+    (Number.isInteger(it.n)?['1','2','3','4','5','6','7','8','9','del','0','ok']:['1','2','3','4','5','6','7','8','9','.','0','del','ok']).forEach(x=>{const b=document.createElement('button');b.dataset.key=x;b.textContent=x==='del'?'מחיקה':x==='ok'?'שליחה':x;if(x==='ok')b.className='okk';if(x==='del')b.className='del';if(x==='.')b.className='dot';h.ans.appendChild(b)});
   }else perm.forEach((k,j)=>{const b=document.createElement('button');b.textContent=it.o[k];b.dataset.k=j;h.ans.appendChild(b)});
   if(h.kb&&it.t!=='num')[...h.ans.children].forEach((b,j)=>{if(h.kb[j])b.dataset.kb=h.kb[j]});
   h.fb.classList.remove('on');h.lock.classList.remove('on');h.bar.style.transform='scaleX(1)';h.el.classList.remove('okf','badf');ringSet(h,1,it);h.el.classList.remove('hurry');
@@ -1138,7 +1158,7 @@ function renderHalf(h,it,perm){
 // מקטין את גופן השאלה עד שהיא נכנסת כולה למקום הפנוי
 // במשחק בטלפונים נפרדים: התמונה ממלאת את כל המקום הפנוי בין הכותרת לתשובות
 function fitFlag(h){
-  if(!h.el.closest('#net'))return;const q=h.qt.parentElement,f=h.qt.querySelector('.flag');if(!q||!f)return;
+  const net=!!h.el.closest('#net');const q=h.qt.parentElement,f=h.qt.querySelector('.flag');if(!q||!f)return;
   const m=f.querySelector('svg,img');if(!m)return;
   let ar=0;if(m.tagName==='IMG')ar=m.naturalWidth?m.naturalHeight/m.naturalWidth:0;else{const v=m.viewBox&&m.viewBox.baseVal;ar=v&&v.width?v.height/v.width:0}
   if(!ar){m.style.height='';return}
@@ -1148,7 +1168,8 @@ function fitFlag(h){
   [...f.children].forEach(c=>{if(c!==m)rest+=hOf(c)});
   const cs=getComputedStyle(m),mv=parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)+parseFloat(getComputedStyle(f).marginBottom||0);
   const avail=q.clientHeight-rest-mv-6,byW=f.clientWidth*ar;
-  const hh=Math.max(90,Math.min(avail,byW,m.tagName==='IMG'?520:560));
+  // בטלפון אחד: התמונה מקבלת את כל המקום שנשאר בחצי, עד גבול סביר
+  const hh=Math.max(net?90:64,Math.min(avail,byW,net?(m.tagName==='IMG'?520:560):260));
   m.style.height=Math.floor(hh)+'px';m.style.width='auto';m.style.maxWidth='100%';
 }
 function fitQ(h){
@@ -1158,7 +1179,7 @@ function fitQ(h){
   while(q.scrollHeight>q.clientHeight+1&&f>12){f-=1;h.qt.style.fontSize=f+'px'}
 }
 addEventListener('resize',()=>{document.querySelectorAll('.half').forEach(el=>{const h=[...H,NE].find(x=>x&&x.el===el);if(h&&h.qt.textContent){h.qt.style.fontSize='';fitQ(h)}})});
-function showVal(h,it){h.disp.classList.remove('sent');h.disp.classList.toggle('ph',!h.val);h.disp.textContent=h.val?fmt(h.val)+(it.u?' '+it.u:''):'הקלידו מספר'+(it.u?' ('+it.u+')':'')}
+function showVal(h,it){h.disp.classList.remove('sent');h.disp.classList.toggle('ph',!h.val);h.disp.textContent=h.val?(h.val.includes('.')?h.val:fmt(h.val))+(it.u?' '+it.u:''):'הקלידו מספר'+(it.u?' ('+it.u+')':'')}
 function padInput(h,it,e){
   const b=e.target.closest('button');if(!b||!h.ans.contains(b)||b.disabled)return null;
   if(b.dataset.k!==undefined){
@@ -1170,6 +1191,7 @@ function padInput(h,it,e){
   const x=b.dataset.key;if(!x||!it||it.t!=='num')return null;
   if(x==='del')h.val=h.val.slice(0,-1);
   else if(x==='ok'){if(h.val!=='')return{v:+h.val};return null}
+  else if(x==='.'){if(!h.val.includes('.')&&h.val.length<6)h.val=(h.val||'0')+'.'}
   else if(h.val.length<7)h.val=(h.val==='0'?'':h.val)+x;
   showVal(h,it);return null;
 }
@@ -1184,14 +1206,16 @@ function revealHalf(h,it,perm,k,txt){
   else if(it.t==='ord'){const sq=nil(k)?[]:ordDec(k);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');b.disabled=true;const want=perm[j]+1,got=sq.indexOf(j)+1;b.dataset.o=want;b.classList.add(got===want?'right':got?'wrong':'dim')})}
   else{const c=corr(perm);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');if(j===c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')})}
   setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');
-  const xt=EXPL(it);if(xt&&!h.qt.querySelector('.xp')){const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d);requestAnimationFrame(()=>fitQ(h));
-    // אחרי שנייה וקצת הודעת הניקוד מפנה מקום להסבר
-    clearTimeout(h.xpT);h.xpT=setTimeout(()=>{if(h.qt.contains(d))h.fb.classList.remove('on')},1300)}
+  // סדר קבוע בחשיפה: קודם הודעת הניקוד (ואיתה ההערה, אם יש), ורק כשהיא יורדת מופיע ההסבר. אף שכבה לא מכסה אחרת
+  clearTimeout(h.xpT);const xt=EXPL(it),qt0=h.qt.textContent;
+  if(xt)h.xpT=setTimeout(()=>{if(h.qt.textContent!==qt0||h.qt.querySelector('.xp'))return;h.fb.classList.remove('on');const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d);requestAnimationFrame(()=>fitQ(h))},XPDELAY)
 }
 // ניקוד לפי זמן: תשובה נכונה מיידית = 10, בשנייה האחרונה = 5, כפול רמת הקושי
 const DMUL=[1,1,1.2,1.5];
 const frac=(it,dt)=>nil(dt)?1:Math.min(1,Math.max(0,dt/tlim(it)));
-function numTier(it,v){if(nil(v))return 0;const e=Math.abs(v-it.n)/Math.max(1,Math.abs(it.n));return v===it.n?10:e<=.05?8:e<=.15?5:e<=.3?2:0}
+function numTier(it,v){if(nil(v))return 0;if(v===it.n)return 10;
+  if(it.yr){const d=Math.abs(v-it.n),k=it.n<1000||it.u?2:1;return d<=3*k?8:d<=10*k?5:d<=25*k?2:0}
+  const e=Math.abs(v-it.n)/Math.max(1,Math.abs(it.n));return e<=.05?8:e<=.15?5:e<=.3?2:0}
 function pts(it,perm,v,dt){
   if(nil(v))return 0;const m=DMUL[it.d||2];
   if(it.t==='num'){const t=numTier(it,v);return t?Math.round(t*m+2*(1-frac(it,dt))):0}
@@ -1246,24 +1270,24 @@ const LN={ok:['בול!','יש!','נכון!','יפה!','מדויק','בדיוק �
 // הערות מצב: מופיעות מעל השאלה אחרי חשיפת התשובה. {n} מוחלף בשם
 const QP={
   s3:['{n} בשוונג','שלוש ברצף. מישהו פה התכונן','{n} בטעינה מלאה'],
-  s5:['{n} בלתי ניתן/ת לעצירה','חמש ברצף. מישהו בודק אם יש עזרה מבחוץ?','{n} על הגל'],
+  s5:['אין מי שיעצור את {n}','חמש ברצף. מישהו בודק אם יש עזרה מבחוץ?','{n} על הגל'],
   s8:['שמונה ברצף. זה כבר לא הוגן','{n}, ההרשמה ל"מי רוצה להיות מיליונר" פתוחה'],
   broke:['והרצף נגמר. היה יפה כל עוד זה נמשך','סוף הרצף. גם לטובים זה קורה','הרצף נשבר. נשים פרחים'],
-  lead:['{n} עוקף/ת!','מהפך! {n} בראש','{n} לוקח/ת את ההובלה','חילופי משמרות בצמרת: {n} מוביל/ה'],
+  lead:['עקיפה של {n}!','מהפך! {n} בראש','ההובלה עוברת ל{n}','חילופי משמרות בצמרת: {n} בראש'],
   lost:['איבדת את ההובלה. זמני, כמובן','מישהו עקף. קורה גם למובילים'],
   allBad:['אף אחד לא ידע. נעמיד פנים שהשאלה לא הייתה','כולם טעו. לפחות אתם מסכימים על משהו','הנקודה הזאת הלכה לאיבוד בדרך'],
   allOk:['כולם צדקו. משעמם, אבל מרשים','תיקו בידע. נמשיך לשאלה הבאה'],
   clutch:['ברגע האחרון!','{n} עם עצבים של פלדה','חצי שנייה לפני הסוף. דרמה'],
-  closed:['הפער נסגר. מתחיל להיות מעניין','{n} חוזר/ת למשחק','מי אמר שזה נגמר?'],
-  big:['{n} בורח/ת','הפער מתחיל להיות מביך','{n} בליגה אחרת היום'],
+  closed:['הפער נסגר. מתחיל להיות מעניין','{n} בחזרה במשחק','מי אמר שזה נגמר?'],
+  big:['הפער של {n} רק גדל','הפער מתחיל להיות מביך','{n} בליגה אחרת היום'],
   behind:['עוד יש זמן. כנראה','זה הרגע לשאלה כפולה','לא נורא, השאלה האחרונה שווה כפול'],
-  instant:['ידע את התשובה לפני השאלה','{n} לא חיכה/תה לשעון','ענה/תה לפני שהספקנו לקרוא']};
+  instant:['התשובה הגיעה לפני השאלה','{n} בלי לחכות לשעון','תשובה לפני שהספקנו לקרוא']};
 const EQ={
-  crush:['זה לא היה קרב, זו הייתה הרצאה','{w} ניצח/ה בפער שמחייב בדיקה','{l}, יש סיבוב נוסף. רק אומרים'],
+  crush:['זה לא היה קרב, זו הייתה הרצאה','ניצחון של {w} בפער שמחייב בדיקה','{l}, יש סיבוב נוסף. רק אומרים'],
   close:['הוכרע על חוט השערה','{l}, עוד שאלה אחת וזה היה שלך','צמוד עד השנייה האחרונה'],
-  win:['ניצחון נקי','{w} לוקח/ת את זה בכבוד','מוח אחד היה חד יותר היום'],
+  win:['ניצחון נקי','הניצחון הולך ל{w}, בכבוד','מוח אחד היה חד יותר היום'],
   tie:['שוויון מושלם. אין ברירה, צריך סיבוב הכרעה','אותו מספר נקודות. גם זה סוג של אהבה'],
-  zero:['{l} סיים/ה עם {s} נקודות. גם זה הישג, בדרכו'],
+  zero:['{s} נקודות ל{l}. גם זה הישג, בדרכו'],
   solo:[[.9,'כמעט מושלם. מרשים'],[.6,'יפה מאוד. רוב הידע במקום'],[.3,'יש על מה לעבוד, ויש עוד הרבה שאלות'],[0,'הצד הטוב: מכאן אפשר רק לעלות']]};
 const LAST={};function pickQ(k,v){const a=QP[k]||EQ[k];let t=pickLine(a);if(a.length>1&&t===LAST[k])t=pickLine(a);LAST[k]=t;return t.replace(/\{(\w)\}/g,(_,c)=>v&&v[c]!==undefined?v[c]:'')}
 function relPos(h,el){const r=el.getBoundingClientRect(),B=h.el.getBoundingClientRect(),rot=/matrix\(-1/.test(getComputedStyle(h.el).transform),cx=r.left+r.width/2,cy=r.top+r.height/2;return rot?{x:B.right-cx,y:B.bottom-cy}:{x:cx-B.left,y:cy-B.top}}
@@ -1271,7 +1295,10 @@ function flyPts(h,g){if(!g||!h.el.animate)return;const src=h.ans.querySelector(g
   const e=document.createElement('span');e.className='fly'+(g<0?' neg':'');e.textContent=(g>0?'+':'')+g;e.dir='ltr';e.style.left=a.x+'px';e.style.top=a.y+'px';h.el.appendChild(e);
   const tr=(dx,dy,sc)=>'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale('+sc+')';
   e.animate([{transform:tr(0,0,.6),opacity:0},{transform:tr(0,-18,1.25),opacity:1,offset:.22},{transform:tr(0,-18,1.1),opacity:1,offset:.42},{transform:tr(b.x-a.x,b.y-a.y,.55),opacity:.15}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)'}).onfinish=()=>e.remove()}
-function quip(h,txt){if(!h||!txt)return;let e=h.el.querySelector('.quip');if(!e){e=document.createElement('div');e.className='quip';h.el.appendChild(e)}
+function quip(h,txt){if(!h||!txt)return;
+  // ההערה נכנסת כשורה שנייה בהודעת הניקוד, כדי שלא תעלה על השאלה או על ההסבר
+  if(h.fb&&h.fbt&&h.fb.classList.contains('on')){let q=h.fbt.querySelector('.fq');if(!q){q=document.createElement('small');q.className='fq';h.fbt.appendChild(q)}q.textContent=txt;fx('quip');return}
+  let e=h.el.querySelector('.quip');if(!e){e=document.createElement('div');e.className='quip';h.el.appendChild(e)}
   e.textContent=txt;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);fx('quip')}
 // בוחר הערה אחת לכל שחקן לפי מה שקרה בשאלה: רצף, עקיפה, או שכולם טעו
 function quipFor(p,names,prev,now,stk,oks,dts,tl){
@@ -1346,7 +1373,7 @@ function choose(p,res){
   if(S.locked||S.susp||!nil(S.picks[p])||performance.now()<S.t0)return;
   const v=res.k!==undefined?res.k:res.v;
   S.picks[p]=v;S.dts[p]=performance.now()-S.t0;markPick(H[p],S.it,v);fx('buzz'+p,12);
-  H[1-p].lock.textContent=S.names[p]+' ענה/תה';H[1-p].lock.classList.add('on');
+  H[1-p].lock.textContent=S.names[p]+' · נעול';H[1-p].lock.classList.add('on');
   if(S.it.t!=='num'&&isRight(S.it,S.perm,v)&&S.first<0)S.first=p;
   if(!nil(S.picks[0])&&!nil(S.picks[1]))revealSoon();
 }
@@ -1363,7 +1390,7 @@ function reveal(){
   scores();revealFx(g);
   S.next=setTimeout(()=>{S.i++;if(S.i<S.order.length)ask();else finish('one',S.log)},(S.it.t==='num'?PAUSE+900:PAUSE)+xpPause(S.it));
 }
-function winTxt(n,sc){const mx=Math.max(...sc),w=n.filter((_,i)=>sc[i]===mx);return w.length>1?(w.length===n.length?'תיקו!':'תיקו בין '+w.join(' ו')+'!'):w[0]+' ניצח/ה!'}
+function winTxt(n,sc){const mx=Math.max(...sc),w=n.filter((_,i)=>sc[i]===mx);return w.length>1?(w.length===n.length?'תיקו!':'תיקו בין '+w.join(' ו')+'!'):'הניצחון של '+w[0]+'!'}
 function board(n,sc){for(let i=0;i<4;i++){const on=i<n.length;$('#b'+(i+1)).classList.toggle('hide',!on);if(on){$('#e'+(i+1)).textContent=n[i];setB($('#s'+(i+1)),ltr(sc[i]))}}$('.board').dataset.n=n.length}
 function podium(n,sc,on){
   const el=$('#podium');if(!on){el.classList.add('hide');$('.board').classList.remove('hide');return}
@@ -1404,7 +1431,7 @@ const ACH=[
 ['bull','בול!','פגיעה מדויקת בשאלה פתוחה',s=>s.bulls>=1],
 ['flags','עין חדה','10 תשובות נכונות בשאלות תמונה',s=>(s.types.img||[0])[0]>=10],
 ['tf','גלאי אמת','20 תשובות נכונות בנכון או לא נכון',s=>(s.types.tf||[0])[0]>=20],
-['comeback','קאמבק','ניצחון אחרי פיגור של 4 נקודות ויותר',(s,g)=>g&&g.won&&g.def>=4],
+['comeback','קאמבק','ניצחון אחרי פיגור של 20 נקודות ויותר',(s,g)=>g&&g.won&&g.def>=20],
 ['tie','תיקו','משחק שנגמר בתיקו',(s,g)=>g&&g.tie],
 ['allcats','כל-יודע','תשובה נכונה בכל אחד מהנושאים',s=>MAINCATS.every(c=>(s.cats[c]||[0])[0]>0)],
 ['hundred','מאה','100 תשובות נכונות בסך הכול',s=>s.correct>=100],
@@ -1456,13 +1483,13 @@ function moments(log,names,ps,sc,locals,mode){
   if(days>=2)out.push(['gold',days+' ימים ברצף','עוד משחק מחר, והרצף ממשיך.']);
   // הרגעים של המשחק עצמו
   let fast=null;log.forEach(e=>ps.forEach(p=>{const d=e.dts&&e.dts[p];if(d!=null&&rightOf(e,p)&&(!fast||d<fast.d))fast={d,p,e}}));
-  if(fast)out.push(['','התשובה המהירה',names[fast.p]+' ענה/תה נכון תוך '+(fast.d/1000).toFixed(1)+' שניות: "'+short(ALL[fast.e.i].q)+'"']);
+  if(fast)out.push(['','התשובה המהירה','תשובה נכונה של '+names[fast.p]+' תוך '+(fast.d/1000).toFixed(1)+' שניות: "'+short(ALL[fast.e.i].q)+'"']);
   if(ps.length>1){const all=log.filter(e=>ps.every(p=>!rightOf(e,p)));if(all.length){const e=all[all.length-1];out.push(['','השאלה שהפילה את כולם','"'+short(ALL[e.i].q)+'" · התשובה: '+correctText(ALL[e.i])])}}
   else{const miss=log.filter(e=>!rightOf(e,0));if(miss.length){const e=miss[miss.length-1];out.push(['','השאלה שהפילה אותך','"'+short(ALL[e.i].q)+'" · התשובה: '+correctText(ALL[e.i])])}}
   let best=null;ps.forEach(p=>{let r=0;log.forEach(e=>{r=rightOf(e,p)?r+1:0;if(r>=3&&(!best||r>best.r))best={r,p}})});
   if(best)out.push(['','הרצף הארוך',names[best.p]+': '+best.r+' תשובות נכונות ברצף']);
   if(ps.length>1&&log.length>=6){const mid=Math.floor(log.length/2),cum=ps.map(p=>log.slice(0,mid).reduce((a,e)=>a+(e.gains[p]|0),0)),mx=Math.max(...sc),w=ps.filter(p=>sc[p]===mx);
-    if(w.length===1&&cum[w[0]]===Math.min(...cum)&&cum.filter(x=>x===cum[w[0]]).length===1)out.push(['gold','מהפך','באמצע המשחק '+names[w[0]]+' היה/תה במקום האחרון, וסיים/ה ראשון/ה.'])}
+    if(w.length===1&&cum[w[0]]===Math.min(...cum)&&cum.filter(x=>x===cum[w[0]]).length===1)out.push(['gold','מהפך','באמצע המשחק '+names[w[0]]+' במקום האחרון, ובסוף במקום הראשון.'])}
   el.innerHTML=out.map(([c,t,d],i)=>'<div class="mo '+c+'" style="animation-delay:'+(4.1+i*.15)+'s"><b>'+esc(t)+'</b><span>'+esc(d)+'</span></div>').join('');
   el.classList.toggle('hide',!out.length);
 }
@@ -1682,7 +1709,7 @@ function lobbyStatus(){
   const host=N.role==='host',pl=pnames(N.st),on=host?pl.length>1:!!N.host;
   $('#pulse').classList.toggle('ok',on);
   const st=N.st,mi=host?0:N.me,vis=st&&st.pl&&(host||N.me>=0);
-  const chip=i=>'<span style="background:'+pcol(st,i)+'">'+esc(pl[i])+(i===mi?' (את/ה)':'')+'</span>';
+  const chip=i=>'<span style="background:'+pcol(st,i)+'">'+esc(pl[i])+(i===mi?' (אני)':'')+'</span>';
   if(vis&&st.tm){
     $('#lobbyPl').innerHTML=TMN.slice(0,st.tm).map((t,k)=>{const m=pl.map((_,i)=>i).filter(i=>tmOf(st,i)===k);return '<div class="tmRow"><b style="color:'+TMC[k]+'">'+t+' · '+m.length+'</b><div>'+(m.length?m.map(chip).join(''):'<em>עוד אין שחקנים</em>')+'</div></div>'}).join('');
   }else $('#lobbyPl').innerHTML=vis?pl.map((_,i)=>chip(i)).join(''):'';
@@ -1723,7 +1750,7 @@ function onPeers(ch){
     if($('#lobby').classList.contains('on'))lobbyStatus();
     if($('#net').classList.contains('on')){
       const gone=s.pl.filter((x,i)=>i>0&&was.has(x.id)&&!ids.has(x.id)).map(x=>x.n);
-      if(gone.length)note(gone.join(', ')+' התנתק/ה');else if(s.pl.every((x,i)=>i===0||ids.has(x.id)))NE.note.classList.add('hide');
+      if(gone.length)note('החיבור של '+gone.join(', ')+' נותק');else if(s.pl.every((x,i)=>i===0||ids.has(x.id)))NE.note.classList.add('hide');
       gs.forEach(p=>{const k=s.pl.findIndex(x=>x.id===p.presence.id);if(k>0)hostHear(k,p.presence)});
       sboard(s);maybeReveal();
     }
@@ -1732,7 +1759,7 @@ function onPeers(ch){
     if(h)N.hostSeen=now;else if(had&&now-(N.hostSeen||0)<GRACE){clearTimeout(N.graceT);N.graceT=setTimeout(()=>{if(N.peersCh)onPeers(N.peersCh)},GRACE-(now-N.hostSeen)+50);return}
     N.host=h?h.presence:null;
     if($('#lobby').classList.contains('on'))lobbyStatus();
-    if(had&&!h&&$('#net').classList.contains('on'))note('מי שיצר את המשחק התנתק/ה');
+    if(had&&!h&&$('#net').classList.contains('on'))note('החיבור למי שיצר את המשחק נותק');
     if(h&&$('#net').classList.contains('on'))NE.note.classList.add('hide');
     if(h)guestApply(h.presence);
   }
@@ -1773,7 +1800,7 @@ function showLock(s){
   const wait=nm.filter((n,i)=>i!==m&&!a[i]&&(N.role!=='host'||i===0||N.live.has(s.pl[i].id)));
   if(s.ph==='q'&&s.pl&&s.pl.length>1&&a.length&&a.every((x,i)=>x||(N.role==='host'&&i>0&&!N.live.has(s.pl[i].id)))&&!NE.el.classList.contains('susp')){cancelAnimationFrame(N.raf);suspense([NE])}
   if(mine&&wait.length){NE.lock.textContent=wait.length>3?'מחכים לעוד '+wait.length+' שחקנים':'מחכים ל'+wait.join(', ');NE.lock.classList.add('on')}
-  else if(!mine){const who=nm.filter((n,i)=>i!==m&&a[i]===1);if(who.length){NE.lock.textContent=who.length===1?who[0]+' ענה/תה':who.length>3?who.length+' כבר ענו':'ענו: '+who.join(', ');NE.lock.classList.add('on')}else NE.lock.classList.remove('on')}
+  else if(!mine){const who=nm.filter((n,i)=>i!==m&&a[i]===1);if(who.length){NE.lock.textContent=who.length===1?who[0]+' · נעול':who.length>3?who.length+' כבר ענו':'ענו: '+who.join(', ');NE.lock.classList.add('on')}else NE.lock.classList.remove('on')}
   else NE.lock.classList.remove('on');
   sboard(s);
 }
@@ -1819,7 +1846,7 @@ function renderPick(s){
   cancelAnimationFrame(N.raf);const m=me(),nm=pnames(s),w=s.pk.w;blankHalf();
   NE.cat.textContent='בחירת נושא';$('#nqnum').textContent='לפני שאלה '+(s.i+1)+' מתוך '+s.n;
   if(m===w){NE.qt.textContent='אתם במקום האחרון, אז אתם בוחרים את הנושא של השאלה הבאה:';s.pk.o.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c;b.dataset.pk=j;NE.ans.appendChild(b)});fx('tick',30)}
-  else NE.qt.textContent=nm[w]+' במקום האחרון ובוחר/ת נושא לשאלה הבאה…';
+  else NE.qt.textContent='הנושא של השאלה הבאה בידיים של '+nm[w]+' (במקום האחרון)…';
   sboard(s);
 }
 function pickTopic(j){
@@ -1994,7 +2021,7 @@ function renderTopics(){
   $('#topics').innerHTML=FAM.filter(f=>f[2].length).map(([nm,ic,cs])=>'<div class="fam"><button class="famH" data-cs="'+esc(JSON.stringify(cs))+'"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true">'+IC[ic]+'</svg>'+esc(nm)+'<small>'+cs.reduce((a,c)=>a+(CN[c]||0),0).toLocaleString('he-IL')+' שאלות · '+cs.filter(on).length+'/'+cs.length+'</small></button><div class="tiles">'+cs.map(c=>'<button class="tchip'+(on(c)?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+on(c)+'">'+esc(c)+'<small>'+(CN[c]||0).toLocaleString('he-IL')+' שאלות</small></button>').join('')+'</div></div>').join('');
   $('#topicSum').textContent=topicSum();
   const n=poolSize();
-  $('#topicHint').textContent=n+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(TOPICS||DIFF||EQW||NOORD?'. במשחק בכמה טלפונים הבחירה נכנסת לקוד.':'')+(n===0?' · אין שאלות בבחירה הזו':'');
+  $('#topicHint').textContent=n.toLocaleString('en-US')+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(TOPICS||DIFF||EQW||NOORD?'. במשחק בכמה טלפונים הבחירה נכנסת לקוד.':'')+(n===0?' · אין שאלות בבחירה הזו':'');
 }
 function setTopics(t){TOPICS=t&&t.length&&t.length<CATLIST.length?t:null;try{localStorage.setItem('duel-topics',JSON.stringify(TOPICS||[]))}catch(e){}renderTopics()}
 $('#topicBtn').addEventListener('click',()=>{const b=$('#topicBox'),o=b.classList.toggle('hide');$('#topicBtn').setAttribute('aria-expanded',String(!o))});
@@ -2052,7 +2079,7 @@ function renderStats(){
   $('#tabStats').innerHTML=names.map(n=>{const s=Object.assign(blank(),ST[n]);
     const cats=MAINCATS.concat(Object.keys(s.cats).filter(c=>!MAINCATS.includes(c))).filter(c=>s.cats[c]).map(c=>[c,s.cats[c][0],s.cats[c][1]]);
     const best=cats.filter(c=>c[2]>=3).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
-    return '<div class="card"><h3>'+esc(n)+'</h3><p class="line">'+s.games+' משחקים · '+s.wins+' ניצחונות · '+pct(s.correct,s.total)+'% תשובות נכונות · שיא '+s.best+' נקודות'+(best?' · הכי חזק/ה ב'+esc(best[0]):'')+'</p>'+
+    return '<div class="card"><h3>'+esc(n)+'</h3><p class="line">'+s.games+' משחקים · '+s.wins+' ניצחונות · '+pct(s.correct,s.total)+'% תשובות נכונות · שיא '+s.best+' נקודות'+(best?' · הנושא החזק: '+esc(best[0]):'')+'</p>'+
       bars(cats)+'<p class="sub2">לפי סוג שאלה</p>'+bars(['mc','tf','num','img','bf','ord'].filter(t=>s.types[t]).map(t=>[tn[t],s.types[t][0],s.types[t][1]]))+'</div>'}).join('');
 }
 function renderAch(){
@@ -2078,7 +2105,7 @@ $('#oppSave').addEventListener('click',()=>{
   if(!(sc>=0)){$('#oppScore').focus();return}
   const v=getHist(),g=v.find(x=>x.id===N.hid);if(g){g.n[1]=nm;g.s[1]=sc;setHist(v)}
   const my=+$('#s1').textContent;
-  $('#winner').textContent=my===sc?'תיקו!':(my>sc?N.name:nm)+' ניצח/ה!';
+  $('#winner').textContent=my===sc?'תיקו!':'הניצחון של '+(my>sc?N.name:nm)+'!';
   $('#e2').textContent=nm;$('#s2').textContent=sc;$('#b2').classList.remove('hide');
   $('#oppIn').classList.add('hide');$('#endWait').textContent='נשמר בהיסטוריה.';
   if(my>sc&&N.name){const ST=ld('duel-stats',{}),s=Object.assign(blank(),ST[N.name]||{});s.wins++;ST[N.name]=s;sv('duel-stats',ST);const nw=checkAch(N.name,s,null);if(nw.length)showChips(nw)}
@@ -2315,7 +2342,7 @@ async function shareCard(){
   x.shadowColor='#5b7cff';x.fillStyle='#5b7cff';x.fillText('מוחות',W/2,370);
   x.shadowBlur=0;x.textAlign='center';
   x.font='500 40px "JetBrains Mono", Rubik, monospace';x.fillStyle='#c3c3d4';x.fillText('טריוויה',W/2,425);
-  x.font='700 130px Fredoka, Rubik, sans-serif';x.fillStyle='#fff';x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=30;x.fillText($('#winner').textContent||'',W/2,560);x.shadowBlur=0;
+  {const wt=$('#winner').textContent||'';let fs=130;x.font='700 130px Fredoka, Rubik, sans-serif';while(fs>48&&x.measureText(wt).width>W-90){fs-=6;x.font='700 '+fs+'px Fredoka, Rubik, sans-serif'}x.fillStyle='#fff';x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=30;x.fillText(wt,W/2,560);}x.shadowBlur=0;
   const cols=['#ff4052','#5b7cff','#2fd27a','#ff9f2e'],idx=n.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),mx=Math.max(1,...sc.map(v=>Math.max(0,v)));
   idx.forEach((i,r)=>{const y=650+r*140;
     x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.beginPath();x.roundRect(120,y,840,110,28);x.fill();x.stroke();
@@ -2388,7 +2415,7 @@ $('#musSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 musUI();
 // הודעות גדולות על המסך: 3-2-1, שאלה אחרונה
 const CUE=document.createElement('div');CUE.className='cue hide';CUE.setAttribute('aria-live','polite');document.body.appendChild(CUE);
-function cue(text,cls,ms){CUE.innerHTML='<span>'+esc(text)+'</span>';CUE.className='cue '+(cls||'');void CUE.offsetWidth;CUE.classList.add('on');clearTimeout(cue.t);cue.t=setTimeout(()=>{CUE.className='cue hide'},ms||1100)}
+function cue(text,cls,ms){const duo=$('#game').classList.contains('on')&&$('#game').classList.contains('face');CUE.innerHTML=duo?'<span>'+esc(text)+'</span><span>'+esc(text)+'</span>':'<span>'+esc(text)+'</span>';CUE.className='cue '+(cls||'')+(duo?' duo':'');void CUE.offsetWidth;CUE.classList.add('on');clearTimeout(cue.t);cue.t=setTimeout(()=>{CUE.className='cue hide'},ms||1100)}
 function countIn(done){
   H.forEach(h=>{h.qt.innerHTML='';h.cat.textContent='';h.ans.innerHTML='';h.fb.classList.remove('on');h.lock.classList.remove('on');ringSet(h,1,{t:'mc'});h.el.classList.remove('hurry')});
   let c=3;const step=()=>{if(!$('#game').classList.contains('on'))return;if(c>0){cue(String(c),'big',680);fx('hit',15);c--;setTimeout(step,720)}else{cue('יאללה!','big',620);fx('go',40);setTimeout(()=>{if($('#game').classList.contains('on'))done()},420)}};step();
@@ -2426,7 +2453,7 @@ function rivalry(force){
   const idx=r?RIV.list.indexOf(r):-1,many=RIV.list.length>1;
   const nav=many?'<span class="rnav"><button class="rprev" aria-label="היריבות הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="rnext" aria-label="היריבות הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></span>':'';
   const head=r?(r.g===1?'משחק אחד':r.g+' משחקים')+(d?' · '+(d===1?'תיקו אחד':d+' תיקו'):''):'יריבות חדשה';
-  const lead=!r?'המשחק הראשון ביניכם':w1===w2?'שוויון מוחלט':(w1>w2?R1:R2)+' מוביל/ה';
+  const lead=!r?'המשחק הראשון ביניכם':w1===w2?'שוויון מוחלט':'בהובלה: '+(w1>w2?R1:R2);
   const last=r&&r.last?'<small class="rlast">המשחק האחרון: <bdi>'+esc(R1)+'</bdi> <b dir="ltr">'+r.last[R1]+'</b> · <bdi>'+esc(R2)+'</bdi> <b dir="ltr">'+r.last[R2]+'</b></small>':'';
   const side=(n,w,c,top)=>'<div class="rp '+c+(top?' top':'')+'"><span class="rn">'+esc(n)+'</span><b class="rs" dir="ltr">'+w+'</b></div>';
   el.innerHTML='<div class="rhead"><span>'+(r?'יריבות · '+head:head)+'</span>'+nav+'</div>'+
@@ -2445,10 +2472,10 @@ function awards(log,names,ps){
   const el=$('#awards');if(!log||!log.length||ps.length<1){el.classList.add('hide');return}
   const st=ps.map(p=>{let ok=0,tt=0,nt=0,run=0,best=0;const cat={};log.forEach(e=>{const r=rightOf(e,p);if(r){ok++;run++;best=Math.max(best,run);const it=ALL[e.i];cat[it.c]=(cat[it.c]||0)+1;const d=e.dts&&e.dts[p];if(d!=null){tt+=d;nt++}}else run=0});return{p,ok,acc:ok/log.length,avg:nt>=2?tt/nt:Infinity,best,cat}});
   const out=[];const nm=p=>esc(names[p]||'');
-  const f=st.filter(s=>s.avg<Infinity).sort((a,b)=>a.avg-b.avg)[0];if(f)out.push(['fast','הכי מהיר/ה',nm(f.p)+' · '+(f.avg/1000).toFixed(1)+' שניות בממוצע לתשובה נכונה']);
+  const f=st.filter(s=>s.avg<Infinity).sort((a,b)=>a.avg-b.avg)[0];if(f)out.push(['fast','פרס המהירות',nm(f.p)+' · '+(f.avg/1000).toFixed(1)+' שניות בממוצע לתשובה נכונה']);
   const s=st.slice().sort((a,b)=>b.best-a.best)[0];if(s&&s.best>=3)out.push(['streak','רצף הכי ארוך',nm(s.p)+' · '+s.best+' נכונות ברצף']);
-  const a=st.slice().sort((a,b)=>b.acc-a.acc)[0];if(a&&a.ok)out.push(['aim','הכי מדויק/ת',nm(a.p)+' · '+Math.round(a.acc*100)+'% תשובות נכונות']);
-  let king=null;st.forEach(x=>Object.entries(x.cat).forEach(([c,v])=>{if(v>=3&&(!king||v>king.v))king={p:x.p,c,v}}));if(king)out.push(['crown','שולט/ת ב'+esc(king.c),nm(king.p)+' · '+king.v+' נכונות בנושא']);
+  const a=st.slice().sort((a,b)=>b.acc-a.acc)[0];if(a&&a.ok)out.push(['aim','פרס הדיוק',nm(a.p)+' · '+Math.round(a.acc*100)+'% תשובות נכונות']);
+  let king=null;st.forEach(x=>Object.entries(x.cat).forEach(([c,v])=>{if(v>=3&&(!king||v>king.v))king={p:x.p,c,v}}));if(king)out.push(['crown','השליטה ב'+esc(king.c),nm(king.p)+' · '+king.v+' נכונות בנושא']);
   if(!out.length){el.classList.add('hide');return}
   el.innerHTML='<h3>פרסי המשחק</h3>'+out.slice(0,4).map(([i,t,d])=>'<div class="aw"><svg viewBox="0 0 24 24" aria-hidden="true">'+AWI[i]+'</svg><span><b>'+t+'</b><small>'+d+'</small></span></div>').join('');
   el.classList.remove('hide');
@@ -2461,5 +2488,6 @@ function awards(log,names,ps){
 })();
 }
 </script>
+<script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
 </body>
 </html>
