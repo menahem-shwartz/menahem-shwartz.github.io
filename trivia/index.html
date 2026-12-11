@@ -682,6 +682,15 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
   .topicBtn,.setBar{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}#confetti{display:none}}
+/* תגובה מיידית ללחיצה: כל כפתור נלחץ פנימה ומתבהר ברגע המגע, בלי לחכות לשחרור */
+button,.daily,#invWa,summary{transition:transform .09s ease-out,filter .09s ease-out,background-color .15s,border-color .15s,box-shadow .15s,color .15s,opacity .15s}
+button:not(:disabled):active,.daily:active,#invWa:active,summary:active{transform:scale(.96);filter:brightness(1.18);transition-duration:.04s}
+.ans button:not(:disabled):active{transform:scale(.95)}
+.go:not(:disabled):active{transform:scale(.97)}
+.nav button:not(:disabled):active,.icbtn:not(:disabled):active{transform:scale(.88)}
+html[data-theme=brutal] button:not(:disabled):active,html[data-theme=brutal] .daily:active{transform:translate(3px,3px);box-shadow:none;filter:none}
+html[data-theme=minimal] button:not(:disabled):active{filter:brightness(.94)}
+@media (hover:hover){button:not(:disabled):hover,.daily:hover{filter:brightness(1.08)}html[data-theme=minimal] button:not(:disabled):hover{filter:brightness(.97)}}
 </style>
 </head>
 <body>
@@ -2587,5 +2596,10 @@ function awards(log,names,ps){
 }
 </script>
 <script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
+<script>
+// בספארי באייפון מצב הלחיצה (:active) מופיע רק כשיש מאזין למגע. ובאנדרואיד: רטט קצר בכל לחיצה, אם הצליל והרטט פועלים
+document.addEventListener('touchstart',function(){},{passive:true});
+document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('button,.daily,summary,#invWa');if(!t||t.disabled||t.closest('.ans'))return;try{if(localStorage.getItem('duel-snd')!=='0'&&navigator.vibrate)navigator.vibrate(6)}catch(x){}},{passive:true,capture:true});
+</script>
 </body>
 </html>
