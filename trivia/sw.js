@@ -1,7 +1,7 @@
 // Offline support for קרב מוחות.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v42';
+const V = 'duel-v43';
 const CORE = ['./', './index.html', './data.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -29,7 +29,9 @@ self.addEventListener('fetch', e => {
   }
   const cacheable = (u.origin === location.origin && /\/(ph|icons)\//.test(u.pathname)) || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (!cacheable) return;
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+  // תמונות: מהמטמון, ואם אין, מהרשת עם ניסיון נוסף אחד אם החיבור נפל באמצע
+  const get = () => fetch(r).catch(() => new Promise(ok => setTimeout(ok, 700)).then(() => fetch(r)));
+  e.respondWith(caches.match(r).then(hit => hit || get().then(res => {
     if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
     return res;
   })));
