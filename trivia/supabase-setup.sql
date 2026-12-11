@@ -368,10 +368,71 @@ $$;
 
 -- עשרת הטיפוסים הגבוהים בסולם (scores[1] = מספר השלבים שנשמרו)
 create or replace function public.ladder_board() returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('name', name, 'step', step, 'at', at)), '[]'::jsonb) from (
-    select names[1] as name, scores[1] as step, created_at as at
-    from sessions where mode = 'ladder' and status = 'ended'
-    order by scores[1] desc, created_at asc limit 10) t;
+  select coalesce(jsonb_agg(jsonb_build_object('name', name, 'step', step, 'at', at) order by step desc, at), '[]'::jsonb) from (
+    select * from (select distinct on (names[1]) names[1] as name, scores[1] as step, created_at as at
+      from sessions where mode = 'ladder' and status = 'ended'
+      order by names[1], scores[1] desc, created_at asc) b
+    order by step desc, at asc limit 10) t;
 $$;
 grant execute on function public.champ_board() to anon, authenticated;
 grant execute on function public.ladder_board() to anon, authenticated;
+
+-- ===== טבלאות דירוג: ליגה שבועית, אתגר יומי ויריבויות =====
+-- כל שחקן בכל משחק שהסתיים: כמה תשובות נכונות והאם ניצח (שמות ברירת מחדל ומחשב לא נספרים)
+create or replace function public.player_games() returns table(sid uuid, at timestamptz, mode text, name text, correct int, won boolean)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.created_at, s.mode, s.names[k],
+    (select count(*)::int from jsonb_array_elements(coalesce(s.log, '[]'::jsonb)) e
+      where coalesce((e->>'v')::int, 0) = 0 and coalesce((e->'g'->>(k - 1))::numeric, 0) > 0),
+    (s.mode in ('one', 'live', 'cpu') and coalesce(array_length(s.names, 1), 0) >= 2 and s.scores[k] is not null
+      and s.scores[k] > coalesce((select max(x) from unnest(s.scores) with ordinality u(x, j) where j <> k), -1e9))
+  from sessions s, generate_subscripts(s.names, 1) gk(k)
+  where s.status = 'ended' and s.mode <> 'team' and not (s.mode = 'cpu' and k > 1)
+    and coalesce(s.names[k], '') not in ('', 'אדום', 'כחול', 'ירוק', 'כתום', 'שחקן');
+$$;
+revoke all on function public.player_games() from public, anon, authenticated;
+
+-- תחילת השבוע (יום ראשון 00:00 שעון ישראל)
+create or replace function public.week_start(t timestamptz) returns timestamptz language sql stable set search_path = public as $$
+  select ((t at time zone 'Asia/Jerusalem')::date - extract(dow from (t at time zone 'Asia/Jerusalem'))::int)::timestamp at time zone 'Asia/Jerusalem';
+$$;
+
+-- ליגת השבוע: נקודה על כל תשובה נכונה, 5 על כל ניצחון. מחזיר גם את אלוף השבוע שעבר ומספר התארים של כל שחקן
+create or replace function public.week_board() returns jsonb language sql stable security definer set search_path = public as $$
+  with g as (select week_start(at) w, name, correct, won from player_games()),
+  t as (select w, name, sum(correct)::int + 5 * count(*) filter (where won)::int pts, sum(correct)::int correct,
+               count(*) filter (where won)::int wins, count(*)::int games from g group by w, name),
+  champ as (select distinct on (w) w, name, pts from t where w < week_start(now()) and pts > 0 order by w, pts desc, wins desc)
+  select jsonb_build_object(
+    'start', week_start(now()),
+    'rows', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'pts', pts, 'correct', correct, 'wins', wins, 'games', games) order by pts desc, wins desc, name)
+                      from (select * from t where w = week_start(now()) order by pts desc, wins desc limit 50) x), '[]'::jsonb),
+    'last', (select jsonb_build_object('name', name, 'pts', pts) from champ where w = week_start(now()) - interval '7 days'),
+    'titles', coalesce((select jsonb_object_agg(name, n) from (select name, count(*) n from champ group by name) c), '{}'::jsonb));
+$$;
+
+-- האתגר היומי: הניסיון הראשון של כל שחקן היום (room = קוד האתגר)
+create or replace function public.daily_board(p_room text) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('name', name, 'score', score, 'at', at) order by score desc, at), '[]'::jsonb) from (
+    select distinct on (names[1]) names[1] name, scores[1] score, created_at at from sessions
+    where mode = 'code' and status = 'ended' and room = p_room
+      and (created_at at time zone 'Asia/Jerusalem')::date = (now() at time zone 'Asia/Jerusalem')::date
+      and coalesce(names[1], '') not in ('', 'שחקן')
+    order by names[1], created_at) x;
+$$;
+
+-- יריבויות: כל מי ששיחקת נגדו, מהחדש לישן (w ניצחון, l הפסד, t תיקו)
+create or replace function public.rivals(p_name text) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('name', opp, 'cpu', cpu, 'res', res, 'at', last) order by n desc, last desc), '[]'::jsonb) from (
+    select opp, bool_or(cpu) cpu, count(*) n, max(at) last, jsonb_agg(r order by at desc) res from (
+      select s.created_at at, s.names[pb] opp, s.mode = 'cpu' cpu,
+        case when s.scores[pa] > s.scores[pb] then 'w' when s.scores[pa] < s.scores[pb] then 'l' else 't' end r
+      from sessions s, generate_subscripts(s.names, 1) gi(pa), generate_subscripts(s.names, 1) gj(pb)
+      where s.status = 'ended' and s.mode in ('one', 'live', 'cpu') and pa <> pb and s.names[pa] = p_name
+        and s.scores[pa] is not null and s.scores[pb] is not null
+        and coalesce(s.names[pb], '') not in ('', 'אדום', 'כחול', 'ירוק', 'כתום', 'שחקן') and s.names[pb] <> p_name) y
+    group by opp) z;
+$$;
+grant execute on function public.week_board() to anon, authenticated;
+grant execute on function public.daily_board(text) to anon, authenticated;
+grant execute on function public.rivals(text) to anon, authenticated;
