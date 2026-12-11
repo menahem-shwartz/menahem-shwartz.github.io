@@ -229,6 +229,13 @@ drop policy if exists "games: admin deletes"  on public.games;
 create policy "games: everyone reads" on public.games for select to anon, authenticated using (true);
 create policy "games: admin deletes"  on public.games for delete to authenticated using (public.is_admin());
 
+-- ---------- הקשחה: מי יכול להריץ אילו פונקציות ----------
+alter function public.jsum(jsonb, jsonb) set search_path = public;
+revoke execute on function public.rate_limit() from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+revoke execute on function public.jsum(jsonb, jsonb) from public, anon, authenticated;
+
 -- ---------- האדמין ----------
 -- החליפו בכתובת המייל של המשתמש שתיצרו ב-Authentication → Users → Add user.
 insert into public.admins (email) values ('YOUR-EMAIL@example.com') on conflict do nothing;
