@@ -353,3 +353,25 @@ revoke execute on function public.jsum(jsonb, jsonb) from public, anon, authenti
 -- ---------- האדמין ----------
 -- החליפו בכתובת המייל של המשתמש שתיצרו ב-Authentication → Users → Add user.
 insert into public.admins (email) values ('YOUR-EMAIL@example.com') on conflict do nothing;
+
+-- ===== מצבים לשחקן אחד: נגד המחשב, סולם המיליון, אליפות נושא =====
+alter table public.sessions drop constraint if exists sessions_mode_check;
+alter table public.sessions add constraint sessions_mode_check check (mode in ('one','live','code','team','cpu','ladder','champ'));
+
+-- אלוף לכל נושא: התוצאה הגבוהה ביותר במשחקי אליפות שהסתיימו (room = שם הנושא)
+create or replace function public.champ_board() returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(cat, jsonb_build_object('name', name, 'score', score)), '{}'::jsonb) from (
+    select distinct on (room) room as cat, names[1] as name, scores[1] as score
+    from sessions where mode = 'champ' and status = 'ended' and room is not null
+    order by room, scores[1] desc, created_at asc) t;
+$$;
+
+-- עשרת הטיפוסים הגבוהים בסולם (scores[1] = מספר השלבים שנשמרו)
+create or replace function public.ladder_board() returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('name', name, 'step', step, 'at', at)), '[]'::jsonb) from (
+    select names[1] as name, scores[1] as step, created_at as at
+    from sessions where mode = 'ladder' and status = 'ended'
+    order by scores[1] desc, created_at asc limit 10) t;
+$$;
+grant execute on function public.champ_board() to anon, authenticated;
+grant execute on function public.ladder_board() to anon, authenticated;
