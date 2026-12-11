@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1p
 <body>
 <main>
   <h1>קרב מוחות · ניהול</h1>
-  <p class="sub">דיווחים על שאלות וטבלת השיאים. הכניסה רק למשתמש שמוגדר כאדמין בבסיס הנתונים.</p>
+  <p class="sub">דיווחים על שאלות, שיאים, שחקנים ומשחקים. הכניסה רק למשתמש שמוגדר כאדמין בבסיס הנתונים.</p>
 
   <div class="card hide" id="noCfg">
     <p class="err">השרת עוד לא מוגדר. ממלאים את config.js לפי ההוראות ב-SETUP.md.</p>
@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1p
 
   <section class="hide" id="app">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <div class="tabs" id="tabs"><button data-v="open" class="sel">דיווחים פתוחים</button><button data-v="done">שטופלו</button><button data-v="scores">שיאים</button></div>
+      <div class="tabs" id="tabs"><button data-v="open" class="sel">דיווחים פתוחים</button><button data-v="done">שטופלו</button><button data-v="scores">שיאים</button><button data-v="players">שחקנים</button><button data-v="games">משחקים</button></div>
       <button class="ghost" id="out">יציאה</button>
     </div>
     <p class="meta" id="info"></p>
@@ -76,6 +76,20 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');load()}
 async function load(){
   $('#list').innerHTML='<p class="meta">טוענים…</p>';$('#info').textContent='';
+  if(tab==='players'){
+    const{data,error}=await db.from('players').select('*').order('rating',{ascending:false}).limit(500);
+    if(error)return fail(error);
+    $('#info').textContent=data.length+' שחקנים. מחיקת שחקן מוחקת את הדירוג והסטטיסטיקה שלו. איפוס מחזיר את הדירוג ל-1000.';
+    $('#list').innerHTML='<div class="card"><table><tr><th>שם</th><th>דירוג</th><th>שיא</th><th>משחקים מדורגים</th><th>משחקים</th><th>ניצחונות</th><th>נכונות</th><th></th></tr>'+data.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.rating+'</td><td>'+r.peak+'</td><td>'+r.rgames+'</td><td>'+r.games+'</td><td>'+r.wins+'</td><td>'+(r.total?Math.round(r.correct/r.total*100):0)+'%</td><td class="row"><button class="ghost" data-reset="'+esc(r.name)+'">איפוס</button><button class="bad" data-del-player="'+esc(r.name)+'">מחיקה</button></td></tr>').join('')+'</table></div>';
+    return;
+  }
+  if(tab==='games'){
+    const{data,error}=await db.from('games').select('*').order('created_at',{ascending:false}).limit(200);
+    if(error)return fail(error);
+    $('#info').textContent=data.length+' המשחקים האחרונים. מחיקת משחק לא מחזירה את הדירוג שהשתנה בו.';
+    $('#list').innerHTML='<div class="card"><table><tr><th>מתי</th><th>מצב</th><th>שחקנים</th><th>שינוי בדירוג</th><th></th></tr>'+data.map(r=>'<tr><td class="meta">'+new Date(r.created_at).toLocaleString('he-IL')+'</td><td>'+esc(r.mode)+' · '+r.n+'</td><td>'+(r.names||[]).map((n,i)=>esc(n)+' '+(r.scores||[])[i]).join(' · ')+'</td><td>'+(r.deltas||[]).map(d=>(d>0?'+':'')+d).join(' · ')+'</td><td><button class="bad" data-del-game="'+r.id+'">מחיקה</button></td></tr>').join('')+'</table></div>';
+    return;
+  }
   if(tab==='scores'){
     const{data,error}=await db.from('scores').select('*').order('created_at',{ascending:false}).limit(200);
     if(error)return fail(error);
@@ -101,6 +115,9 @@ $('#list').addEventListener('click',async e=>{
   else if(b.dataset.set)r=await db.from('reports').update({status:b.dataset.set}).eq('qid',b.dataset.q).eq('status','open');
   if(b.dataset.del){if(!confirm('למחוק את כל הדיווחים על השאלה הזאת?')){b.disabled=false;return}r=await db.from('reports').delete().eq('qid',b.dataset.del)}
   if(b.dataset.delScore){if(!confirm('למחוק את התוצאה מטבלת השיאים?')){b.disabled=false;return}r=await db.from('scores').delete().eq('id',b.dataset.delScore)}
+  if(b.dataset.delPlayer){if(!confirm('למחוק את השחקן '+b.dataset.delPlayer+' עם כל הדירוג והסטטיסטיקה?')){b.disabled=false;return}r=await db.from('players').delete().eq('name',b.dataset.delPlayer)}
+  if(b.dataset.reset){if(!confirm('לאפס את הדירוג של '+b.dataset.reset+' ל-1000?')){b.disabled=false;return}r=await db.from('players').update({rating:1000,peak:1000,rgames:0,last_delta:0}).eq('name',b.dataset.reset)}
+  if(b.dataset.delGame){if(!confirm('למחוק את המשחק מהרשימה?')){b.disabled=false;return}r=await db.from('games').delete().eq('id',b.dataset.delGame)}
   if(r&&r.error){alert(r.error.message);b.disabled=false;return}load();
 });
 </script>
