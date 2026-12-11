@@ -375,7 +375,8 @@ html[data-theme=brutal] .quip{background:#ffd60a;color:#111;border:2px solid #11
 .chipsT{width:100%;margin:0;font-weight:700;font-size:14px}
 .chip{background:rgba(255,196,0,.16);border:var(--bw) solid rgba(200,150,0,.5);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500}
 #sumBox{margin-top:14px;text-align:start}
-#sumBox summary{cursor:pointer;font-weight:500;padding:12px;background:var(--glass);border:var(--bw) solid var(--line);border-radius:var(--r2);text-align:center;min-height:44px}
+#sumBox summary{cursor:pointer;font-weight:500;padding:12px;background:var(--glass);border:var(--bw) solid var(--line);border-radius:var(--r2);text-align:center;min-height:44px;display:grid;gap:2px;list-style:none}#sumBox summary::-webkit-details-marker{display:none}
+#sumBox summary b{font:700 14.5px var(--body)}#sumBox summary small{font-size:12px;color:var(--tx2)}#sumBox[open] summary small{display:none}
 #sumList{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow-y:auto}
 #sumList li{border-bottom:1px solid var(--line);padding:8px 2px;font-size:14px}
 #sumList .sq{font-weight:500}
@@ -649,7 +650,7 @@ html[data-theme=brutal] .aw svg,html[data-theme=minimal] .aw svg{stroke:var(--tx
 .lb .meta{grid-column:2/-1;font-size:12px;color:var(--mut)}
 .lbmsg{text-align:center;color:var(--tx)!important;font-weight:500}
 #sumList .sx{font-size:13px;color:var(--tx2);margin-top:2px;line-height:1.45}
-#sumList button.rep{background:var(--glass);border:var(--bw) solid var(--line);color:var(--tx2);font:500 12.5px var(--body);border-radius:999px;padding:4px 12px;margin-top:6px;min-height:30px}
+#sumList button.rep{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1.5px dashed color-mix(in srgb,var(--a) 60%,var(--line));color:var(--tx);font:500 13px var(--body);border-radius:999px;padding:4px 14px;margin-top:8px;min-height:36px}#sumList button.rep svg{width:14px;height:14px;color:var(--a)}
 #sumList button.rep:disabled{text-decoration:none;cursor:default}
 .repQ{font-weight:500;margin:8px 0 2px;line-height:1.45}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 45%;min-height:40px;font-size:13px}
@@ -774,11 +775,13 @@ html[data-theme=brutal] .ab.on .ai{box-shadow:none;border:2px solid #111}
 .gp{display:flex;flex-wrap:wrap;gap:6px 14px}.gp span{display:flex;align-items:baseline;gap:6px}.gp i{font-style:normal;color:var(--tx2)}.gp b{font:700 17px var(--mono)}.gp .w i{color:var(--tx);font-weight:700}.gp .w b{color:#ffd34d}
 .games li.empty{border:0;background:none;box-shadow:none}
 /* ===== דיווח מהיר על שאלה ===== */
-.repf{display:none;align-items:center;justify-content:center;margin-inline-start:4px;width:32px;height:32px;padding:0;border-radius:50%;border:var(--bw) solid var(--line);background:var(--glass);color:var(--tx2);flex:none}
-.repf.show{display:inline-flex;animation:xpIn .3s .6s both}.repf svg{width:15px;height:15px}.repf.on{color:#fff;background:var(--a);border-color:var(--a)}
+.repf{display:none;align-self:center;align-items:center;justify-content:center;gap:7px;margin:12px auto 0;min-height:36px;max-width:100%;padding:0 14px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--tx2) 55%,transparent);background:transparent;color:var(--tx2);font:500 13px var(--body);flex:none}
+.repf.show{display:inline-flex;animation:xpIn .35s ease-out both}.repf svg{width:15px;height:15px;flex:none}.repf span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repf.on{color:#fff;background:var(--a);border:1.5px solid var(--a)}.repf.on svg{fill:currentColor}
+.fb .repf{pointer-events:auto;background:var(--fbBg);color:#fff;border:1.5px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.3)}.fb .repf.show{display:flex;width:max-content;margin:8px auto 0}.fb .repf.on{background:var(--a);border-color:var(--a)}.fb .repf span{display:inline;font:500 13px var(--body);background:none;padding:0;border:0;box-shadow:none;max-width:none;color:inherit;border-radius:0}
 .marked{margin:12px 0;padding:12px;border-radius:var(--r2);border:var(--bw) solid color-mix(in srgb,var(--a) 50%,var(--line));background:color-mix(in srgb,var(--a) 8%,var(--glass));text-align:start}
-.marked h3{margin:0 0 8px;font:700 15px var(--body)}.mk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mk span{font-size:13px;color:var(--tx2)}
-.mk .rep{padding:7px 12px;border-radius:999px;background:var(--a);color:#fff;font:600 12.5px var(--body);white-space:nowrap}.mk .rep:disabled{background:var(--glass2);color:var(--mut)}
+.marked h3{margin:0 0 4px;font:700 15px var(--body);display:flex;align-items:center;gap:8px}.marked h3 svg{width:18px;height:18px;color:var(--a);fill:currentColor}.mkh{margin:0 0 8px;font-size:12.5px;color:var(--tx2)}.mk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mk span{font-size:13px;color:var(--tx2)}
+.mk .rep{min-height:38px;padding:7px 14px;border-radius:999px;background:var(--a);color:#fff;font:600 12.5px var(--body);white-space:nowrap}.mk .rep:disabled{background:var(--glass2);color:var(--mut)}
 /* ===== כניסת מנהל ===== */
 #adminBtn{position:relative;color:var(--tx)}#adminBtn em{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--a);color:#fff;font:700 11px/20px var(--mono);font-style:normal;text-align:center}
 .adminLink{display:block;text-align:center;margin:16px 0 0;font-size:13px;color:var(--mut)}
@@ -1111,7 +1114,7 @@ html[data-theme=minimal] .quick{background:#111;color:#fff}
       <button id="oppSave">שמירה</button>
     </div>
     <div id="newAch" class="chips hide"></div>
-    <details id="sumBox"><summary>כל השאלות והתשובות · אפשר לדווח על טעות</summary><ol id="sumList"></ol></details>
+    <details id="sumBox"><summary><b>כל השאלות והתשובות</b><small>מצאתם טעות? פותחים כאן ולוחצים "דיווח" ליד השאלה</small></summary><ol id="sumList"></ol></details>
   </div>
 </section>
 <div id="xSheet" class="sheet hide" role="dialog" aria-label="משחק לבד"><div class="sheetIn"><div class="grab"></div><div id="xBody"></div></div></div>
@@ -1444,22 +1447,25 @@ function markPick(h,it,v){
 function lockHalf(h,it){if(it&&it.t==='num')h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);else[...h.ans.children].forEach(b=>b.classList.add('dim'))}
 // דיווח מהיר בזמן החשיפה: מסמנים את השאלה, ובסוף המשחק מפרטים מה לא בסדר
 const MARKS=new Set();
-function repFlag(h,it){let b=h.el.querySelector('.repf');if(!b){b=document.createElement('button');b.className='repf';b.type='button';b.setAttribute('aria-label','סימון השאלה לדיווח');h.el.querySelector('.hd').appendChild(b)}
-  const ix=ALL.indexOf(it);b.dataset.ix=ix;const on=MARKS.has(ix);b.classList.toggle('on',on);b.innerHTML='<svg viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';b.title=on?'סומן לדיווח':'סימון לדיווח';b.classList.add('show')}
+// כפתור עם טקסט מתחת לשאלה (לא בכותרת), כדי שלא יסתיר את הניקוד ואת השם
+function repLabel(b,on){b.classList.toggle('on',on);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>'+(on?'סומן. בסוף המשחק תכתבו מה לא בסדר':'טעות בשאלה? סמנו לדיווח')+'</span>';b.setAttribute('aria-pressed',on)}
+// בחשיפה הכפתור יושב בתוך הודעת הניקוד, וכשהיא יורדת הוא עובר אל מתחת לשאלה. כך הוא גלוי כל זמן החשיפה ולא מכסה כלום
+function repFlag(h,it,inFb){let b=h.el.querySelector('.repf');if(!b){b=document.createElement('button');b.className='repf';b.type='button'}const par=inFb?h.fb:h.el.querySelector('.q');if(b.parentElement!==par)par.appendChild(b);
+  const ix=ALL.indexOf(it);b.dataset.ix=ix;repLabel(b,MARKS.has(ix));b.classList.add('show');requestAnimationFrame(()=>{try{fitQ(h)}catch(e){}})}
 document.addEventListener('click',e=>{const b=e.target.closest('.repf');if(!b)return;e.stopPropagation();const ix=+b.dataset.ix;if(!(ix>=0))return;if(MARKS.has(ix))MARKS.delete(ix);else MARKS.add(ix);fx('tap',8);
-  document.querySelectorAll('.repf').forEach(x=>{if(+x.dataset.ix===ix){const on=MARKS.has(ix);x.classList.toggle('on',on);x.querySelector('svg').setAttribute('fill',on?'currentColor':'none');x.title=on?'סומן לדיווח':'סימון לדיווח'}});if(MARKS.has(ix)){const h=[...H,NE].find(z=>z&&z.el.contains(b));if(h)quip(h,'השאלה סומנה. בסוף המשחק אפשר לפרט')}},true);
+  document.querySelectorAll('.repf').forEach(x=>{if(+x.dataset.ix===ix)repLabel(x,MARKS.has(ix))})},true);
 function marksCard(){const el=$('#marked');if(!el)return;const v=[...MARKS].filter(i=>ALL[i]);
-  el.innerHTML=v.length?'<h3>סימנתם '+(v.length===1?'שאלה אחת':v.length+' שאלות')+' לדיווח</h3>'+v.map(i=>'<div class="mk"><span>'+esc(ALL[i].q.length>70?ALL[i].q.slice(0,68)+'…':ALL[i].q)+'</span><button class="rep" data-i="'+i+'"'+(REPS.has(QID[i])?' disabled':'')+'>'+(REPS.has(QID[i])?'דווח ✓':'לפרט ולשלוח')+'</button></div>').join(''):'';
+  el.innerHTML=v.length?'<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>סימנתם '+(v.length===1?'שאלה אחת':v.length+' שאלות')+' לדיווח</h3><p class="mkh">לחצו על "מה לא בסדר?", בחרו את הבעיה ושלחו. זה לוקח כמה שניות.</p>'+v.map(i=>'<div class="mk"><span>'+esc(ALL[i].q.length>70?ALL[i].q.slice(0,68)+'…':ALL[i].q)+'</span><button class="rep" data-i="'+i+'"'+(REPS.has(QID[i])?' disabled':'')+'>'+(REPS.has(QID[i])?'נשלח ✓':'מה לא בסדר?')+'</button></div>').join(''):'';
   el.classList.toggle('hide',!v.length)}
 function revealHalf(h,it,perm,k,txt){
-  repFlag(h,it);
   if(it.t==='num'){h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);h.disp.classList.remove('ph','sent');h.disp.classList.add('res');h.disp.textContent='התשובה: '+correctText(it)}
   else if(it.t==='ord'){const sq=nil(k)?[]:ordDec(k);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');b.disabled=true;const want=perm[j]+1,got=sq.indexOf(j)+1;b.dataset.o=want;b.classList.add(got===want?'right':got?'wrong':'dim')})}
   else{const c=corr(perm);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');if(j===c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')})}
-  setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');
+  setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');repFlag(h,it,true);
   // סדר קבוע בחשיפה: קודם הודעת הניקוד (ואיתה ההערה, אם יש), ורק כשהיא יורדת מופיע ההסבר. אף שכבה לא מכסה אחרת
   clearTimeout(h.xpT);const xt=EXPL(it),qt0=h.qt.textContent;
-  if(xt)h.xpT=setTimeout(()=>{if(h.qt.textContent!==qt0||h.qt.querySelector('.xp'))return;h.fb.classList.remove('on');const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d);requestAnimationFrame(()=>fitQ(h))},XPDELAY)
+  // כשהודעת הניקוד יורדת מופיעים ההסבר (אם יש) וכפתור הדיווח, כך שהדיווח אף פעם לא מוסתר מתחת להודעה
+  h.xpT=setTimeout(()=>{if(h.qt.textContent!==qt0||h.qt.querySelector('.xp'))return;h.fb.classList.remove('on');if(xt){const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d)}repFlag(h,it)},XPDELAY)
 }
 // ניקוד לפי זמן: תשובה נכונה מיידית = 10, בשנייה האחרונה = 5, כפול רמת הקושי
 const DMUL=[1,1,1.2,1.5];
@@ -2077,7 +2083,7 @@ function endExtras(log,names,sc,locals,mode){
     const it=ALL[e.i],fl=it.t==='img'&&it.k==='flag'?'<span class="mini">'+flagSvg(FL[it.f])+'</span>':it.t==='img'?'['+(it.lb||IMGL[it.k])+'] ':'';
     const pl=(two?names.map((_,i)=>i):[0]).map(p=>{const ok=rightOf(e,p);return '<span class="'+(ok?'ok':'no')+'">'+esc(names[p])+': '+esc(ansText(it,e.perm,e.picks[p]))+(ok?' ✓':' ✗')+'</span>'}).join(' · ');
     const rd=REPS.has(QID[e.i]);
-    return '<li><div class="sq">'+(j+1)+'. '+fl+esc(it.q)+'</div><div class="sa">התשובה: <b>'+esc(correctText(it))+'</b></div>'+(EXPL(it)?'<div class="sx">'+esc(EXPL(it))+'</div>':'')+'<div class="sp">'+pl+'</div><button class="rep" data-i="'+e.i+'"'+(rd?' disabled':'')+'>'+(rd?'דווח ✓':'דיווח על טעות')+'</button></li>'}).join('');
+    return '<li><div class="sq">'+(j+1)+'. '+fl+esc(it.q)+'</div><div class="sa">התשובה: <b>'+esc(correctText(it))+'</b></div>'+(EXPL(it)?'<div class="sx">'+esc(EXPL(it))+'</div>':'')+'<div class="sp">'+pl+'</div><button class="rep" data-i="'+e.i+'"'+(rd?' disabled':'')+'>'+(rd?'הדיווח נשלח ✓':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>דיווח על טעות בשאלה')+'</button></li>'}).join('');
   $('#sumBox').open=false;
   let nw=[];locals.forEach(p=>{if(names[p])nw=nw.concat(recordStats(names[p],log,p,gameFacts(log,p,sc,mode)))});
   showChips(nw);
@@ -3088,7 +3094,7 @@ async function sendReport(){
   const it=ALL[repI];if(!it)return;const note=$('#repNote').value.trim().slice(0,500),qid=QID[repI],b=$('#repSend');
   const row={qid,question:String(it.q).slice(0,400),answer:String(correctText(it)).slice(0,200),cat:String(it.c).slice(0,60),kind:repK,note:note||null};
   b.disabled=true;b.textContent='שולחים…';
-  const done=()=>{REPS.add(qid);sv(REPK,{v:[...REPS].slice(-500)});document.querySelectorAll('button.rep[data-i="'+repI+'"]').forEach(x=>{x.textContent='דווח ✓';x.disabled=true});$('#repMsg').textContent='תודה! הדיווח התקבל ונבדוק אותו.';b.textContent='נשלח ✓';setTimeout(()=>$('#repSheet').classList.add('hide'),1400)};
+  const done=()=>{REPS.add(qid);sv(REPK,{v:[...REPS].slice(-500)});document.querySelectorAll('button.rep[data-i="'+repI+'"]').forEach(x=>{x.textContent=x.closest('.mk')?'נשלח ✓':'הדיווח נשלח ✓';x.disabled=true});$('#repMsg').textContent='תודה! הדיווח התקבל ונבדוק אותו.';b.textContent='נשלח ✓';setTimeout(()=>$('#repSheet').classList.add('hide'),1400)};
   try{const c=await sb();if(!c)throw new Error('db');const{error}=await c.from('reports').insert(Object.assign(row,{device:DEV}));if(error)throw error;done()}
   catch(e){
     // בלי שרת: פותחים דיווח מוכן ב-GitHub
