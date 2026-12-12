@@ -2307,32 +2307,35 @@ function sb(){
     s.onload=done;s.onerror=()=>{sbP=null;res(null)};document.head.appendChild(s);setTimeout(()=>{if(!window.supabase)res(null)},9000);
   }));
 }
-// חדר דרך Supabase Realtime Presence: אותו ממשק כמו החדר של claude.ai (presence / onPeers / leave)
+// חדר דרך Supabase Realtime Broadcast: אותו ממשק כמו החדר של claude.ai (presence / onPeers / leave).
+// לא Presence: שם מותרות רק 5 קריאות track לכל טלפון בכל 30 שניות, ומעבר לזה השרת סוגר את הערוץ (ClientPresenceRateLimitReached).
+// כאן כל טלפון שולח את המצב שלו בהודעה, עם אישור קבלה מהשרת, ושולח שוב עד שזה עובר. דופק כל 5 שניות, ומי שלא נשמע 15 שניות יוצא מהרשימה
 function supaRoom(){return{fallback:true,async join(name){
   const c=await sb();if(!c)throw new Error('db');
-  const me=Math.random().toString(36).slice(2,10),topic='duel:'+String(name).replace(/[^a-z0-9-]/gi,'').toLowerCase();
-  const ch=c.channel(topic,{config:{presence:{key:me}}});
-  let cbs=[],closes=[],mine=null,live=false,sending=false,dirty=false;
-  const emit=()=>{const st=ch.presenceState(),peers=[];for(const k in st){if(k===me)continue;const a=st[k],v=a&&a[a.length-1];if(v&&v.p)peers.push({sameTab:false,presence:v.p,t:v.t})}cbs.forEach(f=>{try{f({peers})}catch(e){}})};
-  // שליחה מרוכזת: אם המצב משתנה כמה פעמים ברצף, נשלח רק האחרון.
-  // track לא זורק שגיאה אלא מחזיר 'timed out' או 'error', ולכן בודקים את התשובה ושולחים שוב עד שזה עובר
-  const flush=async()=>{if(sending||!live||!mine)return;sending=true;dirty=false;let r='error';try{r=await ch.track({p:mine,t:Date.now()},{timeout:3000})}catch(e){}sending=false;if(r!=='ok')dirty=true;if(dirty)setTimeout(flush,r==='ok'?60:500)};
-  // דופק: שולחים את המצב שוב כל כמה שניות, כך שגם הודעה שנפלה בדרך תגיע
-  const hb=setInterval(()=>{dirty=true;flush()},4000);
-  ch.on('presence',{event:'sync'},emit);
+  const me=Math.random().toString(36).slice(2,10),topic='duel2:'+String(name).replace(/[^a-z0-9-]/gi,'').toLowerCase();
+  const ch=c.channel(topic,{config:{broadcast:{self:false,ack:true}}});
+  const peers=new Map();let cbs=[],closes=[],mine=null,live=false,sending=false,dirty=false,gone=false,seq=0;
+  const emit=()=>{const now=Date.now();for(const[k,v]of peers)if(now-v.rt>15000)peers.delete(k);const l=[...peers.values()].map(v=>({sameTab:false,presence:v.p,t:v.t}));cbs.forEach(f=>{try{f({peers:l})}catch(e){}})};
+  const send=(ev,payload)=>ch.send({type:'broadcast',event:ev,payload},{timeout:3000}).catch(()=>'error');
+  // שליחה מרוכזת: אם המצב משתנה כמה פעמים ברצף, נשלח רק האחרון. אם השרת לא אישר, שולחים שוב
+  const flush=async()=>{if(sending||!live||!mine||gone)return;sending=true;dirty=false;const r=await send('st',{id:me,n:++seq,t:Date.now(),p:mine});sending=false;if(r!=='ok')dirty=true;if(dirty)setTimeout(flush,r==='ok'?40:500)};
+  ch.on('broadcast',{event:'st'},({payload:d})=>{if(!d||d.id===me||!d.p)return;const o=peers.get(d.id);if(o&&o.n>=d.n)return;peers.set(d.id,{p:d.p,t:d.t,n:d.n,rt:Date.now()});emit()});
+  ch.on('broadcast',{event:'hi'},({payload:d})=>{if(d&&d.id!==me){dirty=true;setTimeout(flush,Math.random()*200)}});
+  ch.on('broadcast',{event:'bye'},({payload:d})=>{if(d&&peers.delete(d.id))emit()});
   await new Promise((res,rej)=>{
     const t=setTimeout(()=>rej(new Error('timeout')),9000);
     ch.subscribe(st=>{
-      if(st==='SUBSCRIBED'){const first=!live;live=true;clearTimeout(t);if(first)res();flush()}
+      if(st==='SUBSCRIBED'){const first=!live;live=true;clearTimeout(t);if(first)res();send('hi',{id:me});dirty=true;flush()}
       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!live){clearTimeout(t);rej(new Error(st))}else{live=false;closes.forEach(f=>{try{f()}catch(e){}})}}
     });
   });
+  const hb=setInterval(()=>{dirty=true;flush();emit()},5000);
   return{
     presence(p){mine=p;dirty=true;flush();return Promise.resolve()},
     // חזרה לאפליקציה או לרשת: מתחברים מחדש אם צריך, ושולחים שוב את המצב
     poke(){try{const rt=c.realtime;if(rt&&!rt.isConnected())rt.connect()}catch(e){}dirty=true;flush()},
     onPeers(cb,onClose){cbs.push(cb);if(onClose)closes.push(onClose);setTimeout(emit,0);return()=>{cbs=cbs.filter(f=>f!==cb);closes=closes.filter(f=>f!==onClose)}},
-    leave(){live=false;clearInterval(hb);return Promise.resolve(ch.untrack()).catch(()=>{}).then(()=>c.removeChannel(ch)).catch(()=>{})}
+    leave(){gone=true;clearInterval(hb);const done=()=>{live=false;return c.removeChannel(ch)};return(live?send('bye',{id:me}):Promise.resolve()).then(done,done).catch(()=>{})}
   };
 }}}
 // חדר מקומי בין לשוניות של אותו דפדפן (?room=local), לבדיקות
