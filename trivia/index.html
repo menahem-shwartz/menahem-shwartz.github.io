@@ -906,6 +906,86 @@ html[data-theme=minimal] #podium .pc.r1::before{background:linear-gradient(to bo
 @keyframes beam{from{opacity:0;transform:translateX(-50%) scaleY(.6)}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#curt{display:none}.half.dcs .q{animation:none}}
 
+/* ===== סבב בזק ===== */
+.quick.bz{margin-top:10px;background:linear-gradient(120deg,#b8862b,#f0c869 45%,#ffe7a6 55%,#c99a3a);color:#1a1204;box-shadow:0 10px 30px -12px rgba(240,190,90,.7);position:relative}
+.quick.bz svg{filter:none}
+.quick.bz em{margin-inline-start:auto;font:700 12px var(--mono);font-style:normal;background:rgba(26,18,4,.14);padding:4px 9px;border-radius:999px;white-space:nowrap}
+html[data-theme=brutal] .quick.bz{background:#ffd60a;color:#111;border:var(--bw) solid #111;box-shadow:6px 6px 0 #111}
+html[data-theme=minimal] .quick.bz{background:linear-gradient(120deg,#1b1406,#3a2a0c);color:#f3d78e;box-shadow:none}
+.bzNm{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.bzNm.two{grid-template-columns:1fr 1fr}.bzNm #bzN2{display:none}.bzNm.two #bzN2{display:block}
+.bzNm input{width:100%;min-height:52px;border-radius:var(--r2);border:var(--bw) solid var(--line2);background:var(--field);color:var(--tx);font:500 17px var(--body);padding:0 14px;text-align:center}
+
+#blitz{background:var(--stage);color:var(--tx);grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+#blitz.on{display:grid}
+#blitz.duo{grid-template-rows:1fr auto 1fr}
+#bzHalves{display:contents}
+.bzStrip{grid-row:1;position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px 10px;background:var(--strip);color:var(--stripTx);border-bottom:var(--bw) solid var(--line)}
+#blitz.duo .bzStrip{grid-row:2;padding-top:8px;border-block:var(--bw) solid var(--line)}
+.bzStrip button{min-height:40px;padding:0 14px;border-radius:12px;border:var(--bw) solid var(--line2);background:transparent;color:inherit;font:600 14px var(--body)}
+#bzClock{font:700 clamp(34px,10vw,46px)/1 var(--mono);color:#fff;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+html[data-theme=brutal] #bzClock,html[data-theme=minimal] #bzClock{color:var(--stripTx)}
+#blitz.hurry #bzClock{color:#ff4d5e;text-shadow:0 0 18px rgba(255,64,82,.7)}
+#bzClock.beat{animation:bzBeat .35s ease-out}@keyframes bzBeat{30%{transform:scale(1.25)}}
+#bzBar{position:absolute;inset:auto 0 -1px 0;height:3px;background:linear-gradient(90deg,#f0c869,#ffe7a6);transform-origin:right;transition:transform .1s linear}
+#blitz.hurry #bzBar{background:#ff4d5e}
+#bzTug{flex:1;max-width:46%;height:12px;border-radius:999px;background:var(--b);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#bzTug i{display:block;height:100%;width:var(--w,50%);background:var(--a);transition:width .35s cubic-bezier(.2,.9,.3,1)}
+.bzH{grid-row:2;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 14px max(16px,env(safe-area-inset-bottom));overflow:hidden;min-height:0;--pc:var(--a)}
+#blitz.duo .bzH[data-p="0"]{grid-row:3}#blitz.duo .bzH[data-p="1"]{grid-row:1;transform:rotate(180deg);--pc:var(--b)}
+#blitz.duo .bzH{padding:10px 12px 12px;gap:8px}
+.bzH::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 80% 55% at 50% 35%,color-mix(in srgb,var(--pc) 18%,transparent),transparent 75%)}
+.bzHd{display:flex;align-items:center;gap:10px;font:600 15px var(--body)}
+.bzSc{margin-inline-start:auto;font:700 30px/1 var(--mono);color:var(--pc);font-variant-numeric:tabular-nums}
+.bzSc.bump{animation:bzBump .3s ease-out}@keyframes bzBump{40%{transform:scale(1.35)}}
+.bzCombo{font:800 13px var(--mono);color:#1a1204;background:linear-gradient(100deg,#c99a3a,#ffe7a6 50%,#c99a3a);border-radius:999px;padding:0 8px;line-height:22px}.bzCombo:empty{display:none}
+.bzH.hot{box-shadow:inset 0 0 0 2px rgba(240,200,105,.65),inset 0 0 40px rgba(240,200,105,.18)}
+.bzQ{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
+.bzQ.in{animation:bzIn .16s ease-out}@keyframes bzIn{from{opacity:0;transform:translateY(8px)}}
+.bzQt{font:700 clamp(20px,6vw,28px)/1.3 var(--body);text-wrap:balance}
+#blitz.duo .bzQt{font-size:clamp(17px,4.8vw,22px)}
+.bzFlag svg{display:block;max-height:24vh;max-width:78vw;width:auto;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#blitz.duo .bzFlag svg{max-height:12vh}
+.bzA{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bzA button{min-height:clamp(56px,9vh,74px);border-radius:var(--r1);border:var(--bw) solid var(--line2);background:var(--glass);color:var(--tx);font:600 clamp(15px,4.2vw,18px)/1.2 var(--body);padding:6px 8px;box-shadow:var(--hard);touch-action:manipulation;transition:transform .06s}
+#blitz.duo .bzA button{min-height:clamp(44px,6.5vh,58px);font-size:clamp(14px,3.8vw,16px)}
+.bzA button:active{transform:scale(.97)}
+.bzA.n2 button{min-height:clamp(72px,12vh,96px);font-size:20px}
+.bzA button.ok{background:var(--ok);border-color:var(--okLine);color:var(--okTx)}
+.bzA button.no{background:var(--bad);border-color:var(--badLine);color:var(--badTx);animation:shake .35s}
+.bzA button.ok2{border-color:var(--okLine);box-shadow:0 0 0 2px var(--okLine)}
+.bzFz{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:18%;gap:4px;pointer-events:none;background:linear-gradient(180deg,rgba(120,190,255,.28),rgba(120,190,255,.08) 45%,transparent 60%)}
+.bzH.frz .bzFz{display:flex}.bzH.frz .bzQ{filter:saturate(.3);opacity:.55}
+.bzFz b{font:800 15px var(--body);letter-spacing:.2em;color:#cfe8ff;text-shadow:0 0 12px rgba(120,190,255,.9)}
+.bzFz i{font:700 34px var(--mono);font-style:normal;color:#fff;text-shadow:0 0 16px rgba(120,190,255,.9)}
+.bzPop{position:absolute;left:50%;top:48%;z-index:6;transform:translate(-50%,0);font:800 32px var(--mono);color:var(--okLine);opacity:0;pointer-events:none}
+.bzPop.x2{color:#ffd98a;text-shadow:0 0 14px rgba(255,200,100,.8)}
+.bzPop.on{animation:bzPopA .6s ease-out}@keyframes bzPopA{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.15)}}
+#blitz.hurry::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 3px rgba(255,64,82,.55),inset 0 0 70px rgba(255,64,82,.35);animation:bzEdge .9s ease-in-out infinite}
+@keyframes bzEdge{50%{opacity:.35}}
+#bzCd{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,5,10,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#bzCd b{font:800 clamp(110px,34vw,170px)/1 var(--mono);color:#fff;text-shadow:0 0 40px rgba(255,220,140,.6)}
+#bzCd b.in{animation:bzCdA .7s ease-out both}#bzCd b.go{font-size:clamp(56px,16vw,84px);font-family:var(--disp);color:#ffd98a;animation:bzCdA .45s ease-out both}
+@keyframes bzCdA{from{opacity:0;transform:scale(1.8)}35%{opacity:1;transform:scale(1)}to{opacity:.85}}
+#bzEnd{position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--stage);padding:max(20px,env(safe-area-inset-top)) 18px 30px}
+.bzTO{position:fixed;inset:0;display:grid;place-items:center;font:800 clamp(44px,13vw,70px) var(--disp);color:#ff4d5e;text-shadow:0 0 30px rgba(255,64,82,.6);animation:bzTO .95s ease-out both;pointer-events:none}
+@keyframes bzTO{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+.bzEndIn{width:min(520px,100%);margin:0 auto;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+#bzEnd.show .bzEndIn{opacity:1;transform:none}
+.bzTitle{margin:6px 0 6px;font:700 clamp(40px,12vw,60px)/1.05 var(--disp)}
+.bzTitle.gold{background:linear-gradient(100deg,#c89b3c,#fff1c8 45%,#ffd98a 55%,#c89b3c) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cuSh 2.4s ease-in-out infinite}
+html[data-theme=brutal] .bzTitle.gold{background:none;color:#111;-webkit-text-fill-color:#111}
+.bzSub{margin:0 0 14px;color:var(--mut);font:500 16px var(--body)}.bzSub b{color:var(--tx);font-size:22px}
+.bzResW{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.bzRes{flex:1;max-width:240px;padding:14px 10px;border-radius:var(--r1);border:var(--bw) solid var(--line);background:var(--glass);display:flex;flex-direction:column;gap:4px;box-shadow:var(--hard)}
+.bzRes.win{border-color:#e9c46a;box-shadow:0 0 0 1px #e9c46a,0 10px 40px -12px rgba(233,196,106,.6)}
+.bzRes b{font:800 46px/1 var(--mono)}.bzRn{font:600 15px var(--body)}.bzRes small{color:var(--mut);font:500 12.5px var(--body)}
+.bzMiss{text-align:start;margin:10px 0 4px;border:var(--bw) solid var(--line);border-radius:var(--r2);background:var(--glass);padding:10px 14px}
+.bzMiss summary{cursor:pointer;font:600 15px var(--body)}
+.bzMiss ol{margin:10px 0 0;padding-inline-start:20px;display:grid;gap:8px}.bzMiss li{font:400 14px/1.4 var(--body)}.bzMiss li b{display:block;color:var(--okLine);font-weight:600}
+html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
+#bzEnd .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){#blitz.hurry::after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -925,6 +1005,7 @@ html[data-theme=minimal] #podium .pc.r1::before{background:linear-gradient(to bo
     </div>
     <div class="prof hide" id="prof" aria-live="polite"></div>
     <button class="quick" id="quick" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>משחק מהיר</b><small id="quickSub">10 שאלות נגד מקס, מתחילים מיד</small></span></button>
+    <button class="quick bz" id="bzBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg><span><b>סבב בזק</b><small>60 שניות, בלי הפסקות. כמה תספיקו?</small></span><em id="bzBest" class="hide"></em></button>
     <div class="grp" data-g="friends"><button class="gh" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 20c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3M14.5 15.2c2.8-.4 5.6 1.2 6.5 4.8"/></svg><span><b>עם חברים</b><small>ראש בראש בטלפון אחד, או כל אחד מהטלפון שלו</small></span><i class="chev" aria-hidden="true"></i></button>
     <div class="gb"><div class="gbi">
     <div class="seg modes" id="play">
@@ -1154,6 +1235,12 @@ html[data-theme=minimal] #podium .pc.r1::before{background:linear-gradient(to bo
     <div id="newAch" class="chips hide"></div>
     <details id="sumBox"><summary><b>כל השאלות והתשובות</b><small>מצאתם טעות? פותחים כאן ולוחצים "דיווח" ליד השאלה</small></summary><ol id="sumList"></ol></details>
   </div>
+</section>
+<section id="blitz" class="screen" aria-label="סבב בזק">
+  <div class="bzStrip"><button id="bzQuit" type="button">יציאה</button><div id="bzTug" class="hide"><i></i></div><span id="bzClock">60</span><i id="bzBar"></i></div>
+  <div id="bzHalves"></div>
+  <div id="bzCd" class="hide" aria-live="assertive"></div>
+  <div id="bzEnd" class="hide" aria-live="polite"></div>
 </section>
 <div id="xSheet" class="sheet hide" role="dialog" aria-label="משחק לבד"><div class="sheetIn"><div class="grab"></div><div id="xBody"></div></div></div>
 <div id="repSheet" class="sheet hide" role="dialog" aria-label="דיווח על שאלה">
@@ -3429,15 +3516,15 @@ function askQuit(where){
     else if(XM.role)sub='המשחק ייעצר והתוצאה לא תישמר.';
     else if(N.role==='host')sub='אתם יצרתם את החדר. אם תצאו, המשחק ייעצר גם לשאר השחקנים.';
     else sub='תצאו מהחדר, ושאר השחקנים ימשיכו בלעדיכם.';
-  }else qPause(true);
+  }else if(where==='blitz'){sub='הסבב ייעצר והתוצאה לא תישמר.';bzPause(true)}else qPause(true);
   const d=document.createElement('div');d.id='qconf';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','qcT');
-  d.innerHTML='<div class="qcIn">'+(where==='game'&&QPZ?'<span class="qcP">המשחק מושהה</span>':'')+'<h3 id="qcT">לצאת מהמשחק?</h3><p>'+sub+'</p><button class="go" type="button" data-qc="stay">ממשיכים לשחק</button><button class="go qcOut" type="button" data-qc="out">יציאה</button></div>';
+  d.innerHTML='<div class="qcIn">'+((where==='game'&&QPZ)||where==='blitz'?'<span class="qcP">המשחק מושהה</span>':'')+'<h3 id="qcT">לצאת מהמשחק?</h3><p>'+sub+'</p><button class="go" type="button" data-qc="stay">ממשיכים לשחק</button><button class="go qcOut" type="button" data-qc="out">יציאה</button></div>';
   d.dataset.w=where;document.body.appendChild(d);
   fx('tap',8);setTimeout(()=>{const b=d.querySelector('[data-qc=stay]');b&&b.focus()},30);
   d.addEventListener('click',e=>{const b=e.target.closest('[data-qc]');if(b)closeQuit(b.dataset.qc==='out');else if(e.target===d)closeQuit(false)});
 }
 function closeQuit(out){const d=$('#qconf');if(!d)return;const w=d.dataset.w;d.remove();
-  if(out){QPZ=false;if(w==='game'){S.paused=false;quitOne()}else quitNet()}else if(w==='game')qPause(false)}
+  if(out){QPZ=false;if(w==='game'){S.paused=false;quitOne()}else if(w==='blitz'){bzStop();show('setup')}else quitNet()}else if(w==='game')qPause(false);else if(w==='blitz')bzPause(false)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qconf')){e.stopPropagation();closeQuit(false)}},true);
 
 // ===== כפתור "חזור" של הטלפון =====
@@ -3454,6 +3541,7 @@ addEventListener('popstate',()=>{
   const sh=openSheet();
   if(sh){const c=sh.querySelector('[data-close]');if(c)c.click();else sh.classList.add('hide');if(id!=='setup')hbPush();return}
   if($('#curt')){hbPush();return}
+  if(id==='blitz'){if(BZ.on){hbPush();askQuit('blitz')}else{bzStop();show('setup')}return}
   if(id==='game'||id==='net'){hbPush();askQuit(id);return}
   if(id==='lobby'){$('#lobbyBack').click();return}
   if(id==='end'){$('#toSetup').click();return}
@@ -3480,6 +3568,120 @@ function curtain(){
     {const c=$('#curt');if(c&&id!=='end')c.remove()}
     show0(id);if(id==='setup')hbPop();else hbPush();
   }}
+
+// ===== זיכרון שאלות לכל המצבים: קודם שאלות שלא הופיעו, ובלי עובדה שהופיעה לאחרונה בניסוח אחר =====
+const RECK='duel-recent';
+function recentGet(){try{const v=JSON.parse(localStorage.getItem(RECK)||'[]');return Array.isArray(v)?v.map(id=>QIX.get(id)).filter(i=>i!==undefined):[]}catch(e){return[]}}
+function markSeen(list){try{const u=new Set(store.get());list.forEach(i=>u.add(i));store.set([...u]);const r=recentGet().concat(list).slice(-500);localStorage.setItem(RECK,JSON.stringify(r.map(i=>QID[i])))}catch(e){}}
+// מסדר מאגר כך ש-pop() מחזיר קודם שאלות שעוד לא הופיעו
+function fresh(a){const u=new Set(store.get()),s=[],n=[];a.forEach(i=>(u.has(i)?s:n).push(i));return shuf(s).concat(shuf(n))}
+// שולף מסוף המערך, ומדלג על שאלה שהעובדה שלה הופיעה לאחרונה או כבר במשחק הזה
+function takeFresh(arr,recent,out){const skip=[];let x;
+  while(arr.length){const c=arr.pop();if(!sameFact(c,out)&&!sameFact(c,recent)){x=c;break}skip.push(c);if(skip.length>30){x=skip.shift();break}}
+  if(skip.length)arr.unshift(...skip);return x}
+function freshPick(pool,n){const a=fresh(pool),rec=recentGet().slice(-300),o=[];for(let k=0;k<n&&a.length;k++){const x=takeFresh(a,rec,o);if(x!=null)o.push(x)}return o}
+pickCpu=function(n,lvl){const ds=lvl==='easy'?[1,1,2]:lvl==='pro'?[2,3,3]:[1,2,3];const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>x.t!=='ord'&&(x.d||2)===d)));
+  for(let k=0;k<n;k++){const x=takeFresh(by[ds[k%ds.length]],rec,o);if(x!=null)o.push(x)}markSeen(o);return shuf(o)};
+pickLadder=function(){const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>ladOk(x)&&(x.d||2)===d)));
+  for(let k=0;k<15;k++)o.push(takeFresh(by[k<5?1:k<10?2:3],rec,o));markSeen(o);return{order:o,spare:{1:by[1].pop(),2:by[2].pop(),3:by[3].pop()}}};
+pickChamp=function(cat){const o=freshPick(poolBy(x=>x.c===cat),10);markSeen(o);return o.sort((a,b)=>(ALL[a].d||2)-(ALL[b].d||2))};
+// גם במשחק עם חברים: השאלות נרשמות בזיכרון העובדות, כדי שלא יחזרו בניסוח אחר במשחקים הבאים
+{const pl0=pickLocal;pickLocal=function(n){const o=pl0(n);markSeen(o);return o}}
+
+// ===== סבב בזק =====
+const BZ={on:false,dur:60000,t0:0,raf:0,pl:[],paused:false,pauseAt:0,deck:[],shown:[],rec:[],cfg:{n:1,dur:60,names:['','']},lastSec:-1};
+const bzBest=()=>ld('duel-blitz',{});
+function bzSnd(k){if(!SND)return;try{if(!ac())return;
+  if(k==='ok'){pluck(1046,0,.12,.12,6000);bell(1568,.03,.25,.05)}
+  else if(k==='bad'){pluck(196,0,.25,.16,1200);pluck(185,.05,.25,.12,1000)}
+  else if(k==='tick')pluck(1760,0,.05,.07,8000);
+  else if(k==='cd')bell(880,0,.35,.1);
+  else if(k==='go'){bell(1320,0,.5,.12);bell(1760,.05,.5,.08)}
+  else if(k==='end'){bell(523,0,.9,.12);bell(392,.15,1,.1)}
+  else if(k==='combo'){bell(1568,0,.3,.08);bell(2093,.06,.3,.06)}}catch(e){}}
+function bzPool(){return poolBy(x=>(x.d||2)<=2&&((x.t==='tf'&&x.q.length<=80)||(x.t==='mc'&&x.q.length<=62&&x.o.every(o=>String(o).length<=24))||(x.t==='img'&&x.k==='flag')))}
+function bzCard(){const el=$('#bzBest');if(!el)return;const R=bzBest(),b=R['b'+(R.last||60)]||0;el.textContent=b?'השיא: '+b:'';el.classList.toggle('hide',!b)}
+function bzOpen(){
+  const b=$('#xBody'),nm=xName(),c=BZ.cfg;
+  b.innerHTML='<h2>סבב בזק</h2><p class="hint">כמה שיותר תשובות נכונות עד שהשעון נגמר. בלי הפסקות בין השאלות. רצף של 5 תשובות נכונות: כל תשובה שווה 2. טעות מקפיאה אתכם ל-2 שניות.</p>'+
+    '<div class="seg" id="bzMode"><button data-v="1"'+(c.n===1?' class="sel"':'')+'>לבד</button><button data-v="2"'+(c.n===2?' class="sel"':'')+'>ראש בראש בטלפון אחד</button></div>'+
+    '<div class="bzNm'+(c.n===2?' two':'')+'"><input id="bzN1" maxlength="12" placeholder="השם שלך" value="'+esc(c.names[0]||nm)+'"><input id="bzN2" maxlength="12" placeholder="ומי נגדך?" value="'+esc(c.names[1]||'')+'"></div>'+
+    '<label class="f">כמה זמן?</label><div class="seg" id="bzDur">'+[30,60,90].map(v=>'<button data-v="'+v+'"'+(c.dur===v?' class="sel"':'')+'>'+v+' שניות</button>').join('')+'</div>'+
+    '<p class="hint" id="bzRec"></p><button class="go" id="bzGo" type="button">יאללה, מתחילים</button>';
+  bzRecTxt();$('#xSheet').classList.remove('hide')}
+function bzRecTxt(){const el=$('#bzRec');if(!el)return;const d=+(($('#bzDur .sel')||{}).dataset||{}).v||60,b=bzBest()['b'+d]||0;el.textContent=b?'השיא שלך ב-'+d+' שניות: '+b+' נקודות':''}
+$('#xBody').addEventListener('click',e=>{
+  const sg=e.target.closest('#bzMode button,#bzDur button');if(sg){sg.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===sg));if(sg.closest('#bzMode'))$('.bzNm').classList.toggle('two',sg.dataset.v==='2');bzRecTxt();fx('tap',6);return}
+  if(e.target.closest('#bzGo')){const n=+$('#bzMode .sel').dataset.v,dur=+$('#bzDur .sel').dataset.v,n1=($('#bzN1').value||'').trim().slice(0,12)||'שחקן 1',n2=($('#bzN2').value||'').trim().slice(0,12)||'שחקן 2';
+    try{localStorage.setItem('duel-xname',JSON.stringify(n1))}catch(x){}
+    BZ.cfg={n,dur,names:[n1,n2]};$('#xSheet').classList.add('hide');bzStart()}});
+function bzHalf(p){return '<div class="bzH" data-p="'+p+'"><div class="bzHd"><span class="bzNmT"></span><b class="bzSc">0</b><span class="bzCombo"></span></div>'+
+  '<div class="bzQ"></div><div class="bzA"></div><div class="bzFz"><b>קפוא</b><i></i></div><div class="bzPop"></div></div>'}
+function bzStart(){
+  const c=BZ.cfg;BZ.dur=c.dur*1000;BZ.on=false;BZ.paused=false;BZ.shown=[];BZ.rec=recentGet().slice(-300);BZ.deck=fresh(bzPool());BZ.lastSec=-1;
+  const el=$('#blitz');el.classList.toggle('duo',c.n===2);el.classList.remove('hurry','done');
+  $('#bzEnd').classList.add('hide');$('#bzEnd').innerHTML='';
+  $('#bzHalves').innerHTML=(c.n===2?bzHalf(1):'')+bzHalf(0);
+  BZ.pl=[];for(let p=0;p<c.n;p++){const h=$('#bzHalves').querySelector('.bzH[data-p="'+p+'"]');
+    BZ.pl[p]={name:c.names[p],sc:0,ok:0,bad:0,streak:0,best:0,frz:0,lock:true,it:null,perm:null,miss:[],el:h,q:h.querySelector('.bzQ'),a:h.querySelector('.bzA'),scE:h.querySelector('.bzSc'),cb:h.querySelector('.bzCombo'),fz:h.querySelector('.bzFz i'),pop:h.querySelector('.bzPop')};
+    BZ.pl[p].el.querySelector('.bzNmT').textContent=c.names[p];
+    const P=BZ.pl[p];P.a.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-j]');if(!b)return;e.preventDefault();bzTap(p,+b.dataset.j)})}
+  $('#bzTug').classList.toggle('hide',c.n!==2);bzTug();
+  $('#bzClock').textContent=c.dur;show('blitz');wake(true);
+  // ספירה לאחור
+  const cd=$('#bzCd');cd.classList.remove('hide');let k=3;
+  const step=()=>{if(!$('#blitz').classList.contains('on')){cd.classList.add('hide');return}
+    if(k>0){cd.innerHTML='<b>'+k+'</b>';cd.firstChild.classList.add('in');bzSnd('cd');k--;BZ.cdT=setTimeout(step,700)}
+    else{cd.innerHTML='<b class="go">יאללה!</b>';bzSnd('go');BZ.cdT=setTimeout(()=>{cd.classList.add('hide');bzGo()},450)}};
+  clearTimeout(BZ.cdT);step()}
+function bzGo(){BZ.on=true;BZ.t0=performance.now();BZ.pl.forEach((P,p)=>bzNext(p));cancelAnimationFrame(BZ.raf);BZ.raf=requestAnimationFrame(bzTick)}
+function bzNext(p){const P=BZ.pl[p];let i=takeFresh(BZ.deck,BZ.rec,BZ.shown);if(i==null){BZ.deck=fresh(bzPool());i=BZ.deck.pop()}
+  BZ.shown.push(i);P.it=i;const it=ALL[i];P.perm=it.t==='tf'?(it.o[0]==='נכון'?[0,1]:[1,0]):shuf([0,1,2,3]);
+  P.q.innerHTML=(it.t==='img'?'<div class="bzFlag">'+flagSvg(FL[it.f])+'</div>':'')+'<div class="bzQt">'+esc(it.q)+'</div>';
+  P.a.className='bzA n'+P.perm.length;P.a.innerHTML=P.perm.map((k,j)=>'<button type="button" data-j="'+j+'">'+esc(it.o[k])+'</button>').join('');
+  P.q.classList.remove('in');void P.q.offsetWidth;P.q.classList.add('in');P.lock=false}
+function bzPopT(P,t,cls){const e=P.pop;e.textContent=t;e.className='bzPop '+cls;void e.offsetWidth;e.classList.add('on')}
+function bzTap(p,j){const P=BZ.pl[p];if(!P||!BZ.on||BZ.paused||P.lock||performance.now()<P.frz)return;P.lock=true;
+  const b=P.a.children[j],ok=P.perm[j]===0;
+  if(ok){P.streak++;const g=P.streak>=5?2:1;P.sc+=g;P.ok++;P.best=Math.max(P.best,P.streak);b.classList.add('ok');bzPopT(P,'+'+g,g>1?'x2':'');
+    if(P.streak===5){bzSnd('combo');P.cb.textContent='×2';P.el.classList.add('hot')}else bzSnd('ok');try{navigator.vibrate&&SND&&navigator.vibrate(8)}catch(e){}
+    bzHd(P);bzTug();setTimeout(()=>{if(BZ.on)bzNext(p)},170)}
+  else{P.streak=0;P.bad++;P.miss.push(P.it);b.classList.add('no');const c=P.a.children[P.perm.indexOf(0)];if(c)c.classList.add('ok2');
+    P.cb.textContent='';P.el.classList.remove('hot');bzSnd('bad');try{navigator.vibrate&&SND&&navigator.vibrate([30,40,30])}catch(e){}
+    P.frz=performance.now()+2000;P.el.classList.add('frz');bzHd(P);
+    const t=setInterval(()=>{const l=P.frz-performance.now();P.fz.textContent=l>0?(l/1000).toFixed(1):'';if(l<=0||!BZ.on){clearInterval(t)}},100);
+    P.frzT=setTimeout(function un(){if(BZ.paused){P.frzT=setTimeout(un,200);return}P.el.classList.remove('frz');if(BZ.on)bzNext(p)},2000)}}
+function bzHd(P){P.scE.textContent=P.sc;P.scE.classList.remove('bump');void P.scE.offsetWidth;P.scE.classList.add('bump')}
+function bzTug(){const el=$('#bzTug i');if(!el||BZ.pl.length<2)return;const a=BZ.pl[0].sc,b=BZ.pl[1].sc,t=a+b;el.style.setProperty('--w',((a+2)/(t+4)*100)+'%')}
+function bzTick(now){if(!BZ.on)return;if(BZ.paused){BZ.raf=requestAnimationFrame(bzTick);return}
+  const left=Math.max(0,BZ.dur-(now-BZ.t0)),sec=Math.ceil(left/1000);
+  if(sec!==BZ.lastSec){BZ.lastSec=sec;$('#bzClock').textContent=sec;if(sec<=10&&sec>0){bzSnd('tick');$('#bzClock').classList.remove('beat');void $('#bzClock').offsetWidth;$('#bzClock').classList.add('beat')}}
+  $('#blitz').classList.toggle('hurry',left<=10000);$('#bzBar').style.transform='scaleX('+(left/BZ.dur)+')';
+  try{MUS.go(left/BZ.dur)}catch(e){}
+  if(left<=0){bzEnd();return}BZ.raf=requestAnimationFrame(bzTick)}
+function bzPause(on){if(!BZ.on)return;if(on){if(BZ.paused)return;BZ.paused=true;BZ.pauseAt=performance.now();try{MUS.stop()}catch(e){}}
+  else{if(!BZ.paused)return;const d=performance.now()-BZ.pauseAt;BZ.t0+=d;BZ.pl.forEach(P=>{if(P.frz)P.frz+=d});BZ.paused=false}}
+function bzStop(){BZ.on=false;BZ.paused=false;cancelAnimationFrame(BZ.raf);clearTimeout(BZ.cdT);BZ.pl.forEach(P=>clearTimeout(P.frzT));try{MUS.stop()}catch(e){}wake(false);$('#bzCd').classList.add('hide')}
+function bzEnd(){bzStop();markSeen(BZ.shown);bzSnd('end');const el=$('#blitz');el.classList.remove('hurry');el.classList.add('done');$('#bzClock').textContent='0';
+  const c=BZ.cfg,R=bzBest(),key='b'+c.dur,solo=c.n===1,P0=BZ.pl[0];let rec=false;
+  if(solo){if(P0.sc>(R[key]||0)){rec=!!(R[key]||P0.sc>0);R[key]=P0.sc}R.plays=(R.plays||0)+1;R.last=c.dur;sv('duel-blitz',R);bzCard()}
+  const pls=BZ.pl.slice().sort((a,b)=>b.sc-a.sc),tie=!solo&&BZ.pl[0].sc===BZ.pl[1].sc;
+  const title=solo?(rec?'שיא חדש!':P0.sc+' נקודות'):tie?'תיקו!':'הניצחון של '+esc(pls[0].name)+'!';
+  const sub=solo?(rec?'<b>'+P0.sc+'</b> נקודות ב-'+c.dur+' שניות':'השיא שלך: '+(R[key]||0)):'';
+  const card=P=>'<div class="bzRes'+(!solo&&P===pls[0]&&!tie?' win':'')+'"><span class="bzRn">'+esc(P.name)+'</span><b>'+P.sc+'</b><small>'+(P.ok===1?'נכונה אחת':P.ok+' נכונות')+' · '+(P.bad===1?'טעות אחת':P.bad+' טעויות')+' · רצף שיא '+P.best+'</small></div>';
+  const miss=[];BZ.pl.forEach(P=>P.miss.forEach(i=>{if(!miss.includes(i))miss.push(i)}));
+  const fin=$('#bzEnd');
+  fin.innerHTML='<div class="bzTO">הזמן נגמר!</div><div class="bzEndIn"><p class="sub" style="margin:0">סבב בזק · '+c.dur+' שניות</p><h2 class="bzTitle'+(rec||!solo&&!tie?' gold':'')+'">'+title+'</h2>'+(sub?'<p class="bzSub">'+sub+'</p>':'')+
+    '<div class="bzResW">'+(solo?card(P0):BZ.pl.map(card).join(''))+'</div>'+
+    (miss.length?'<details class="bzMiss"><summary>'+(miss.length===1?'שאלה אחת שהפילה':miss.length+' שאלות שהפילו')+'</summary><ol>'+miss.map(i=>{const it=ALL[i];return '<li><span>'+esc(it.t==='img'?'דגל':it.q)+'</span><b>'+esc(it.o[0])+'</b></li>'}).join('')+'</ol></details>':'')+
+    '<div class="row2"><button class="go" id="bzAgain" type="button">עוד סבב</button><button class="go ghost" id="bzHome" type="button">למסך הבית</button></div></div>';
+  fin.classList.remove('hide');
+  setTimeout(()=>{fin.classList.add('show');if(rec||(!solo&&!tie)){fx('win',[40,60,40]);confetti()}},950)}
+document.addEventListener('click',e=>{if(e.target.closest('#bzAgain')){fx('tap',6);bzStart()}else if(e.target.closest('#bzHome')){fx('tap',6);bzStop();show('setup')}else if(e.target.closest('#bzQuit')){if(BZ.on)askQuit('blitz');else{bzStop();show('setup')}}else if(e.target.closest('#bzBtn')){fx('tap',8);bzOpen()}});
+document.addEventListener('keydown',e=>{if(!$('#blitz').classList.contains('on')||!BZ.on||$('#qconf'))return;const k=e.key;
+  const m0={'1':0,'2':1,'3':2,'4':3},m1={'7':0,'8':1,'9':2,'0':3};if(k in m0)bzTap(0,m0[k]);else if(BZ.pl.length>1&&k in m1)bzTap(1,m1[k])});
+try{const l0=MUS.live.bind(MUS);MUS.live=()=>l0()||$('#blitz').classList.contains('on')}catch(e){}
+bzCard();
 }
 </script>
 <script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
