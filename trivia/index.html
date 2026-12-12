@@ -868,6 +868,44 @@ html[data-theme=minimal] .quick{background:#111;color:#fff}
 .chc.free{border-style:dashed;border-color:var(--line);background:var(--glass)}.chc.free b{color:var(--mut)}.chc.mine{box-shadow:0 0 0 2px #ffd34d,var(--hard)}
 .lb li.mine{outline:2px solid var(--b);outline-offset:-2px;border-radius:10px}
 .wkNote{text-align:center;font:500 13.5px var(--body);color:#ffd34d;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:2px 0 0}.wkNote b{color:var(--tx)}
+/* ===== אישור יציאה ===== */
+#qconf{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:rgba(4,4,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:qcF .2s ease-out both}
+#qconf .qcIn{width:min(380px,100%);background:var(--panel);color:var(--tx);border:var(--bw) solid var(--line);border-radius:calc(var(--r1) + 4px);padding:24px 20px 18px;text-align:center;box-shadow:var(--hard),0 30px 80px rgba(0,0,0,.45);animation:qcU .28s cubic-bezier(.2,.9,.25,1.1) both}
+#qconf h3{margin:0 0 8px;font:700 24px/1.2 var(--body)}
+#qconf p{margin:0 0 18px;color:var(--mut);font:400 15px/1.5 var(--body)}
+#qconf .go{margin-top:8px;min-height:54px;font-size:18px}
+#qconf .qcOut{background:transparent;color:var(--a);border:var(--bw) solid color-mix(in srgb,var(--a) 55%,transparent);box-shadow:none}
+#qconf .qcP{display:inline-block;margin:0 0 12px;font:500 12px var(--mono);letter-spacing:.12em;color:var(--mut)}
+@keyframes qcF{from{opacity:0}}@keyframes qcU{from{opacity:0;transform:translateY(14px) scale(.96)}}
+
+/* ===== רגע ההכרעה: עמעום, נשימה, וכיתוב ===== */
+.half.dcs::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 50% 62%,transparent 35%,rgba(0,0,0,.62));animation:dcsIn .45s ease-out both}
+.half.dcs::before{content:'רגע ההכרעה';position:absolute;top:22%;left:50%;z-index:4;transform:translateX(-50%);padding:6px 16px;border-radius:999px;font:700 13px var(--body);letter-spacing:.14em;color:#1a1204;background:linear-gradient(100deg,#b8862b,#ffe7a6 50%,#b8862b);box-shadow:0 0 30px rgba(255,205,110,.45);animation:dcsL .5s .1s cubic-bezier(.2,.9,.25,1.2) both;pointer-events:none;white-space:nowrap}
+html[data-theme=brutal] .half.dcs::before{background:#ffd60a;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;border-radius:4px}
+html[data-theme=minimal] .half.dcs::after{background:radial-gradient(ellipse 75% 60% at 50% 62%,transparent 40%,rgba(255,255,255,.75))}
+.half.dcs .q{animation:dcsB .9s ease-in-out infinite}
+@keyframes dcsIn{from{opacity:0}}@keyframes dcsL{from{opacity:0;transform:translate(-50%,-8px) scale(.9)}}@keyframes dcsB{50%{transform:scale(1.025)}}
+
+/* ===== מסך מעבר לפני התוצאה ===== */
+#curt{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#16131f 0,#050408 70%);color:#fff;animation:cuIn .35s ease-out both;pointer-events:none}
+#curt.off{animation:cuOut .5s ease-in both}
+#curt .cS{display:block;font:500 13px var(--mono);letter-spacing:.42em;color:#bfa56a;opacity:0;animation:cuT .5s .15s ease-out both}
+#curt .cL{display:block;height:1px;width:0;margin:16px auto;background:linear-gradient(90deg,transparent,#ffd98a,transparent);animation:cuLn .9s .2s cubic-bezier(.3,.8,.2,1) both}
+#curt b{display:block;font:700 clamp(34px,10vw,56px)/1.05 var(--disp);background:linear-gradient(100deg,#c89b3c,#fff1c8 45%,#ffd98a 55%,#c89b3c) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:cuT .6s .35s ease-out both,cuSh 1.6s .5s ease-in-out infinite}
+html[data-theme=brutal] #curt{background:#ffd60a;color:#111}html[data-theme=brutal] #curt b{background:none;color:#111;-webkit-text-fill-color:#111}html[data-theme=brutal] #curt .cS{color:#111}html[data-theme=brutal] #curt .cL{background:#111;height:3px}
+html[data-theme=minimal] #curt{background:#fbfbfa;color:#111}html[data-theme=minimal] #curt b{background:linear-gradient(100deg,#111,#8a6a22 50%,#111) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text}html[data-theme=minimal] #curt .cS{color:#8a7a55}
+@keyframes cuIn{from{opacity:0}}@keyframes cuOut{to{opacity:0;transform:scale(1.04)}}@keyframes cuT{from{opacity:0;transform:translateY(10px);letter-spacing:.6em}to{opacity:1}}@keyframes cuLn{to{width:min(260px,60vw)}}@keyframes cuSh{to{background-position:-220% 0}}
+
+/* ===== פודיום: אלומת אור על המקום הראשון ===== */
+#podium .pc.r1{position:relative;isolation:isolate}
+#podium .pc.r1::before{content:'';position:absolute;left:50%;bottom:0;width:240%;height:330%;z-index:-1;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(to bottom,rgba(255,226,150,0),rgba(255,214,120,.16) 55%,rgba(255,214,120,.3));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;animation:beam 1.1s 2.75s ease-out both}
+#podium .pc.r1::after{content:'';position:absolute;left:50%;bottom:-6px;width:170%;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,120,.45),transparent 70%);opacity:0;animation:beam 1.1s 2.9s ease-out both;pointer-events:none}
+html[data-theme=brutal] #podium .pc.r1::before,html[data-theme=brutal] #podium .pc.r1::after{display:none}
+html[data-theme=minimal] #podium .pc.r1::before{background:linear-gradient(to bottom,rgba(200,160,70,0),rgba(200,160,70,.12) 55%,rgba(200,160,70,.22))}
+@keyframes beam{from{opacity:0;transform:translateX(-50%) scaleY(.6)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#curt{display:none}.half.dcs .q{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1135,7 +1173,7 @@ html[data-theme=minimal] .quick{background:#111;color:#fff}
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="data.js?v=28"></script>
+<script src="data.js?v=29"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1463,7 +1501,7 @@ function revealHalf(h,it,perm,k,txt){
   if(it.t==='num'){h.ans.querySelectorAll('button').forEach(b=>b.disabled=true);h.disp.classList.remove('ph','sent');h.disp.classList.add('res');h.disp.textContent='התשובה: '+correctText(it)}
   else if(it.t==='ord'){const sq=nil(k)?[]:ordDec(k);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');b.disabled=true;const want=perm[j]+1,got=sq.indexOf(j)+1;b.dataset.o=want;b.classList.add(got===want?'right':got?'wrong':'dim')})}
   else{const c=corr(perm);[...h.ans.children].forEach((b,j)=>{b.classList.remove('dim','pick');if(j===c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')})}
-  setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');repFlag(h,it,true);
+  setB(h.fbt,txt);h.fb.classList.add('on');h.lock.classList.remove('on');repFlag(h,it,true);placeFb(h);requestAnimationFrame(()=>placeFb(h));
   // סדר קבוע בחשיפה: קודם הודעת הניקוד (ואיתה ההערה, אם יש), ורק כשהיא יורדת מופיע ההסבר. אף שכבה לא מכסה אחרת
   clearTimeout(h.xpT);const xt=EXPL(it),qt0=h.qt.textContent;
   // כשהודעת הניקוד יורדת מופיעים ההסבר (אם יש) וכפתור הדיווח, כך שהדיווח אף פעם לא מוסתר מתחת להודעה
@@ -1660,9 +1698,11 @@ function choose(p,res){
   if(!nil(S.picks[0])&&!nil(S.picks[1]))revealSoon();
 }
 // רגע של מתח לפני החשיפה: התשובות שנבחרו פועמות, צליל עולה, ורק אז התשובה הנכונה
-function suspense(halves){halves.forEach(h=>{h.el.classList.remove('hurry');h.el.classList.add('susp')});fx('sus')}
-function unsuspense(halves){halves.forEach(h=>h.el.classList.remove('susp'))}
-function revealSoon(){if(S.locked||S.susp)return;S.susp=true;cancelAnimationFrame(S.raf);suspense(H);setTimeout(()=>{unsuspense(H);reveal()},SUSP)}
+function suspense(halves,dc){halves.forEach(h=>{h.el.classList.remove('hurry');h.el.classList.add('susp');h.el.classList.toggle('dcs',!!dc)});fx('sus');if(dc)setTimeout(()=>fx('sus'),SUSP2-700)}
+function unsuspense(halves){halves.forEach(h=>h.el.classList.remove('susp','dcs'))}
+// רגע ההכרעה: בשאלה האחרונה, או כשהפער קטן לקראת הסוף, החשיפה מתעכבת והמסך מתעמעם
+const SUSP2=1700;function decisive(i,n,sc){if(i>=n-1)return true;if(i<n-3||!sc||sc.length<2)return false;const v=sc.slice().sort((a,b)=>b-a);return v[0]-v[1]<=12}
+function revealSoon(){if(S.locked||S.susp)return;S.susp=true;cancelAnimationFrame(S.raf);const dc=decisive(S.i,S.order.length,S.sc);suspense(H,dc);setTimeout(()=>{unsuspense(H);reveal()},dc?SUSP2:SUSP)}
 function reveal(){
   if(S.locked)return;
   S.locked=true;cancelAnimationFrame(S.raf);
@@ -1681,27 +1721,54 @@ function podium(n,sc,on){
   const rk=rankOf(sc),idx=n.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),top=idx.slice(0,3);
   const ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
   el.innerHTML='<div class="pod">'+ord.map(i=>'<div class="pc r'+Math.min(3,rk[i])+'"><span class="pn">'+esc(n[i])+'</span><b dir="ltr">'+sc[i]+'</b><i style="background:'+PCV[i]+'">'+rk[i]+'</i></div>').join('')+'</div>'+(idx.length>3?'<p class="p4">'+idx.slice(3).map(i=>'מקום '+rk[i]+': '+esc(n[i])+' · <bdi>'+sc[i]+'</bdi>').join(' · ')+'</p>':'');
-  el.classList.remove('hide');$('.board').classList.add('hide');podCount();clearTimeout(podium.t);podium.t=setTimeout(confetti,2700);
+  el.classList.remove('hide');$('.board').classList.add('hide');podCount();clearTimeout(podium.t);podium.t=setTimeout(()=>{if(!(XM.role==='cpu'&&sc[0]<Math.max(...sc)))confetti()},3350+CURT());
 }
 const RM=()=>matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-// קונפטי אמיתי: שני תותחים מהפינות, כבידה, סיבוב ונפנוף
+// חגיגה: גשם של עלי זהב מתכתיים, ניצוצות מנצנצים והבזק אור רך. פחות צבעים, יותר יוקרה
 function confetti(){
-  if(RM())return;document.querySelectorAll('canvas.cfx').forEach(x=>x.remove());
+  if(RM())return;
+  const wait=(CUR.until||0)-performance.now();if(wait>0){clearTimeout(confetti.t);confetti.t=setTimeout(confetti,wait+200);return}
+  document.querySelectorAll('canvas.cfx').forEach(x=>x.remove());
   const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;cv.className='cfx';cv.width=W*dpr;cv.height=Hh*dpr;document.body.appendChild(cv);
-  const x=cv.getContext('2d');x.scale(dpr,dpr);const cols=['#ff4052','#5b7cff','#2fd27a','#ff9f2e','#ffd34d','#ffffff'],P=[];
-  const burst=(n,ox,dir)=>{for(let k=0;k<n;k++){const a=(-90+dir*(6+Math.random()*42))*Math.PI/180,v=7+Math.random()*11;P.push({x:ox,y:Hh+10,vx:Math.cos(a)*v,vy:Math.sin(a)*v*1.25,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:5+Math.random()*6,h:8+Math.random()*8,c:cols[k%cols.length],ph:Math.random()*6.28,s:Math.random()<.25})}};
-  burst(80,0,1);burst(80,W,-1);setTimeout(()=>{burst(50,W*.2,.6);burst(50,W*.8,-.6)},550);
-  const t0=performance.now();const fr=now=>{const el=now-t0;x.clearRect(0,0,W,Hh);
-    P.forEach(p=>{p.vy+=.32;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin((el/180)+p.ph)*.6;p.y+=p.vy;p.r+=p.vr;const a=Math.max(0,1-Math.max(0,el-3200)/900);x.globalAlpha=a;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
-      if(p.s){x.beginPath();x.arc(0,0,p.w/2,0,6.28);x.fill()}else{const sq=Math.abs(Math.cos(el/140+p.ph));x.fillRect(-p.w/2,-p.h/2*sq,p.w,p.h*sq)}x.restore()});
-    if(el<4200&&document.body.contains(cv))requestAnimationFrame(fr);else cv.remove()};requestAnimationFrame(fr);
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const th=document.documentElement.dataset.theme,flat=th==='brutal';
+  // גוונים של זהב: כהה, בינוני, בהיר. כל חלקיק "מבריק" לפי הזווית שלו
+  const GOLD=[[176,124,38],[214,165,62],[240,200,104],[255,232,170]],FLAT=['#ffd60a','#111111','#ff4052','#ffffff'];
+  const P=[],G=[],big=Math.min(1.25,Math.max(.8,W/420));
+  const piece=(px,py,vx,vy)=>{const rib=Math.random()<.45;P.push({x:px,y:py,vx,vy,r:Math.random()*6.28,vr:(Math.random()-.5)*.22,tilt:Math.random()*6.28,vt:.05+Math.random()*.09,
+    w:(rib?3+Math.random()*2.5:6+Math.random()*5)*big,h:(rib?14+Math.random()*12:6+Math.random()*6)*big,rib,ph:Math.random()*6.28,g:GOLD[Math.random()*4|0],f:FLAT[Math.random()*4|0]})};
+  // גשם מלמעלה, ושני פרצים עדינים מהצדדים
+  for(let k=0;k<70;k++)piece(Math.random()*W,-20-Math.random()*Hh*.6,(Math.random()-.5)*1.2,1+Math.random()*2);
+  const burst=(n,ox,dir)=>{for(let k=0;k<n;k++){const a=(-90+dir*(10+Math.random()*32))*Math.PI/180,v=8+Math.random()*7;piece(ox,Hh+10,Math.cos(a)*v,Math.sin(a)*v*1.2)}};
+  burst(34,0,1);burst(34,W,-1);
+  const glint=()=>G.push({x:W*(.15+Math.random()*.7),y:Hh*(.08+Math.random()*.55),t0:performance.now(),d:500+Math.random()*700,s:(5+Math.random()*9)*big});
+  for(let k=0;k<6;k++)glint();
+  const t0=performance.now(),END=5200;
+  const fr=now=>{const el=now-t0;x.clearRect(0,0,W,Hh);
+    // הבזק אור רך מלמעלה בשנייה הראשונה
+    if(!flat&&el<900){const a=.32*(1-el/900),gr=x.createRadialGradient(W/2,Hh*.18,0,W/2,Hh*.18,Math.max(W,Hh)*.7);gr.addColorStop(0,'rgba(255,220,140,'+a+')');gr.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=gr;x.fillRect(0,0,W,Hh)}
+    const fade=Math.max(0,1-Math.max(0,el-(END-1200))/1200);
+    P.forEach(p=>{p.vy+=.11;p.vx*=.982;p.vy*=.982;if(p.vy>2.6)p.vy=2.6;p.tilt+=p.vt;p.r+=p.vr;p.x+=p.vx+Math.sin(el/420+p.ph)*.9;p.y+=p.vy;
+      if(p.y>Hh+30)return;x.save();x.globalAlpha=fade;x.translate(p.x,p.y);x.rotate(p.r);const sq=Math.cos(p.tilt);
+      if(flat)x.fillStyle=p.f;else{const L=.55+.45*Math.abs(sq),c=p.g;x.fillStyle='rgb('+Math.min(255,c[0]*L+40*(1-Math.abs(sq)))+','+Math.min(255,c[1]*L+30*(1-Math.abs(sq)))+','+Math.min(255,c[2]*L)+')'}
+      if(p.rib){x.beginPath();x.moveTo(-p.w/2,-p.h/2);x.quadraticCurveTo(p.w*1.6*sq,0,-p.w/2,p.h/2);x.lineTo(p.w/2,p.h/2);x.quadraticCurveTo(p.w*2.6*sq,0,p.w/2,-p.h/2);x.closePath();x.fill()}
+      else x.fillRect(-p.w/2,-p.h/2*Math.abs(sq),p.w,p.h*Math.abs(sq));
+      x.restore()});
+    // ניצוצות: כוכב בן ארבע קרניים שמהבהב ונעלם
+    if(!flat){if(el<END-1500&&Math.random()<.09)glint();x.globalCompositeOperation='lighter';
+      for(let k=G.length-1;k>=0;k--){const g=G[k],q=(now-g.t0)/g.d;if(q>=1){G.splice(k,1);continue}const a=Math.sin(q*Math.PI)*fade,s=g.s*(.6+.4*Math.sin(q*Math.PI));
+        x.save();x.translate(g.x,g.y);x.rotate(q*.8);x.globalAlpha=a;x.fillStyle='#fff6d8';x.beginPath();x.moveTo(0,-s);x.quadraticCurveTo(0,0,s,0);x.quadraticCurveTo(0,0,0,s);x.quadraticCurveTo(0,0,-s,0);x.quadraticCurveTo(0,0,0,-s);x.fill();
+        x.globalAlpha=a*.35;x.beginPath();x.arc(0,0,s*.9,0,6.28);x.fill();x.restore()}
+      x.globalCompositeOperation='source-over'}
+    if(el<END&&document.body.contains(cv))requestAnimationFrame(fr);else cv.remove()};
+  requestAnimationFrame(fr);
 }
 // ניצוצות מהתשובה הנכונה
 function sparks(h){if(RM()||!h.el.animate)return;const src=h.ans.querySelector('.right')||h.ans.querySelector('.disp.res');if(!src)return;const a=relPos(h,src);
   for(let k=0;k<12;k++){const e=document.createElement('i');e.className='spk';e.style.left=a.x+'px';e.style.top=a.y+'px';h.el.appendChild(e);const ang=k/12*6.28+Math.random()*.4,d=50+Math.random()*60;
     e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(ang)*d+'px),calc(-50% + '+Math.sin(ang)*d+'px)) scale(.2)',opacity:0}],{duration:520+Math.random()*200,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>e.remove()}}
 // במסך הסיום: הניקוד בפודיום רץ מאפס כשהשם מופיע
-function podCount(){document.querySelectorAll('#podium .pc b').forEach(b=>{const to=+b.textContent||0,pc=b.closest('.pc'),dl=pc.classList.contains('r1')?2700:pc.classList.contains('r2')?1600:900;b.textContent='0';
+function podCount(){document.querySelectorAll('#podium .pc b').forEach(b=>{const to=+b.textContent||0,pc=b.closest('.pc'),dl=(pc.classList.contains('r1')?2700:pc.classList.contains('r2')?1600:900)+CURT();b.textContent='0';
   setTimeout(()=>{const t0=performance.now(),d=650;const st=now=>{const k=Math.min(1,(now-t0)/d);b.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)},RM()?0:dl)})}
 function finish(mode,log,locals){
   log=(log||[]).filter(e=>!e.v);if(mode!=='code')trkEnd('ended',S.sc.slice());
@@ -1796,7 +1863,7 @@ function xPick(v){
   if(XM.role==='cpu'){if(nil(s.picks[1])){clearTimeout(N.cpuT);N.cpuT=setTimeout(cpuAnswer,350+Math.random()*900)}else xRevealSoon()}
   else xRevealSoon();
 }
-function xRevealSoon(){if(!N.st||N.st.ph!=='q'||N.susp)return;N.susp=1;cancelAnimationFrame(N.raf);suspense([NE]);const w=XM.role==='ladder'?1900:SUSP;if(XM.role==='ladder')fx('sus');setTimeout(()=>{N.susp=0;unsuspense([NE]);xReveal()},w)}
+function xRevealSoon(){if(!N.st||N.st.ph!=='q'||N.susp)return;N.susp=1;cancelAnimationFrame(N.raf);suspense([NE]);const dc=XM.role!=='ladder'&&decisive(N.st.i,N.st.n,N.st.sc);if(dc)suspense([NE],true);const w=XM.role==='ladder'?1900:dc?SUSP2:SUSP;if(XM.role==='ladder')fx('sus');setTimeout(()=>{N.susp=0;unsuspense([NE]);xReveal()},w)}
 function xReveal(){
   const s=N.st;if(!s||s.ph!=='q')return;s.ph='r';N.susp=0;cancelAnimationFrame(N.raf);clearTimeout(N.cpuT);NE.lock.classList.remove('on');N.frz=false;
   const it=ALL[s.order[s.i]],vd=!!N.voidQ,role=XM.role;N.voidQ=false;let g,txt,ok;
@@ -2836,8 +2903,10 @@ function soloEnd(){
   show('end');
 }
 $('#lobbyBack').addEventListener('click',()=>{leaveNet();show('setup')});
-$('#nquit').addEventListener('click',()=>{leaveNet();show('setup')});
-$('#quit').addEventListener('click',()=>{S.locked=true;S.betting=false;cancelAnimationFrame(S.raf);clearTimeout(S.next);clearTimeout(S.betT);if(S.paused)onePause(false);trkEnd('aborted',S.sc.slice());show('setup')});
+function quitNet(){leaveNet();show('setup')}
+$('#nquit').addEventListener('click',()=>askQuit('net'));
+$('#quit').addEventListener('click',()=>askQuit('game'));
+function quitOne(){S.locked=true;S.betting=false;cancelAnimationFrame(S.raf);clearTimeout(S.next);clearTimeout(S.betT);if(S.paused)onePause(false);trkEnd('aborted',S.sc.slice());show('setup')}
 
 
 // ---- עיצוב "אולפן בלילה": טבעת זמן, אפקטים, רצף, מקלדת, גיליונות, נעילת מסך ושיתוף ----
@@ -3327,6 +3396,90 @@ function awards(log,names,ps){
   $('#cu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CU=+b.dataset.v;set('#cu',CU);try{localStorage.setItem('duel-cu',CU)}catch(x){}});
   if(SAVED)resumeNet().catch(()=>{});else hashJoin();
 })();
+
+// ===== תוספות: אישור יציאה, כפתור "חזור", מיקום הודעת המשוב, ומעבר דרמטי למסך הסיום =====
+const CUR={until:0};
+// כמה זמן מסך המעבר מחזיק לפני שהתוצאה נחשפת
+function CURT(){return RM()?0:1250}
+
+// הודעת המשוב יושבת ברווח שבין השאלה לתשובות, ולא מעל טקסט השאלה
+function placeFb(h){try{
+  if(!h||!h.fb||!h.fb.classList.contains('on'))return;const st=h.fb.style;
+  if(h.ans.classList.contains('pad')){st.top='';st.bottom='';return}
+  const ot=e=>{let y=0;while(e&&e!==h.el){y+=e.offsetTop;e=e.offsetParent}return e===h.el?y:NaN};
+  const qb=ot(h.qt)+h.qt.offsetHeight,at=ot(h.ans),fh=h.fb.offsetHeight;
+  if(!(qb>=0)||!(at>0)||!fh)return;
+  let top=(qb+at-fh)/2;if(top<qb+6)top=qb+6;
+  st.top=Math.round(top)+'px';st.bottom='auto';
+}catch(e){}}
+addEventListener('resize',()=>{try{(typeof H!=='undefined'?H:[]).concat(typeof NE!=='undefined'?[NE]:[]).forEach(placeFb)}catch(e){}});
+
+// ===== אישור יציאה =====
+let QPZ=false;
+function qPause(on){
+  if(on){if(S.paused||S.locked||!S.it)return;QPZ=true;S.paused=true;S.pauseAt=performance.now();cancelAnimationFrame(S.raf);try{MUS.stop()}catch(e){}return}
+  if(!QPZ)return;QPZ=false;S.paused=false;S.t0+=performance.now()-(S.pauseAt||performance.now());
+  if(!S.locked&&!S.susp&&S.it)S.raf=requestAnimationFrame(tick);const f=S.resume;S.resume=null;if(f)f();
+}
+function askQuit(where){
+  if($('#qconf'))return;
+  let sub='המשחק ייעצר והתוצאה לא תישמר.';
+  if(where==='net'){
+    if(XM.role==='ladder')sub='הסולם ייעצר כאן, והסכום לא יישמר.';
+    else if(XM.role)sub='המשחק ייעצר והתוצאה לא תישמר.';
+    else if(N.role==='host')sub='אתם יצרתם את החדר. אם תצאו, המשחק ייעצר גם לשאר השחקנים.';
+    else sub='תצאו מהחדר, ושאר השחקנים ימשיכו בלעדיכם.';
+  }else qPause(true);
+  const d=document.createElement('div');d.id='qconf';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','qcT');
+  d.innerHTML='<div class="qcIn">'+(where==='game'&&QPZ?'<span class="qcP">המשחק מושהה</span>':'')+'<h3 id="qcT">לצאת מהמשחק?</h3><p>'+sub+'</p><button class="go" type="button" data-qc="stay">ממשיכים לשחק</button><button class="go qcOut" type="button" data-qc="out">יציאה</button></div>';
+  d.dataset.w=where;document.body.appendChild(d);
+  fx('tap',8);setTimeout(()=>{const b=d.querySelector('[data-qc=stay]');b&&b.focus()},30);
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-qc]');if(b)closeQuit(b.dataset.qc==='out');else if(e.target===d)closeQuit(false)});
+}
+function closeQuit(out){const d=$('#qconf');if(!d)return;const w=d.dataset.w;d.remove();
+  if(out){QPZ=false;if(w==='game'){S.paused=false;quitOne()}else quitNet()}else if(w==='game')qPause(false)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qconf')){e.stopPropagation();closeQuit(false)}},true);
+
+// ===== כפתור "חזור" של הטלפון =====
+// כל מסך שאינו מסך הבית, וכל חלון שנפתח, מוסיפים רשומה אחת להיסטוריה. "חזור" סוגר אותם במקום לצאת מהאפליקציה
+const HB={ign:0};
+function hbPush(){try{if(!(history.state&&history.state.kq))history.pushState({kq:1},'')}catch(e){}}
+function hbPop(){try{if(!HB.ign&&history.state&&history.state.kq){HB.ign++;history.back()}}catch(e){}}
+const curScr=()=>(document.querySelector('.screen.on')||{}).id;
+const openSheet=()=>[...document.querySelectorAll('.sheet')].find(x=>!x.classList.contains('hide'));
+addEventListener('popstate',()=>{
+  if(HB.ign){HB.ign--;return}
+  const id=curScr();
+  if($('#qconf')){closeQuit(false);hbPush();return}
+  const sh=openSheet();
+  if(sh){const c=sh.querySelector('[data-close]');if(c)c.click();else sh.classList.add('hide');if(id!=='setup')hbPush();return}
+  if($('#curt')){hbPush();return}
+  if(id==='game'||id==='net'){hbPush();askQuit(id);return}
+  if(id==='lobby'){$('#lobbyBack').click();return}
+  if(id==='end'){$('#toSetup').click();return}
+  if(id==='hist'){$('#histBack').click();return}
+});
+try{let was=false;const mo=new MutationObserver(()=>{const o=!!openSheet();if(o===was)return;was=o;if(curScr()!=='setup')return;if(o)hbPush();else hbPop()});
+  document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}))}catch(e){}
+
+// ===== מסך מעבר לפני התוצאה =====
+function curtain(){
+  const d=CURT();if(!d)return 0;CUR.until=performance.now()+d;
+  let c=$('#curt');if(c)c.remove();c=document.createElement('div');c.id='curt';c.setAttribute('aria-live','polite');
+  const multi=!$('#podium').classList.contains('hide');
+  c.innerHTML='<div><span class="cS">הקרב הסתיים</span><span class="cL"></span><b>'+(multi?'והמנצח הוא…':'התוצאה שלך…')+'</b></div>';
+  document.body.appendChild(c);try{MUS.stop()}catch(e){}fx('sus');
+  return d;
+}
+{const show0=show;let endT=0;
+  show=function(id){
+    clearTimeout(endT);const cur=curScr();
+    if(id==='end'&&(cur==='game'||cur==='net')&&CURT()){
+      const d=curtain();
+      endT=setTimeout(()=>{show0('end');hbPush();const c=$('#curt');if(c){c.classList.add('off');setTimeout(()=>c.remove(),520)}},d);return}
+    {const c=$('#curt');if(c&&id!=='end')c.remove()}
+    show0(id);if(id==='setup')hbPop();else hbPush();
+  }}
 }
 </script>
 <script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
