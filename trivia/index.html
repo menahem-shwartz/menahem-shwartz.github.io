@@ -1424,7 +1424,7 @@ function introCard(h,i,n,it,sub,bt){let e=h.el.querySelector('.icard');if(!e){e=
 // הערה לפני השאלה האחרונה, לפי המצב בטבלה
 function lastLine(sc,p){if(!sc||sc.length<2)return '';const o=sc.slice().sort((a,b)=>b-a),gap=o[0]-o[1],me=sc[p],top=o[0];
   if(gap<=12)return 'הכול פתוח. מי שעונה נכון, לוקח';if(me===top)return 'נשאר רק לא להתבלבל';return top-me<=24?'שאלה כפולה. עוד אפשר':'רק נס יעזור. או שאלה כפולה'}
-function readPhase(halves,done){halves.forEach(h=>h.el.classList.add('rd'));const tok={};readPhase.tok=tok;fx('qin');setTimeout(()=>{if(readPhase.tok!==tok)return;halves.forEach(h=>h.el.classList.remove('rd'));fx('open',8);done&&done()},READ)}
+function readPhase(halves,done,ms){halves.forEach(h=>h.el.classList.add('rd'));const tok={};readPhase.tok=tok;fx('qin');setTimeout(()=>{if(readPhase.tok!==tok)return;halves.forEach(h=>h.el.classList.remove('rd'));fx('open',8);done&&done()},ms==null?READ:Math.max(0,ms))}
 function renderHalf(h,it,perm){
   const lb=it.t==='img'?(it.lb||IMGL[it.k]):TL[it.t];h.cat.textContent=(lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:'');
   h.qt.innerHTML='';h.qt.classList.remove('qin');void h.qt.offsetWidth;h.qt.classList.add('qin');
@@ -1974,7 +1974,7 @@ function voidQ(g){
 function endNow(g){
   adminMsg('המנהל סיים את המשחק');
   if(g==='one'){clearTimeout(S.next);clearTimeout(S.betT);cancelAnimationFrame(S.raf);S.locked=true;S.betting=false;if(S.paused)onePause(false);finish('one',S.log);return}
-  cancelAnimationFrame(N.raf);clearTimeout(N.next);clearInterval(N.next);clearTimeout(N.rv);clearTimeout(N.hard);clearTimeout(N.pkT);clearTimeout(N.btT);if(N.pz)netPause(false);
+  cancelAnimationFrame(N.raf);clearTimeout(N.rqT);clearTimeout(N.next);clearInterval(N.next);clearTimeout(N.rv);clearTimeout(N.hard);clearTimeout(N.pkT);clearTimeout(N.btT);if(N.pz)netPause(false);
   if(g==='code'){if(N.role==='solo')soloEnd();else xEnd('admin');return}
   const s=N.st;s.pz=0;s.ph='end';push();netEnd(s);
 }
@@ -2186,7 +2186,7 @@ function mqttRoom(){
     let c=null;for(const u of BROKERS){try{c=await tryBroker(lib,u,me,base);break}catch(e){}}
     if(!c)throw new Error('no broker');
     const peers=new Map();let cbs=[],closes=[],mine=null,gone=false;
-    const emit=()=>{const now=Date.now();for(const [k,v] of peers)if(now-v.rt>30000)peers.delete(k);const ch={peers:[...peers.values()].map(v=>({sameTab:false,presence:v.p}))};cbs.forEach(f=>{try{f(ch)}catch(e){}})};
+    const emit=()=>{const now=Date.now();for(const [k,v] of peers)if(now-v.rt>30000)peers.delete(k);const ch={peers:[...peers.values()].map(v=>({sameTab:false,presence:v.p,t:v.t}))};cbs.forEach(f=>{try{f(ch)}catch(e){}})};
     const pub=()=>new Promise(r=>{if(gone||!mine)return r();c.publish(base+me,JSON.stringify({t:Date.now(),p:mine}),{qos:1,retain:true},()=>r())});
     c.subscribe(base+'+',{qos:1});
     c.on('connect',()=>{c.subscribe(base+'+',{qos:1});pub()});
@@ -2199,6 +2199,8 @@ function mqttRoom(){
     const hb=setInterval(()=>{pub();emit()},8000);
     return {
       presence(p){mine=p;return pub()},
+      // חזרה לאפליקציה או לרשת: מתחברים מחדש אם צריך, ושולחים שוב את המצב
+      poke(){if(gone)return;try{if(!c.connected)c.reconnect()}catch(e){}pub()},
       onPeers(cb,onClose){cbs.push(cb);if(onClose)closes.push(onClose);setTimeout(emit,0);return()=>{cbs=cbs.filter(f=>f!==cb);closes=closes.filter(f=>f!==onClose)}},
       leave(){gone=true;clearInterval(hb);return new Promise(r=>{try{c.publish(base+me,'',{qos:1,retain:true},()=>c.end(false,{},()=>r()))}catch(e){r()}setTimeout(r,1500)})}
     };
@@ -2212,7 +2214,7 @@ let sbP=null;
 function sb(){
   if(!HAS_DB)return Promise.resolve(null);
   return sbP||(sbP=new Promise(res=>{
-    const done=()=>{try{res(window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false}}))}catch(e){sbP=null;res(null)}};
+    const done=()=>{try{res(window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false},realtime:{heartbeatIntervalMs:5000,timeout:4000}}))}catch(e){sbP=null;res(null)}};
     if(window.supabase&&window.supabase.createClient)return done();
     const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
     s.onload=done;s.onerror=()=>{sbP=null;res(null)};document.head.appendChild(s);setTimeout(()=>{if(!window.supabase)res(null)},9000);
@@ -2224,9 +2226,12 @@ function supaRoom(){return{fallback:true,async join(name){
   const me=Math.random().toString(36).slice(2,10),topic='duel:'+String(name).replace(/[^a-z0-9-]/gi,'').toLowerCase();
   const ch=c.channel(topic,{config:{presence:{key:me}}});
   let cbs=[],closes=[],mine=null,live=false,sending=false,dirty=false;
-  const emit=()=>{const st=ch.presenceState(),peers=[];for(const k in st){if(k===me)continue;const a=st[k],v=a&&a[a.length-1];if(v&&v.p)peers.push({sameTab:false,presence:v.p})}cbs.forEach(f=>{try{f({peers})}catch(e){}})};
-  // שליחה מרוכזת: אם המצב משתנה כמה פעמים ברצף, נשלח רק האחרון
-  const flush=async()=>{if(sending||!live||!mine)return;sending=true;dirty=false;try{await ch.track({p:mine,t:Date.now()})}catch(e){}sending=false;if(dirty)setTimeout(flush,60)};
+  const emit=()=>{const st=ch.presenceState(),peers=[];for(const k in st){if(k===me)continue;const a=st[k],v=a&&a[a.length-1];if(v&&v.p)peers.push({sameTab:false,presence:v.p,t:v.t})}cbs.forEach(f=>{try{f({peers})}catch(e){}})};
+  // שליחה מרוכזת: אם המצב משתנה כמה פעמים ברצף, נשלח רק האחרון.
+  // track לא זורק שגיאה אלא מחזיר 'timed out' או 'error', ולכן בודקים את התשובה ושולחים שוב עד שזה עובר
+  const flush=async()=>{if(sending||!live||!mine)return;sending=true;dirty=false;let r='error';try{r=await ch.track({p:mine,t:Date.now()},{timeout:3000})}catch(e){}sending=false;if(r!=='ok')dirty=true;if(dirty)setTimeout(flush,r==='ok'?60:500)};
+  // דופק: שולחים את המצב שוב כל כמה שניות, כך שגם הודעה שנפלה בדרך תגיע
+  const hb=setInterval(()=>{dirty=true;flush()},4000);
   ch.on('presence',{event:'sync'},emit);
   await new Promise((res,rej)=>{
     const t=setTimeout(()=>rej(new Error('timeout')),9000);
@@ -2237,17 +2242,19 @@ function supaRoom(){return{fallback:true,async join(name){
   });
   return{
     presence(p){mine=p;dirty=true;flush();return Promise.resolve()},
+    // חזרה לאפליקציה או לרשת: מתחברים מחדש אם צריך, ושולחים שוב את המצב
+    poke(){try{const rt=c.realtime;if(rt&&!rt.isConnected())rt.connect()}catch(e){}dirty=true;flush()},
     onPeers(cb,onClose){cbs.push(cb);if(onClose)closes.push(onClose);setTimeout(emit,0);return()=>{cbs=cbs.filter(f=>f!==cb);closes=closes.filter(f=>f!==onClose)}},
-    leave(){live=false;return Promise.resolve(ch.untrack()).catch(()=>{}).then(()=>c.removeChannel(ch)).catch(()=>{})}
+    leave(){live=false;clearInterval(hb);return Promise.resolve(ch.untrack()).catch(()=>{}).then(()=>c.removeChannel(ch)).catch(()=>{})}
   };
 }}}
 // חדר מקומי בין לשוניות של אותו דפדפן (?room=local), לבדיקות
 function localRoom(){return{async join(name){
   const bc=new BroadcastChannel('duel-local-'+name),me=Math.random().toString(36).slice(2,10),peers=new Map();
   let cbs=[],mine=null,gone=false;
-  const emit=()=>{const now=Date.now();for(const[k,v]of peers)if(now-v.t>6000)peers.delete(k);const l=[...peers.values()].map(v=>({sameTab:false,presence:v.p}));cbs.forEach(f=>{try{f({peers:l})}catch(e){}})};
-  const pub=()=>{if(!gone&&mine)bc.postMessage({id:me,p:mine})};
-  bc.onmessage=e=>{const d=e.data||{};if(d.id===me)return;if(d.hello){pub();return}if(d.bye){peers.delete(d.id);emit();return}if(d.p){peers.set(d.id,{p:d.p,t:Date.now()});emit()}};
+  const emit=()=>{const now=Date.now();for(const[k,v]of peers)if(now-v.t>6000)peers.delete(k);const l=[...peers.values()].map(v=>({sameTab:false,presence:v.p,t:v.ht}));cbs.forEach(f=>{try{f({peers:l})}catch(e){}})};
+  const pub=()=>{if(!gone&&mine)bc.postMessage({id:me,p:mine,t:Date.now()})};
+  bc.onmessage=e=>{const d=e.data||{};if(d.id===me)return;if(d.hello){pub();return}if(d.bye){peers.delete(d.id);emit();return}if(d.p){peers.set(d.id,{p:d.p,t:Date.now(),ht:d.t});emit()}};
   bc.postMessage({id:me,hello:1});const hb=setInterval(()=>{pub();emit()},1500);
   return{presence(p){mine=p;pub();return Promise.resolve()},onPeers(cb){cbs.push(cb);setTimeout(emit,0);return()=>{cbs=cbs.filter(f=>f!==cb)}},
     leave(){gone=true;clearInterval(hb);bc.postMessage({id:me,bye:1});bc.close();return Promise.resolve()}};
@@ -2289,7 +2296,7 @@ function err(t){$('#err').textContent=t||''}
 async function openRoom(code,role){
   if(!room){$('#noRoom').classList.remove('hide');return false}
   try{N.r=await room.join('duel-'+String(code).toLowerCase())}catch(e){if(room&&room.fallback){room=null;$('#noRoom').classList.remove('hide');return 'solo'}err('לא הצלחנו להתחבר. נסו שוב בעוד רגע.');return false}
-  N.role=role;N.code=code;S.net=true;N.st=null;N.key='';N.host=null;N.live=new Set();N.pres={};N.seen={};N.lastPres={};N.hostSeen=0;N.peersCh=null;clearTimeout(N.graceT);N.full=false;N.me=role==='host'?0:-1;N.lastA=null;N.lastCh=null;N.rvk='';N.sentX='';
+  N.role=role;N.code=code;S.net=true;N.st=null;N.key='';N.host=null;N.live=new Set();N.pres={};N.seen={};N.lastPres={};N.hostSeen=0;N.off=null;N.rtt=null;clearTimeout(N.rqT);N.peersCh=null;clearTimeout(N.graceT);N.full=false;N.me=role==='host'?0:-1;N.lastA=null;N.lastCh=null;N.rvk='';N.sentX='';
   N.unsub=N.r.onPeers(onPeers,()=>{note('החיבור נותק')});
   return true;
 }
@@ -2397,6 +2404,8 @@ function onPeers(ch){
     // ניתוק קצר (רשת סלולרית, החלפת אנטנה) לא נחשב יציאה: שחקן שנעלם נשאר "מחובר" עוד GRACE מילישניות
     const now=Date.now();N.peersCh=ch;N.seen=N.seen||{};N.lastPres=N.lastPres||{};
     gs.forEach(p=>{N.seen[p.presence.id]=now;N.lastPres[p.presence.id]=p.presence});
+    // לסנכרון השעון אצל האורחים: זמן השליחה של כל אורח וזמן הקבלה אצלי. יוצא עם השליחה הבאה של המצב
+    gs.forEach(p=>{if(!Number.isFinite(p.t))return;s.ck=s.ck||{};const o=s.ck[p.presence.id];if(!o||o[0]!==p.t)s.ck[p.presence.id]=[p.t,now]});
     const ids=new Set(gs.map(p=>p.presence.id));let wait=0;
     for(const id in N.seen){if(!ids.has(id)){const age=now-N.seen[id];if(age<GRACE){ids.add(id);wait=Math.max(wait,GRACE-age)}else{delete N.seen[id];delete N.lastPres[id]}}}
     clearTimeout(N.graceT);if(wait)N.graceT=setTimeout(()=>{if(N.peersCh)onPeers(N.peersCh)},wait+50);
@@ -2418,6 +2427,11 @@ function onPeers(ch){
     }
   }else{
     let h=ps.find(p=>p.presence.role==='host')||null;const had=!!N.host,now=Date.now();N.peersCh=ch;
+    // הפרש השעונים בין המארח לטלפון שלי, כמו NTP: המארח מחזיר את זמן השליחה שלי ואת זמן הקבלה שלו,
+    // ולוקחים את הדגימה עם הסבב הקצר ביותר. עד שיש דגימה כזו, הערכה גסה מהודעה בכיוון אחד
+    if(h&&Number.isFinite(h.t)){const e=h.presence.ck&&h.presence.ck[N.id];
+      if(Array.isArray(e)&&Number.isFinite(e[0])&&Number.isFinite(e[1])){const rtt=(now-e[0])-(h.t-e[1]);if(rtt>=0&&(N.rtt==null||rtt<N.rtt)){N.rtt=rtt;N.off=((e[1]-e[0])+(h.t-now))/2}}
+      else if(N.rtt==null){const o=h.t-now;if(N.off==null||o>N.off)N.off=o}}
     if(h)N.hostSeen=now;else if(had&&now-(N.hostSeen||0)<GRACE){clearTimeout(N.graceT);N.graceT=setTimeout(()=>{if(N.peersCh)onPeers(N.peersCh)},GRACE-(now-N.hostSeen)+50);return}
     N.host=h?h.presence:null;
     if($('#lobby').classList.contains('on'))lobbyStatus();
@@ -2483,10 +2497,10 @@ function hostAsk(skip){
   const s=N.st,P=s.pl.length;s.vd=0;
   if(!skip&&s.cu&&s.i>0&&s.i%3===0&&P>1&&startPick())return;
   if(s.bt&&isLastQ(s.i,s.n)&&s.bk!==s.g){startBet();return}
-  const it=ALL[s.order[s.i]];s.ph='q';s.q=(s.q|0)+1;s.pk=null;s.perm=permFor(it,Math.random);
+  const it=ALL[s.order[s.i]];s.ph='q';s.q=(s.q|0)+1;s.pk=null;s.perm=permFor(it,Math.random);s.at=NETKIND==='claude'?0:Date.now()+QLEAD;
   s.picks=Array(P).fill(null);s.ans=Array(P).fill(0);s.gain=Array(P).fill(0);
-  N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);push();renderQ(s);
-  clearTimeout(N.hard);N.hard=setTimeout(hostReveal,READ+tlim(it)+8000);
+  N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);push();renderQAt(s);
+  clearTimeout(N.hard);N.hard=setTimeout(hostReveal,qDelay(s)+READ+tlim(it)+8000);
   trkTick({i:s.i,phase:'q',q:String(it.q).slice(0,300),scores:s.sc});
 }
 // הימור בחדר משותף: המארח פותח שלב הימור, כל טלפון שולח את ההימור שלו, ואחרי שכולם הימרו (או 15 שניות) השאלה עולה
@@ -2582,7 +2596,7 @@ function guestApply(p){
   if(!pl.length)return;const P=pl.length;
   const fix=(x,f,d)=>{x=arr(x).slice(0,P).map(f);while(x.length<P)x.push(d);return x};
   const pk=p.pk&&typeof p.pk==='object'?{w:p.pk.w|0,o:arr(p.pk.o).slice(0,3).map(x=>String(x).slice(0,40))}:null;
-  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,vd:p.vd?1:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
+  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,vd:p.vd?1:0,at:Number.isFinite(p.at)?p.at:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
     sc:fix(p.sc,x=>x|0,0),picks:fix(p.picks,x=>nil(x)?null:Number(x),null),ans:fix(p.ans,x=>x===1||x===2?x:0,0),gain:fix(p.gain,x=>x|0,0)};
   const m=pl.findIndex(x=>x.id===N.id);N.me=m;N.full=m<0&&P>=MAXP;
   if(m>=0&&s.ph!=='lobby'){if(!!s.pz!==!!N.pz)netPause(!!s.pz);if(s.msg&&s.msg.id&&s.msg.id!==N.msgId){N.msgId=s.msg.id;adminMsg(s.msg.t)}}
@@ -2600,19 +2614,26 @@ function guestApply(p){
   if(s.ph==='cd'){N.log=[];blankHalf();sboard(s);cdShow();preloadQs(s.order,0,4)}
   else if(s.ph==='pick')renderPick(s);
   else if(s.ph==='bet')renderBetNet(s);
-  else if(s.ph==='q'){if(s.i===0)N.log=[];N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);N.sentX='';renderQ(s);showLock(s)}
+  else if(s.ph==='q'){if(s.i===0)N.log=[];N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);N.sentX='';renderQAt(s);showLock(s)}
   else if(s.ph==='r'){showReveal(s);const d=Array(P).fill(null);d[m]=N.dts[m];N.log.push({i:s.order[s.i],perm:s.perm,picks:s.picks.slice(),gains:s.gain.slice(),dts:d});N.rvk=s.g+':'+s.i;gsend()}
   else if(s.ph==='end')netEnd(s);
 }
 // תצוגה משותפת
 function me(){return N.role==='guest'?Math.max(0,N.me):0}
 function netScreen(){show('net');const m=me();['host','guest','p2','p3'].forEach((c,i)=>NE.el.classList.toggle(c,i===m));NE.el.style.setProperty('--pc',XR.has(N.role)?'var(--a)':pcol(N.st,m));$('#xbar').classList.toggle('hide',N.role!=='ladder');NE.note.classList.add('hide');NE.nm.textContent=N.name;sboard(N.st)}
+// שעון משותף: המארח קובע לכל שאלה זמן התחלה (at) קצת קדימה, וכל טלפון מציג אותה באותו רגע לפי השעון של המארח
+const QLEAD=700;
+function hostNow(){return N.role==='host'?Date.now():N.off==null?null:Date.now()+N.off}
+function qDelay(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(1500,s.at-h))}
+function qLate(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(1500,h-s.at))}
+function renderQAt(s){clearTimeout(N.rqT);const d=qDelay(s);if(d<30){renderQ(s);return}const tok=s.g+':'+s.i+':'+s.q;
+  N.rqT=setTimeout(()=>{const c=N.st;if(c&&c.ph==='q'&&c.g+':'+c.i+':'+c.q===tok)renderQ(c)},d)}
 function renderQ(s){
-  const it=ALL[s.order[s.i]];N.it=it;N.lastSec=0;if(s.i===0){N.stk=0;stkShow(NE,0)}
+  const it=ALL[s.order[s.i]];N.it=it;const late=qLate(s);N.lastSec=0;if(s.i===0){N.stk=0;stkShow(NE,0)}
   $('#nqnum').textContent='שאלה '+(s.i+1)+' מתוך '+s.n;
   $('#ndots').innerHTML=s.order.map((_,k)=>'<i class="'+(k<=s.i?'d':'')+'"></i>').join('');
-  preloadQs(s.order,s.i+1,3);netScores(s);renderHalf(NE,it,s.perm);introCard(NE,s.i,s.n,it,isX2(s.i,s.n,s.bt||s.nox)&&s.sc&&s.sc.length>1?lastLine(s.sc,me()):'',s.bt);readPhase([NE]);sboard(s);if(s.i===s.n-1&&s.n>2&&!s.bt&&!s.nox)lastCue();
-  N.t0=performance.now()+READ;cancelAnimationFrame(N.raf);N.raf=requestAnimationFrame(netTick);
+  preloadQs(s.order,s.i+1,3);netScores(s);renderHalf(NE,it,s.perm);introCard(NE,s.i,s.n,it,isX2(s.i,s.n,s.bt||s.nox)&&s.sc&&s.sc.length>1?lastLine(s.sc,me()):'',s.bt);readPhase([NE],null,READ-late);sboard(s);if(s.i===s.n-1&&s.n>2&&!s.bt&&!s.nox)lastCue();
+  N.t0=performance.now()+READ-late;cancelAnimationFrame(N.raf);N.raf=requestAnimationFrame(netTick);
 }
 function netTick(now){
   if(!N.st||N.st.ph!=='q'||N.pz)return;
@@ -2676,7 +2697,7 @@ function netEnd(s){
 }
 function leaveNet(){
   if(N.role==='host'&&TRK.id&&N.st&&N.st.ph!=='end')trkEnd('aborted',(N.st.sc||[]).slice());else if(XR.has(N.role)&&TRK.id&&N.st&&N.st.ph!=='end')trkEnd('aborted',N.role==='ladder'?[N.st.i]:(N.st.sc||[0]).slice());clearTimeout(N.cpuT);N.tlx=0;N.frz=false;N.susp=0;XM.role='';{const o=$('#ladOv');if(o)o.remove()}if(N.pz)netPause(false);
-  cancelAnimationFrame(N.raf);clearTimeout(N.next);clearInterval(N.next);clearTimeout(N.rv);clearTimeout(N.hard);clearTimeout(N.pkT);clearTimeout(N.btT);N.lastBt=null;clearInterval(N.cdT);$('#cdn').classList.add('hide');
+  cancelAnimationFrame(N.raf);clearTimeout(N.rqT);clearTimeout(N.next);clearInterval(N.next);clearTimeout(N.rv);clearTimeout(N.hard);clearTimeout(N.pkT);clearTimeout(N.btT);N.lastBt=null;clearInterval(N.cdT);$('#cdn').classList.add('hide');
   if(N.unsub)N.unsub();if(N.r)N.r.leave().catch(()=>{});
   N.r=null;N.role='';S.net=false;ssSet(null);$('#oppIn').classList.add('hide');$('#again').classList.remove('hide');$('#endWait').classList.add('hide');$('#b2').classList.remove('hide');
 }
@@ -3186,6 +3207,10 @@ syncMode();
 var WL=null;
 async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){const w=WL;WL=null;await w.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&($('#game').classList.contains('on')||$('#net').classList.contains('on')))wake(true)});
+// חזרה לאפליקציה (אחרי נעילת מסך או מעבר לוואטסאפ) או חזרה לרשת: מתחברים מחדש מיד ושולחים שוב את המצב, בלי לחכות שהדופק יגלה ניתוק
+function netPoke(){try{if(N.r&&N.r.poke)N.r.poke()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')netPoke()});
+window.addEventListener('online',netPoke);
 // התקנה כאפליקציה ועבודה בלי אינטרנט (רק באתר עצמו)
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // כרטיס תוצאה לשיתוף
