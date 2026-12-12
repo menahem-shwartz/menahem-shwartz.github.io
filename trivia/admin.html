@@ -96,6 +96,7 @@ details.sc,details.lg{margin-top:10px;border-top:1px solid var(--line);padding-t
 .lg ol{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:8px}.lg li{font-size:13.5px}.lg li.vd{opacity:.6}.lg li .ans{margin:4px 6px 0 0;font-size:12px}
 .pk{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12.5px}.pk .ok{color:var(--c)}.pk .no{color:var(--mut)}
 .cfg{max-width:420px;margin:14vh auto 0;text-align:center;color:#ff8a95}
+.prk{margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}.prk summary{cursor:pointer;font-weight:600}.prkT{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:13px}
 </style>
 </head>
 <body>
@@ -231,8 +232,28 @@ async function liveView(){
       (pc.length?'<p class="meta pend">⏳ '+pc.length+' פקודות בדרך לטלפון</p>':'')+
       '<div class="acts"><button data-cmd="'+(x.paused?'resume':'pause')+'" class="'+(x.paused?'ok':'')+'">'+(x.paused?'▶ המשך':'⏸ השהיה')+'</button><button data-cmd="void">ביטול השאלה</button><button class="bad" data-cmd="end">סיום המשחק</button></div>'+
       '<div class="msgRow"><input placeholder="הודעה שתקפוץ לשחקנים" maxlength="160"><button data-cmd="msg">שליחה</button></div>'+
-      '<details class="sc"><summary>תיקון ניקוד</summary>'+(x.names||[]).map((n,i)=>'<div class="scr"><span>'+esc(n)+' <b>'+(x.scores||[])[i]+'</b></span>'+[-10,-5,5,10].map(d=>'<button data-cmd="score" data-p="'+i+'" data-d="'+d+'">'+(d>0?'+':'')+d+'</button>').join('')+'</div>').join('')+'</details>'+logHtml(x)+'</div>'}).join(''):'<p class="empty">אין כרגע משחק פעיל. כשמישהו יתחיל לשחק, הוא יופיע כאן תוך שניות.</p>');
+      '<details class="sc"><summary>תיקון ניקוד</summary>'+(x.names||[]).map((n,i)=>'<div class="scr"><span>'+esc(n)+' <b>'+(x.scores||[])[i]+'</b></span>'+[-10,-5,5,10].map(d=>'<button data-cmd="score" data-p="'+i+'" data-d="'+d+'">'+(d>0?'+':'')+d+'</button>').join('')+'</div>').join('')+'</details>'+prkHtml(x)+logHtml(x)+'</div>'}).join(''):'<p class="empty">אין כרגע משחק פעיל. כשמישהו יתחיל לשחק, הוא יופיע כאן תוך שניות.</p>');
 }
+
+// ---- מתיחות: מופעלות על הטלפון של המשחק, ונחשפות רק כשלוחצים "לחשוף" ----
+const PRK={},PRKO={};
+const PRKL=[['wrong','"טעית!" כשצדקו'],['clock','שעון שמשתגע'],['shuffle','תשובות שזזות'],['taunt','הודעות עקיצה']];
+function prkHtml(x){const st=PRK[x.id]||{set:{},p:-1},on=Object.values(st.set).some(Boolean),nm=x.names||[];
+  return '<details class="prk" data-prko="'+x.id+'"'+(PRKO[x.id]?' open':'')+'><summary>🃏 מתיחות'+(on?' <span class="status pz">פעיל</span>':'')+'</summary>'+
+    (x.mode==='one'&&nm.length>1?'<div class="prkT">על מי: '+[[-1,'שניהם']].concat(nm.map((n,i)=>[i,n])).map(([v,n])=>'<button data-prkt="'+v+'" class="'+(st.p===v?'ok':'')+'">'+esc(n)+'</button>').join('')+'</div>':'')+
+    '<div class="acts">'+PRKL.map(([k,l])=>'<button data-prk="'+k+'" class="'+(st.set[k]?'ok':'')+'">'+(st.set[k]?'✓ ':'')+l+'</button>').join('')+'</div>'+
+    '<div class="acts"><button data-prkflip>שאלה הפוכה (בשאלה הבאה)</button></div>'+
+    '<div class="acts"><button data-prkrv class="ok">🃏 לחשוף: "נעבדת!"</button><button data-prkoff>כיבוי בלי לחשוף</button></div>'+
+    '<p class="meta">המתיחות פועלות רק בטלפון של המשחק הזה. בחדר משותף: רק בטלפון של מי שפתח אותו. אפשר לחשוף רק כל עוד המשחק פעיל.</p></details>'}
+$('#view').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.prko)PRKO[d.dataset.prko]=d.open},true);
+$('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-prk],[data-prkt],[data-prkflip],[data-prkrv],[data-prkoff]');if(!b)return;
+  const card=b.closest('.card[data-id]'),id=card&&card.dataset.id;if(!id)return;const st=PRK[id]=PRK[id]||{set:{},p:-1};let pl,msg;
+  if(b.dataset.prkt!==undefined){st.p=+b.dataset.prkt;pl={x:'prank',set:st.set,p:st.p};msg='היעד עודכן'}
+  else if(b.dataset.prk){st.set[b.dataset.prk]=!st.set[b.dataset.prk];pl={x:'prank',set:st.set,p:st.p};msg=st.set[b.dataset.prk]?'המתיחה הופעלה':'המתיחה כובתה'}
+  else if(b.dataset.prkflip!==undefined){pl={x:'prank',set:st.set,p:st.p,flip:1};msg='השאלה הבאה תהיה הפוכה'}
+  else if(b.dataset.prkrv!==undefined){if(!armed(b,'לחשוף עכשיו?'))return;pl={x:'reveal'};st.set={};msg='נחשף! 🃏'}
+  else{pl={x:'off'};st.set={};msg='כל המתיחות כובו'}
+  b.disabled=true;try{await sendCmd(id,'msg',pl);toast(msg)}catch(x){toast('שגיאה: '+(x.message||x))}b.disabled=false;liveView().catch(()=>{})});
 async function sendCmd(id,kind,payload){
   const{data,error}=await db.from('commands').insert({session_id:id,kind,payload:payload||{}}).select('id').single();if(error)throw error;
   try{let ch=chans[id];if(!ch){ch=db.channel('ctl-'+id);chans[id]=ch;await new Promise(r=>{ch.subscribe(st=>{if(st==='SUBSCRIBED')r()});setTimeout(r,3000)})}
