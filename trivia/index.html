@@ -986,6 +986,24 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 #bzEnd .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 @media(prefers-reduced-motion:reduce){#blitz.hurry::after{animation:none}}
 
+/* ===== מתיחות ===== */
+.prkHold .sc{position:relative;-webkit-text-fill-color:transparent}.prkHold .sc::after{content:attr(data-fake);position:absolute;inset:0;-webkit-text-fill-color:currentColor;text-align:inherit}
+
+.prkGl .ring{animation:prkSh .28s linear 2}.prkGl .ring text{fill:#ff4d5e}
+@keyframes prkSh{25%{transform:translate(-2px,1px) rotate(-4deg)}75%{transform:translate(2px,-1px) rotate(4deg)}}
+.ans button.right.prkFake{background:var(--bad)!important;border-color:var(--badLine)!important;color:var(--badTx)!important;animation:shake .35s}
+.ans button.right.prkFake::before,.ans button.right.prkFake::after{opacity:0!important}
+.prkTaunt{position:absolute;top:30%;left:50%;z-index:7;transform:translateX(-50%);max-width:80%;padding:8px 14px;border-radius:14px;background:rgba(10,10,18,.82);color:#fff;font:600 15px var(--body);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);pointer-events:none;animation:prkT 2.3s ease-out both}
+@keyframes prkT{0%{opacity:0;transform:translate(-50%,8px) scale(.9)}12%,82%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0}}
+#prkRv{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:24px;background:rgba(6,4,12,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:qcF .25s both}
+#prkRv .prIn{width:min(400px,100%);text-align:center;background:var(--panel);color:var(--tx);border:var(--bw) solid var(--line);border-radius:calc(var(--r1) + 6px);padding:26px 20px 20px;box-shadow:var(--hard),0 30px 80px rgba(0,0,0,.5);animation:qcU .4s cubic-bezier(.2,.9,.25,1.2) both}
+#prkRv .prE{font-size:64px;line-height:1;animation:prkSpin .9s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes prkSpin{from{transform:rotate(-200deg) scale(.2);opacity:0}}
+#prkRv h2{margin:8px 0 4px;font:700 42px/1.1 var(--disp)}
+#prkRv .prS{margin:0 0 14px;color:var(--mut)}
+#prkRv ul{text-align:start;margin:0 0 14px;padding-inline-start:20px;display:grid;gap:6px;font:500 15px/1.4 var(--body)}
+#prkRv .prN{font-size:13px;color:var(--mut);margin:0 0 12px}
+
 </style>
 </head>
 <body>
@@ -2038,6 +2056,7 @@ function gameCtx(){return $('#game').classList.contains('on')?'one':$('#net').cl
 function bcastMsg(t,g){adminMsg(t);if(g==='live'&&N.st){N.st.msg={id:Date.now().toString(36),t};push()}}
 function applyCmd(k,p){
   const g=gameCtx();if(!g)return;
+  if(k==='msg'&&p.x){prCmd(p);return}
   if(k==='msg'){const t=String(p.t||'').trim().slice(0,200);if(t)bcastMsg('📣 '+t,g);return}
   if(k==='pause'||k==='resume'){const on=k==='pause';if(g==='one')onePause(on);else{if(g==='live'){N.st.pz=on?1:0;push()}netPause(on)}trkTick({paused:on});return}
   if(k==='score'){const i=p.p|0,d=Math.max(-500,Math.min(500,p.d|0));if(!d)return;
@@ -3710,6 +3729,89 @@ document.addEventListener('keydown',e=>{if(!$('#blitz').classList.contains('on')
   const m0={'1':0,'2':1,'3':2,'4':3},m1={'7':0,'8':1,'9':2,'0':3};if(k in m0)bzTap(0,m0[k]);else if(BZ.pl.length>1&&k in m1)bzTap(1,m1[k])});
 try{const l0=MUS.live.bind(MUS);MUS.live=()=>l0()||$('#blitz').classList.contains('on')}catch(e){}
 bzCard();
+
+// ===== מתיחות מהניהול: מופעלות ונחשפות רק ממסך הניהול =====
+const PR={set:{},tg:-1,flip:0,flipUsed:false,cnt:{wrong:0,clock:0,shuffle:0,taunt:0,flip:0}};
+function prTarget(h){const g=gameCtx();if(g==='one')return PR.tg<0||h===H[PR.tg];return h===NE}
+function prOn(h,k){return !!PR.set[k]&&prTarget(h)}
+const TAUNTS=['בטוח?','רוב האנשים ענו אחרת…','המחשב צוחק עליך','היית קרוב… או שלא','חשבת שזה קל?','תיזהר, זו שאלה מכשילה','השעון לא בצד שלך','כולם כבר ענו','קצת לחץ, לא?','אתה בטוח שקראת עד הסוף?','זו הייתה אמורה להיות קלה','הממ… מעניין'];
+// שאלות קלות מאוד עם מפתח הפוך: התשובה המתבקשת "שגויה", והאבסורדית "נכונה"
+const FLIPQ=[
+ {q:'כמה זה 2 ועוד 2?',ok:'4',bad:'5',o:['3','22']},
+ {q:'מה צבע השמיים ביום בהיר?',ok:'כחול',bad:'ירוק',o:['סגול','כתום']},
+ {q:'כמה ימים יש בשבוע?',ok:'7',bad:'8',o:['6','5']},
+ {q:'מה בירת צרפת?',ok:'פריז',bad:'ליון',o:['מרסיי','ניס']},
+ {q:'כמה רגליים יש לכלב?',ok:'4',bad:'3',o:['6','2']},
+ {q:'איזה חודש בא אחרי ינואר?',ok:'פברואר',bad:'מרץ',o:['דצמבר','אפריל']},
+ {q:'כמה דקות יש בשעה?',ok:'60',bad:'100',o:['30','90']},
+ {q:'איזו חיה אומרת "מיאו"?',ok:'חתול',bad:'פרה',o:['כלב','תרנגול']},
+ {q:'כמה גלגלים יש לאופניים רגילים?',ok:'2',bad:'3',o:['4','1']},
+ {q:'מה ההפך של "חם"?',ok:'קר',bad:'פושר',o:['רטוב','חזק']},
+ {q:'באיזה צבע הבננה הבשלה?',ok:'צהוב',bad:'כחול',o:['אדום','סגול']},
+ {q:'כמה זה 10 חלקי 2?',ok:'5',bad:'4',o:['8','20']},
+];
+const FLIPT=[ // [משפט, האם הוא נכון באמת]
+ ['השמש זורחת במזרח.',1],['בשבוע יש שבעה ימים.',1],['לחתול יש ארבע רגליים.',1],['מים קופאים בטמפרטורה של אפס מעלות.',1],['2 ועוד 2 זה 4.',1],
+ ['לדג יש כנפיים והוא עף.',0],['פריז היא בירת איטליה.',0],['בשנה יש 15 חודשים.',0],['השלג חם.',0],['לכלב יש שש רגליים.',0]];
+function prCmd(p){
+  if(p.x==='prank'){PR.set=Object.assign({},p.set||{});PR.tg=(p.p==null||p.p<0)?-1:p.p|0;if(p.flip)PR.flip=1;return}
+  if(p.x==='reveal')return prReveal();
+  if(p.x==='off'){PR.set={};PR.flip=0}}
+// השעון משקר לרגע: קופץ למספר מבהיל או מוזר, ואז חוזר לאמת
+{const r0=ringSet;ringSet=function(h,left,it){r0(h,left,it);if(!prOn(h,'clock')||left<=0)return;const now=performance.now(),t=h.el.querySelector('.ring text');
+  if(h.prC&&now<h.prC.until){if(t)t.textContent=h.prC.v;return}
+  if(h.prC){h.prC=null;h.rs=-1;h.el.classList.remove('prkGl');return}
+  if(Math.random()<.014&&(!h.prCl||now-h.prCl>2200)){const real=Math.ceil(left*tlim(it)/1000),v=Math.random()<.6?Math.max(1,Math.min(3,real-6)):real+[7,13,40,99][Math.random()*4|0];
+    h.prC={v,until:now+450+Math.random()*550};h.prCl=now;h.el.classList.add('prkGl');PR.cnt.clock++;if(t)t.textContent=v;try{fx('t2')}catch(e){}}}}
+{const rh0=renderHalf;renderHalf=function(h,it,perm){rh0(h,it,perm);try{prAfter(h,it,perm)}catch(e){}}}
+function prAfter(h,it,perm){
+  ['prT1','prT2','prT3'].forEach(k=>clearTimeout(h[k]));clearInterval(h.prXi);h.prFlip=null;h.el.classList.remove('prkGl');
+  [...h.ans.children].forEach(b=>b.style.order='');h.el.querySelectorAll('.prkTaunt').forEach(x=>x.remove());
+  const n=h.ans.children.length;
+  if(PR.flip&&prTarget(h)&&(it.t==='mc'||it.t==='tf'||(it.t==='img'&&n===4))&&(n===2||n===4)){prFlip(h,it,perm);PR.flipUsed=true;setTimeout(()=>{if(PR.flipUsed){PR.flip=0;PR.flipUsed=false}},0)}
+  if(prOn(h,'shuffle')&&n>=2&&it.t!=='num'&&it.t!=='ord'){const k=1+(Math.random()<.5?1:0);for(let j=0;j<k;j++)h['prT'+(j+1)]=setTimeout(()=>prShuffle(h),READ+900+j*1700+Math.random()*900)}
+  if(prOn(h,'taunt')&&Math.random()<.7)h.prT3=setTimeout(()=>prTaunt(h),READ+1200+Math.random()*3500)}
+{const ic0=introCard;introCard=function(h,i,n,it,sub,bt){ic0(h,i,n,it,sub,bt);if(!h.prFlip)return;const e=h.el.querySelector('.icard');if(e)e.querySelectorAll('*').forEach(x=>{if(!x.children.length&&x.textContent.includes(it.c))x.textContent='ידע כללי · קל'})}}
+function prFlip(h,it,perm){const c=corr(perm),bs=[...h.ans.children];
+  if(bs.length===2){const lab=bs.map(b=>b.textContent.trim()),cTrue=lab[c]==='נכון',pool=FLIPT.filter(x=>x[1]===(cTrue?0:1)),f=pool[Math.random()*pool.length|0];
+    h.qt.innerHTML='';const sp=document.createElement('div');sp.textContent=f[0];h.qt.appendChild(sp)}
+  else{const f=FLIPQ[Math.random()*FLIPQ.length|0],w=[0,1,2,3].filter(j=>j!==c),ob=w[Math.random()*3|0],rest=w.filter(j=>j!==ob);
+    const txt=[];txt[c]=f.bad;txt[ob]=f.ok;txt[rest[0]]=f.o[0];txt[rest[1]]=f.o[1];
+    bs.forEach((b,j)=>{const s=b.querySelector('span')||b;s.textContent=txt[j]});
+    h.qt.innerHTML='';const sp=document.createElement('div');sp.textContent=f.q;h.qt.appendChild(sp)}
+  h.cat.textContent='ידע כללי · קל';h.qt.style.fontSize='';try{fitQ(h)}catch(e){}h.prFlip=true;PR.cnt.flip++}
+function prShuffle(h){const bs=[...h.ans.children];if(bs.length<2||h.ans.querySelector('.pick,.right,.wrong')||h.el.classList.contains('rd'))return;
+  let sg=1;try{const m=getComputedStyle(h.el).transform;if(m&&m!=='none'&&new DOMMatrix(m).a<0)sg=-1}catch(e){}
+  const r0=bs.map(b=>b.getBoundingClientRect());let o;do{o=shuf(bs.map((_,i)=>i))}while(o.every((v,i)=>v===+(bs[i].style.order||i)));
+  bs.forEach((b,i)=>b.style.order=o[i]);const r1=bs.map(b=>b.getBoundingClientRect());
+  bs.forEach((b,i)=>{const dx=(r0[i].left-r1[i].left)*sg,dy=(r0[i].top-r1[i].top)*sg;try{b.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.9,.3,1)'})}catch(e){}});PR.cnt.shuffle++}
+function prTaunt(h){if(h.ans.querySelector('.pick,.right,.wrong'))return;const d=document.createElement('div');d.className='prkTaunt';d.textContent=TAUNTS[Math.random()*TAUNTS.length|0];h.el.appendChild(d);PR.cnt.taunt++;setTimeout(()=>d.remove(),2300)}
+// "טעית!" כשהשחקן צדק, ואחרי רגע: "סליחה, טעות של השופט"
+{const rv0=revealHalf;revealHalf=function(h,it,perm,k,txt){const sc0=h.sc&&h.sc.textContent;rv0(h,it,perm,k,txt);
+  if(h.prFlip){let n=0;clearInterval(h.prXi);h.prXi=setInterval(()=>{const x=h.qt.querySelector('.xp');if(x)x.remove();if(++n>50)clearInterval(h.prXi)},100);return}
+  if(!prOn(h,'wrong')||it.t==='num'||it.t==='ord'||nil(k)||k!==corr(perm))return;
+  if(h.prW&&Date.now()-h.prW<15000||Math.random()>.65)return;h.prW=Date.now();
+  const b=h.ans.children[k];if(!b)return;b.classList.add('prkFake');const t0=h.fbt.textContent;setB(h.fbt,'טעות!');PR.cnt.wrong++;
+  h.prHold=true;h.prQ=[];h.el.classList.add('prkHold');if(h.sc)h.sc.dataset.fake=sc0||'';
+  h.prSelf=true;flashHalf(h,false);h.prSelf=false;try{fx('bad')}catch(e){}
+  setTimeout(()=>{b.classList.remove('prkFake');setB(h.fbt,'רגע… סליחה, טעות של השופט. '+t0);h.el.classList.remove('prkHold');h.prHold=false;const q=h.prQ||[];h.prQ=[];
+    h.prSelf=true;flashHalf(h,true);h.prSelf=false;q.forEach(f=>{try{f()}catch(e){}})},1700)}}
+// בזמן ה"טעות" המזויפת, אפקטי הניקוד של השחקן מחכים, כדי שלא יגלו את האמת
+{const w=f=>function(h,...a){if(h&&h.prHold&&!h.prSelf){h.prQ.push(()=>f(h,...a));return}return f(h,...a)};
+  countUp=w(countUp);flyPts=w(flyPts);sparks=w(sparks);quip=w(quip);flashHalf=w(flashHalf);stkShow=w(stkShow)}
+function prReveal(){const c=PR.cnt,L=[];
+  if(c.wrong)L.push(c.wrong===1?'פעם אחת אמרנו לך "טעות" כשבעצם צדקת':c.wrong+' פעמים אמרנו לך "טעות" כשבעצם צדקת');
+  if(c.flip)L.push(c.flip===1?'השאלה הקלה עם התשובה המוזרה הייתה הפוכה בכוונה':c.flip+' שאלות "קלות" היו הפוכות בכוונה');
+  if(c.clock)L.push('השעון שיקר לך '+c.clock+' פעמים');
+  if(c.shuffle)L.push('התשובות זזו לך ממקומן '+c.shuffle+' פעמים');
+  if(c.taunt)L.push(c.taunt+' הודעות עקיצה נשלחו במיוחד בשבילך');
+  const flip=c.flip;PR.set={};PR.flip=0;PR.cnt={wrong:0,clock:0,shuffle:0,taunt:0,flip:0};
+  const one=gameCtx()==='one';if(one)qPause(true);
+  const d=document.createElement('div');d.id='prkRv';d.setAttribute('role','dialog');
+  d.innerHTML='<div class="prIn"><div class="prE" aria-hidden="true">🃏</div><h2>נעבדת!</h2><p class="prS">כל מה שהיה מוזר במשחק הזה היה מכוון</p>'+(L.length?'<ul>'+L.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+
+    (flip?'<p class="prN">הניקוד בשאלה ההפוכה נספר לפי המפתח המזויף. המנהל יכול לתקן אותו.</p>':'')+'<button class="go" type="button">חחח, הבנתי</button></div>';
+  document.body.appendChild(d);try{fx('promo')}catch(e){}confetti();
+  d.querySelector('button').addEventListener('click',()=>{d.remove();if(one)qPause(false)})}
 }
 </script>
 <script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
