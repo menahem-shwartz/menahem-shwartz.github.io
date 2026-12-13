@@ -1,7 +1,7 @@
 // Offline support for קרב מוחות.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v54';
+const V = 'duel-v55';
 const CORE = ['./', './index.html', './data.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
