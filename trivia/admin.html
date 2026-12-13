@@ -208,7 +208,7 @@ async function playersView(){
 function renderPlayers(){
   const data=cache.players||[],f=data.filter(p=>!q||p.name.includes(q)),pc=(a,b)=>b?Math.round(a/b*100):0;
   const ranked=data.filter(p=>p.rgames>0);
-  $('#view').innerHTML='<h2>שחקנים <small>'+data.length+'</small></h2><input class="search" id="q" placeholder="חיפוש שם" value="'+esc(q)+'">'+(f.length?f.map(p=>{const t=tierOf(p.rating),rk=ranked.indexOf(p)+1;
+  $('#view').innerHTML='<h2>שחקנים <small>'+data.length+'</small></h2><input class="search" id="q" type="search" enterkeyhint="search" spellcheck="false" autocorrect="off" placeholder="חיפוש שם" value="'+esc(q)+'">'+(f.length?f.map(p=>{const t=tierOf(p.rating),rk=ranked.indexOf(p)+1;
     return '<div class="card"><div class="pl"><span class="tier" style="background:'+(p.rgames?t[2]:'#55556a')+'">'+(p.rgames?t[1]:'חדש')+'</span><span class="nm">'+esc(p.name)+(rk?' <small class="meta">#'+rk+'</small>':'')+'</span><span class="rt">'+p.rating+(p.last_delta?' <small class="'+(p.last_delta>0?'up':'dn')+'">'+(p.last_delta>0?'+':'')+p.last_delta+'</small>':'')+'</span>'+
       '<span class="meta">שיא '+p.peak+' · '+p.games+' משחקים ('+p.rgames+' מדורגים) · '+pc(p.wins,p.games)+'% ניצחונות · '+pc(p.correct,p.total)+'% נכונות · שיא ניקוד '+p.best+' · '+when(p.updated_at)+'</span></div>'+
       '<div class="acts"><button data-reset="'+esc(p.name)+'">איפוס דירוג</button><button class="bad" data-delp="'+esc(p.name)+'">מחיקת שחקן</button></div></div>'}).join(''):'<p class="empty">'+(q?'אין שחקן בשם הזה':'עוד אין שחקנים. הם מופיעים אחרי המשחק הראשון.')+'</p>');
@@ -231,7 +231,7 @@ async function liveView(){
       players2(x)+'<div class="prog"><i style="width:'+pr+'%"></i></div><div class="meta">שאלה '+((x.i||0)+1)+' מתוך '+x.n+' · '+(PH[x.phase]||'')+(st>30?' · לא שמענו ממנו '+ago(x.last_seen):'')+'</div>'+(x.q?'<p class="cq">'+esc(x.q)+'</p>':'')+
       (pc.length?'<p class="meta pend">⏳ '+pc.length+' פקודות בדרך לטלפון</p>':'')+
       '<div class="acts"><button data-cmd="'+(x.paused?'resume':'pause')+'" class="'+(x.paused?'ok':'')+'">'+(x.paused?'▶ המשך':'⏸ השהיה')+'</button><button data-cmd="void">ביטול השאלה</button><button class="bad" data-cmd="end">סיום המשחק</button></div>'+
-      '<div class="msgRow"><input placeholder="הודעה שתקפוץ לשחקנים" maxlength="160"><button data-cmd="msg">שליחה</button></div>'+
+      '<div class="msgRow"><input placeholder="הודעה שתקפוץ לשחקנים" maxlength="160" enterkeyhint="send" autocomplete="off"><button data-cmd="msg">שליחה</button></div>'+
       '<details class="sc"><summary>תיקון ניקוד</summary>'+(x.names||[]).map((n,i)=>'<div class="scr"><span>'+esc(n)+' <b>'+(x.scores||[])[i]+'</b></span>'+[-10,-5,5,10].map(d=>'<button data-cmd="score" data-p="'+i+'" data-d="'+d+'">'+(d>0?'+':'')+d+'</button>').join('')+'</div>').join('')+'</details>'+prkHtml(x)+logHtml(x)+'</div>'}).join(''):'<p class="empty">אין כרגע משחק פעיל. כשמישהו יתחיל לשחק, הוא יופיע כאן תוך שניות.</p>');
 }
 
@@ -254,6 +254,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-pr
   else if(b.dataset.prkrv!==undefined){if(!armed(b,'לחשוף עכשיו?'))return;pl={x:'reveal'};st.set={};msg='נחשף! 🃏'}
   else{pl={x:'off'};st.set={};msg='כל המתיחות כובו'}
   b.disabled=true;try{await sendCmd(id,'msg',pl);toast(msg)}catch(x){toast('שגיאה: '+(x.message||x))}b.disabled=false;liveView().catch(()=>{})});
+$('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target.closest&&e.target.closest('.msgRow input');if(!i)return;e.preventDefault();const b=i.parentElement.querySelector('button[data-cmd]');if(b)b.click()});
 async function sendCmd(id,kind,payload){
   const{data,error}=await db.from('commands').insert({session_id:id,kind,payload:payload||{}}).select('id').single();if(error)throw error;
   try{let ch=chans[id];if(!ch){ch=db.channel('ctl-'+id);chans[id]=ch;await new Promise(r=>{ch.subscribe(st=>{if(st==='SUBSCRIBED')r()});setTimeout(r,3000)})}
