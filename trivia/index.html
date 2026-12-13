@@ -1284,7 +1284,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="data.js?v=33"></script>
+<script src="data.js?v=34"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1369,6 +1369,11 @@ const uniq=a=>[...new Set(a.filter(Boolean))];
   const st=uniq(PH.filter(x=>x[1]==='arch').map(x=>x[5]).concat(Object.values(STY)));
   Object.keys(STY).forEach((s,j)=>{const i=BYS[s];if(i==null)return;ALL.push({t:'img',k:'ph',q:'באיזה סגנון אדריכלי המבנה שבתמונה?',f:i,o:stPick(STY[s],st,j+2),c:'אמנות ואדריכלות',d:3})});
 })();
+// שאלות תמונה כלליות (PHX): [קובץ, תשובה, נושא, שאלה, קבוצה, רמה, קרדיט, קובץ מקור, הסבר]
+// המסיחים: תשובות אחרות מאותה קבוצה
+if(typeof PHX!=='undefined')PHX.forEach((p,j)=>{const u=uniq(PHX.filter(x=>x[4]===p[4]&&x[1]!==p[1]).map(x=>x[1]));if(u.length<3)return;
+  const i=PH.push([p[0],'x',p[1],'',p[5],p[4],p[6],p[7],p[8]])-1;
+  ALL.push({t:'img',k:'ph',q:p[3],f:i,o:phPick(p[1],u,j),c:p[2],d:p[5]||2,x:p[8]||''})});
 function phHtml(it){const p=PH[it.f];return '<img src="ph/'+p[0]+'.webp" data-ph="'+p[0]+'" alt="תמונה" decoding="async" onload="this.dataset.ok=1" onerror="phRetry(this)"><small class="cr" dir="auto">📷 '+esc(p[6])+'</small><span class="phx">התמונה לא נטענה. בדקו את החיבור לאינטרנט</span>'}
 // תמונה שלא נטענה (רשת חלשה בטלפון): עוד שני ניסיונות, ואם עדיין לא, הודעה ברורה במקום ריבוע ריק
 window.phRetry=function(im){const n=+(im.dataset.t||0),f=im.closest('.flag');if(n<2){im.dataset.t=n+1;setTimeout(()=>{if(document.body.contains(im))im.src='ph/'+im.dataset.ph+'.webp?r='+(n+1)},500*(n+1))}else if(f)f.classList.add('phfail')};
