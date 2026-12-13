@@ -1004,6 +1004,10 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 #prkRv ul{text-align:start;margin:0 0 14px;padding-inline-start:20px;display:grid;gap:6px;font:500 15px/1.4 var(--body)}
 #prkRv .prN{font-size:13px;color:var(--mut);margin:0 0 12px}
 
+/* ===== שדות טקסט נוחים בטלפון ===== */
+.codeKb{display:block;margin:8px auto 0;background:none;border:0;color:var(--mut);font:500 13px var(--body);text-decoration:underline;text-underline-offset:3px;padding:6px}
+#codeIn{font-variant-numeric:tabular-nums;letter-spacing:.18em}
+#joinBtn.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 45%,transparent);animation:pop .3s}
 </style>
 </head>
 <body>
@@ -1031,21 +1035,22 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
     </div>
     <div id="onePane">
       <div class="names">
-        <input id="n1" maxlength="12" placeholder="השם שלך" autocomplete="off" aria-label="שם השחקן האדום">
-        <input id="n2" maxlength="12" placeholder="ומי נגדך?" autocomplete="off" aria-label="שם השחקן הכחול">
+        <input id="n1" maxlength="12" placeholder="השם שלך" autocomplete="off" enterkeyhint="next" spellcheck="false" autocorrect="off" autocapitalize="words" aria-label="שם השחקן האדום">
+        <input id="n2" maxlength="12" placeholder="ומי נגדך?" autocomplete="off" enterkeyhint="done" spellcheck="false" autocorrect="off" autocapitalize="words" aria-label="שם השחקן הכחול">
       </div>
       <button class="go" id="start" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>יאללה, מתחילים</button>
       <div class="rival hide" id="rival"></div>
     </div>
     <div id="twoPane" class="hide">
       <p class="invited hide" id="invited">הוזמנתם למשחק! כתבו את השם שלכם ולחצו "הצטרפות".</p>
-      <input id="me" class="single" maxlength="12" placeholder="השם שלך (חובה)" autocomplete="off" aria-label="השם שלך">
+      <input id="me" class="single" maxlength="12" placeholder="השם שלך (חובה)" autocomplete="off" enterkeyhint="done" spellcheck="false" autocorrect="off" autocapitalize="words" aria-label="השם שלך">
       <button class="go red" id="create" style="margin-top:12px">פותחים חדר</button>
       <p class="or">או הצטרפות עם קוד</p>
       <div class="join" style="margin-top:12px">
-        <input id="codeIn" maxlength="14" placeholder="0000" autocomplete="off" autocapitalize="characters" dir="ltr" aria-label="קוד משחק">
+        <input id="codeIn" maxlength="14" placeholder="0000" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="characters" dir="ltr" aria-label="קוד משחק">
         <button id="joinBtn">הצטרפות</button>
       </div>
+      <button type="button" class="codeKb" id="codeKb">יש בקוד גם אותיות? מקלדת מלאה</button>
       <p class="err" id="err"></p>
       <div class="warn hide" id="noRoom">החיבור החי לא זמין כרגע (אולי בגלל האינטרנט או חוסם פרסומות), אז משחקים במצב קוד: כל אחד משחק בטלפון שלו באותן שאלות בדיוק, ובסוף משווים ניקוד.</div>
     </div>
@@ -1170,7 +1175,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
   <div class="panel">
     <p class="sub" style="margin:0" id="lobbyTitle">קוד המשחק</p>
     <div class="code" id="codeOut"></div>
-    <div class="lobbyMe hide" id="lobbyMe"><label for="lobbyName">השם שלך</label><input id="lobbyName" maxlength="12" autocomplete="off"></div>
+    <div class="lobbyMe hide" id="lobbyMe"><label for="lobbyName">השם שלך</label><input id="lobbyName" maxlength="12" autocomplete="off" enterkeyhint="done" spellcheck="false" autocorrect="off" autocapitalize="words"></div>
     <div class="lobbyPl" id="lobbyPl"></div>
     <div class="teamBox hide" id="teamBox">
       <div class="seg" id="tmSeg"><button data-v="0">כל אחד לעצמו</button><button data-v="2">2 קבוצות</button><button data-v="3">3</button><button data-v="4">4</button></div>
@@ -1246,8 +1251,8 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
     <p class="wkNote hide" id="wkNote"></p>
     <p class="hint hide" id="endWait" style="text-align:center">מי שיצר את המשחק יכול להתחיל סיבוב נוסף.</p>
     <div class="oppIn hide" id="oppIn">
-      <input id="oppName" maxlength="12" placeholder="שם השני" autocomplete="off">
-      <input id="oppScore" inputmode="numeric" maxlength="3" placeholder="ניקוד" autocomplete="off">
+      <input id="oppName" maxlength="12" placeholder="שם השני" autocomplete="off" enterkeyhint="next" spellcheck="false" autocorrect="off" autocapitalize="words">
+      <input id="oppScore" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="ניקוד" autocomplete="off" enterkeyhint="done" dir="ltr">
       <button id="oppSave">שמירה</button>
     </div>
     <div id="newAch" class="chips hide"></div>
@@ -1907,7 +1912,7 @@ function xName(){return(($('#n1').value||'').trim()||($('#me').value||'').trim()
 function xOpp(s){const r=N.role;if(r==='solo')return 'קוד '+N.code;if(r==='cpu'&&XM.cfg){const c=CPUS[XM.cfg.lvl];return '🤖 '+c.n+': '+ltr((s.sc&&s.sc[1])||0)}if(r==='ladder')return 'בטוח: '+money(safeAt(s.i||0));if(r==='champ'&&XM.cfg)return '👑 '+XM.cfg.cat;return ''}
 // ---- מסך ההגדרה של כל מצב ----
 async function xOpen(role){
-  const b=$('#xBody'),nm=xName(),inp='<label class="f">השם שלך</label><input class="xname" id="xName" maxlength="12" value="'+esc(nm)+'" placeholder="איך קוראים לך?">';
+  const b=$('#xBody'),nm=xName(),inp='<label class="f">השם שלך</label><input class="xname" id="xName" maxlength="12" autocomplete="off" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="words" value="'+esc(nm)+'" placeholder="איך קוראים לך?">';
   if(role==='cpu'){const R=ld('duel-cpu',{});
     b.innerHTML='<h2>נגד המחשב</h2><p class="hint">בוחרים יריב. הוא עונה באותו זמן כמוך, וכל שנייה שאתם מחכים שווה לו נקודות.</p>'+inp+'<label class="f">היריב</label><div class="cpuPick" id="cpuLvl">'+Object.entries(CPUS).map(([k,c],i)=>{const r=R[k]||{w:0,l:0,t:0};return '<button data-v="'+k+'"'+(i===1?' class="sel"':'')+'><b>'+c.n+'</b><small>'+c.d+'</small><em>'+(r.w+r.l+r.t?'נגדו: '+r.w+' ניצחונות, '+r.l+' הפסדים':'עוד לא שיחקתם')+'</em></button>'}).join('')+'</div>'+
       '<label class="f">מספר שאלות</label><div class="seg" id="cpuN"><button data-v="10" class="sel">10</button><button data-v="15">15</button><button data-v="20">20</button></div><button class="go xgo" data-go="cpu">למשחק</button>'}
@@ -3652,7 +3657,7 @@ function bzOpen(){
   const b=$('#xBody'),nm=xName(),c=BZ.cfg;
   b.innerHTML='<h2>סבב בזק</h2><p class="hint">כמה שיותר תשובות נכונות עד שהשעון נגמר. בלי הפסקות בין השאלות. רצף של 5 תשובות נכונות: כל תשובה שווה 2. טעות מקפיאה אתכם ל-2 שניות.</p>'+
     '<div class="seg" id="bzMode"><button data-v="1"'+(c.n===1?' class="sel"':'')+'>לבד</button><button data-v="2"'+(c.n===2?' class="sel"':'')+'>ראש בראש בטלפון אחד</button></div>'+
-    '<div class="bzNm'+(c.n===2?' two':'')+'"><input id="bzN1" maxlength="12" placeholder="השם שלך" value="'+esc(c.names[0]||nm)+'"><input id="bzN2" maxlength="12" placeholder="ומי נגדך?" value="'+esc(c.names[1]||'')+'"></div>'+
+    '<div class="bzNm'+(c.n===2?' two':'')+'"><input id="bzN1" maxlength="12" autocomplete="off" enterkeyhint="next" spellcheck="false" autocorrect="off" autocapitalize="words" placeholder="השם שלך" value="'+esc(c.names[0]||nm)+'"><input id="bzN2" maxlength="12" autocomplete="off" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="words" placeholder="ומי נגדך?" value="'+esc(c.names[1]||'')+'"></div>'+
     '<label class="f">כמה זמן?</label><div class="seg" id="bzDur">'+[30,60,90].map(v=>'<button data-v="'+v+'"'+(c.dur===v?' class="sel"':'')+'>'+v+' שניות</button>').join('')+'</div>'+
     '<p class="hint" id="bzRec"></p><button class="go" id="bzGo" type="button">יאללה, מתחילים</button>';
   bzRecTxt();$('#xSheet').classList.remove('hide')}
@@ -3812,6 +3817,33 @@ function prReveal(){const c=PR.cnt,L=[];
     (flip?'<p class="prN">הניקוד בשאלה ההפוכה נספר לפי המפתח המזויף. המנהל יכול לתקן אותו.</p>':'')+'<button class="go" type="button">חחח, הבנתי</button></div>';
   document.body.appendChild(d);try{fx('promo')}catch(e){}confetti();
   d.querySelector('button').addEventListener('click',()=>{d.remove();if(one)qPause(false)})}
+
+// ===== שדות טקסט נוחים בטלפון: מקלדת מספרים לקוד, Enter שמתקדם, הדבקת קישור הזמנה =====
+{const ci=$('#codeIn'),kb=$('#codeKb');
+  const setKb=full=>{ci.inputMode=full?'text':'numeric';if(full)ci.removeAttribute('pattern');else ci.setAttribute('pattern','[0-9]*');kb.textContent=full?'רק ספרות? מקלדת מספרים':'יש בקוד גם אותיות? מקלדת מלאה'};
+  kb.addEventListener('click',()=>{setKb(ci.inputMode==='numeric');ci.blur();setTimeout(()=>ci.focus(),60)});
+  // קוד מתוך קישור הזמנה או הודעת וואטסאפ שהודבקו
+  const grab=t=>{const m=/#join-(\d{4}(?:-[0-9a-z]{1,12})?)/i.exec(t)||/(?:^|\D)(\d{4}(?:-[0-9a-z]{1,12})?)(?![0-9a-z])/i.exec(t);return m?m[1].toUpperCase():''};
+  ci.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'',c=grab(t);if(!c)return;e.preventDefault();ci.value=c;if(/[A-Z]/.test(c))setKb(true);ci.dispatchEvent(new Event('input'))});
+  ci.addEventListener('input',()=>{let v=ci.value.toUpperCase().replace(/[\s–—_]/g,'');
+    if(ci.inputMode==='numeric')v=v.replace(/[^0-9A-Z-]/g,'');
+    if(/^\d{5,}$/.test(v))v=v.slice(0,4)+'-'+v.slice(4); // מקף אוטומטי אחרי 4 ספרות
+    if(v!==ci.value)ci.value=v;if(/[A-Z]/.test(v)&&ci.inputMode==='numeric')setKb(true);
+    $('#joinBtn').classList.toggle('ready',/^\d{4}(-[0-9A-Z]+)?$/.test(v))});
+  ci.addEventListener('focus',()=>{if(ci.value)setTimeout(()=>ci.select(),0)});
+  if(/[A-Z]/i.test(ci.value))setKb(true)}
+// Enter במקלדת מעביר לשדה הבא או מתחיל
+const onEnter=(sel,fn)=>document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(!t.matches||!t.matches(sel))return;e.preventDefault();fn(t)});
+onEnter('#n1',()=>$('#n2').focus());
+onEnter('#n2',t=>t.blur());
+onEnter('#me',t=>{if($('#codeIn').value.trim())joinGame();else t.blur()});
+onEnter('#lobbyName,#bzN2',t=>{t.blur();if(t.id==='bzN2')$('#bzGo').click()});
+onEnter('#oppName',()=>$('#oppScore').focus());
+onEnter('#oppScore',t=>{const b=t.closest('.oppIn').querySelector('button');t.blur();if(b)b.click()});
+onEnter('#xName',t=>{t.blur();const b=$('#xBody .xgo');if(b)b.click()});
+onEnter('#bzN1',()=>{const two=$('.bzNm.two');if(two)$('#bzN2').focus();else{$('#bzN1').blur();$('#bzGo').click()}});
+// שדה שנפתחת עליו מקלדת לא נשאר מוסתר מאחוריה
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches||!t.matches('input'))return;setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
 }
 </script>
 <script>(function(){var b=document.getElementById('boot');if(b)b.remove()})()</script>
