@@ -1008,6 +1008,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 .codeKb{display:block;margin:8px auto 0;background:none;border:0;color:var(--mut);font:500 13px var(--body);text-decoration:underline;text-underline-offset:3px;padding:6px}
 #codeIn{font-variant-numeric:tabular-nums;letter-spacing:.18em}
 #joinBtn.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 45%,transparent);animation:pop .3s}
+#diff .xpb{color:#ffd34d}#diff .xpb.sel{background:linear-gradient(135deg,#ffd34d,#c8962e);color:#1a1205}html[data-theme=brutal] #diff .xpb{color:inherit}
 </style>
 </head>
 <body>
@@ -1118,7 +1119,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
         <p class="hint">כשפעיל: לפני כל שאלה שלישית, מי שבמקום האחרון בוחר את הנושא של השאלה הבאה.</p>
       </div>
       <label class="f">רמת קושי <small class="fs">אפשר לבחור שתיים</small></label>
-      <div class="seg" id="diff" role="group" aria-label="רמת קושי"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button></div>
+      <div class="seg" id="diff" role="group" aria-label="רמת קושי"><button data-v="0" class="sel">הכול</button><button data-v="1">קל</button><button data-v="2">בינוני</button><button data-v="3">קשה</button><button data-v="4" class="xpb">מומחה</button></div>
       <label class="f">הימור לפני השאלה האחרונה</label>
       <div class="seg" id="betSeg"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
       <p class="hint">כשפעיל, השאלה האחרונה לא שווה כפול. לפניה כל שחקן רואה את הנושא שלה ומהמר על חלק מהנקודות שלו: תשובה נכונה מוסיפה את ההימור, טעות מורידה אותו. בראש בראש ובחדר משותף.</p>
@@ -1135,7 +1136,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
       <div class="seg" id="ordSeg"><button data-v="0" class="sel">מופיעות</button><button data-v="1">כבויות</button></div>
       <label class="f">עונש על טעות</label>
       <div class="seg" id="pen"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
-      <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלה קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה (בשאלות שנה: לפי מספר השנים), ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
+      <p class="pts">ניקוד: תשובה נכונה מיד = 10, בשנייה האחרונה = 5. שאלת מומחה ×2, קשה ×1.5, בינונית ×1.2. נכון/לא נכון שווה חצי. שאלות מספר: לפי הקרבה (בשאלות שנה: לפי מספר השנים), ועוד 2 למי שקרוב יותר.<span id="penTxt"></span></p>
       </details>
       <details class="adv"><summary>חוקי המשחק</summary>
       <ul class="rules">
@@ -1283,7 +1284,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="data.js?v=30"></script>
+<script src="data.js?v=31"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1440,12 +1441,12 @@ function selOf(mask){let m=0n;for(const ch of mask.toLowerCase()){const d=parseI
 let DIFF=0;try{DIFF=+localStorage.getItem('duel-diff')||0;if(!(DIFF>=0&&DIFF<=6))DIFF=0}catch(e){}
 // משקל שווה לכל נושא (במקום לפי גודל המאגר), והסתרת שאלות סידור
 let EQW=0,NOORD=0;try{EQW=localStorage.getItem('duel-eqw')==='1'?1:0;NOORD=localStorage.getItem('duel-noord')==='1'?1:0}catch(e){}
-const DN=['','קל','בינוני','קשה'];
+const DN=['','קל','בינוני','קשה','מומחה'];
 // רמות: DIFF הוא קוד 0..6 (0 הכול, 1-3 רמה אחת, 4 קל+בינוני, 5 בינוני+קשה, 6 קל+קשה). הקודים 0-3 זהים לישנים
-const DMASK=[7,1,2,4,3,6,5,7],DCODE={7:0,1:1,2:2,4:3,3:4,6:5,5:6,0:0};
-const dOk=(d,code)=>!code||!!((DMASK[code]>>((d||2)-1))&1);
-const DL=code=>code&&DMASK[code]!==7?['קל','בינוני','קשה'].filter((_,i)=>DMASK[code]>>i&1).join(' + '):'כל הרמות';
-const groupsFor=(sel,d,no)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(no)g=g.filter(x=>!x.k.startsWith('ord|'));if(d)g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>dOk(ALL[i].d,d))})).filter(x=>x.ix.length);return g};
+const DMASK=[7,1,2,4,3,6,5,8],DCODE={7:0,1:1,2:2,4:3,3:4,6:5,5:6,8:7,0:0};
+const dOk=(d,code)=>code===7?d===4:(d||2)<4&&(!code||!!((DMASK[code]>>((d||2)-1))&1));
+const DL=code=>code===7?'מומחה':code&&DMASK[code]!==7?['קל','בינוני','קשה'].filter((_,i)=>DMASK[code]>>i&1).join(' + '):'כל הרמות';
+const groupsFor=(sel,d,no)=>{let g=sel?GROUPS.filter(g=>sel.includes(g.k.slice(g.k.indexOf('|')+1))):GROUPS;if(no)g=g.filter(x=>!x.k.startsWith('ord|'));g=g.map(x=>({k:x.k,ix:x.ix.filter(i=>dOk(ALL[i].d,d))})).filter(x=>x.ix.length);return g};
 const poolSize=()=>groupsFor(TOPICS&&TOPICS.length?TOPICS:null,DIFF,NOORD).reduce((s,g)=>s+g.ix.length,0);
 const codeBase=code=>parseInt(String(code).slice(0,4),10)||0;
 const codeSel=code=>{const i=String(code).indexOf('-');if(i<0)return null;const r=selOf(String(code).slice(i+1));return r&&r.length<CATLIST.length?r:null};
@@ -1469,6 +1470,17 @@ const FW=(()=>{const st=new Set('מהו מהי מי מה איזה איזו בא�
 const sameFact=(i,arr)=>{const a=FW(i);if(a.size<3)return false;return arr.some(j=>{const b=FW(j);let k=0;a.forEach(w=>{if(b.has(w))k++});return k>=3&&k/(a.size+b.size-k)>=.5})};
 // הקושי עולה לאורך המשחק: מסדרים לפי רמה עם רעש אקראי, כך שהפתיחה קלה, הסוף קשה, והסדר עדיין לא צפוי
 function ramp(order,rand){const k=new Map(order.map(i=>[i,((ALL[i]&&ALL[i].d)||2)+rand()*1.3]));return order.slice().sort((a,b)=>k.get(a)-k.get(b))}
+// שאלות מומחה (רמה 4): נישתיות במיוחד. לא נכנסות לבחירה הרגילה, אלא רק במינון נמוך (כ-6% מהשאלות, לא יותר מאחת לכל 10),
+// במחצית השנייה של המשחק, ורק כשהרמה "הכול" או כוללת "קשה". ברמה "מומחה" משחקים רק בהן.
+function xpCands(sel,no){const o=[];for(let i=0;i<ALL.length;i++){const x=ALL[i];if(x.d===4&&(!sel||sel.includes(x.c))&&!(no&&x.t==='ord'))o.push(i)}return o}
+function xpMix(order,rand,sel,code,no,rate){
+  code=code|0;if(code===7||(code&&!(DMASK[code]&4))||order.length<5)return order;
+  const n=order.length,max=Math.ceil(n/10);let k=0;for(let j=0;j<n;j++)if(rand()<(rate||.06))k++;k=Math.min(k,max);if(!k)return order;
+  const C=xpCands(sel&&sel.length?sel:null,no);if(!C.length)return order;
+  const o=order.slice(),lo=Math.floor(n*.5),used=new Set(o);
+  for(let t=0;t<k;t++){let x=null;for(let a=0;a<12;a++){const c=C[rand()*C.length|0];if(!used.has(c)&&!(typeof sameFact==='function'&&sameFact(c,o))){x=c;break}}
+    if(x==null)break;const p=lo+(rand()*(n-lo)|0);o[p]=x;used.add(x)}
+  return o}
 function pickLocal(n){
   const used=new Set(store.get()),out=[];
   for(const[gr,c]of allot(n,Math.random,groupsFor(TOPICS,DIFF,NOORD),EQW)){
@@ -1476,7 +1488,7 @@ function pickLocal(n){
     if(free.length<c){gr.ix.forEach(i=>used.delete(i));free=gr.ix.slice()}
     let k=0;for(const i of shuffle(free)){if(k>=c)break;if(sameFact(i,out))continue;out.push(i);used.add(i);k++}
   }
-  store.set([...used]);return ramp(shuffle(out),Math.random);
+  store.set([...used]);return xpMix(ramp(shuffle(out),Math.random),Math.random,TOPICS,DIFF,NOORD);
 }
 function pickCode(code){
   const b=codeBase(code),sel=codeSel(code),fl=codeFlags(code),d=(b/3|0)%8;if(PEN!==(b/24|0)%2){PEN=(b/24|0)%2;syncPen()}const grs=groupsFor(sel,d,fl.noord),tot=grs.reduce((s,g)=>s+g.ix.length,0);
@@ -1485,7 +1497,7 @@ function pickCode(code){
     const P=sshuffle(gr.ix.slice(),rng(hashS(gr.k)+gr.ix.length)),cap=Math.max(1,Math.ceil(20*gr.ix.length/tot)),st=(k*cap)%P.length;
     for(let j=0;j<c;j++)out.push(P[(st+j)%P.length]);
   }
-  const order=ramp(sshuffle(out,r),r);return{order,perms:order.map(i=>permFor(ALL[i],r))};
+  const order=xpMix(ramp(sshuffle(out,r),r),r,sel,d,fl.noord);return{order,perms:order.map(i=>permFor(ALL[i],r))};
 }
 function flagSvg(f){
   const t=f[1],c=f[2];let W=300,Hh=200,s='';
@@ -1618,7 +1630,7 @@ function revealHalf(h,it,perm,k,txt){
   h.xpT=setTimeout(()=>{if(h.qt.textContent!==qt0||h.qt.querySelector('.xp'))return;h.fb.classList.remove('on');if(xt){const d=document.createElement('div');d.className='xp';d.textContent=xt;h.qt.appendChild(d)}repFlag(h,it)},XPDELAY)
 }
 // ניקוד לפי זמן: תשובה נכונה מיידית = 10, בשנייה האחרונה = 5, כפול רמת הקושי
-const DMUL=[1,1,1.2,1.5];
+const DMUL=[1,1,1.2,1.5,2];
 const frac=(it,dt)=>nil(dt)?1:Math.min(1,Math.max(0,dt/tlim(it)));
 function numTier(it,v){if(nil(v))return 0;if(v===it.n)return 10;
   if(it.yr){const d=Math.abs(v-it.n),k=it.n<1000||it.u?2:1;return d<=3*k?8:d<=10*k?5:d<=25*k?2:0}
@@ -1959,7 +1971,7 @@ function xAsk(){
 }
 function cpuAnswer(){
   const s=N.st;if(!s||s.ph!=='q'||XM.role!=='cpu'||!nil(s.picks[1]))return;if(N.pz){N.cpuT=setTimeout(cpuAnswer,500);return}
-  const it=ALL[s.order[s.i]],L=CPUS[XM.cfg.lvl],acc=Math.min(.97,L.acc+((it.d||2)===1?.1:(it.d||2)===3?-.12:0));let v;
+  const it=ALL[s.order[s.i]],L=CPUS[XM.cfg.lvl],acc=Math.min(.97,L.acc+((it.d||2)===1?.1:(it.d||2)===3?-.12:(it.d||2)===4?-.25:0));let v;
   if(it.t==='num'){if(Math.random()<acc*.3)v=it.n;else{const z=(Math.random()+Math.random()+Math.random()-1.5)*1.6*L.sig*(Math.random()<acc?.6:1.8);
       if(it.yr)v=Math.round(it.n+z*80);else{const dec=Number.isInteger(it.n)?1:100;v=Math.max(0,Math.round(it.n*(1+z)*dec)/dec)}}}
   else{const c=corr(s.perm),k=two(it)?2:4;if(Math.random()<acc)v=c;else{const w=[];for(let j=0;j<k;j++)if(j!==c)w.push(j);v=w[Math.random()*w.length|0]}}
@@ -2862,10 +2874,10 @@ $('#tNone').addEventListener('click',()=>{TOPICS=[];renderTopics();$('#topics').
 $('#topics').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;const c=b.dataset.c;let t=TOPICS?TOPICS.slice():CATLIST.slice();if(TOPICS&&!TOPICS.length)t=[];t=t.includes(c)?t.filter(x=>x!==c):t.concat(c);if(!t.length){TOPICS=[];renderTopics();$('#topicSum').textContent='בחרו נושא';return}setTopics(t)});
 renderTopics();
 // אפשר לבחור רמה אחת או שתיים. "הכול" מנקה את הבחירה, ובחירה של שלושתן שווה ל"הכול"
-const diffSync=()=>{const m=DIFF?DMASK[DIFF]:0;$('#diff').querySelectorAll('button').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('sel',v===0?!m:!!(m>>(v-1)&1));x.setAttribute('aria-pressed',x.classList.contains('sel'))})};
+const diffSync=()=>{const m=DIFF?DMASK[DIFF]:0;$('#diff').querySelectorAll('button').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('sel',v===0?!m:!!(m>>(v-1)&1)&&(v===4||m!==8));x.setAttribute('aria-pressed',x.classList.contains('sel'))})};
 diffSync();
 $('#diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;
-  let m=DIFF?DMASK[DIFF]:0;if(v===0)m=0;else{m^=1<<(v-1);if(m===7)m=0}
+  let m=DIFF?DMASK[DIFF]:0;if(v===0)m=0;else if(v===4)m=m===8?0:8;else{if(m===8)m=0;m^=1<<(v-1);if(m===7)m=0}
   DIFF=DCODE[m]||0;diffSync();try{localStorage.setItem('duel-diff',DIFF)}catch(e){}renderTopics();try{syncSum()}catch(e){}});
 $('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));
 function syncPen(){$('#pen').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===PEN));penTxt()}
@@ -3111,7 +3123,7 @@ $('#histBtn').addEventListener('click',()=>{if(histTab!=='games'){histTab='games
 // ---- טבלת שיאים ----
 // במשחק בחדר או במצב קוד, ההגדרות נקבעות לפי הקוד של המשחק (של מי שיצר אותו), לא לפי ההגדרות המקומיות
 function gameCfg(){
-  if(S.net&&N.code){const b=codeBase(N.code),sel=codeSel(N.code);return{diff:(b/3|0)%8%7,pen:!!((b/24|0)%2),topics:sel?sel.length:0}}
+  if(S.net&&N.code){const b=codeBase(N.code),sel=codeSel(N.code);return{diff:(b/3|0)%8,pen:!!((b/24|0)%2),topics:sel?sel.length:0}}
   return{diff:DIFF|0,pen:!!PEN,topics:TOPICS?TOPICS.length:0};
 }
 const DEFN=new Set(['','אדום','כחול','ירוק','כתום','שחקן']);
@@ -3633,10 +3645,10 @@ function takeFresh(arr,recent,out){const skip=[];let x;
   if(skip.length)arr.unshift(...skip);return x}
 function freshPick(pool,n){const a=fresh(pool),rec=recentGet().slice(-300),o=[];for(let k=0;k<n&&a.length;k++){const x=takeFresh(a,rec,o);if(x!=null)o.push(x)}return o}
 pickCpu=function(n,lvl){const ds=lvl==='easy'?[1,1,2]:lvl==='pro'?[2,3,3]:[1,2,3];const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>x.t!=='ord'&&(x.d||2)===d)));
-  for(let k=0;k<n;k++){const x=takeFresh(by[ds[k%ds.length]],rec,o);if(x!=null)o.push(x)}markSeen(o);return shuf(o)};
+  for(let k=0;k<n;k++){const x=takeFresh(by[ds[k%ds.length]],rec,o);if(x!=null)o.push(x)}const r=lvl==='pro'?xpMix(o,Math.random,null,0,1,.1):o;markSeen(r);return shuf(r)};
 pickLadder=function(){const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>ladOk(x)&&(x.d||2)===d)));
-  for(let k=0;k<15;k++)o.push(takeFresh(by[k<5?1:k<10?2:3],rec,o));markSeen(o);return{order:o,spare:{1:by[1].pop(),2:by[2].pop(),3:by[3].pop()}}};
-pickChamp=function(cat){const o=freshPick(poolBy(x=>x.c===cat),10);markSeen(o);return o.sort((a,b)=>(ALL[a].d||2)-(ALL[b].d||2))};
+  for(let k=0;k<15;k++)o.push(takeFresh(by[k<5?1:k<10?2:3],rec,o));{const C=fresh(xpCands(null,1).filter(i=>ladOk(ALL[i]))),x=takeFresh(C,rec,o);if(x!=null)o[14]=x}markSeen(o);return{order:o,spare:{1:by[1].pop(),2:by[2].pop(),3:by[3].pop()}}};
+pickChamp=function(cat){const o=freshPick(poolBy(x=>x.c===cat&&x.d!==4),10);o.sort((a,b)=>(ALL[a].d||2)-(ALL[b].d||2));const r=xpMix(o,Math.random,[cat],0,0,.08);markSeen(r);return r};
 // גם במשחק עם חברים: השאלות נרשמות בזיכרון העובדות, כדי שלא יחזרו בניסוח אחר במשחקים הבאים
 {const pl0=pickLocal;pickLocal=function(n){const o=pl0(n);markSeen(o);return o}}
 
