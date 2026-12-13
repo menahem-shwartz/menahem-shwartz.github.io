@@ -135,7 +135,7 @@ input.bad{border-color:var(--a)!important;animation:shake .35s}
 .nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut);min-width:64px;min-height:48px}
 .nav button svg{width:22px;height:22px}
 /* sheets */
-.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+#topicBox{z-index:41}.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 .sheetIn{width:min(560px,100%);max-height:88dvh;overflow-y:auto;background:var(--panel);color:var(--tx);border:var(--bw) solid var(--line);border-bottom:0;border-radius:calc(var(--r1) + 6px) calc(var(--r1) + 6px) 0 0;padding:10px 18px max(18px,env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:2px auto 12px;opacity:.7}
@@ -1924,6 +1924,21 @@ function poolBy(f){const o=[];for(let i=0;i<ALL.length;i++)if(f(ALL[i]))o.push(i
 function pickCpu(n,lvl){const ds=lvl==='easy'?[1,1,2]:lvl==='pro'?[2,3,3]:[1,2,3];const by={};[1,2,3].forEach(d=>by[d]=shuf(poolBy(x=>x.t!=='ord'&&(x.d||2)===d)));const o=[];for(let k=0;k<n;k++){const d=ds[k%ds.length],x=by[d].pop();if(x!=null)o.push(x)}return shuf(o)}
 const ladOk=x=>(x.t==='mc'||(x.t==='img'&&x.k!=='map'))&&Array.isArray(x.o)&&x.o.length===4;
 function pickLadder(){const by={};[1,2,3].forEach(d=>by[d]=shuf(poolBy(x=>ladOk(x)&&(x.d||2)===d)));const o=[];for(let k=0;k<15;k++)o.push(by[k<5?1:k<10?2:3].pop());return{order:o,spare:{1:by[1].pop(),2:by[2].pop(),3:by[3].pop()}}}
+// הנושאים והרמה שנבחרו חלים גם על המשחקים לבד (נגד המחשב, סולם המיליון, סבב בזק)
+const xSel=()=>TOPICS&&TOPICS.length?TOPICS:null;
+const cpuOk=x=>{const sel=xSel();return x.t!=='ord'&&(!sel||sel.includes(x.c))&&(DIFF?dOk(x.d,DIFF):(x.d||2)<4)};
+const ladIn=x=>{const sel=xSel();return ladOk(x)&&(!sel||sel.includes(x.c))};
+function xFilt(role){return '<label class="f">'+(role==='cpu'?'נושאים ורמת קושי':'נושאים')+'</label><button class="topicBtn" type="button" id="xTopic"><span>'+esc(topicSum())+'</span><b>בחירה ‹</b></button>'+
+  (role==='cpu'?'<div class="seg" id="xDiff" style="margin-top:8px">'+$('#diff').innerHTML+'</div>':role==='ladder'?'<p class="hint" style="margin:6px 0 0">בסולם הקושי עולה לבד: 5 קלות, 5 בינוניות ו-5 קשות.</p>':'<p class="hint" style="margin:6px 0 0">בסבב בזק השאלות תמיד קלות ובינוניות וקצרות.</p>')+'<p class="hint" id="xPool"></p>'}
+function xPoolSync(){const p=$('#xPool');if(!p)return;const role=XM.pending;
+  const t=$('#xTopic span');if(t)t.textContent=topicSum();
+  const xd=$('#xDiff');if(xd)xd.querySelectorAll('button').forEach(b=>{const o=$('#diff button[data-v="'+b.dataset.v+'"]');b.classList.toggle('sel',!!o&&o.classList.contains('sel'))});
+  let n,msg='';
+  if(role==='cpu'){n=poolBy(cpuOk).length;if(!n)msg=' · אין שאלות בבחירה הזו';else if(n<10)msg=' · המשחק יהיה קצר יותר'}
+  else if(role==='ladder'){n=poolBy(ladIn).length;if(n<18)msg=' · יושלמו שאלות מנושאים אחרים'}
+  else{n=bzPoolSel().length;if(xSel()&&n<BZMIN)msg=' · מעט מדי, משחקים בכל הנושאים'}
+  p.textContent=n.toLocaleString('he-IL')+' שאלות מתאימות'+msg;
+  const g=$('#xBody .xgo');if(g&&role==='cpu')g.disabled=!n}
 function pickChamp(cat){const p=shuf(poolBy(x=>x.c===cat));const o=p.slice(0,10).sort((a,b)=>(ALL[a].d||2)-(ALL[b].d||2));return o}
 function xName(){return(($('#n1').value||'').trim()||($('#me').value||'').trim()||(()=>{try{return JSON.parse(localStorage.getItem('duel-xname'))||''}catch(e){return ''}})()).slice(0,12)}
 function xOpp(s){const r=N.role;if(r==='solo')return 'קוד '+N.code;if(r==='cpu'&&XM.cfg){const c=CPUS[XM.cfg.lvl];return '🤖 '+c.n+': '+ltr((s.sc&&s.sc[1])||0)}if(r==='ladder')return 'בטוח: '+money(safeAt(s.i||0));if(r==='champ'&&XM.cfg)return '👑 '+XM.cfg.cat;return ''}
@@ -1931,21 +1946,23 @@ function xOpp(s){const r=N.role;if(r==='solo')return 'קוד '+N.code;if(r==='cp
 async function xOpen(role){
   const b=$('#xBody'),nm=xName(),inp='<label class="f">השם שלך</label><input class="xname" id="xName" maxlength="12" autocomplete="off" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="words" value="'+esc(nm)+'" placeholder="איך קוראים לך?">';
   if(role==='cpu'){const R=ld('duel-cpu',{});
-    b.innerHTML='<h2>נגד המחשב</h2><p class="hint">בוחרים יריב. הוא עונה באותו זמן כמוך, וכל שנייה שאתם מחכים שווה לו נקודות.</p>'+inp+'<label class="f">היריב</label><div class="cpuPick" id="cpuLvl">'+Object.entries(CPUS).map(([k,c],i)=>{const r=R[k]||{w:0,l:0,t:0};return '<button data-v="'+k+'"'+(i===1?' class="sel"':'')+'><b>'+c.n+'</b><small>'+c.d+'</small><em>'+(r.w+r.l+r.t?'נגדו: '+r.w+' ניצחונות, '+r.l+' הפסדים':'עוד לא שיחקתם')+'</em></button>'}).join('')+'</div>'+
+    b.innerHTML='<h2>נגד המחשב</h2><p class="hint">בוחרים יריב. הוא עונה באותו זמן כמוך, וכל שנייה שאתם מחכים שווה לו נקודות.</p>'+inp+xFilt('cpu')+'<label class="f">היריב</label><div class="cpuPick" id="cpuLvl">'+Object.entries(CPUS).map(([k,c],i)=>{const r=R[k]||{w:0,l:0,t:0};return '<button data-v="'+k+'"'+(i===1?' class="sel"':'')+'><b>'+c.n+'</b><small>'+c.d+'</small><em>'+(r.w+r.l+r.t?'נגדו: '+r.w+' ניצחונות, '+r.l+' הפסדים':'עוד לא שיחקתם')+'</em></button>'}).join('')+'</div>'+
       '<label class="f">מספר שאלות</label><div class="seg" id="cpuN"><button data-v="10" class="sel">10</button><button data-v="15">15</button><button data-v="20">20</button></div><button class="go xgo" data-go="cpu">למשחק</button>'}
   if(role==='ladder'){const R=ld('duel-ladder',{best:0,plays:0});
     b.innerHTML='<h2>סולם המיליון</h2><p class="hint">15 שאלות שהולכות ונעשות קשות, 30 שניות לכל אחת. טעות אחת וחוזרים לסכום הבטוח האחרון: '+money(LADDER[4])+' אחרי שאלה 5, ו-'+money(LADDER[9])+' אחרי שאלה 10. אפשר לפרוש בכל רגע עם מה שצברתם.</p>'+
-      '<div class="lls"><span><b>50:50</b>מוריד שתי תשובות שגויות</span><span><b>החלפה</b>שאלה אחרת באותה רמה</span><span><b>הקפאה</b>עוצר את השעון לשאלה אחת</span></div>'+inp+
+      '<div class="lls"><span><b>50:50</b>מוריד שתי תשובות שגויות</span><span><b>החלפה</b>שאלה אחרת באותה רמה</span><span><b>הקפאה</b>עוצר את השעון לשאלה אחת</span></div>'+inp+xFilt('ladder')+
       '<p class="hint">השיא שלך: <b>'+money(R.best||0)+'</b>'+(R.plays?' · '+R.plays+' ניסיונות':'')+'</p><div id="ladTop"></div><button class="go xgo" data-go="ladder">מתחילים לטפס</button>';
     if(HAS_DB){try{const c=await sb();const{data}=await c.rpc('ladder_board');if(Array.isArray(data)&&data.length)$('#ladTop').innerHTML='<div class="card"><h4>השיאים מכל הטלפונים</h4><ol class="ltop">'+data.slice(0,5).map(r=>'<li><span>'+esc(r.name)+'</span><b>'+money(r.step>0?LADDER[Math.min(14,r.step-1)]:0)+'</b></li>').join('')+'</ol></div>'}catch(e){}}}
   if(role==='champ'){const R=ld('duel-champ',{});let G={};
     b.innerHTML='<h2>אליפות נושא</h2><p class="hint">בוחרים נושא אחד ועונים על 10 שאלות בו, מהקלה לקשה. מי שמשיג את הניקוד הכי גבוה הוא אלוף הנושא.</p>'+inp+'<label class="f">הנושא</label><div class="champList" id="champList"><p class="empty">טוענים…</p></div><button class="go xgo" data-go="champ" disabled>בחרו נושא</button>';
     const draw=()=>{$('#champList').innerHTML=MAINCATS.map(c=>{const me=R[c],ch=G[c];return '<button data-v="'+esc(c)+'"><b>'+esc(c)+'</b><small>'+(ch?'👑 '+esc(ch.name)+' · '+ch.score:'אין עדיין אלוף')+(me?' · השיא שלך '+me:'')+'</small></button>'}).join('')};
     draw();if(HAS_DB){try{const c=await sb();const{data}=await c.rpc('champ_board');if(data&&typeof data==='object'){G=data;draw()}}catch(e){}}}
-  XM.pending=role;$('#xSheet').classList.remove('hide');
+  XM.pending=role;xPoolSync();$('#xSheet').classList.remove('hide');
 }
 $('#xmodes').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(b)xOpen(b.dataset.x)});
 $('#xBody').addEventListener('click',e=>{
+  if(e.target.closest('#xTopic')){const tb=$('#topicBox');if(tb.parentElement!==document.body)document.body.appendChild(tb);tb.classList.remove('hide');return}
+  const xdb=e.target.closest('#xDiff button');if(xdb){const o=$('#diff button[data-v="'+xdb.dataset.v+'"]');if(o)o.click();xPoolSync();return}
   const sg=e.target.closest('#cpuLvl button,#cpuN button,#champList button');if(sg){sg.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===sg));if(sg.closest('#champList')){const g=$('#xBody .xgo');g.disabled=false;g.textContent='לאליפות ב'+sg.dataset.v}return}
   const go=e.target.closest('.xgo');if(!go)return;const name=($('#xName').value||'').trim().slice(0,12);if(!name){$('#xName').focus();$('#xName').classList.add('err');return}
   try{localStorage.setItem('duel-xname',JSON.stringify(name))}catch(x){}
@@ -3118,7 +3135,7 @@ function syncSum(){
 }
 function syncMode(){const two=!$('#twoPane').classList.contains('hide');$('#oneSet').classList.toggle('hide',two);$('#twoSet').classList.toggle('hide',!two);syncSum()}
 new MutationObserver(syncMode).observe($('#twoPane'),{attributes:true,attributeFilter:['class']});
-document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]')){s.classList.add('hide');if(s.id==='topicBox')$('#topicBtn').setAttribute('aria-expanded','false');syncSum()}}));
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]')){s.classList.add('hide');if(s.id==='topicBox'){$('#topicBtn').setAttribute('aria-expanded','false');xPoolSync()}syncSum()}}));
 $('#setSheet').addEventListener('click',()=>setTimeout(syncSum,0));
 $('#setOpen').addEventListener('click',()=>$('#setSheet').classList.remove('hide'));
 $('#setBar').addEventListener('click',()=>$('#setSheet').classList.remove('hide'));
@@ -3649,10 +3666,17 @@ function takeFresh(arr,recent,out){const skip=[];let x;
   while(arr.length){const c=arr.pop();if(!sameFact(c,out)&&!sameFact(c,recent)){x=c;break}skip.push(c);if(skip.length>30){x=skip.shift();break}}
   if(skip.length)arr.unshift(...skip);return x}
 function freshPick(pool,n){const a=fresh(pool),rec=recentGet().slice(-300),o=[];for(let k=0;k<n&&a.length;k++){const x=takeFresh(a,rec,o);if(x!=null)o.push(x)}return o}
-pickCpu=function(n,lvl){const ds=lvl==='easy'?[1,1,2]:lvl==='pro'?[2,3,3]:[1,2,3];const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>x.t!=='ord'&&(x.d||2)===d)));
-  for(let k=0;k<n;k++){const x=takeFresh(by[ds[k%ds.length]],rec,o);if(x!=null)o.push(x)}const r=lvl==='pro'?xpMix(o,Math.random,null,0,1,.1):o;markSeen(r);return shuf(r)};
-pickLadder=function(){const by={},rec=recentGet().slice(-300),o=[];[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>ladOk(x)&&(x.d||2)===d)));
-  for(let k=0;k<15;k++)o.push(takeFresh(by[k<5?1:k<10?2:3],rec,o));{const C=fresh(xpCands(null,1).filter(i=>ladOk(ALL[i]))),x=takeFresh(C,rec,o);if(x!=null)o[14]=x}markSeen(o);return{order:o,spare:{1:by[1].pop(),2:by[2].pop(),3:by[3].pop()}}};
+pickCpu=function(n,lvl){const rec=recentGet().slice(-300),o=[];
+  // נבחרה רמת קושי: רק ממנה, מהקל לקשה. אחרת: התמהיל לפי היריב
+  if(DIFF){const a=fresh(poolBy(cpuOk));for(let k=0;k<n&&a.length;k++){const x=takeFresh(a,rec,o);if(x!=null)o.push(x)}const r=ramp(o,Math.random);markSeen(r);return r}
+  const ds=lvl==='easy'?[1,1,2]:lvl==='pro'?[2,3,3]:[1,2,3];const by={};[1,2,3].forEach(d=>by[d]=fresh(poolBy(x=>cpuOk(x)&&(x.d||2)===d)));
+  for(let k=0;k<n;k++){let x=null;for(const d of[ds[k%ds.length],2,1,3]){if(by[d].length)x=takeFresh(by[d],rec,o);if(x!=null)break}if(x!=null)o.push(x)}
+  const r=lvl==='pro'?xpMix(o,Math.random,xSel(),0,1,.1):o;markSeen(r);return shuf(r)};
+pickLadder=function(){const sel=xSel(),by={},bk={},rec=recentGet().slice(-300),o=[];
+  [1,2,3].forEach(d=>{by[d]=fresh(poolBy(x=>ladIn(x)&&(x.d||2)===d));bk[d]=sel?fresh(poolBy(x=>ladOk(x)&&!sel.includes(x.c)&&(x.d||2)===d)):[]});
+  // חסרות שאלות בנושאים שנבחרו: קודם רמה סמוכה באותם נושאים, ורק אז נושאים אחרים
+  const take=d=>{for(const a of[by[d],by[d===2?3:2],by[d===1?3:1],bk[d],bk[2]]){if(a.length){const x=takeFresh(a,rec,o);if(x!=null)return x}}return null};
+  for(let k=0;k<15;k++)o.push(take(k<5?1:k<10?2:3));{const C=fresh(xpCands(sel,1).filter(i=>ladOk(ALL[i]))),x=C.length?takeFresh(C,rec,o):null;if(x!=null)o[14]=x}markSeen(o);return{order:o,spare:{1:take(1),2:take(2),3:take(3)}}};
 pickChamp=function(cat){const o=freshPick(poolBy(x=>x.c===cat&&x.d!==4),10);o.sort((a,b)=>(ALL[a].d||2)-(ALL[b].d||2));const r=xpMix(o,Math.random,[cat],0,0,.08);markSeen(r);return r};
 // גם במשחק עם חברים: השאלות נרשמות בזיכרון העובדות, כדי שלא יחזרו בניסוח אחר במשחקים הבאים
 {const pl0=pickLocal;pickLocal=function(n){const o=pl0(n);markSeen(o);return o}}
@@ -3668,7 +3692,10 @@ function bzSnd(k){if(!SND)return;try{if(!ac())return;
   else if(k==='go'){bell(1320,0,.5,.12);bell(1760,.05,.5,.08)}
   else if(k==='end'){bell(523,0,.9,.12);bell(392,.15,1,.1)}
   else if(k==='combo'){bell(1568,0,.3,.08);bell(2093,.06,.3,.06)}}catch(e){}}
-function bzPool(){return poolBy(x=>(x.d||2)<=2&&((x.t==='tf'&&x.q.length<=80)||(x.t==='mc'&&x.q.length<=62&&x.o.every(o=>String(o).length<=24))||(x.t==='img'&&x.k==='flag')))}
+const BZMIN=40;
+function bzPoolSel(){const sel=xSel(),a=bzPool0();return sel?a.filter(i=>sel.includes(ALL[i].c)):a}
+function bzPool(){const a=bzPoolSel();return xSel()&&a.length<BZMIN?bzPool0():a}
+function bzPool0(){return poolBy(x=>(x.d||2)<=2&&((x.t==='tf'&&x.q.length<=80)||(x.t==='mc'&&x.q.length<=62&&x.o.every(o=>String(o).length<=24))||(x.t==='img'&&x.k==='flag')))}
 function bzCard(){const el=$('#bzBest');if(!el)return;const R=bzBest(),b=R['b'+(R.last||60)]||0;el.textContent=b?'השיא: '+b:'';el.classList.toggle('hide',!b)}
 function bzOpen(){
   const b=$('#xBody'),nm=xName(),c=BZ.cfg;
@@ -3676,8 +3703,8 @@ function bzOpen(){
     '<div class="seg" id="bzMode"><button data-v="1"'+(c.n===1?' class="sel"':'')+'>לבד</button><button data-v="2"'+(c.n===2?' class="sel"':'')+'>ראש בראש בטלפון אחד</button></div>'+
     '<div class="bzNm'+(c.n===2?' two':'')+'"><input id="bzN1" maxlength="12" autocomplete="off" enterkeyhint="next" spellcheck="false" autocorrect="off" autocapitalize="words" placeholder="השם שלך" value="'+esc(c.names[0]||nm)+'"><input id="bzN2" maxlength="12" autocomplete="off" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="words" placeholder="ומי נגדך?" value="'+esc(c.names[1]||'')+'"></div>'+
     '<label class="f">כמה זמן?</label><div class="seg" id="bzDur">'+[30,60,90].map(v=>'<button data-v="'+v+'"'+(c.dur===v?' class="sel"':'')+'>'+v+' שניות</button>').join('')+'</div>'+
-    '<p class="hint" id="bzRec"></p><button class="go" id="bzGo" type="button">יאללה, מתחילים</button>';
-  bzRecTxt();$('#xSheet').classList.remove('hide')}
+    xFilt('blitz')+'<p class="hint" id="bzRec"></p><button class="go" id="bzGo" type="button">יאללה, מתחילים</button>';
+  XM.pending='blitz';xPoolSync();bzRecTxt();$('#xSheet').classList.remove('hide')}
 function bzRecTxt(){const el=$('#bzRec');if(!el)return;const d=+(($('#bzDur .sel')||{}).dataset||{}).v||60,b=bzBest()['b'+d]||0;el.textContent=b?'השיא שלך ב-'+d+' שניות: '+b+' נקודות':''}
 $('#xBody').addEventListener('click',e=>{
   const sg=e.target.closest('#bzMode button,#bzDur button');if(sg){sg.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===sg));if(sg.closest('#bzMode'))$('.bzNm').classList.toggle('two',sg.dataset.v==='2');bzRecTxt();fx('tap',6);return}
