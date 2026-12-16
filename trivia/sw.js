@@ -1,7 +1,7 @@
 // Offline support for קרב מוחות.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v62';
+const V = 'duel-v63';
 const CORE = ['./', './index.html', './data.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -45,7 +45,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'קרב מוחות', {
     body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, dir: 'rtl', lang: 'he',
-    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './admin.html' }
+    icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: d.url || './admin.html' }
   }));
 });
 
