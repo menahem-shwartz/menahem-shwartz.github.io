@@ -436,3 +436,119 @@ $$;
 grant execute on function public.week_board() to anon, authenticated;
 grant execute on function public.daily_board(text) to anon, authenticated;
 grant execute on function public.rivals(text) to anon, authenticated;
+
+
+-- ---------- התראות למנהל: משחק שנפתח או נוסף להיסטוריה ממכשיר שאינו של המנהל ----------
+-- ההתראה נשלחת כ-Web Push דרך הפונקציה notify (Edge Function). המפתחות נשמרים בטבלה push_config, שאין אליה גישה מהדפדפן.
+create extension if not exists pg_net;
+
+create table if not exists public.admin_devices (
+  device      text primary key check (char_length(device) <= 16),
+  label       text check (char_length(label) <= 40),
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.push_subs (
+  endpoint    text primary key,
+  sub         jsonb not null,
+  device      text,
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.notify_prefs (
+  id          int primary key default 1 check (id = 1),
+  on_start    boolean not null default true,
+  on_end      boolean not null default true
+);
+insert into public.notify_prefs (id) values (1) on conflict do nothing;
+-- מפתחות: vapid_public, vapid_private, notify_key, fn_url. נקראים רק בשרת (אין מדיניות גישה)
+create table if not exists public.push_config (k text primary key, v text not null);
+
+alter table public.admin_devices enable row level security;
+alter table public.push_subs     enable row level security;
+alter table public.notify_prefs  enable row level security;
+alter table public.push_config   enable row level security;
+drop policy if exists "admin_devices: admin all" on public.admin_devices;
+drop policy if exists "push_subs: admin all"     on public.push_subs;
+drop policy if exists "notify_prefs: admin all"  on public.notify_prefs;
+create policy "admin_devices: admin all" on public.admin_devices for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "push_subs: admin all"     on public.push_subs     for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "notify_prefs: admin all"  on public.notify_prefs  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- המפתח הציבורי של ההתראות, לדף הניהול
+create or replace function public.push_public_key() returns text
+language sql stable security definer set search_path = public as $$
+  select v from push_config where k = 'vapid_public' and public.is_admin();
+$$;
+
+-- שליחה אחת לכל הטלפונים שהפעילו התראות
+create or replace function public.push_send(p_title text, p_body text, p_tag text) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_url text; v_key text;
+begin
+  if not exists (select 1 from push_subs) then return; end if;
+  select v into v_url from push_config where k = 'fn_url';
+  select v into v_key from push_config where k = 'notify_key';
+  if v_url is null or v_key is null then return; end if;
+  perform net.http_post(url := v_url,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-key', v_key),
+    body := jsonb_build_object('title', p_title, 'body', p_body, 'tag', p_tag, 'url', './admin.html'));
+end $$;
+revoke all on function public.push_send(text, text, text) from public, anon, authenticated;
+
+create or replace function public.push_test() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not admin'; end if;
+  perform push_send('🔔 התראת בדיקה', 'ההתראות עובדות. כך תיראה התראה על משחק ממכשיר אחר.', 'test');
+end $$;
+revoke all on function public.push_test() from public, anon;
+grant execute on function public.push_test() to authenticated;
+
+-- תיאור קצר של משחק: מצב, שחקנים, ניקוד
+create or replace function public.session_label(s public.sessions, with_scores boolean) returns text
+language sql stable set search_path = public as $$
+  select coalesce((jsonb_build_object('one','ראש בראש','live','חדר משותף','code','מצב קוד','team','קבוצות','cpu','נגד המחשב','ladder','סולם המיליון','champ','אליפות נושא')->>s.mode), s.mode)
+    || ' · ' || coalesce((select string_agg(n || case when with_scores then ' ' || coalesce(s.scores[o]::text, '0') else '' end, ', ' order by o)
+                          from unnest(s.names) with ordinality t(n, o)), '')
+$$;
+
+create or replace function public.notify_session() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pr notify_prefs; b text;
+begin
+  begin
+    if new.device is not null and exists (select 1 from admin_devices where device = new.device) then return new; end if;
+    select * into pr from notify_prefs where id = 1;
+    if tg_op = 'INSERT' then
+      if not coalesce(pr.on_start, true) then return new; end if;
+      -- במצב קוד כל שחקן פותח משחק משלו: התראה אחת לכל חדר
+      if new.room is not null and new.mode in ('code', 'live', 'team') and exists (
+        select 1 from sessions where room = new.room and mode = new.mode and id <> new.id and created_at > now() - interval '15 minutes') then return new; end if;
+      b := session_label(new, false) || ' · ' || new.n || ' שאלות' || case when new.mode in ('code','live','team') and new.room is not null then ' · קוד ' || new.room else '' end;
+      perform push_send('🎮 משחק התחיל עכשיו', b, 's' || new.id);
+    elsif new.status <> 'live' and old.status = 'live' then
+      if not coalesce(pr.on_end, true) then return new; end if;
+      b := session_label(new, true) || case when new.status = 'aborted' then ' · נקטע בשאלה ' || (coalesce(new.i, 0) + 1) else '' end;
+      perform push_send('📜 משחק נוסף להיסטוריה', b, 's' || new.id);
+    end if;
+  exception when others then null;  -- התראה לעולם לא תפריע למשחק
+  end;
+  return new;
+end $$;
+
+drop trigger if exists sessions_notify_ins on public.sessions;
+drop trigger if exists sessions_notify_upd on public.sessions;
+create trigger sessions_notify_ins after insert on public.sessions for each row execute function public.notify_session();
+create trigger sessions_notify_upd after update of status on public.sessions for each row execute function public.notify_session();
+
+-- מכשירים שנראו לאחרונה, כדי לסמן מה שלך
+create or replace function public.recent_devices() returns table(device text, games bigint, last_at timestamptz, names text[])
+language sql stable security definer set search_path = public as $$
+  select s.device, count(distinct s.id), max(s.created_at),
+         (array_agg(distinct x))[1:4]
+  from sessions s, unnest(s.names) x
+  where public.is_admin() and s.device is not null and s.created_at > now() - interval '60 days'
+  group by s.device order by max(s.created_at) desc limit 30;
+$$;
+grant execute on function public.recent_devices() to authenticated;
+-- המפתחות עצמם (vapid_public, vapid_private, vapid_subject, notify_key, fn_url) מוכנסים ל-push_config בנפרד ולא נשמרים כאן.
+-- הפונקציה notify (Edge Function) נמצאת ב-supabase/functions/notify/index.ts ונפרסת עם verify_jwt=false.

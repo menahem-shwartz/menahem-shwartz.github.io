@@ -1,7 +1,7 @@
 // Offline support for קרב מוחות.
 // The page itself: network first (so updates arrive), cache as fallback.
 // Photos, icons and fonts: cache first, saved as they are used.
-const V = 'duel-v61';
+const V = 'duel-v62';
 const CORE = ['./', './index.html', './data.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -37,4 +37,24 @@ self.addEventListener('fetch', e => {
     if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
     return res;
   })));
+});
+
+// התראות למנהל: משחק שנפתח או נוסף להיסטוריה ממכשיר אחר. לחיצה פותחת את דף הניהול.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'קרב מוחות', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, dir: 'rtl', lang: 'he',
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './admin.html' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './admin.html', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    const w = ws.find(c => /admin\.html/.test(c.url));
+    if (w) return w.focus();
+    return clients.openWindow(url);
+  }));
 });

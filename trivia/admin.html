@@ -95,6 +95,12 @@ details.sc,details.lg{margin-top:10px;border-top:1px solid var(--line);padding-t
 .scr{display:flex;align-items:center;gap:6px;margin-top:8px}.scr span{flex:1}.scr button{min-width:44px;height:36px;border-radius:10px;background:var(--glass2);border:1px solid var(--line);font:700 13px var(--mono)}
 .lg ol{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:8px}.lg li{font-size:13.5px}.lg li.vd{opacity:.6}.lg li .ans{margin:4px 6px 0 0;font-size:12px}
 .pk{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12.5px}.pk .ok{color:var(--c)}.pk .no{color:var(--mut)}
+.ib.sel{border-color:var(--b);color:#c9d3ff;background:rgba(91,124,255,.18)}
+.nrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}.nrow:first-of-type{border-top:0}.nrow>div{flex:1;min-width:0}.nrow b{display:block;font-size:14.5px}
+.nbtn{flex:none;min-height:38px;padding:0 14px;border-radius:11px;background:var(--glass2);border:1px solid var(--line);font-size:13.5px;font-weight:600}.nbtn.ok{background:var(--c);color:#04110a;border-color:transparent}.nbtn.big{width:100%;min-height:46px;margin-top:10px;font-size:15px}
+.tg{flex:none;width:50px;height:30px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;transition:background .2s}.tg::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-end .2s}.tg.on{background:var(--c)}.tg.on::after{inset-inline-end:23px}
+.hint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);font-size:13.5px;color:#ffe9a6}
+.mine{color:var(--c);font-size:12px;font-weight:600}
 .cfg{max-width:420px;margin:14vh auto 0;text-align:center;color:#ff8a95}
 .prk{margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}.prk summary{cursor:pointer;font-weight:600}.prkT{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:13px}
 </style>
@@ -117,6 +123,7 @@ details.sc,details.lg{margin-top:10px;border-top:1px solid var(--line);padding-t
     <div class="top">
       <div class="brand"><span class="r">קרב</span> <span class="b">מוחות</span><small>ניהול</small></div>
       <span class="sp"></span>
+      <button class="ib" id="bell" aria-label="התראות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
       <button class="ib" id="refresh" aria-label="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <a class="ib" href="./" aria-label="חזרה למשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <button class="ib" id="out" aria-label="יציאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
@@ -159,7 +166,8 @@ $('#login').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').te
   if(error){$('#lerr').textContent=/invalid/i.test(error.message)?'המייל או הסיסמה לא נכונים':'הכניסה נכשלה: '+error.message;return}enter()});
 $('#out').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('#refresh').addEventListener('click',()=>{cache={};load(true)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.v;q='';$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));scrollTo({top:0});load()});
+$('#bell').addEventListener('click',()=>{tab='notify';$('#tabs').querySelectorAll('button').forEach(x=>x.classList.remove('sel'));$('#bell').classList.add('sel');scrollTo({top:0});load()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#bell').classList.remove('sel');tab=b.dataset.v;q='';$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));scrollTo({top:0});load()});
 async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#tabs').classList.remove('hide');
   const{data,error}=await db.rpc('is_admin');if(error||!data){$('#view').innerHTML='<div class="card"><p class="q">החשבון הזה לא מוגדר כמנהל</p><p class="meta">צריך להוסיף את המייל שלו לטבלה admins במסד הנתונים.</p></div>';$('#dash').innerHTML='';return}
   load(true)}
@@ -179,6 +187,7 @@ async function load(withCounts){
   const v=$('#view');if(!cache[tab])v.innerHTML='<p class="empty">טוענים…</p>';
   clearInterval(poll);if(tab==='live')poll=setInterval(()=>{if(tab!=='live'||document.hidden)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&a.tagName==='INPUT')return;liveView().catch(()=>{});counts().catch(()=>{})},3000);
   try{
+    if(tab==='notify')return await notifyView();
     if(tab==='live')return await liveView();
     if(tab==='reports')return await reports();
     if(tab==='players')return await playersView();
@@ -282,8 +291,64 @@ async function scoresView(){
   $('#view').innerHTML='<h2>טבלת שיאים <small>'+data.length+' תוצאות</small></h2>'+(data.length?data.map(r=>'<div class="card"><div class="pl"><span class="tier" style="background:#ffd34d">'+r.score+'</span><span class="nm">'+esc(r.name)+'</span><span class="meta" style="grid-column:auto">'+when(r.created_at)+'</span><span class="meta">'+r.correct+'/'+r.n+' נכונות · '+(MODE[r.mode]||r.mode)+'</span></div><div class="acts"><button class="bad" data-dels="'+r.id+'">מחיקה</button></div></div>').join(''):'<p class="empty">עוד אין תוצאות בטבלת השיאים</p>');
 }
 // ---- פעולות: מחיקה ואיפוס דורשים לחיצה שנייה ----
+// ---- התראות למנהל ----
+// מזהה המכשיר זהה לזה שהמשחק שולח עם כל משחק (אותו אחסון באותו דפדפן)
+const DEV=(()=>{try{let d=localStorage.getItem('duel-dev');if(!d){d=Math.random().toString(36).slice(2,12);localStorage.setItem('duel-dev',d)}return d}catch(e){return 'x'}})();
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function mySub(){if(!PUSH_OK)return null;const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}
+async function pushOn(){
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error(perm==='denied'?'ההתראות חסומות בהגדרות של הדפדפן לאתר הזה':'לא אישרת התראות');
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+  const{data:key,error}=await db.rpc('push_public_key');if(error||!key)throw new Error('המפתח של ההתראות לא נמצא בשרת');
+  let s=await reg.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey){const a=new Uint8Array(s.options.applicationServerKey),b=b64u(key);if(a.length!==b.length||a.some((x,i)=>x!==b[i])){await s.unsubscribe();s=null}}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const j=s.toJSON();
+  const r1=await db.from('push_subs').upsert({endpoint:j.endpoint,sub:j,device:DEV});if(r1.error)throw r1.error;
+  await db.from('admin_devices').upsert({device:DEV,label:IOS?'אייפון של המנהל':'הטלפון של המנהל'});
+}
+async function pushOff(){const s=await mySub();if(s){await db.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}}
+async function notifyView(){
+  const[pr,mine,rec,subs,s]=await Promise.all([db.from('notify_prefs').select('*').eq('id',1).maybeSingle(),db.from('admin_devices').select('*').order('created_at'),db.rpc('recent_devices'),db.from('push_subs').select('endpoint,device,created_at'),mySub().catch(()=>null)]);
+  if(mine.error)throw mine.error;cache.notify=1;
+  const P=pr.data||{on_start:true,on_end:true},M=new Map((mine.data||[]).map(d=>[d.device,d])),R=rec.data||[],S=subs.data||[];
+  const on=!!(s&&S.some(x=>x.endpoint===s.endpoint)),blocked=PUSH_OK&&Notification.permission==='denied';
+  let st,btn='';
+  if(on){st='✓ פעילות. תקבל התראה גם כשהדף סגור.';btn='<button class="nbtn big" data-nt="test">🔔 שליחת התראת בדיקה</button><button class="nbtn big" data-nt="off">כיבוי בטלפון הזה</button>'}
+  else if(!PUSH_OK&&IOS&&!STANDALONE)st='באייפון התראות עובדות רק מתוך האייקון במסך הבית.';
+  else if(!PUSH_OK)st='הדפדפן הזה לא תומך בהתראות.';
+  else if(blocked)st='ההתראות חסומות לאתר הזה. משחררים בהגדרות של הדפדפן ונכנסים שוב.';
+  else{st='עוד לא מופעלות בטלפון הזה.';btn='<button class="nbtn big ok" data-nt="on">הפעלת התראות בטלפון הזה</button>'}
+  const iosHint=IOS&&!STANDALONE?'<p class="hint">כדי לקבל התראות באייפון: פותחים את המשחק בספארי, לוחצים שיתוף ← "הוספה למסך הבית", פותחים את המשחק מהאייקון, נכנסים לניהול (המגן למעלה) ומפעילים כאן.</p>':'';
+  const devRow=(id,title,sub)=>{const m=M.has(id);return '<div class="nrow"><div><b>'+esc(title)+(m?' <span class="mine">· שלך</span>':'')+'</b><span class="meta">'+sub+'</span></div><button class="nbtn'+(m?' ok':'')+'" data-nt="'+(m?'unmine':'mine')+'" data-dev="'+esc(id)+'">'+(m?'✓ שלי':'זה שלי')+'</button></div>'};
+  const seen=new Set();
+  const list=R.map(r=>{seen.add(r.device);return devRow(r.device,(r.device===DEV?'📱 המכשיר הזה · ':'')+(r.names||[]).join(', '),r.games+' משחקים · אחרון '+when(r.last_at)+' · '+esc(r.device))}).join('')+
+    [...M.values()].filter(d=>!seen.has(d.device)).map(d=>{seen.add(d.device);return devRow(d.device,(d.device===DEV?'📱 המכשיר הזה · ':'')+(d.label||'מכשיר'),'בלי משחקים בחודשיים האחרונים · '+esc(d.device))}).join('')+
+    (seen.has(DEV)?'':devRow(DEV,'📱 המכשיר הזה','עוד לא שיחקו ממנו · '+esc(DEV)));
+  $('#view').innerHTML='<h2>התראות <small>על משחקים ממכשירים שאינם שלך</small></h2>'+
+    '<div class="card"><p class="q">בטלפון הזה</p><p class="meta">'+st+'</p>'+btn+iosHint+(S.length?'<p class="meta" style="margin-top:8px">'+S.length+' '+(S.length===1?'מכשיר מקבל':'מכשירים מקבלים')+' התראות</p>':'')+'</div>'+
+    '<div class="card"><p class="q">מתי להתריע</p>'+
+      '<div class="nrow"><div><b>🎮 משחק התחיל</b><span class="meta">מישהו פתח משחק, עם השמות ומספר השאלות</span></div><button class="tg'+(P.on_start?' on':'')+'" data-nt="pref" data-k="on_start" aria-label="משחק התחיל"></button></div>'+
+      '<div class="nrow"><div><b>📜 משחק נוסף להיסטוריה</b><span class="meta">משחק הסתיים או נקטע, עם הניקוד</span></div><button class="tg'+(P.on_end?' on':'')+'" data-nt="pref" data-k="on_end" aria-label="משחק נוסף להיסטוריה"></button></div></div>'+
+    '<div class="card"><p class="q">המכשירים שלך</p><p class="meta">משחקים ממכשיר שמסומן "שלי" לא שולחים התראה. אם אתה משחק גם מהאייקון וגם מהדפדפן, סמן את שניהם.</p>'+list+'</div>';
+}
+$('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-nt]');if(!b)return;const k=b.dataset.nt;b.disabled=true;
+  try{
+    if(k==='on'){b.textContent='מפעילים…';await pushOn();toast('ההתראות הופעלו')}
+    else if(k==='off'){await pushOff();toast('ההתראות כובו בטלפון הזה')}
+    else if(k==='test'){const{error}=await db.rpc('push_test');if(error)throw error;toast('נשלחה. אמורה להגיע תוך כמה שניות')}
+    else if(k==='pref'){const v=!b.classList.contains('on');const{error}=await db.from('notify_prefs').upsert({id:1,[b.dataset.k]:v});if(error)throw error;toast(v?'הופעל':'כובה')}
+    else if(k==='mine'){const{error}=await db.from('admin_devices').upsert({device:b.dataset.dev,label:b.dataset.dev===DEV?'המכשיר שלי':null});if(error)throw error;toast('סומן כשלך')}
+    else if(k==='unmine'){const{error}=await db.from('admin_devices').delete().eq('device',b.dataset.dev);if(error)throw error;toast('הסימון הוסר')}
+  }catch(x){toast('שגיאה: '+(x.message||x))}
+  b.disabled=false;if(tab==='notify')notifyView().catch(fail);
+});
 function armed(b,label){if(b.dataset.armed)return true;const t=b.textContent;b.dataset.armed=1;b.classList.add('arm');b.textContent=label||'בטוח? לחצו שוב';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.armed;b.classList.remove('arm');b.textContent=t}},3200);return false}
 $('#view').addEventListener('click',async e=>{
+  if(e.target.closest('[data-nt]'))return;
   const cm=e.target.closest('button[data-cmd]');if(cm){const card=cm.closest('.card[data-id]'),id=card&&card.dataset.id,k=cm.dataset.cmd;if(!id)return;let pl={};
     if(k==='end'&&!armed(cm,'לסיים עכשיו?'))return;
     if(k==='msg'){const inp=card.querySelector('.msgRow input'),t=inp.value.trim();if(!t){inp.focus();return}pl={t};inp.value=''}
