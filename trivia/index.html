@@ -2675,6 +2675,8 @@ function onPeers(ch){
 function note(t){NE.nt.textContent=t;NE.note.classList.remove('hide')}
 const rankOf=sc=>sc.map(x=>1+sc.filter(y=>y>x).length);
 // לוח ניקוד חי. אחרי כל שאלה הוא מסודר לפי דירוג, עם חצים למי שעלה או ירד
+// בונים מחדש רק כשהתוכן השתנה, כדי שאנימציית ה-pop לא תתנגן שוב בכל הודעה מהרשת
+function setH(el,h){if(el._h===h)return;el._h=h;el.innerHTML=h}
 function sboard(s){
   const el=$('#sboard');if(XR.has(N.role)||!s||!s.pl){el.classList.add('hide');return}
   const m=me(),nm=pnames(s),q=s.ph==='q'||s.ph==='bet',sc=nm.map((_,i)=>s.sc[i]||0),P=nm.length;
@@ -2682,7 +2684,7 @@ function sboard(s){
   let idx=nm.map((_,i)=>i),cur=null,prev=null;
   const rk=(s.ph==='r'||s.ph==='pick')&&s.i>0||s.ph==='r';
   if(rk||P>4){cur=rankOf(sc);prev=rankOf(sc.map((x,i)=>x-(s.ph==='r'?(s.gain||[])[i]||0:0)));idx.sort((a,b)=>cur[a]-cur[b]||a-b)}
-  el.classList.remove('hide');el.classList.toggle('rk',!!rk);
+  el.classList.remove('hide');el.classList.toggle('rk',!!rk);const K='<!--'+s.ph+':'+s.g+':'+s.i+'-->';
   const chip=i=>{const a=(s.ans||[])[i]|0;
     const ic=q?(a===1?'✓':a===2?'⌛':'…'):rk?(prev[i]>cur[i]?'▲':prev[i]<cur[i]?'▼':''):'';
     const cl=rk?(prev[i]>cur[i]?'up':prev[i]<cur[i]?'dn':''):'';
@@ -2693,14 +2695,14 @@ function sboard(s){
     // קבוצות: הניקוד של כל קבוצה, ועוד הכרטיס שלי
     const ts=teamScores(s),tr=rankOf(ts.map(t=>t.score)),mt=tmOf(s,m);
     // הניקוד האישי כבר מופיע בראש המסך, אז כאן רק הקבוצות
-    el.innerHTML=ts.map((t,k)=>'<span class="tm'+(t.t===mt?' mine':'')+'" style="background:'+TMC[t.t]+'">'+(ts.length<4?'<u>'+tr[k]+'</u>':'')+'<i>'+t.name.replace(/^ה/,'')+'</i><b dir="ltr">'+t.score+'</b></span>').join('')+(ts.length<4?cnt:'<span class="cnt">'+(q?'✓'+done+'/'+P:P+'')+'</span>');
+    setH(el,K+ts.map((t,k)=>'<span class="tm'+(t.t===mt?' mine':'')+'" style="background:'+TMC[t.t]+'">'+(ts.length<4?'<u>'+tr[k]+'</u>':'')+'<i>'+t.name.replace(/^ה/,'')+'</i><b dir="ltr">'+t.score+'</b></span>').join('')+(ts.length<4?cnt:'<span class="cnt">'+(q?'✓'+done+'/'+P:P+'')+'</span>'));
     el.classList.add('many');return;
   }
   el.classList.toggle('many',P>4);
-  if(P<=4){el.innerHTML=idx.map(chip).join('');return}
+  if(P<=4){setH(el,K+idx.map(chip).join(''));return}
   // הרבה שחקנים: שלושת הראשונים, אני, וכמה ענו
   const top=idx.slice(0,3);if(!top.includes(m))top[2]=m;
-  el.innerHTML=top.map(chip).join('')+cnt;
+  setH(el,K+top.map(chip).join('')+cnt);
 }
 function showLock(s){
   const m=me(),nm=pnames(s),a=s.ans||[];
