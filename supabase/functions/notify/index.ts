@@ -1,4 +1,4 @@
-// קרב מוחות · שליחת התראת Web Push לכל הטלפונים של המנהל.
+// אליפות המוחות · שליחת התראת Web Push לכל הטלפונים של המנהל.
 // נקרא רק מבסיס הנתונים (טריגר על sessions), עם מפתח שנשמר בטבלה push_config.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
 
   const msg = await req.json().catch(() => ({}));
   const payload = JSON.stringify({
-    title: String(msg.title || "קרב מוחות").slice(0, 80),
+    title: String(msg.title || "אליפות המוחות").slice(0, 80),
     body: String(msg.body || "").slice(0, 240),
     tag: String(msg.tag || "").slice(0, 60),
     url: String(msg.url || "./admin.html").slice(0, 120),

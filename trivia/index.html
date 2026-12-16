@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>קרב מוחות · טריוויה</title>
+<title>אליפות המוחות · טריוויה</title>
 <meta name="claude:search" content="משחק טריוויה בעברית לשניים עד ארבעה שחקנים, בטלפון אחד או בטלפון לכל שחקן. אלפי שאלות אמריקאיות, נכון או לא נכון, שאלות מספר, דגלים ומפות, בעשרות נושאים. ניקוד לפי מהירות, לוח דירוג חי, פודיום בסוף ושמירת היסטוריה. חידון, משחק ידע כללי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Suez+One&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Secular+One&family=Heebo:wght@300;400;500;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="קרב מוחות">
+<meta name="apple-mobile-web-app-title" content="אליפות המוחות">
 <style>
 /* Three looks, one structure. Every color, font, radius and shadow comes from the variables below;
    html[data-theme] swaps them. neon = late-night TV studio (default), brutal = neo-brutalism, minimal = premium minimal. */
@@ -95,6 +95,8 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 h1{margin:0;font:700 var(--h1)/var(--h1lh) var(--disp);letter-spacing:.01em;white-space:nowrap}
 h1 .r{color:var(--a);text-shadow:0 0 calc(28px * var(--glow)) rgba(255,64,82,calc(.7 * var(--glow)))}
 h1 .b{color:var(--b);text-shadow:0 0 calc(28px * var(--glow)) rgba(91,124,255,calc(.75 * var(--glow)))}
+/* "אליפות המוחות" ארוך מ"קרב מוחות": מקטינים את המילים כדי שהשם יישאר באותו רוחב בכל ערכות העיצוב */
+h1 span,#boot b span{font-size:.8em}
 .tag{margin:22px 0 0;font:500 13px var(--mono);letter-spacing:.5em;color:var(--mut);padding-inline-start:.5em}
 .seg.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:none;padding:0;border:0;box-shadow:none}
 .seg.modes button{text-align:start;padding:14px;border-radius:var(--r1);border:var(--bw) solid var(--line);background:var(--glass);color:var(--tx);font-weight:400;font-size:14px;display:flex;flex-direction:column;gap:5px;min-height:112px;transition:border-color .2s,box-shadow .2s,background .2s,transform .12s;box-shadow:var(--hard)}
@@ -1012,7 +1014,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
 </style>
 </head>
 <body>
-<div id="boot" aria-live="polite"><div><b><span class="r">קרב</span> <span class="b">מוחות</span></b><i></i><small>טוען את מאגר השאלות…</small></div></div>
+<div id="boot" aria-live="polite"><div><b><span class="r">אליפות</span> <span class="b">המוחות</span></b><i></i><small>טוען את מאגר השאלות…</small></div></div>
 
 <section id="setup" class="screen on stage">
   <div class="home">
@@ -1023,7 +1025,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
     </div>
     <div class="brand">
       <svg class="mark" viewBox="0 0 120 100" aria-hidden="true"><g class="bm-l"><path class="bm-s" d="M57 12C44 5 28 9 24 21C12 21 5 33 9 44C1 52 3 67 14 73C14 85 28 93 40 89C46 95 55 93 57 87Z"/><path class="bm-f" d="M30 30C39 31 41 40 34 46M18 58C28 55 36 61 33 70M45 22C50 33 44 43 51 51M42 64C48 68 47 77 52 80"/></g><g class="bm-r" transform="translate(120 0) scale(-1 1)"><path class="bm-s" d="M57 12C44 5 28 9 24 21C12 21 5 33 9 44C1 52 3 67 14 73C14 85 28 93 40 89C46 95 55 93 57 87Z"/><path class="bm-f" d="M30 30C39 31 41 40 34 46M18 58C28 55 36 61 33 70M45 22C50 33 44 43 51 51M42 64C48 68 47 77 52 80"/></g><path class="bm-z" d="M64 4L53 47H63L55 96L74 38H63L71 4Z"/></svg>
-      <h1><span class="r">קרב</span> <span class="b">מוחות</span></h1>
+      <h1><span class="r">אליפות</span> <span class="b">המוחות</span></h1>
       <p class="tag" id="tagline">מי פה הכי חכם?</p>
     </div>
     <div class="prof hide" id="prof" aria-live="polite"></div>
@@ -1059,9 +1061,9 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
     <button class="topicBtn" id="topicBtn" aria-expanded="false"><span id="topicSum">כל הנושאים</span><b>בחירה ‹</b></button>
     <button class="setBar" id="setBar"><span id="setSum"></span><b>שינוי ‹</b></button>
     </div></div></div>
-    <div class="grp" data-g="solo"><button class="gh" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-4 3.6-6.2 7-6.2s6.2 2.2 7 6.2"/></svg><span><b>לבד</b><small>נגד המחשב, סולם המיליון, אליפות נושא</small></span><i class="chev" aria-hidden="true"></i></button>
+    <div class="grp" data-g="solo"><button class="gh" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-4 3.6-6.2 7-6.2s6.2 2.2 7 6.2"/></svg><span><b>לבד</b><small>נגד המחשב, סולם המיליון, גביע הנושא</small></span><i class="chev" aria-hidden="true"></i></button>
     <div class="gb"><div class="gbi">
-    <div class="xmodes" id="xmodes"><button data-x="cpu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5M2 12h3M19 12h3"/></svg><b>נגד המחשב</b><small>3 יריבים, מצ׳יפ ועד אורקל</small></button><button data-x="ladder" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4V4"/><circle cx="19" cy="4" r="1.5" fill="currentColor"/></svg><b>סולם המיליון</b><small>15 שאלות, 3 גלגלי הצלה</small></button><button data-x="champ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18h18l-2-11-5 4-2-6-2 6-5-4z"/><path d="M5 21h14"/></svg><b>אליפות נושא</b><small>נושא אחד. מי האלוף?</small></button></div>
+    <div class="xmodes" id="xmodes"><button data-x="cpu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5M2 12h3M19 12h3"/></svg><b>נגד המחשב</b><small>3 יריבים, מצ׳יפ ועד אורקל</small></button><button data-x="ladder" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4V4"/><circle cx="19" cy="4" r="1.5" fill="currentColor"/></svg><b>סולם המיליון</b><small>15 שאלות, 3 גלגלי הצלה</small></button><button data-x="champ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18h18l-2-11-5 4-2-6-2 6-5-4z"/><path d="M5 21h14"/></svg><b>גביע הנושא</b><small>נושא אחד. מי האלוף?</small></button></div>
     </div></div></div>
     <div class="grp" data-g="daily"><button class="gh" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>האתגר היומי</b><small id="dailyGh">10 שאלות, זהות לכולם היום</small></span><i class="chev" aria-hidden="true"></i></button>
     <div class="gb"><div class="gbi">
@@ -1071,7 +1073,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
     <div class="nav">
       <button id="histBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>היסטוריה</button>
       <button id="statsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>סטטיסטיקה</button>
-      <button id="achBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>הישגים</button><button id="lbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M5 21v-6h4v6M10 21V9h4v12M15 21v-9h4v9"/><path d="M12 2.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 4.6l2-.3z"/></svg>שיאים</button>
+      <button id="achBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>הישגים</button><button id="lbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M5 21v-6h4v6M10 21V9h4v12M15 21v-9h4v9"/><path d="M12 2.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 4.6l2-.3z"/></svg>הנבחרת</button>
     </div>
   </div>
 
@@ -1247,7 +1249,7 @@ html[data-theme=minimal] .bzMiss li b{color:var(--okTx)}
       <button class="go ghost" id="toSetup">למסך הבית</button>
     </div>
     <button class="go ghost" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>שיתוף התוצאה</button>
-    <button class="go ghost hide" id="lbSend">הוספה לטבלת השיאים</button>
+    <button class="go ghost hide" id="lbSend">הוספה לנבחרת</button>
     <p class="hint hide lbmsg" id="lbMsg" aria-live="polite"></p>
     <p class="wkNote hide" id="wkNote"></p>
     <p class="hint hide" id="endWait" style="text-align:center">מי שיצר את המשחק יכול להתחיל סיבוב נוסף.</p>
@@ -1912,7 +1914,7 @@ $('#start').addEventListener('click',start);
 $('#again').addEventListener('click',()=>XM.role?xAgain():S.net?hostNew():start());
 $('#toSetup').addEventListener('click',()=>{if(S.net||XM.role)leaveNet();show('setup')});
 
-// ===== מצבים לשחקן אחד: נגד המחשב, סולם המיליון, אליפות נושא =====
+// ===== מצבים לשחקן אחד: נגד המחשב, סולם המיליון, גביע הנושא =====
 const XR=new Set(['solo','cpu','ladder','champ']),XMODES=['cpu','ladder','champ'];
 const XM={role:'',cfg:null,used:new Set()};
 const CPUS={easy:{n:'צ׳יפ',acc:.5,t:[.45,.85],sig:.38,d:'מתחיל. טועה לא מעט ולוקח את הזמן'},mid:{n:'מקס',acc:.7,t:[.3,.7],sig:.16,d:'יודע הרבה ועונה בקצב טוב'},pro:{n:'אורקל',acc:.88,t:[.14,.45],sig:.05,d:'כמעט לא טועה, ומהיר מאוד'}};
@@ -1954,7 +1956,7 @@ async function xOpen(role){
       '<p class="hint">השיא שלך: <b>'+money(R.best||0)+'</b>'+(R.plays?' · '+R.plays+' ניסיונות':'')+'</p><div id="ladTop"></div><button class="go xgo" data-go="ladder">מתחילים לטפס</button>';
     if(HAS_DB){try{const c=await sb();const{data}=await c.rpc('ladder_board');if(Array.isArray(data)&&data.length)$('#ladTop').innerHTML='<div class="card"><h4>השיאים מכל הטלפונים</h4><ol class="ltop">'+data.slice(0,5).map(r=>'<li><span>'+esc(r.name)+'</span><b>'+money(r.step>0?LADDER[Math.min(14,r.step-1)]:0)+'</b></li>').join('')+'</ol></div>'}catch(e){}}}
   if(role==='champ'){const R=ld('duel-champ',{});let G={};
-    b.innerHTML='<h2>אליפות נושא</h2><p class="hint">בוחרים נושא אחד ועונים על 10 שאלות בו, מהקלה לקשה. מי שמשיג את הניקוד הכי גבוה הוא אלוף הנושא.</p>'+inp+'<label class="f">הנושא</label><div class="champList" id="champList"><p class="empty">טוענים…</p></div><button class="go xgo" data-go="champ" disabled>בחרו נושא</button>';
+    b.innerHTML='<h2>גביע הנושא</h2><p class="hint">בוחרים נושא אחד ועונים על 10 שאלות בו, מהקלה לקשה. מי שמשיג את הניקוד הכי גבוה הוא אלוף הנושא.</p>'+inp+'<label class="f">הנושא</label><div class="champList" id="champList"><p class="empty">טוענים…</p></div><button class="go xgo" data-go="champ" disabled>בחרו נושא</button>';
     const draw=()=>{$('#champList').innerHTML=MAINCATS.map(c=>{const me=R[c],ch=G[c];return '<button data-v="'+esc(c)+'"><b>'+esc(c)+'</b><small>'+(ch?'👑 '+esc(ch.name)+' · '+ch.score:'אין עדיין אלוף')+(me?' · השיא שלך '+me:'')+'</small></button>'}).join('')};
     draw();if(HAS_DB){try{const c=await sb();const{data}=await c.rpc('champ_board');if(data&&typeof data==='object'){G=data;draw()}}catch(e){}}}
   XM.pending=role;xPoolSync();$('#xSheet').classList.remove('hide');
@@ -2993,7 +2995,7 @@ async function renderAch(){
 }
 function showHist(){
   renderGames();if(histTab==='stats')renderStats();if(histTab==='ach')renderAch();
-  ['games','stats','ach','lb'].forEach(t=>{$('#tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==histTab)});if(histTab==='lb')renderLb();$('#histTitle').textContent={games:'משחקים',stats:'שחקנים',ach:'הישגים',lb:'דירוג ושיאים'}[histTab]||'היסטוריה';
+  ['games','stats','ach','lb'].forEach(t=>{$('#tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==histTab)});if(histTab==='lb')renderLb();$('#histTitle').textContent={games:'משחקים',stats:'שחקנים',ach:'הישגים',lb:'הנבחרת'}[histTab]||'היסטוריה';
   $('#histTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===histTab));
   const any=getHist().length||Object.keys(ld('duel-stats',{})).length;
   $('#histClear').textContent='מחיקת כל הנתונים';$('#histClear').dataset.arm='';$('#histClear').classList.toggle('hide',!any);
@@ -3159,7 +3161,7 @@ function lbPrepare(mode,log,names,sc,locals){
   const L=ld('duel-lb-local',{v:[]}),v=Array.isArray(L.v)?L.v:[];LBQ.forEach(r=>v.push(Object.assign({t:Date.now()},r)));
   v.sort((a,b)=>b.score-a.score);sv('duel-lb-local',{v:v.slice(0,200)});
   const b=$('#lbSend'),m=$('#lbMsg');m.classList.add('hide');m.textContent='';
-  b.disabled=false;b.textContent=LBQ.length>1?'הוספת שניכם לטבלת השיאים':'הוספה לטבלת השיאים';
+  b.disabled=false;b.textContent=LBQ.length>1?'הוספת שניכם לנבחרת':'הוספה לנבחרת';
   b.classList.toggle('hide',!HAS_DB||!LBQ.length||LBQ.every(r=>r.score<=0));
 }
 async function lbSend(){
@@ -3171,7 +3173,7 @@ async function lbSend(){
     const wk=new Date(Date.now()-7*864e5).toISOString();
     const ranks=await Promise.all(rows.map(async r=>{const{count}=await c.from('scores').select('id',{count:'exact',head:true}).eq('n',r.n).gt('score',r.score).gte('created_at',wk);return Number.isFinite(count)?count+1:null}));
     b.classList.add('hide');LBQ=[];
-    m.textContent='נוסף לטבלת השיאים'+(ranks.some(x=>x)?': '+rows.map((r,i)=>ranks[i]?r.name+' במקום '+ranks[i]+' השבוע':'').filter(Boolean).join(', '):'')+' 🏆';
+    m.textContent='נכנסת לנבחרת'+(ranks.some(x=>x)?': '+rows.map((r,i)=>ranks[i]?r.name+' במקום '+ranks[i]+' השבוע':'').filter(Boolean).join(', '):'')+' 🏆';
   }catch(e){b.disabled=false;b.textContent='לא נשלח. לנסות שוב?';m.textContent='אין חיבור לשרת כרגע. הניקוד נשמר בטבלה של המכשיר הזה.'}
   m.classList.remove('hide');
 }
@@ -3275,7 +3277,7 @@ async function lbLadder(){
   return html+lbRows(rows,1,p=>money(p.step>0?LADDER[Math.min(14,p.step-1)]:0),p=>'שלב '+p.step+' מתוך 15 · '+lbDate(p.at),null,H)}
 async function lbChamp(){
   const ch=(await rpcC('champ_board'))||{},R=ld('duel-champ',{}),mine=new Set(myNames()),n=MAINCATS.filter(c=>ch[c]).length;
-  return '<div class="wkh"><b>אלופי הנושאים</b><small>לכל נושא אלוף אחד: הניקוד הגבוה ביותר באליפות נושא. '+n+' מתוך '+MAINCATS.length+' נושאים כבר נכבשו. לחיצה על נושא פותחת אליפות.</small></div><div class="chg">'+
+  return '<div class="wkh"><b>אלופי הנושאים</b><small>לכל נושא אלוף אחד: הניקוד הגבוה ביותר בגביע הנושא. '+n+' מתוך '+MAINCATS.length+' נושאים כבר נכבשו. לחיצה על נושא פותחת משחק על הגביע.</small></div><div class="chg">'+
     MAINCATS.map(c=>{const v=ch[c],m=R[c];return '<button class="chc'+(v&&mine.has(v.name)?' mine':'')+(v?'':' free')+'" data-act="champ" data-cat="'+esc(c)+'"><small>'+esc(c)+'</small><b>'+(v?'👑 '+esc(v.name):'פנוי')+'</b><span>'+(v?v.score+' נקודות':'הראשון לוקח')+(m?' · השיא שלך '+m:'')+'</span></button>'}).join('')+'</div>'}
 function lbFocus(el){const s=el.querySelector('.lbtabs .sel');if(s){const r=s.parentElement;r.scrollLeft=s.offsetLeft-r.clientWidth/2+s.clientWidth/2}}
 async function renderLb(){
@@ -3386,7 +3388,7 @@ async function shareCard(){
   x.textAlign='center';x.font='500 34px "JetBrains Mono", monospace';x.fillStyle='#a7a7bd';x.fillText('menahem-shwartz.github.io/trivia',W/2,HH-70);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
   const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://menahem-shwartz.github.io/trivia/';
-  const text=($('#winner').textContent||'')+' · '+idx.map(i=>n[i]+' '+sc[i]).join(' · ')+'\nמי בא לקרב מוחות? '+url;
+  const text=($('#winner').textContent||'')+' · '+idx.map(i=>n[i]+' '+sc[i]).join(' · ')+'\nמי מצטרף לאליפות המוחות? '+url;
   const file=new File([blob],'krav-mohot.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e.name==='AbortError')return}
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
@@ -3505,7 +3507,7 @@ function countIn(done){
 function lastCue(){cue('שאלה אחרונה · כפול!','last',1450);fx('last',[20,20,20,20,20,80])}
 
 // ---- נגיעות של משחק: משפט פתיחה, יריבות, פרסי משחק ----
-{const T=['מי פה הכי חכם?',ALL.length.toLocaleString('en-US')+' שאלות. אפס רחמים.','מוכנים להתבייש מול החברים?','בלי גוגל. בלי תירוצים.','רק מוח אחד יוצא מנצח.','הידע שלך נגד הידע שלהם.','נראה אותך עונה על זה.'];$('#tagline').textContent=T[Math.random()*T.length|0]}
+{const T=['מי פה הכי חכם?',ALL.length.toLocaleString('en-US')+' שאלות. אפס רחמים.','מוכנים להתבייש מול החברים?','בלי גוגל. בלי תירוצים.','רק מוח אחד יוכתר.','הידע שלך נגד הידע שלהם.','נראה אותך עונה על זה.'];$('#tagline').textContent=T[Math.random()*T.length|0]}
 // יריבויות: כל זוג שחקנים ששיחקו יחד, בכל מצב משחק. ימין = השם בשדה הראשון (אדום), שמאל = השדה השני (כחול)
 let RIV={list:[],key:''};
 function rivPairs(){

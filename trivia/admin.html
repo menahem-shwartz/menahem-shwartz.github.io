@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07070c">
-<title>קרב מוחות · ניהול</title>
+<title>אליפות המוחות · ניהול</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="icons/icon-192.png">
@@ -110,7 +110,7 @@ details.sc,details.lg{margin-top:10px;border-top:1px solid var(--line);padding-t
   <div class="cfg hide" id="noCfg"><p>השרת עוד לא מוגדר. ממלאים את config.js לפי ההוראות ב-SETUP.md.</p></div>
 
   <form class="login hide" id="login" autocomplete="on">
-    <h1><span class="r">קרב</span> <span class="b">מוחות</span></h1>
+    <h1><span class="r">אליפות</span> <span class="b">המוחות</span></h1>
     <p>כניסה לניהול: דיווחים, שחקנים ומשחקים</p>
     <label class="field"><span>מייל</span><input id="em" type="email" inputmode="email" autocomplete="username" required dir="ltr"></label>
     <label class="field"><span>סיסמה</span><input id="pw" type="password" autocomplete="current-password" required dir="ltr"></label>
@@ -121,7 +121,7 @@ details.sc,details.lg{margin-top:10px;border-top:1px solid var(--line);padding-t
 
   <section class="hide" id="app">
     <div class="top">
-      <div class="brand"><span class="r">קרב</span> <span class="b">מוחות</span><small>ניהול</small></div>
+      <div class="brand"><span class="r">אליפות</span> <span class="b">המוחות</span><small>ניהול</small></div>
       <span class="sp"></span>
       <button class="ib" id="bell" aria-label="התראות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
       <button class="ib" id="refresh" aria-label="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
@@ -150,7 +150,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const KIND={wrong:'תשובה שגויה',multi:'כמה תשובות נכונות',typo:'כתיב או ניסוח',topic:'נושא או רמה',old:'לא עדכני',other:'אחר'};
 const TIERS=[[0,'ארד','#d39a5e'],[1050,'כסף','#c9d1db'],[1150,'זהב','#ffd34d'],[1250,'פלטינה','#7fe0d6'],[1350,'יהלום','#8ab4ff'],[1500,'אגדה','#ff7ad9']];
 const tierOf=r=>{let k=0;TIERS.forEach((t,i)=>{if(r>=t[0])k=i});return TIERS[k]};
-const MODE={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'אליפות נושא'};
+const MODE={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'גביע הנושא'};
 const when=d=>{const t=new Date(d),m=(Date.now()-t)/6e4;return m<1?'עכשיו':m<60?'לפני '+Math.round(m)+' דק׳':m<1440?'לפני '+Math.round(m/60)+' שע׳':t.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})};
 let db=null,tab='live',sub='open',q='',cache={},poll=0,chans={};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -234,7 +234,7 @@ async function liveView(){
   const[a,b]=await Promise.all([db.from('sessions').select('*').eq('status','live').gte('last_seen',since).order('created_at',{ascending:false}).limit(30),
     db.from('commands').select('id,session_id,kind').is('done_at',null).limit(100)]);
   if(a.error)throw a.error;cache.live=a.data;const pend={};(b.data||[]).forEach(c=>{(pend[c.session_id]=pend[c.session_id]||[]).push(c)});
-  const ML={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'אליפות נושא'};
+  const ML={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'גביע הנושא'};
   $('#view').innerHTML='<h2>משחקים עכשיו <small>מתעדכן כל 3 שניות</small></h2>'+(a.data.length?a.data.map(x=>{const st=(Date.now()-new Date(x.last_seen))/1e3,pr=Math.round(((x.i||0)+(x.phase==='r'?1:0))/x.n*100),pc=pend[x.id]||[];
     return '<div class="card live'+(x.paused?' paused':'')+'" data-id="'+x.id+'"><div class="lh"><span class="dot'+(st>30?' stale':'')+'"></span><b>'+(ML[x.mode]||x.mode)+'</b>'+(x.room?'<span class="meta">'+({champ:'',cpu:'רמה '}[x.mode]??'קוד ')+esc({easy:'קלה',mid:'בינונית',pro:'מקצוענית'}[x.room]||x.room)+'</span>':'')+'<span class="meta">התחיל לפני '+ago(x.created_at)+'</span>'+(x.paused?'<span class="status pz">מושהה</span>':'')+'</div>'+
       players2(x)+'<div class="prog"><i style="width:'+pr+'%"></i></div><div class="meta">שאלה '+((x.i||0)+1)+' מתוך '+x.n+' · '+(PH[x.phase]||'')+(st>30?' · לא שמענו ממנו '+ago(x.last_seen):'')+'</div>'+(x.q?'<p class="cq">'+esc(x.q)+'</p>':'')+
@@ -273,7 +273,7 @@ async function sendCmd(id,kind,payload){
 // ---- משחקים (כל משחק שנפתח, כולל משחקים שנקטעו) ----
 async function gamesView(){
   const{data,error}=await db.from('sessions').select('*').neq('status','live').order('created_at',{ascending:false}).limit(100);if(error)throw error;cache.games=1;
-  const ML={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'אליפות נושא'};
+  const ML={one:'ראש בראש',live:'חדר משותף',code:'מצב קוד',team:'קבוצות',cpu:'נגד המחשב',ladder:'סולם המיליון',champ:'גביע הנושא'};
   $('#view').innerHTML='<h2>משחקים <small>100 האחרונים</small></h2>'+(data.length?data.map(x=>{const dur=x.ended_at?Math.max(1,Math.round((new Date(x.ended_at)-new Date(x.created_at))/6e4)):0;
     return '<div class="card"><div class="meta">'+when(x.created_at)+' · '+(ML[x.mode]||x.mode)+' · '+x.n+' שאלות'+(dur?' · '+dur+' דק׳':'')+(x.status==='aborted'?'<span class="status">נקטע בשאלה '+((x.i||0)+1)+'</span>':'')+'</div>'+players2(x)+logHtml(x)+
       '<div class="acts"><button class="bad" data-dels2="'+x.id+'">מחיקה</button></div></div>'}).join(''):'<p class="empty">עוד אין משחקים שהסתיימו</p>');
@@ -288,7 +288,7 @@ async function ratedGamesView(){
 // ---- שיאים ----
 async function scoresView(){
   const{data,error}=await db.from('scores').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;cache.scores=1;
-  $('#view').innerHTML='<h2>טבלת שיאים <small>'+data.length+' תוצאות</small></h2>'+(data.length?data.map(r=>'<div class="card"><div class="pl"><span class="tier" style="background:#ffd34d">'+r.score+'</span><span class="nm">'+esc(r.name)+'</span><span class="meta" style="grid-column:auto">'+when(r.created_at)+'</span><span class="meta">'+r.correct+'/'+r.n+' נכונות · '+(MODE[r.mode]||r.mode)+'</span></div><div class="acts"><button class="bad" data-dels="'+r.id+'">מחיקה</button></div></div>').join(''):'<p class="empty">עוד אין תוצאות בטבלת השיאים</p>');
+  $('#view').innerHTML='<h2>הנבחרת <small>'+data.length+' תוצאות</small></h2>'+(data.length?data.map(r=>'<div class="card"><div class="pl"><span class="tier" style="background:#ffd34d">'+r.score+'</span><span class="nm">'+esc(r.name)+'</span><span class="meta" style="grid-column:auto">'+when(r.created_at)+'</span><span class="meta">'+r.correct+'/'+r.n+' נכונות · '+(MODE[r.mode]||r.mode)+'</span></div><div class="acts"><button class="bad" data-dels="'+r.id+'">מחיקה</button></div></div>').join(''):'<p class="empty">עוד אין תוצאות בטבלת השיאים</p>');
 }
 // ---- פעולות: מחיקה ואיפוס דורשים לחיצה שנייה ----
 // ---- התראות למנהל ----
