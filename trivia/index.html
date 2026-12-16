@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Suez+One&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Secular+One&family=Heebo:wght@300;400;500;800&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('duel-theme')||'neon'}catch(e){document.documentElement.dataset.theme='neon'}</script>
-<meta name="theme-color" content="#07070c">
+<meta name="theme-color" content="#0E1220">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -169,7 +169,7 @@ details.adv{margin-top:16px;border-top:var(--bw) solid var(--line);padding-top:4
 .thm.sel{border-color:var(--b)}
 .thm i{display:block;height:104px;border-radius:10px;position:relative;overflow:hidden}
 .thm i::before,.thm i::after{content:"";position:absolute;inset-inline:10px}
-.thm[data-theme-pick=neon] i{background:radial-gradient(80px 60px at 0 0,rgba(62,99,255,.6),transparent),radial-gradient(80px 60px at 100% 100%,rgba(255,64,82,.6),transparent),#07070c}
+.thm[data-theme-pick=neon] i{background:radial-gradient(80px 60px at 0 0,rgba(62,99,255,.6),transparent),radial-gradient(80px 60px at 100% 100%,rgba(255,64,82,.6),transparent),#0E1220}
 .thm[data-theme-pick=neon] i::before{top:16px;height:22px;border-radius:6px;background:linear-gradient(90deg,#5b7cff 0 48%,transparent 48% 52%,#ff4052 52%);filter:drop-shadow(0 0 6px #ff4052)}
 .thm[data-theme-pick=neon] i::after{bottom:12px;height:30px;border-radius:8px;background:#f6f6fb;box-shadow:0 0 14px rgba(140,150,255,.6)}
 .thm[data-theme-pick=brutal] i{background:#f3eee3;border:3px solid #111}
@@ -1058,6 +1058,18 @@ html[data-theme=brutal] .pcr{color:#111;filter:none}html[data-theme=brutal] #end
 html[data-theme=brutal] #end.crowned .pc.r1 i{background:var(--gold)!important;color:#111}
 html[data-theme=minimal] .emb{background:#fff;color:var(--gold);border:1.5px solid var(--gold);box-shadow:0 8px 24px rgba(184,134,11,.18)}
 html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg,#e9c66a,#b8860b)!important;color:#fff}
+
+/* ===== צבעים: רקע כחול-לילה, זוהר מעודן, זהב (מהברק שבלוגו) לכפתור הראשי, אייקונים אחידים בתפריט ===== */
+:root,html[data-theme=neon]{--bg:#0E1220;--stage:radial-gradient(520px 420px at 0% 4%,rgba(62,99,255,.2),transparent 70%),radial-gradient(520px 440px at 100% 100%,rgba(255,64,82,.16),transparent 70%),#0E1220;
+--panel:#161B2E;--panelA:rgba(22,27,46,.86);--line:rgba(255,255,255,.12);--tx:#F5F3EE;--tx2:#d5d8e2;--mut:#8A93A8;--glow:.5}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick{background:var(--gold);color:var(--goldTx);box-shadow:0 10px 30px -12px rgba(255,211,77,.55)}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick svg{filter:none}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick small{opacity:.8}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%)}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick.bz{background:var(--glass);color:var(--tx);box-shadow:var(--hard)}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick.bz small{opacity:1}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick.bz svg,:root:not([data-theme=brutal]):not([data-theme=minimal]) .gh>svg{color:var(--tx2)}
+:root:not([data-theme=brutal]):not([data-theme=minimal]) .quick.bz em{background:var(--glass2);color:var(--tx2)}
 </style>
 </head>
 <body>
@@ -3423,7 +3435,7 @@ if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator
 async function shareCard(){
   const n=S.names||[],sc=S.sc||[],W=1080,HH=1350,c=document.createElement('canvas');c.width=W;c.height=HH;const x=c.getContext('2d');
   try{await Promise.all([document.fonts.load('700 200px Fredoka'),document.fonts.load('700 60px Rubik'),document.fonts.load('700 60px "JetBrains Mono"')])}catch(e){}
-  x.fillStyle='#07070c';x.fillRect(0,0,W,HH);
+  x.fillStyle='#0E1220';x.fillRect(0,0,W,HH);
   const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,HH)};
   glow(0,0,820,'rgba(62,99,255,.5)');glow(W,HH,880,'rgba(255,64,82,.5)');
   x.textAlign='center';x.textBaseline='alphabetic';x.direction='rtl';
@@ -3452,7 +3464,7 @@ async function shareCard(){
 }
 $('#shareBtn').addEventListener('click',()=>shareCard().catch(()=>{}));
 // ---- ערכות עיצוב ----
-const THEMES={neon:'#07070c',brutal:'#f3eee3',minimal:'#fbfbfa'};
+const THEMES={neon:'#0E1220',brutal:'#f3eee3',minimal:'#fbfbfa'};
 function setTheme(t){if(!THEMES[t])t='neon';document.documentElement.dataset.theme=t;try{localStorage.setItem('duel-theme',t)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[t];
   document.querySelectorAll('[data-theme-pick]').forEach(b=>b.classList.toggle('sel',b.dataset.themePick===t))}
