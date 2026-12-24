@@ -117,3 +117,19 @@ table{border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{border:1p
 .cal button{padding:0;min-width:0}.cal .cover{border-radius:5px;box-shadow:none}.cal .ph{font-size:0!important}
 .cal em{display:block;font-style:normal;font-size:11px;text-align:center;line-height:1.5}.cal u{text-decoration:none;color:var(--onsoft);font-weight:600}
 .nd{aspect-ratio:2/3;border-radius:5px;background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--sub)}
+dialog{margin:auto;border:0;border-radius:24px;padding:22px;width:min(360px,calc(100vw - 36px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(18,8,48,.4)}
+dialog::backdrop{background:rgba(18,8,48,.6)}
+dialog h2{margin:0 0 8px;font-size:20px}dialog p{margin-bottom:18px;overflow-wrap:anywhere}
+dialog .btn{width:100%;margin-top:10px}
+.btn.del{background:#B3261E;color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:2px 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:6px 16px;border-radius:22px;background:var(--soft);color:var(--onsoft);font-weight:600;white-space:nowrap}
+.chips .num{font-weight:400;font-size:13px;margin-inline-start:4px}
+.chips button[aria-pressed=true]{background:var(--v);color:#fff}
+.chips.m button{background:none;border:1.5px solid var(--line);font-weight:500;font-size:14.5px}
+.chips.m button[aria-pressed=true]{border-color:var(--v2);background:var(--soft);color:var(--onsoft)}
+.yr{display:block;width:100%;text-align:start;margin-top:14px}
+.yr b{font-size:21px;font-weight:600}
+.yc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.yc .ph{font-size:0!important}
+.nth{display:inline-block;margin-top:5px;font-size:12px;font-weight:500;background:var(--soft);color:var(--onsoft);border-radius:10px;padding:2px 8px}

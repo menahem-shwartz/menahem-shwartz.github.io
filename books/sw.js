@@ -1,5 +1,5 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
-const V = 'books-v1', COVERS = 'books-covers', INBOX = 'books-inbox';
+const V = 'books-v2', COVERS = 'books-covers', INBOX = 'books-inbox';
 const CORE = ['./', './app.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
   './fonts/rubik-hebrew-wght-normal.woff2', './fonts/rubik-latin-wght-normal.woff2', './fonts/gveret-levin-hebrew-400-normal.woff2', './fonts/gveret-levin-latin-400-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
