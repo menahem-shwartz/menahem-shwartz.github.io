@@ -29,9 +29,20 @@ const put = async (store, o) => { const a = S[store], i = a.findIndex(x => x.id 
 const del = async (store, id) => { await tx(store, 'readwrite', t => { t.objectStore(store).delete(id); }); S[store] = S[store].filter(x => x.id !== id); };
 const saveSet = p => { Object.assign(S.set, p); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
 const book = id => S.books.find(b => b.id === id);
-const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', coverUrl: '', cover: null, added: today(), ...o });
+const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', genre: '', coverUrl: '', cover: null, added: today(), ...o });
 const dup = o => S.books.find(b => norm(b.title) === norm(o.title) && (!norm(b.author) || !norm(o.author) || sameAuthor(b.author, o.author)));
 const sameAuthor = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); return x.some(w => w.length > 2 && y.includes(w)); };
+
+/* ---------- ז'אנרים ---------- */
+const GENRES = ['ספרות ישראלית', 'ספרות מתורגמת', 'קלאסיקה', 'מתח ובלש', 'מדע בדיוני ופנטזיה', 'שירה ומחזות', 'ילדים ונוער', 'היסטוריה', 'שואה ונאציזם', 'ביוגרפיה וזיכרונות', 'מלחמה וביטחון', 'פוליטיקה וחברה', 'כלכלה ועסקים', 'מדע וטכנולוגיה', 'פסיכולוגיה', 'פילוסופיה', 'יהדות ודתות', 'אמנות, קולנוע ומוזיקה', 'אחר'];
+const GRULES = [[/ילדים|נוער|juvenile|children|young adult/i, 6], [/שואה|נאצי|holocaust/i, 8], [/מדע בדיוני|פנטזי|science fiction|fantasy/i, 4], [/מתח|ריגול|בלש|thriller|mystery|detective|crime/i, 3], [/שירה|מחזות|poetry|drama/i, 5], [/קלאסי|classic/i, 2], [/ביוגרפ|זי?כרונות|biograph|memoir/i, 9], [/מקור|ישראלית|hebrew fiction/i, 0], [/תרגום|מתורגמת|רומן|רומנטי|fiction|novel/i, 1], [/צבא|מלחמ|ביטחון|military|war/i, 10], [/היסטורי|history/i, 7], [/כלכל|עסקים|ניהול|business|econom/i, 12], [/פסיכולוג|עזרה עצמית|psycholog|self-help/i, 14], [/פילוסופ|philosoph/i, 15], [/יהדות|דתות|אמונה|religio|juda|bible/i, 16], [/אמנות|קולנוע|מוזיקה|מוסיקה|music|film|performing|\bart\b/i, 17], [/פוליטי|חברה|politic|social/i, 11], [/מדע|טכנולוג|רפואה|science|technolog|computers|medical/i, 13]];
+// הצעה לז'אנר: קודם לפי ספרים קודמים של אותו סופר, ואחר כך לפי הקטגוריה מהאינטרנט
+function guessGenre(o) {
+  const n = {}; if (norm(o.author)) for (const b of S.books) if (b.genre && norm(b.author) === norm(o.author)) n[b.genre] = (n[b.genre] || 0) + 1;
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; if (best) return best[0];
+  const c = o.category || '', hit = c && GRULES.find(([re]) => re.test(c)); return hit ? GENRES[hit[1]] : '';
+}
+const genreOpts = (v, none) => `<option value="">${none}</option>` + [...new Set([...GENRES, ...S.books.map(b => b.genre).filter(Boolean)])].map(g => `<option ${g === v ? 'selected' : ''}>${esc(g)}</option>`).join('');
 
 /* ---------- תצוגה: עזרים ---------- */
 const I = {
@@ -80,7 +91,7 @@ const unit = () => S.set.goalType === 'pages' ? 'עמודים' : 'דקות';
 const daySum = d => S.sessions.reduce((a, s) => a + (s.date === d ? metric(s) : 0), 0);
 function streak() { const days = new Set(S.sessions.filter(s => s.pages || s.minutes).map(s => s.date)); let d = today(), n = 0; if (!days.has(d)) d = addDays(d, -1); while (days.has(d)) { n++; d = addDays(d, -1); } return n; }
 const yearOf = b => (b.finish || '').slice(0, 4);
-const doneIn = y => S.books.filter(b => b.status === 'done' && yearOf(b) === String(y));
+const doneIn = y => S.books.filter(b => b.status === 'done' && (y === 'all' || yearOf(b) === String(y)));
 function eta(b) {
   const ss = S.sessions.filter(s => s.bookId === b.id && s.pages); if (!ss.length || !b.pages || b.page >= b.pages) return '';
   const first = ss.map(s => s.date).sort()[0], days = Math.max(1, Math.round((new Date(today()) - new Date(first)) / 864e5) + 1), rate = ss.reduce((a, s) => a + s.pages, 0) / days;
@@ -88,7 +99,7 @@ function eta(b) {
 }
 
 /* ---------- מסכים ---------- */
-let tab = 'home', cur = null, lib = { st: 'done', q: '', sort: 'date' }, range = 'week', year = null;
+let tab = 'home', cur = null, lib = { st: 'done', q: '', sort: 'date', g: '' }, range = 'week', year = null, gby = 'books', calM = '';
 const TABS = [['home', 'קורא עכשיו', 'home'], ['lib', 'המדף', 'shelf'], ['add', '', 'plus'], ['stats', 'נתונים', 'stats'], ['quotes', 'ציטוטים', 'quote']];
 function render() {
   $('#nav').innerHTML = TABS.map(([k, l, i]) => k === 'add' ? `<button class="plus" data-act="add" aria-label="הוספת ספר"><span>${ic(i)}</span></button>` : `<button data-act="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</button>`).join('');
@@ -130,11 +141,11 @@ function carousel() {
 const STAT = { done: 'נקראו', later: 'לקרוא', reading: 'בקריאה', dropped: 'ננטשו' };
 function library() {
   return topbar('המדף שלי') + `<div class="seg">${Object.entries(STAT).map(([k, l]) => `<button data-act="lib" data-v="${k}" aria-pressed="${lib.st === k}">${l}</button>`).join('')}</div>
-  <div class="row" style="margin-bottom:6px"><input class="f" id="libq" type="search" placeholder="חיפוש במדף" aria-label="חיפוש במדף" value="${esc(lib.q)}"><select class="f" id="libs" style="width:auto" aria-label="מיון">${[['date', 'לפי תאריך'], ['title', 'לפי שם'], ['author', 'לפי סופר'], ['rating', 'לפי דירוג'], ['pages', 'לפי אורך']].map(([v, l]) => `<option value="${v}" ${lib.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div id="libl">${libList()}</div>`;
+  <div class="row" style="margin-bottom:6px"><input class="f" id="libq" type="search" placeholder="חיפוש במדף" aria-label="חיפוש במדף" value="${esc(lib.q)}"><select class="f" id="libs" style="width:auto" aria-label="מיון">${[['date', 'לפי תאריך'], ['title', 'לפי שם'], ['author', 'לפי סופר'], ['rating', 'לפי דירוג'], ['pages', 'לפי אורך']].map(([v, l]) => `<option value="${v}" ${lib.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><select class="f" id="libg" aria-label="סינון לפי ז'אנר">${genreOpts(lib.g, "כל הז'אנרים")}</select><div id="libl">${libList()}</div>`;
 }
 function libList() {
   const q = norm(lib.q), he = (a, b) => a.localeCompare(b, 'he');
-  const l = S.books.filter(b => b.status === lib.st && (!q || norm([b.title, b.author, b.tags].join(' ')).includes(q)));
+  const l = S.books.filter(b => b.status === lib.st && (!lib.g || b.genre === lib.g) && (!q || norm([b.title, b.author, b.genre, b.tags].join(' ')).includes(q)));
   l.sort({ date: (a, b) => (b.finish || b.start || b.added || '').localeCompare(a.finish || a.start || a.added || ''), title: (a, b) => he(a.title, b.title), author: (a, b) => he(a.author, b.author), rating: (a, b) => b.rating - a.rating, pages: (a, b) => b.pages - a.pages }[lib.sort]);
   const cell = b => `<button data-act="book" data-id="${b.id}">${cover(b)}<div class="t">${esc(b.title)}</div><div class="sub">${lib.sort === 'rating' && b.rating ? '★ ' + b.rating : esc(b.author)}</div></button>`;
   if (!l.length) return `<div class="empty"><p class="sub">${q ? 'אין ספר שמתאים לחיפוש.' : 'עוד אין כאן ספרים.'}</p>${q ? '' : `<button class="btn p" data-act="add" data-st="${lib.st}">${ic('plus')}הוספת ספר</button>`}</div>`;
@@ -151,18 +162,53 @@ function stats() {
   if (range === 'week') r = [...Array(7)].map((_, i) => { const d = addDays(t, i - 6); return ['אבגדהוש'[new Date(d + 'T12:00').getDay()], daySum(d)]; });
   else if (range === 'month') r = [...Array(5)].map((_, i) => { const end = addDays(t, (i - 4) * 7); let n = 0; for (let k = 0; k < 7; k++) n += daySum(addDays(end, -k)); return [fmt(addDays(end, -6)).split('.').slice(0, 2).join('.'), n]; });
   else r = MON.map((m, i) => [m, S.sessions.reduce((a, s) => a + (s.date.startsWith(Y + '-' + p2(i + 1)) ? metric(s) : 0), 0)]);
-  const years = [...new Set(done.map(yearOf).filter(Boolean))].sort(), y = year && years.includes(year) ? year : years.includes(Y) ? Y : years.at(-1) || Y, dy = doneIn(y), pg = dy.reduce((a, b) => a + b.pages, 0), rated = dy.filter(b => b.rating);
+  const years = [...new Set(done.map(yearOf).filter(Boolean))].sort(), y = year === 'all' || year && years.includes(year) ? year : years.includes(Y) ? Y : years.at(-1) || Y, dy = doneIn(y), pg = dy.reduce((a, b) => a + b.pages, 0), rated = dy.filter(b => b.rating);
   const longest = [...dy].sort((a, b) => b.pages - a.pages)[0], au = {}; done.forEach(b => { if (b.author) au[b.author] = (au[b.author] || 0) + 1; });
   const topA = Object.entries(au).sort((a, b) => b[1] - a[1]).slice(0, 5);
   return topbar('נתונים') + `<div class="card"><div class="seg">${[['week', 'שבוע'], ['month', 'חודש'], ['year', 'שנה']].map(([k, l]) => `<button data-act="range" data-v="${k}" aria-pressed="${range === k}">${l}</button>`).join('')}</div>
     <div class="row between"><b>${nf(r.reduce((a, x) => a + x[1], 0))} ${unit()}</b><span class="sub">רצף: ${count(streak(), 'יום אחד', 'ימים')}</span></div>${barsHtml(r)}</div>
-   <div class="row between" style="margin-top:22px"><h2 style="margin:0">סיכום שנה</h2>${years.length ? `<select class="f" id="ysel" style="width:auto" aria-label="בחירת שנה">${years.slice().reverse().map(x => `<option ${x === y ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}</div>
+   <div class="row between" style="margin-top:22px"><h2 style="margin:0">סיכום</h2>${years.length ? `<select class="f" id="ysel" style="width:auto" aria-label="בחירת שנה"><option value="all" ${y === 'all' ? 'selected' : ''}>כל השנים</option>${years.slice().reverse().map(x => `<option ${x === y ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}</div>
    <div class="tiles" style="margin-top:12px"><div class="card"><b class="num">${nf(dy.length)}</b><span class="sub">ספרים שסיימתי</span></div><div class="card"><b class="num">${nf(pg)}</b><span class="sub">עמודים</span></div>
    <div class="card"><b class="num">${dy.length ? nf(Math.round(pg / dy.length)) : '0'}</b><span class="sub">עמודים בספר בממוצע</span></div><div class="card"><b class="num">${rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–'}</b><span class="sub">דירוג ממוצע</span></div></div>
    ${longest?.pages ? `<p class="note">הספר הארוך ביותר: <b>${esc(longest.title)}</b>, ${nf(longest.pages)} עמודים</p>` : ''}
-   ${dy.length ? `<div class="strip" style="margin-top:10px">${dy.map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : ''}
+   ${genreStats(dy, years)}${y !== 'all' && dy.length ? `<h2>ספרים לפי חודש</h2><div class="card">${barsHtml(MON.map((m, i) => [m, dy.filter(b => b.finish.slice(5, 7) === p2(i + 1)).length]))}</div>` : ''}
+   ${dy.length ? `<div class="strip" style="margin-top:10px">${dy.slice(0, 120).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : ''}
    ${years.length > 1 ? `<h2>ספרים לפי שנה</h2><div class="card">${barsHtml(years.slice(-8).map(x => [x, doneIn(x).length]))}</div>` : ''}
+   ${records(done, years)}${calendar()}
    ${topA.length ? `<h2>הסופרים שלי</h2><div class="card list">${topA.map(([a, n]) => `<button class="li between" data-act="author" data-v="${esc(a)}"><span>${esc(a)}</span><span class="sub">${count(n, 'ספר אחד', 'ספרים')}</span></button>`).join('')}</div>` : ''}`;
+}
+function genreStats(dy, years) {
+  if (!dy.length) return '';
+  const w = b => gby === 'books' ? 1 : b.pages, m = {}; dy.forEach(b => { const g = b.genre || "בלי ז'אנר"; m[g] = (m[g] || 0) + w(b); });
+  const l = Object.entries(m).sort((a, b) => b[1] - a[1]), tot = l.reduce((a, x) => a + x[1], 0) || 1, mx = l[0][1] || 1, ys = years.slice(-6), all = {};
+  S.books.filter(b => b.status === 'done' && b.genre).forEach(b => { const o = all[b.genre] ||= { n: 0 }; o[yearOf(b)] = (o[yearOf(b)] || 0) + 1; o.n++; });
+  const peak = Math.max(1, ...Object.values(all).flatMap(o => ys.map(y => o[y] || 0)));
+  return `<h2>ז'אנרים</h2><div class="card"><div class="seg">${[['books', 'לפי ספרים'], ['pages', 'לפי עמודים']].map(([k, t]) => `<button data-act="gby" data-v="${k}" aria-pressed="${gby === k}">${t}</button>`).join('')}</div>
+   ${l.map(([g, n]) => `<button class="gr" data-act="genre" data-v="${esc(g)}"><span class="row between"><span>${esc(g)}</span><span class="sub num">${nf(n)} · ${Math.round(n / tot * 100)}%</span></span><span class="gb"><i style="width:${n / mx * 100}%"></i></span></button>`).join('')}</div>
+   ${ys.length > 1 ? `<h2>ז'אנרים לפי שנה</h2><div class="card scroll"><table class="gt"><tr><th>ספרים</th>${ys.map(y => `<th>${y}</th>`).join('')}</tr>${Object.entries(all).sort((a, b) => b[1].n - a[1].n).map(([g, o]) => `<tr><th>${esc(g)}</th>${ys.map(y => { const v = o[y] || 0; return `<td class="num" style="background:rgba(139,47,224,${v ? (.1 + v / peak * .45).toFixed(2) : 0})">${v || ''}</td>`; }).join('')}</tr>`).join('')}</table></div>` : ''}`;
+}
+function records(done, years) {
+  if (done.length < 5) return ''; const top1 = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0] || ['', 0], bm = {}, pd = {};
+  done.forEach(b => { if (b.finish) { const k = b.finish.slice(0, 7); bm[k] = (bm[k] || 0) + 1; } }); S.sessions.forEach(s => { pd[s.date] = (pd[s.date] || 0) + s.pages; });
+  const by = Object.fromEntries(years.map(y => [y, doneIn(y).length])), days = [...new Set(S.sessions.map(s => s.date))].sort(); let run = 0, best = 0, prev = ''; for (const d of days) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  const m = top1(bm), y = top1(by), p = top1(pd), rt = done.filter(b => b.rating), cell = (v, l, w) => `<div class="card"><b class="num">${v}</b><span class="sub">${l}${w ? '<br>' + w : ''}</span></div>`;
+  return `<h2>השיאים שלי</h2><div class="tiles">${cell(nf(m[1]), 'ספרים בחודש', m[0] && MON[+m[0].slice(5) - 1] + ' ' + m[0].slice(0, 4))}${cell(nf(y[1]), 'ספרים בשנה', y[0])}${cell(nf(p[1]), 'עמודים ביום', fmt(p[0]))}${cell(nf(best), 'ימים ברצף', '')}</div>
+   ${rt.length ? `<h2>הדירוגים שלי</h2><div class="card">${[5, 4, 3, 2, 1].map(n => { const c = rt.filter(b => Math.floor(b.rating) === n).length; return `<div class="gr"><span class="row between"><span style="color:#B87900">${'★'.repeat(n)}</span><span class="sub num">${c}</span></span><span class="gb"><i style="width:${c / rt.length * 100}%"></i></span></div>`; }).join('')}</div>` : ''}`;
+}
+function calendar() {
+  if (!S.sessions.length) return ''; calM ||= S.sessions.reduce((a, s) => s.date > a ? s.date : a, '').slice(0, 7);
+  const [y, m] = calM.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate(), cells = Array(first).fill('<span></span>');
+  for (let d = 1; d <= n; d++) { const k = calM + '-' + p2(d), bs = [...new Set(S.sessions.filter(s => s.date === k).map(s => s.bookId))].map(book).filter(Boolean); cells.push(bs.length ? `<button data-act="day" data-v="${k}" aria-label="${fmt(k)}, ${count(bs.length, 'ספר אחד', 'ספרים')}">${cover(bs[0])}<em>${d}${bs.length > 1 ? ` <u>+${bs.length - 1}</u>` : ''}</em></button>` : `<span class="nd">${d}</span>`); }
+  return `<div class="row between" style="margin-top:24px"><h2 style="margin:0">לוח קריאה</h2><div class="row" style="gap:0"><button class="btn s" data-act="cal" data-n="-1" aria-label="החודש הקודם">›</button><b style="min-width:92px;text-align:center">${MON[m - 1]} ${y}</b><button class="btn s" data-act="cal" data-n="1" aria-label="החודש הבא">‹</button></div></div><div class="card cal" style="margin-top:10px">${[...'אבגדהוש'].map(x => `<b>${x}</b>`).join('')}${cells.join('')}</div>`;
+}
+function daySheet(k) {
+  const l = S.sessions.filter(s => s.date === k);
+  sheet(fmt(k), `<p class="sub">${nf(l.reduce((a, s) => a + s.pages, 0))} עמודים</p><div class="list">${l.map(s => { const b = book(s.bookId); return `<button class="li" data-act="book" data-id="${s.bookId}"><span style="width:44px;flex:none">${cover(b || {})}</span><span style="flex:1">${esc(b?.title || 'ספר שנמחק')}</span><span class="sub">${s.pages ? nf(s.pages) + " עמ'" : nf(s.minutes) + " דק'"}</span></button>`; }).join('')}</div>`);
+}
+function genreSheet(id, sug) {
+  const b = book(id);
+  sheet("ז'אנר", `<p><b>${esc(b.title)}</b><br><span class="sub">${sug ? 'זו ההצעה שלי. אפשר לאשר או לבחור אחר.' : "לא זיהיתי ז'אנר. באיזה מתאים לבחור?"}</span></p>${sug ? `<button class="btn p" style="width:100%;margin:16px 0" data-act="setgenre" data-id="${id}" data-v="${esc(sug)}">אישור: ${esc(sug)}</button>` : ''}
+   <div class="row wrap" style="gap:8px;margin-top:14px">${GENRES.filter(g => g !== sug).map(g => `<button class="btn s" data-act="setgenre" data-id="${id}" data-v="${esc(g)}">${esc(g)}</button>`).join('')}</div>`);
 }
 function quotes() {
   const l = [...S.quotes].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
@@ -176,7 +222,7 @@ function bookSheet(id) {
   const ss = S.sessions.filter(s => s.bookId === id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), qs = S.quotes.filter(q => q.bookId === id);
   const min = ss.reduce((a, s) => a + s.minutes, 0);
   sheet('פרטי הספר', `<div class="row" style="align-items:flex-start;gap:16px"><button data-act="coverpick" data-id="${id}" style="width:124px;flex:none;padding:0" aria-label="החלפת כריכה">${cover(b)}<span class="sub">החלפת כריכה</span></button>
-    <div style="min-width:0"><b style="font-size:20px;line-height:1.25;display:block">${esc(b.title)}</b><div>${esc(b.author)}</div><div class="sub" style="margin-top:8px">${[b.pages && nf(b.pages) + ' עמודים', b.publisher, b.year, b.start && 'התחלתי ' + fmt(b.start), b.finish && 'סיימתי ' + fmt(b.finish), min && nf(min) + ' דקות קריאה'].filter(Boolean).map(esc).join('<br>')}</div>${b.rating ? `<div style="color:#B87900;font-size:20px" aria-label="דירוג ${b.rating} מתוך 5">${'★'.repeat(b.rating)}${b.rating % 1 ? '½' : ''}</div>` : ''}</div></div>
+    <div style="min-width:0"><b style="font-size:20px;line-height:1.25;display:block">${esc(b.title)}</b><div>${esc(b.author)}</div><div class="sub" style="margin-top:8px">${[b.genre, b.pages && nf(b.pages) + ' עמודים', b.publisher, b.year, b.start && 'התחלתי ' + fmt(b.start), b.finish && 'סיימתי ' + fmt(b.finish), min && nf(min) + ' דקות קריאה'].filter(Boolean).map(esc).join('<br>')}</div>${b.rating ? `<div style="color:#B87900;font-size:20px" aria-label="דירוג ${b.rating} מתוך 5">${'★'.repeat(b.rating)}${b.rating % 1 ? '½' : ''}</div>` : ''}</div></div>
    ${b.review ? `<p class="note" style="white-space:pre-wrap">${esc(b.review)}</p>` : ''}
    <div class="row wrap" style="margin:16px 0">${b.status === 'reading' ? `<button class="btn p g" data-act="progress" data-id="${id}">עדכון התקדמות</button><button class="btn" data-act="finish" data-id="${id}">סיימתי</button>` : `<button class="btn p g" data-act="startread" data-id="${id}">${b.status === 'done' ? 'קריאה חוזרת' : 'מתחיל לקרוא'}</button>${b.status === 'later' ? `<button class="btn" data-act="finish" data-id="${id}">קראתי</button>` : ''}`}<button class="btn" data-act="edit" data-id="${id}">${ic('edit')}עריכה</button></div>
    <div class="row between"><h2 style="margin:0">ציטוטים</h2><button class="btn s" data-act="quote" data-book="${id}">הוספה</button></div><div style="margin-top:12px">${qs.map(quoteCard).join('') || '<p class="sub">אין ציטוטים מהספר הזה.</p>'}</div>
@@ -192,6 +238,7 @@ function editSheet(b, isNew) {
    ${fld('title', 'שם הספר', b.title, 'required')}${fld('author', 'סופר', b.author)}
    <div class="two">${fld('pages', 'מספר עמודים', b.pages, 'type="number" inputmode="numeric" min="0"')}${fld('page', 'עמוד נוכחי', b.page, 'type="number" inputmode="numeric" min="0"')}</div>
    <label class="l">מצב<select class="f" name="status">${Object.entries({ reading: 'קורא עכשיו', later: 'לקרוא בהמשך', done: 'קראתי', dropped: 'נטשתי' }).map(([k, l]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+   <label class="l">ז'אנר<select class="f" name="genre">${genreOpts(b.genre, 'לא נבחר')}</select></label>
    <div class="two">${fld('start', 'תאריך התחלה', b.start, 'type="date"')}${fld('finish', 'תאריך סיום', b.finish, 'type="date"')}${fld('publisher', 'הוצאה', b.publisher)}${fld('isbn', 'ISBN', b.isbn, 'inputmode="numeric"')}</div>
    ${fld('tags', 'תגיות', b.tags, 'placeholder="מתח, מתורגם"')}<label class="l">דעתי על הספר<textarea class="f" name="review">${esc(b.review)}</textarea></label>
    <button class="btn p" style="width:100%;margin-top:18px">שמירה</button></form>`, { full: true });
@@ -208,7 +255,7 @@ function finishSheet(id, minutes = 0) {
   const b = book(id);
   sheet('סיימתי!', `<form data-form="finish" data-id="${id}" data-min="${minutes}" data-r="${b.rating || 0}"><div style="width:130px;margin:6px auto 12px">${cover(b)}</div><p style="text-align:center"><b>${esc(b.title)}</b></p>
    <div class="stars" role="group" aria-label="דירוג">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="star" data-n="${n}" class="${n <= b.rating ? 'on' : ''}" aria-label="${n} מתוך 5">★</button>`).join('')}</div>
-   ${fld('finish', 'תאריך סיום', b.status === 'later' ? '' : today(), 'type="date"')}<label class="l">דעתי על הספר<textarea class="f" name="review">${esc(b.review)}</textarea></label><button class="btn p" style="width:100%;margin-top:18px">שמירה</button></form>`);
+   <label class="l">ז'אנר<select class="f" name="genre">${genreOpts(b.genre, 'לא נבחר')}</select></label>${fld('finish', 'תאריך סיום', b.status === 'later' ? '' : today(), 'type="date"')}<label class="l">דעתי על הספר<textarea class="f" name="review">${esc(b.review)}</textarea></label><button class="btn p" style="width:100%;margin-top:18px">שמירה</button></form>`);
 }
 async function logRead(b, page, minutes, date) {
   const pages = Math.max(0, page - (b.page || 0));
@@ -240,16 +287,16 @@ async function srcEvrit(q) { if (!LOOK()) return []; return (await getJSON(LOOK(
 async function srcGoogle(q) {
   if (!S.set.gkey) return []; const i = isbnOf(q);
   const d = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(i ? 'isbn:' + i : q)}&maxResults=10&country=IL&key=${encodeURIComponent(S.set.gkey)}`);
-  return (d.items || []).map(x => x.volumeInfo).filter(v => v?.title).map(v => ({ title: v.title + (v.subtitle ? ': ' + v.subtitle : ''), author: (v.authors || []).join(', '), pages: v.pageCount || 0, publisher: v.publisher || '', year: +(v.publishedDate || '').slice(0, 4) || 0, isbn: v.industryIdentifiers?.find(x => x.type === 'ISBN_13')?.identifier || i, cover: (v.imageLinks?.thumbnail || '').replace('http:', 'https:').replace('&edge=curl', ''), source: 'Google Books' }));
+  return (d.items || []).map(x => x.volumeInfo).filter(v => v?.title).map(v => ({ title: v.title + (v.subtitle ? ': ' + v.subtitle : ''), author: (v.authors || []).join(', '), pages: v.pageCount || 0, publisher: v.publisher || '', year: +(v.publishedDate || '').slice(0, 4) || 0, isbn: v.industryIdentifiers?.find(x => x.type === 'ISBN_13')?.identifier || i, cover: (v.imageLinks?.thumbnail || '').replace('http:', 'https:').replace('&edge=curl', ''), category: (v.categories || []).join(', '), source: 'Google Books' }));
 }
 async function srcOpen(q) {
   const i = isbnOf(q);
   if (i) {
     const v = Object.values(await getJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${i}&jscmd=data&format=json`))[0]; if (!v) return [];
-    return [{ title: v.title, author: (v.authors || []).map(a => a.name).join(', '), pages: v.number_of_pages || 0, publisher: v.publishers?.[0]?.name || '', year: +(String(v.publish_date || '').match(/\d{4}/) || [0])[0], isbn: i, cover: v.cover?.large || v.cover?.medium || '', source: 'Open Library' }];
+    return [{ title: v.title, author: (v.authors || []).map(a => a.name).join(', '), pages: v.number_of_pages || 0, publisher: v.publishers?.[0]?.name || '', year: +(String(v.publish_date || '').match(/\d{4}/) || [0])[0], category: (v.subjects || []).slice(0, 12).map(x => x.name).join(', '), isbn: i, cover: v.cover?.large || v.cover?.medium || '', source: 'Open Library' }];
   }
-  const d = await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,editions,editions.title,editions.cover_i`);
-  return (d.docs || []).map(x => { const e = x.editions?.docs?.[0] || {}, c = e.cover_i || x.cover_i; return { title: e.title || x.title, author: (x.author_name || []).slice(0, 2).join(', '), pages: x.number_of_pages_median || 0, year: x.first_publish_year || 0, cover: c > 0 ? `https://covers.openlibrary.org/b/id/${c}-L.jpg` : '', source: 'Open Library' }; });
+  const d = await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,subject,editions,editions.title,editions.cover_i`);
+  return (d.docs || []).map(x => { const e = x.editions?.docs?.[0] || {}, c = e.cover_i || x.cover_i; return { title: e.title || x.title, author: (x.author_name || []).slice(0, 2).join(', '), pages: x.number_of_pages_median || 0, year: x.first_publish_year || 0, category: (x.subject || []).slice(0, 12).join(', '), cover: c > 0 ? `https://covers.openlibrary.org/b/id/${c}-L.jpg` : '', source: 'Open Library' }; });
 }
 async function lookup(q) {
   const r = await Promise.allSettled([srcEvrit(q), srcGoogle(q), srcOpen(q)]);
@@ -269,7 +316,7 @@ async function fetchCover(url) {
   for (const u of via) try { const r = await fetch(u); if (r.ok) { const b = await r.blob(); if (b.size > 900) return await shrink(b); } } catch { /* מנסים את הדרך הבאה */ }
   return null;
 }
-const fromResult = r => ({ title: r.title, author: r.author || '', pages: int(r.pages), publisher: r.publisher || '', year: int(r.year), isbn: r.isbn || '', coverUrl: safeUrl(r.cover) });
+const fromResult = r => ({ title: r.title, author: r.author || '', pages: int(r.pages), publisher: r.publisher || '', year: int(r.year), isbn: r.isbn || '', coverUrl: safeUrl(r.cover), genre: guessGenre(r) });
 function saveCoverLater(id) { const b = book(id); if (b?.coverUrl && !b.cover) fetchCover(b.coverUrl).then(async c => { const n = book(id); if (c && n && !n.cover) { await put('books', { ...n, cover: c }); if ($('#sheet').hidden) render(); } }).catch(() => {}); }
 
 let results = [], seq = 0, deb, addSt = '';
@@ -295,7 +342,8 @@ async function addResult(i, st) {
   const r = results[i], b = newBook({ ...fromResult(r), status: st, start: st === 'reading' ? today() : '', touched: new Date().toISOString() });
   if (st === 'done') b.page = b.pages;
   await put('books', b); saveCoverLater(b.id); navigator.storage?.persist?.();
-  if (st === 'done') finishSheet(b.id); else { if (st === 'reading') { cur = b.id; tab = 'home'; } closeSheet(); }
+  if (st === 'reading') { cur = b.id; tab = 'home'; }
+  if (st === 'done') finishSheet(b.id); else genreSheet(b.id, b.genre);
   toast('נוסף למדף: ' + b.title);
 }
 
@@ -326,25 +374,27 @@ async function coverSheet(id) {
   results = r.list.filter(x => x.cover);
   $('#cvs').innerHTML = results.length ? `<h2>כריכות שמצאתי</h2><div class="picks">${results.slice(0, 12).map((x, i) => `<button data-act="usecover" data-i="${i}">${cover(x, safeUrl(x.cover))}<span class="sub">${esc(x.title)}</span></button>`).join('')}</div>` : '<p class="note">לא נמצאו כריכות. אפשר לצלם את הספר או לבחור תמונה.</p>';
 }
-async function setCover(id, blob) { try { const c = await shrink(blob); await put('books', { ...book(id), cover: c }); return true; } catch { toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); return false; } }
+async function setCover(id, blob) { try { const c = await shrink(blob); await put('books', { ...book(id), cover: c, coverTemp: false }); return true; } catch { toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); return false; } }
 
 /* ---------- השלמה אוטומטית אחרי ייבוא ---------- */
-const lacks = () => S.books.filter(b => (!b.cover && !b.coverUrl) || !b.pages);
+const lacks = () => S.books.filter(b => (!b.cover && !b.coverUrl) || b.coverTemp || !b.pages || !b.author);
 let fillStop = false;
 async function fillSheet() {
   const l = lacks(); if (!l.length) { toast('לכל הספרים יש כריכה ומספר עמודים'); return; }
   fillStop = false;
-  sheet('השלמת פרטים', `<p>מחפש כריכות ומספרי עמודים ל-${count(l.length, 'ספר אחד', 'ספרים')}. פרטים קיימים לא משתנים.</p><div class="bar"><i id="fb" style="width:0"></i></div><p class="sub" id="fs"></p><div id="fr"></div><button class="btn" style="width:100%;margin-top:14px" data-act="close" id="fx">עצירה</button>`, { full: true, close: () => { fillStop = true; } });
+  sheet('השלמת פרטים', `<p>מחפש כריכות, סופרים ומספרי עמודים ל-${count(l.length, 'ספר אחד', 'ספרים')}. פרטים קיימים לא משתנים.</p><div class="bar"><i id="fb" style="width:0"></i></div><p class="sub" id="fs"></p><div id="fr"></div><button class="btn" style="width:100%;margin-top:14px" data-act="close" id="fx">עצירה</button>`, { full: true, close: () => { fillStop = true; } });
   let ok = 0; const left = [];
   for (let i = 0; i < l.length; i++) {
     if (fillStop) return; $('#fs').textContent = `${i + 1} מתוך ${l.length}: ${l[i].title}`;
     const r = await lookup(l[i].title).catch(() => ({ list: [] })), t = norm(l[i].title);
     // ממלאים לבד רק כשהשם זהה והסופר מתאים. כל השאר נשאר לבחירה ידנית
-    const m = r.list.filter(x => norm(x.title) === t && l[i].author && x.author && sameAuthor(x.author, l[i].author)), cv = m.find(x => x.cover), pg = m.find(x => x.pages);
+    const same = r.list.filter(x => norm(x.title) === t && x.author), one = new Set(same.filter(x => /[\u05d0-\u05ea]/.test(x.author)).map(x => norm(x.author)));
+    // בלי סופר: רק כשיש תוצאה אחת ברורה לשם של שתי מילים ומעלה
+    const m = l[i].author ? same.filter(x => sameAuthor(x.author, l[i].author)) : one.size === 1 && t.includes(' ') ? same.filter(x => norm(x.author) === [...one][0]) : [], cv = m.find(x => x.cover), pg = m.find(x => x.pages);
     const b = book(l[i].id); if (fillStop || !b) { if (fillStop) return; continue; }
-    const n = { ...b }; if (cv && !b.cover && !b.coverUrl) { n.coverUrl = safeUrl(cv.cover); n.cover = await fetchCover(cv.cover); } if (pg && !b.pages) { n.pages = int(pg.pages); if (b.status === 'done') n.page = n.pages; }
-    if (n.coverUrl !== b.coverUrl || n.pages !== b.pages) { await put('books', { ...book(b.id), coverUrl: n.coverUrl, cover: n.cover, pages: n.pages, page: n.page }); ok++; }
-    if (!n.cover && !n.coverUrl) left.push(b.id);
+    const n = { ...b }; if (cv && (b.coverTemp || !b.cover && !b.coverUrl)) { const c = await fetchCover(cv.cover); if (c || !b.cover) { n.coverUrl = safeUrl(cv.cover); n.cover = c; n.coverTemp = false; } } if (!b.author && m.length) n.author = m[0].author; if (!b.genre && m.length) n.genre = m.map(guessGenre).find(Boolean) || ''; if (pg && !b.pages) { n.pages = int(pg.pages); if (b.status === 'done') n.page = n.pages; }
+    if (n.coverUrl !== b.coverUrl || n.pages !== b.pages || n.author !== b.author || (n.genre || '') !== (b.genre || '')) { await put('books', { ...book(b.id), author: n.author, genre: n.genre || '', coverUrl: n.coverUrl, cover: n.cover, coverTemp: n.coverTemp, pages: n.pages, page: n.page }); ok++; }
+    if (n.coverTemp || !n.cover && !n.coverUrl) left.push(b.id);
     if (fillStop) return; $('#fb').style.width = (i + 1) / l.length * 100 + '%'; await new Promise(r => setTimeout(r, 350));
   }
   $('#fs').textContent = `הושלמו פרטים ל-${count(ok, 'ספר אחד', 'ספרים')}.`; $('#fx').textContent = 'סיום';
@@ -357,7 +407,7 @@ const FIELDS = {
   pages: ['סה"כ עמודים', 'pages totalpages pagecount numberofpages noofpages totalpage bookpages numpages מספרעמודים עמודים'], page: ['עמוד נוכחי', 'currentpage pagesread pageread progress currentprogress readpages עמודנוכחי'],
   start: ['תאריך התחלה', 'startdate datestarted startedon started start startedat startreading תאריךהתחלה'], finish: ['תאריך סיום', 'finishdate finisheddate enddate datefinished completedon completed completiondate completeddate dateread finishedon finished finishedat end lastdateread datesread תאריךסיום'],
   status: ['מצב', 'status readstatus bookstatus shelf exclusiveshelf list readingstatus state category מצב סטטוס'], rating: ['דירוג', 'rating myrating stars starrating userrating bookrating דירוג'], review: ['ביקורת', 'review myreview notes note comment comments ביקורת הערות'],
-  isbn: ['ISBN', 'isbn isbn13 isbn10'], cover: ['קישור לכריכה', 'cover coverurl image imageurl thumbnail bookcover coverimage imagelink coverlink photourl כריכה'], publisher: ['הוצאה', 'publisher הוצאה'], year: ['שנת הוצאה', 'year publishyear yearpublished originalpublicationyear publishedyear'], tags: ['תגיות', 'tags genre genres bookshelves categories תגיות זאנר'], added: ['תאריך הוספה', 'dateadded added addedon createdat created']
+  isbn: ['ISBN', 'isbn isbn13 isbn10'], cover: ['קישור לכריכה', 'cover coverurl image imageurl thumbnail bookcover coverimage imagelink coverlink photourl כריכה'], publisher: ['הוצאה', 'publisher הוצאה'], year: ['שנת הוצאה', 'year publishyear yearpublished originalpublicationyear publishedyear'], genre: ["ז'אנר", 'genre genres זאנר'], tags: ['תגיות', 'tags bookshelves categories תגיות'], added: ['תאריך הוספה', 'dateadded added addedon createdat created']
 };
 const LOGF = { title: FIELDS.title, date: ['תאריך', 'date day readingdate logdate sessiondate תאריך'], pages: ['עמודים שנקראו', 'pagesread pages pageread readpages noofpages numberofpages עמודים'], minutes: ['דקות', 'minutes time timeread duration readingtime timespent minutesread timeinminutes timemins דקות זמן'], from: ['מעמוד', 'from startpage frompage'], to: ['עד עמוד', 'to endpage topage currentpage'] };
 const key = s => String(s ?? '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9\u05D0-\u05EA]/g, '');
@@ -388,7 +438,7 @@ const stOf = v => { const s = key(v); if (!s) return ''; if (/didnotfinish|dnf|a
 let imp = null;
 async function readImport(files) {
   try {
-    if (files.length === 1 && /\.json$/i.test(files[0].name)) return await restore(files[0]);
+    if (files.length === 1 && /\.json(\.txt)?$/i.test(files[0].name)) return await restore(files[0]);
     if (!window.XLSX) await script('lib/xlsx.core.min.js'); imp = { sheets: [], def: 'done' };
     for (const f of files) {
       const buf = await f.arrayBuffer(), wb = /\.csv$/i.test(f.name) ? XLSX.read(new TextDecoder().decode(buf).replace(/^\uFEFF/, ''), { type: 'string', raw: true }) : XLSX.read(buf, { type: 'array' });
@@ -412,7 +462,7 @@ function importRows() {
       if (!title) continue;
       const pages = int(g(r, 'pages')), page = int(g(r, 'page')), start = toDate(g(r, 'start'), ords.start), finish = toDate(g(r, 'finish'), ords.finish);
       const status = stOf(g(r, 'status')) || stOf(s.name) || (finish || (pages && page >= pages) ? 'done' : page || start ? 'reading' : imp.def);
-      books.push(newBook({ title, author: String(g(r, 'author')).trim(), pages, page: status === 'done' ? pages : page, start, finish, status, rating: half(parseFloat(g(r, 'rating'))), review: String(g(r, 'review')), isbn: isbnOf(String(g(r, 'isbn')).replace(/[="]/g, '')), coverUrl: safeUrl(String(g(r, 'cover')).replace(/^http:/, 'https:')), publisher: String(g(r, 'publisher')), year: int(g(r, 'year')), tags: String(g(r, 'tags')), added: toDate(g(r, 'added'), ords.added) || start || finish || today() }));
+      books.push(newBook({ title, author: String(g(r, 'author')).trim(), pages, page: status === 'done' ? pages : page, start, finish, status, rating: half(parseFloat(g(r, 'rating'))), review: String(g(r, 'review')), isbn: isbnOf(String(g(r, 'isbn')).replace(/[="]/g, '')), coverUrl: safeUrl(String(g(r, 'cover')).replace(/^http:/, 'https:')), publisher: String(g(r, 'publisher')), year: int(g(r, 'year')), tags: String(g(r, 'tags')), genre: String(g(r, 'genre')).trim(), added: toDate(g(r, 'added'), ords.added) || start || finish || today() }));
     }
   }
   return { books, logs };
@@ -431,7 +481,7 @@ async function importGo() {
   const { books, logs } = importRows(); let add = 0, upd = 0, nl = 0; const nb = [], ns = [], pool = [...S.books];
   for (const b of books) {
     const old = pool.find(x => norm(x.title) === norm(b.title) && (!norm(x.author) || !norm(b.author) || sameAuthor(x.author, b.author)) && (!x.finish || !b.finish || x.finish === b.finish || !nb.includes(x)));
-    if (old) { let ch = false; for (const f of ['author', 'pages', 'start', 'finish', 'rating', 'review', 'isbn', 'coverUrl', 'publisher', 'year', 'tags']) if (!old[f] && b[f]) { old[f] = b[f]; ch = true; } if (ch && !nb.includes(old)) { nb.push(old); upd++; } }
+    if (old) { let ch = false; for (const f of ['author', 'pages', 'start', 'finish', 'rating', 'review', 'isbn', 'coverUrl', 'publisher', 'year', 'tags', 'genre']) if (!old[f] && b[f]) { old[f] = b[f]; ch = true; } if (ch && !nb.includes(old)) { nb.push(old); upd++; } }
     else { pool.push(b); nb.push(b); add++; }
   }
   const byT = new Map(pool.map(b => [norm(b.title), b.id])), seen = new Map(); S.sessions.forEach(s => { const k = [s.bookId, s.date, s.pages, s.minutes].join('|'); seen.set(k, (seen.get(k) || 0) + 1); });
@@ -458,13 +508,14 @@ async function restore(file) {
   if (S.books.length && !ask(`לשחזר ${d.books.length} ספרים? ספרים שכבר קיימים בטלפון יוחלפו בגרסה מהגיבוי.`)) return;
   const ok = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x.id === 'string' && /^[a-z0-9]+$/i.test(x.id));
   await tx(['books', 'sessions', 'quotes'], 'readwrite', t => {
-    ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', cover: unb64(b.cover) }));
+    ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', genre: String(b.genre || ''), tags: String(b.tags || ''), finish: String(b.finish || ''), start: String(b.start || ''), cover: unb64(b.cover) }));
     ok(d.sessions).forEach(s => t.objectStore('sessions').put({ ...s, bookId: String(s.bookId || ''), date: String(s.date || today()), pages: int(s.pages), minutes: int(s.minutes) })); ok(d.quotes).forEach(q => t.objectStore('quotes').put({ ...q, text: String(q.text || ''), page: int(q.page) || '', date: String(q.date || today()) }));
   });
-  const s = d.set || {}; await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12 }); await load(); closeSheet(); toast('הגיבוי שוחזר');
+  const s = d.set; if (s && !S.books.length) await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12 }); await load(); closeSheet(); toast('הגיבוי שוחזר'); if (d.books.some(b => b.coverTemp)) fillPrompt();
 }
+const fillPrompt = () => setTimeout(() => { const n = lacks().length; if (n) sheet('הספרים יובאו', `<p>${count(n, 'ספר אחד', 'ספרים')} עם כריכה זמנית או פרט חסר. אפשר להשלים אוטומטית מ"עברית" ומ"אינדיבוק". זה לוקח כמה דקות.</p><button class="btn p" style="width:100%;margin-top:16px" data-act="fill">השלמת כריכות ופרטים</button><button class="btn" style="width:100%;margin-top:10px" data-act="close">אחר כך</button>`); }, 400);
 function exportCsv() {
-  const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, H = { title: 'Title', author: 'Author', pages: 'Total Pages', page: 'Current Page', status: 'Status', start: 'Start Date', finish: 'Finish Date', rating: 'Rating', review: 'Review', isbn: 'ISBN', publisher: 'Publisher', tags: 'Tags', coverUrl: 'Cover URL' };
+  const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, H = { title: 'Title', author: 'Author', pages: 'Total Pages', page: 'Current Page', status: 'Status', start: 'Start Date', finish: 'Finish Date', rating: 'Rating', genre: 'Genre', review: 'Review', isbn: 'ISBN', publisher: 'Publisher', tags: 'Tags', coverUrl: 'Cover URL' };
   download(new File(['\uFEFF' + [Object.values(H).map(q).join(','), ...S.books.map(b => Object.keys(H).map(k => q(b[k])).join(','))].join('\r\n')], `my-books-${today()}.csv`, { type: 'text/csv' }));
 }
 function settings() {
@@ -480,7 +531,10 @@ const theme = () => { const t = S.set.theme; document.documentElement.dataset.th
 /* ---------- אירועים ---------- */
 const A = {
   close: closeSheet, tab: d => { tab = d.v; render(); scrollTo(0, 0); }, add: d => addSheet('', d.st), settings, scan, fill: fillSheet, backup, csv: exportCsv,
-  lib: d => { lib.st = d.v; render(); }, range: d => { range = d.v; render(); }, author: d => { tab = 'lib'; lib = { ...lib, st: 'done', q: d.v }; render(); scrollTo(0, 0); },
+  lib: d => { lib.st = d.v; render(); }, range: d => { range = d.v; render(); }, author: d => { tab = 'lib'; lib = { ...lib, st: 'done', q: d.v, g: '' }; render(); scrollTo(0, 0); },
+  genre: d => { tab = 'lib'; lib = { ...lib, st: 'done', q: '', g: GENRES.includes(d.v) ? d.v : '' }; render(); scrollTo(0, 0); }, gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
+  cal: d => { const [y, m] = calM.split('-').map(Number); calM = iso(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
+  setgenre: async d => { await put('books', { ...book(d.id), genre: d.v }); closeSheet(); toast('נשמר: ' + d.v); },
   book: d => { if (d.id === cur || !$('#car')?.contains(document.activeElement)) bookSheet(d.id); else { cur = d.id; $(`#car [data-id="${d.id}"]`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } },
   progress: d => progressSheet(d.id), finish: d => finishSheet(d.id, int(d.min)), timer: d => timerSheet(d.id), quote: d => quoteSheet(d.id, d.book), import: () => importSheet(),
   edit: d => editSheet({ ...book(d.id) }, false), manual: () => { const q = $('#addq')?.value.trim() || ''; editSheet(newBook({ title: /^https?:/.test(q) || isbnOf(q) ? '' : q, isbn: isbnOf(q), status: addSt || 'reading', start: addSt && addSt !== 'reading' ? '' : today() }), true); },
@@ -492,8 +546,8 @@ const A = {
   delbook: async d => { const b = book(d.id); if (!ask(`למחוק את "${b.title}" ואת יומן הקריאה שלו? אי אפשר לבטל.`)) return; for (const s of S.sessions.filter(s => s.bookId === b.id)) await del('sessions', s.id); await del('books', b.id); if (S.set.timer?.bookId === b.id) await saveSet({ timer: null }); closeSheet(); },
   qshare: async d => { const q = S.quotes.find(x => x.id === d.id), b = book(q.bookId), t = `"${q.text}"${b ? `\n${b.title}${b.author ? ', ' + b.author : ''}` : ''}`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('הציטוט הועתק'); } } catch { /* השיתוף בוטל */ } },
   coverpick: d => coverSheet(d.id), coverfile: () => { const id = coverFor; pickFile('image/*', async f => { if (await setCover(id, f[0])) bookSheet(id); }); },
-  usecover: async d => { const id = coverFor, r = results[+d.i]; toast('שומר כריכה…'); const c = await fetchCover(r.cover), b = book(id); await put('books', { ...b, cover: c, coverUrl: safeUrl(r.cover), pages: b.pages || int(r.pages) }); bookSheet(id); },
-  coverdraft: () => pickFile('image/*', async f => { try { draft.cover = await shrink(f[0]); $('#dcov').innerHTML = cover(draft); } catch { toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); } }),
+  usecover: async d => { const id = coverFor, r = results[+d.i]; toast('שומר כריכה…'); const c = await fetchCover(r.cover), b = book(id); await put('books', { ...b, cover: c, coverUrl: safeUrl(r.cover), coverTemp: false, pages: b.pages || int(r.pages) }); bookSheet(id); },
+  coverdraft: () => pickFile('image/*', async f => { try { draft.cover = await shrink(f[0]); draft.coverTemp = false; $('#dcov').innerHTML = cover(draft); } catch { toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); } }),
   importfile: () => pickFile('', readImport, true), importgo: async (d, el) => { el.disabled = true; try { await importGo(); } catch (e) { console.error(e); el.disabled = false; toast('השמירה נכשלה. ייתכן שאין מספיק מקום בטלפון'); } },
   backupsave: () => { download(backupFile); saveSet({ lastBackup: today() }); closeSheet(); toast('הגיבוי ירד לתיקיית ההורדות'); },
   backupshare: async () => { // אנדרואיד לא משתף JSON, ולכן הקובץ נשלח כטקסט. השחזור קורא אותו רגיל
@@ -507,7 +561,7 @@ document.addEventListener('click', e => { if (e.target.id === 'sheet') return cl
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'libq') { lib.q = t.value; $('#libl').innerHTML = libList(); } if (t.id === 'addq') { clearTimeout(deb); seq++; deb = setTimeout(() => runSearch(t.value), 650); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'addq' && e.key === 'Enter') { clearTimeout(deb); runSearch(e.target.value); e.target.blur(); } });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.id === 'libs') { lib.sort = t.value; $('#libl').innerHTML = libList(); } if (t.id === 'ysel') { year = t.value; render(); } if (t.id === 'impdef') { imp.def = t.value; importReview(); }
+  const t = e.target; if (t.id === 'libs') { lib.sort = t.value; $('#libl').innerHTML = libList(); } if (t.id === 'libg') { lib.g = t.value; $('#libl').innerHTML = libList(); } if (t.id === 'ysel') { year = t.value; render(); } if (t.id === 'impdef') { imp.def = t.value; importReview(); }
   if (t.dataset.map != null) { const s = imp.sheets[+t.dataset.map]; s.open = true; if (t.dataset.f === 'kind') s.kind = t.value; else if (t.value === '') delete s.maps[s.kind][t.dataset.f]; else s.maps[s.kind][t.dataset.f] = +t.value; const y = $('.sh').scrollTop; importReview(); $('.sh').scrollTop = y; }
 });
 const F = {
@@ -516,7 +570,7 @@ const F = {
     const isNew = !book(b.id); await put('books', b); draft = null; if (isNew && b.status === 'reading') { cur = b.id; tab = 'home'; } closeSheet(); toast('נשמר');
   },
   async progress(v, d) { const b = book(d.id), pg = int(v.page); const n = await logRead(b, pg, int(v.minutes), v.date); await put('books', { ...b, page: pg, status: 'reading', touched: new Date().toISOString() }); if (b.pages && pg >= b.pages) return finishSheet(b.id); closeSheet(); toast(n ? `נרשמו ${count(n, 'עמוד אחד', 'עמודים')}` : 'נשמר'); },
-  async finish(v, d) { const b = book(d.id); if (b.status === 'reading') await logRead(b, b.pages || b.page, int(d.min), v.finish || today()); await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review }); closeSheet(); toast('כל הכבוד! הספר עבר למדף'); },
+  async finish(v, d) { const b = book(d.id); if (b.status === 'reading') await logRead(b, b.pages || b.page, int(d.min), v.finish || today()); await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre }); closeSheet(); toast('כל הכבוד! הספר עבר למדף'); },
   async quote(v, d) { const o = S.quotes.find(q => q.id === d.id); await put('quotes', { id: d.id || uid(), text: v.text.trim(), bookId: v.bookId, page: int(v.page) || '', date: o?.date || today() }); closeSheet(); toast('הציטוט נשמר'); },
   async settings(v) { await saveSet({ goalDay: int(v.goalDay) || 1, goalYear: int(v.goalYear) || 1, goalType: v.goalType, theme: v.theme, gkey: v.gkey.trim() }); theme(); closeSheet(); toast('נשמר'); }
 };

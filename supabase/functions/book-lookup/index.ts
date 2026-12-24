@@ -33,7 +33,10 @@ export function parseBook(html: string, url: string) {
   const text = ent(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
   const pages = +((text.match(/(?:מס['׳’]?|מספר)\s*עמודים\s*:?\s*(\d{1,5})/) || [])[1] || 0);
   const year = +((text.match(/(?:תאריך|שנת) הוצאה\s*:?\s*(?:[א-ת]+\s+)?(\d{4})/) || [])[1] || 0);
-  return { title, author, pages, year, cover: meta(html, "og:image"), url, source: indie ? "אינדיבוק" : "עברית" };
+  // הקטגוריה של הספר באתר ("עמוד הבית > פרוזה מקור > שם הספר"), כהצעה לז'אנר
+  const crumbs = [...(html.match(/"@type":"BreadcrumbList"[\s\S]*?<\/script>/) || [""])[0].matchAll(/"name":"((?:[^"\\]|\\.)*)"/g)].map((m) => ent(m[1].replace(/\\"/g, '"')));
+  const category = crumbs.slice(1).filter((c) => norm(c) !== norm(title)).join(", ").slice(0, 200);
+  return { title, author, pages, year, category, cover: meta(html, "og:image"), url, source: indie ? "אינדיבוק" : "עברית" };
 }
 export function parseSitemap(xml: string): Item[] {
   const out: Item[] = [];
@@ -80,7 +83,7 @@ export function merge(list: Book[]) {
   for (const b of list) {
     const same = out.find((x) => bare(x.title) === bare(b.title) && words(x.author).some((w) => words(b.author).includes(w)));
     if (!same) out.push({ ...b });
-    else { same.pages ||= b.pages; same.year ||= b.year; same.cover ||= b.cover; }
+    else { same.pages ||= b.pages; same.year ||= b.year; same.cover ||= b.cover; same.category ||= b.category; }
   }
   return out;
 }

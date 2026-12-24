@@ -107,3 +107,13 @@ table{border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{border:1p
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.picks button{padding:0;font-size:12px}
 #toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1B1433;color:#fff;border-radius:22px;padding:11px 20px;font-size:15px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+#libg{margin-top:8px}
+.gr{display:block;width:100%;padding:9px 0;text-align:start;min-height:44px}
+.gb{display:block;height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:5px}
+.gb i{display:block;height:100%;border-radius:8px;background:var(--v2)}
+.gt{width:100%;white-space:normal;font-size:12.5px}.gt th{font-weight:500;padding:6px 4px}.gt td{text-align:center;padding:6px 2px;min-width:32px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:10px;align-items:start}
+.cal>b{text-align:center;font-size:12px;font-weight:500;color:var(--sub)}
+.cal button{padding:0;min-width:0}.cal .cover{border-radius:5px;box-shadow:none}.cal .ph{font-size:0!important}
+.cal em{display:block;font-style:normal;font-size:11px;text-align:center;line-height:1.5}.cal u{text-decoration:none;color:var(--onsoft);font-weight:600}
+.nd{aspect-ratio:2/3;border-radius:5px;background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--sub)}
