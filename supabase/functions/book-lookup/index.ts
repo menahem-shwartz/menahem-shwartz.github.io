@@ -1,5 +1,7 @@
-// המדף שלי: חיפוש ספרים בעברית. קורא רק דפים ציבוריים של "עברית" ושל "אינדיבוק", ולא נוגע בבסיס הנתונים.
-//   ?q=שם ספר    חיפוש לפי מפות האתר הציבוריות. מספר העמודים מגיע מאינדיבוק
+// המדף שלי: חיפוש ספרים בעברית. קורא דפים ציבוריים של "עברית" ושל "אינדיבוק" ואת הקטלוג הפתוח (SRU) של
+// הספרייה הלאומית, ולא נוגע בבסיס הנתונים.
+//   ?q=שם ספר או ISBN   חיפוש. מספר העמודים מגיע מאינדיבוק או מהספרייה הלאומית
+//   ?pages=שם|סופר|עמודים ביומן   מהדורות הספר בספרייה הלאומית. אפשר כמה ספרים, מופרדים בירידת שורה
 //   ?url=...     פרטי ספר מתוך קישור לדף ספר
 //   ?img=...     תמונת כריכה, כדי שהאפליקציה תוכל לשמור אותה במכשיר
 const SITES = [
@@ -88,23 +90,98 @@ export function merge(list: Book[]) {
   return out;
 }
 
+/* ---------- הספרייה הלאומית ---------- */
+export type Edition = { title: string; author: string; pages: number; year: number; publisher: string; isbn: string };
+const tidy = (t: string) => t.replace(/[\s\/:;,.=]+$/, "").trim();
+const sub = (field: string, code: string) => { const m = field.match(new RegExp(`<subfield code="${code}">([\\s\\S]*?)</subfield>`)); return m ? ent(m[1]).trim() : ""; };
+export function pagesOf(extent: string) {
+  if (/כרכים|volumes|v\./i.test(extent) && !/עמ|pages|p\./i.test(extent)) return 0;
+  const n = (extent.match(/\d+/g) || []).map(Number).filter((x) => x >= 16 && x <= 3000);
+  return n.length ? Math.max(...n) : 0;
+}
+export function parseMarc(xml: string) {
+  return xml.split(/<recordData>/).slice(1).map((rec) => {
+    const f = (tag: string) => [...rec.matchAll(new RegExp(`<datafield[^>]*tag="${tag}"[^>]*>([\\s\\S]*?)</datafield>`, "g"))].map((m) => m[1]);
+    const t = f("245")[0] || "", pub = [...f("264"), ...f("260")][0] || "", main = tidy(sub(t, "a")), rest = tidy(sub(t, "b"));
+    const people = [...f("100"), ...f("700")].map((x) => sub(x, "a")).join(" ") + " " + sub(t, "c");
+    const leader = (rec.match(/<leader>([\s\S]*?)<\/leader>/) || [])[1] || "";
+    return { main, rest, people, book: leader.slice(6, 8) === "am", by: tidy(sub(t, "c").split(/[;\/]/)[0]), extent: f("300").map((x) => sub(x, "a")).join(" "),
+      year: +((sub(pub, "c").match(/(?:1[89]|20)\d\d/) || [])[0] || (rec.match(/tag="008">.{7}(\d{4})/) || [])[1] || 0), publisher: tidy(sub(pub, "b")), isbn: (f("020").map((x) => sub(x, "a").replace(/[^\dX]/g, "")).find((x) => x.length > 9) || "") };
+  });
+}
+// השוואה סלחנית לכתיב מלא וחסר ("בולגקוב" ו"בולגאקוב")
+const bones = (t: string) => norm(t).split(" ").map((w) => w.length > 2 ? w[0] + w.slice(1).replace(/[אוי]/g, "") : w).join(" ");
+const mainPart = (t: string) => t.split(/\s*[:(]\s*|\s+[-–—]\s+/)[0];
+export function sameTitle(a: string, m: { main: string; rest: string }) {
+  const full = m.rest ? m.main + " " + m.rest : m.main, x = bones(a), xm = bones(mainPart(a)), y = bones(m.main), z = bones(full);
+  if (x === y || x === z || (xm.length > 2 && (xm === y || xm === bones(mainPart(m.main))))) return true;
+  return x.length > 7 && (z.startsWith(x + " ") || x.startsWith(y + " ") && y.length > 7);
+}
+export function samePerson(author: string, people: string) {
+  const p = new Set(bones(people).split(" ")), w = bones(author.split(/[,&]| ו(?=[א-ת]+ )/)[0]).split(" ").filter((x) => x.length > 1);
+  if (!w.length) return true;
+  return p.has(w[w.length - 1]) || w.filter((x) => p.has(x)).length > 1;
+}
+const NLI = "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&recordSchema=marcxml&maximumRecords=";
+const clean = (t: string) => t.replace(/["“”״<>=\\\/()]/g, " ").replace(/\s+/g, " ").trim();
+const sru = async (q: string, max = 30) => parseMarc(await (await get(NLI + max + "&query=" + encodeURIComponent(q))).text());
+export async function editions(title: string, author: string): Promise<Edition[]> {
+  const last = clean(author.split(",")[0]).split(" ").pop() || "", tries = [clean(title)], m = clean(mainPart(title));
+  if (m !== tries[0] && m.length > 2) tries.push(m);
+  for (const t of tries) for (const q of last ? [`alma.title="${t}" and alma.creator="${last}"`, `alma.title="${t}"`] : [`alma.title="${t}"`]) {
+    const l = (await sru(q)).filter((r) => r.book && sameTitle(title, r) && samePerson(author, r.people)).map((r) => ({ title: r.main + (r.rest ? ": " + r.rest : ""), author: r.by, pages: pagesOf(r.extent), year: r.year, publisher: r.publisher, isbn: r.isbn })).filter((r) => r.pages);
+    if (l.length) return l.sort((a, b) => b.year - a.year);
+  }
+  return [];
+}
+// איזו מהדורה: זו שקרובה למה שנרשם ביומן, אם יש כזאת. אחרת מספר העמודים השכיח, ובשוויון החדש יותר
+export function pick(l: Edition[], logged = 0) {
+  if (!l.length) return null;
+  const near = logged && l.map((e) => ({ e, d: Math.abs(e.pages - logged) / e.pages })).sort((a, b) => a.d - b.d)[0];
+  if (near && near.d <= 0.06) return near.e;
+  const ok = l.filter((e) => e.pages >= logged * 0.94), from = ok.length ? ok : l, n = (e: Edition) => from.filter((x) => Math.abs(x.pages - e.pages) <= 8).length;
+  return [...from].sort((a, b) => n(b) - n(a) || b.year - a.year)[0];
+}
+async function byIsbn(isbn: string) {
+  const r = (await sru(`alma.isbn="${isbn}"`, 3)).find((x) => x.main); if (!r) return null;
+  return { title: r.main, author: r.by, pages: pagesOf(r.extent), year: r.year, category: "", cover: "", url: "", source: "הספרייה הלאומית", publisher: r.publisher, isbn };
+}
+
 export async function handler(req: Request) {
   const o = req.headers.get("origin") || "";
   const h: Record<string, string> = { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin", "Access-Control-Allow-Headers": "content-type" };
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...h, "Content-Type": "application/json; charset=utf-8", "Cache-Control": status === 200 ? "public, max-age=86400" : "no-store" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   if (req.method !== "GET") return json({ error: "method" }, 405);
-  if (!ORIGINS.includes(o)) return json({ error: "origin" }, 403);
   const p = new URL(req.url).searchParams;
+  if (!ORIGINS.includes(o) && !(o === "" && p.has("pages"))) return json({ error: "origin" }, 403);
   try {
     const q = (p.get("q") || "").slice(0, 120), url = p.get("url"), img = p.get("img");
+    const list = p.get("pages");
+    if (list) {
+      const rows = list.slice(0, 6000).split("\n").filter(Boolean).slice(0, 12).map((x) => x.split("|"));
+      const out = await Promise.all(rows.map(async ([t, a = "", n = "0"]) => {
+        try { const l = await editions(t.slice(0, 200), a.slice(0, 120)), best = pick(l, +n || 0); return { q: t, pages: best?.pages || 0, title: best?.title || "", author: best?.author || "", year: best?.year || 0, all: [...new Set(l.map((e) => e.pages))].slice(0, 8) }; }
+        catch (e) { return { q: t, error: String((e as Error).message || e) }; }
+      }));
+      return json({ results: out }, out.some((x) => "error" in x) ? 206 : 200);
+    }
+    if (q && /^(97[89]\d{10}|\d{9}[\dXx])$/.test(q.replace(/[\s-]/g, ""))) {
+      const b = await byIsbn(q.replace(/[\s-]/g, "")).catch(() => null); if (!b) return json({ books: [] });
+      // הברקוד נותן שם ועמודים. הכריכה והקטגוריה מגיעות מהחנויות
+      const shop = await Promise.allSettled(SITES.map(async (x, i) => Promise.all(search(await loadIndex(i), b.title, 3).map((h) => book(h.url)))));
+      const same = merge(shop.flatMap((r) => r.status === "fulfilled" ? r.value : [])).find((x) => sameTitle(b.title, { main: x.title, rest: "" }) && samePerson(b.author, x.author));
+      return json({ books: [{ ...b, author: same?.author || b.author, cover: same?.cover || "", category: same?.category || "", pages: b.pages || same?.pages || 0 }] });
+    }
     if (q) {
       const found = await Promise.allSettled(SITES.map(async (x, i) => {
         const pages = await Promise.allSettled(search(await loadIndex(i), q, x.max).map((h) => book(h.url)));
         return pages.flatMap((r) => r.status === "fulfilled" && r.value.title ? [r.value] : []);
       }));
       if (found.every((r) => r.status === "rejected")) throw new Error("sources unavailable");
-      return json({ books: merge(found.flatMap((r) => r.status === "fulfilled" ? r.value : [])) });
+      const books = merge(found.flatMap((r) => r.status === "fulfilled" ? r.value : []));
+      await Promise.allSettled(books.filter((b) => !b.pages && b.author).slice(0, 5).map(async (b) => { const e = pick(await editions(b.title, b.author)); if (e) { b.pages = e.pages; b.year ||= e.year; } }));
+      return json({ books });
     }
     if (url) {
       const u = new URL(url), clean = u.origin + u.pathname;
