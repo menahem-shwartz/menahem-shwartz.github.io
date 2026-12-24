@@ -265,7 +265,7 @@ async function shrink(blob) { // כריכה עד 600 פיקסלים, כדי שה
 }
 async function fetchCover(url) {
   url = safeUrl(url); if (!url) return null;
-  const via = [url]; if (LOOK() && /^https:\/\/(images\.e-vrit\.co\.il|books\.google\.com)\//.test(url)) via.unshift(LOOK() + '?img=' + encodeURIComponent(url));
+  const via = [url]; if (LOOK() && /^https:\/\/(images\.e-vrit\.co\.il|indiebook\.co\.il|books\.google\.com)\//.test(url)) via.unshift(LOOK() + '?img=' + encodeURIComponent(url));
   for (const u of via) try { const r = await fetch(u); if (r.ok) { const b = await r.blob(); if (b.size > 900) return await shrink(b); } } catch { /* מנסים את הדרך הבאה */ }
   return null;
 }
@@ -279,7 +279,7 @@ function addSheet(q = '', st = '') {
   if (q) runSearch(q); else $('#addq').focus();
 }
 const manualBtn = `<button class="btn" style="width:100%;margin-top:16px" data-act="manual">הוספה ידנית</button>`;
-const addHelp = () => `<p class="note">מתחילים להקליד, והכריכה, הסופר ומספר העמודים מגיעים לבד. אפשר גם לסרוק את הברקוד בגב הספר, או לשתף לכאן דף ספר מאתר "עברית".</p>${manualBtn}`;
+const addHelp = () => `<p class="note">מתחילים להקליד, והכריכה, הסופר ומספר העמודים מגיעים לבד. אפשר גם לסרוק את הברקוד בגב הספר, או לשתף לכאן דף ספר מ"עברית" או מ"אינדיבוק".</p>${manualBtn}`;
 async function runSearch(q) {
   q = q.trim(); const my = ++seq, el = () => $('#addr'); if (!el()) return;
   if (q.length < 2) { el().innerHTML = addHelp(); return; }
@@ -289,7 +289,7 @@ async function runSearch(q) {
   if (my !== seq || !el()) return; results = r.list;
   el().innerHTML = results.map((b, i) => { const have = dup(b); return `<div class="res"><div class="cv">${cover(b, safeUrl(b.cover))}</div><div class="in"><div class="t">${esc(b.title)}</div><div class="sub">${[b.author, b.pages && nf(b.pages) + ' עמודים', b.source].filter(Boolean).map(esc).join(' · ')}</div>
      ${have ? `<button class="btn s" style="margin-top:10px" data-act="book" data-id="${have.id}">כבר במדף</button>` : `<div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn s p" data-act="addr" data-i="${i}" data-st="reading">קורא עכשיו</button><button class="btn s" data-act="addr" data-i="${i}" data-st="later">לקרוא</button><button class="btn s" data-act="addr" data-i="${i}" data-st="done">קראתי</button></div>`}</div></div>`; }).join('') +
-    (results.length ? '' : `<p class="note">${r.link ? 'לא הצלחתי לקרוא את הקישור. נתמכים קישורים לדפי ספר באתר "עברית". אפשר לחפש לפי שם.' : r.failed ? 'החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.' : isbnOf(q) ? 'הברקוד הזה לא נמצא במאגרים. חיפוש לפי שם הספר בדרך כלל עובד.' : 'לא נמצא ספר כזה. אפשר לנסות רק את שם הספר, בלי הסופר.'}</p>`) + manualBtn;
+    (results.length ? '' : `<p class="note">${r.link ? 'לא הצלחתי לקרוא את הקישור. נתמכים דפי ספר מ"עברית" ומ"אינדיבוק". אפשר לחפש לפי שם.' : r.failed ? 'החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.' : isbnOf(q) ? 'הברקוד הזה לא נמצא במאגרים. חיפוש לפי שם הספר בדרך כלל עובד.' : 'לא נמצא ספר כזה. אפשר לנסות רק את שם הספר, בלי הסופר.'}</p>`) + manualBtn;
 }
 async function addResult(i, st) {
   const r = results[i], b = newBook({ ...fromResult(r), status: st, start: st === 'reading' ? today() : '', touched: new Date().toISOString() });
@@ -528,7 +528,7 @@ async function inbox() {
   const c = await caches.open('books-inbox'), r = await c.match('./inbox/meta'); if (!r) return; const m = await r.json(); await c.delete('./inbox/meta');
   const link = ([m.url, m.text, m.title].join(' ').match(/https?:\/\/\S+/) || [])[0];
   if (m.image) { const l = [...S.books].sort((a, b) => (b.touched || b.added || '').localeCompare(a.touched || a.added || '')).slice(0, 30); return sheet('כריכה לאיזה ספר?', `<button class="btn p" style="width:100%;margin-bottom:16px" data-act="sharenew">${ic('plus')}ספר חדש</button><div class="grid">${l.map(b => `<button data-act="sharecover" data-id="${b.id}">${cover(b)}<div class="t">${esc(b.title)}</div></button>`).join('')}</div>`, { full: true }); }
-  if (link && /e-vrit\.co\.il\/product\//i.test(link)) return addSheet(link);
+  if (link && /e-vrit\.co\.il\/product\/|indiebook\.co\.il\/shop\//i.test(link)) return addSheet(link);
   // חנות אחרת: השם מגיע מכותרת הדף, והפרטים מהחיפוש
   addSheet((m.title || m.text).replace(/https?:\/\/\S+/g, '').split(/\s[|–-]\s|\|/)[0].trim());
 }
