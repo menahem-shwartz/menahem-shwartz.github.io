@@ -1,0 +1,17 @@
+{
+  "id": "./", "name": "המדף שלי · יומן קריאה", "short_name": "המדף שלי",
+  "description": "מעקב קריאה אישי: ספרים, עמודים, יעדים וציטוטים.",
+  "lang": "he", "dir": "rtl", "start_url": "./", "scope": "./",
+  "display": "standalone", "orientation": "portrait",
+  "background_color": "#4A12D6", "theme_color": "#4A12D6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "הוספת ספר", "url": "./?add=1" }],
+  "share_target": {
+    "action": "./share", "method": "POST", "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "image", "accept": ["image/*"] }] }
+  }
+}
