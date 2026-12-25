@@ -153,7 +153,7 @@ export function pick(l: Edition[], logged = 0) {
   if (!l.length) return null;
   const near = logged && l.map((e) => ({ e, d: Math.abs(e.pages - logged) / e.pages })).sort((a, b) => a.d - b.d)[0];
   if (near && near.d <= 0.06) return near.e;
-  const ok = l.filter((e) => e.pages >= logged * 0.94), from = ok.length ? ok : l, n = (e: Edition) => from.filter((x) => Math.abs(x.pages - e.pages) <= 8).length;
+  const ok = l.filter((e) => e.pages >= logged * 0.94), from = ok.length ? ok : near ? [near.e] : l, n = (e: Edition) => from.filter((x) => Math.abs(x.pages - e.pages) <= 8).length;
   return [...from].sort((a, b) => n(b) - n(a) || b.year - a.year)[0];
 }
 // כריכות: ההתאמה סלחנית לכתיב, לכותרת משנה ולציון כרך, והסופר מאומת בדף הספר
@@ -169,13 +169,15 @@ export function near(items: Item[], title: string, max = 3) {
   return out.sort((a, b) => b.s - a.s).slice(0, max);
 }
 export async function covers(title: string, author: string) {
+  const seen: unknown[] = [];
   const r = await Promise.allSettled(SITES.map(async (_, i) => {
     const l = near(await loadIndex(i), title, author ? 4 : 2).filter((x) => author || (x.s > 3.5 && norm(title).includes(" ")));
     const b = await Promise.allSettled(l.map((x) => book(x.it.url)));
+    seen[i] = { items: index[i].items.length, found: b.map((x, k) => x.status === "fulfilled" ? x.value.title + " / " + x.value.author : String(x.reason).slice(0, 80) + " " + decodeURIComponent(l[k].it.url).slice(-40)) };
     return b.flatMap((x) => x.status === "fulfilled" && x.value.cover && x.value.author && (!author || samePerson(author, x.value.author)) ? [x.value] : []);
   }));
   const down = r.map((x, i) => x.status === "rejected" ? new URL(SITES[i].map).hostname : "").filter(Boolean);
-  return { books: r.flatMap((x) => x.status === "fulfilled" ? x.value : []), down };
+  return { books: r.flatMap((x) => x.status === "fulfilled" ? x.value : []), down, seen };
 }
 async function byIsbn(isbn: string) {
   const r = (await sru(`alma.isbn="${isbn}"`, 3)).find((x) => x.main); if (!r) return null;
