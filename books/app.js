@@ -22,12 +22,12 @@ const openDB = () => new Promise((ok, no) => {
   r.onupgradeneeded = () => { for (const s of ['books', 'sessions', 'quotes']) r.result.createObjectStore(s, { keyPath: 'id' }); r.result.createObjectStore('kv'); };
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
-const tx = (stores, mode, fn) => new Promise((ok, no) => { const t = db.transaction(stores, mode); const out = fn(t); t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error); });
+const tx = (stores, mode, fn) => new Promise((ok, no) => { const t = db.transaction(stores, mode); if (mode === 'readwrite' && stores !== 'kv') t.addEventListener('complete', touchCloud); const out = fn(t); t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error); });
 const all = s => tx(s, 'readonly', t => t.objectStore(s).getAll());
 const S = { books: [], sessions: [], quotes: [], set: { goalType: 'pages', goalDay: 20, goalYear: 12, theme: 'auto', gkey: '', lastBackup: '', timer: null } };
 const put = async (store, o) => { const a = S[store], i = a.findIndex(x => x.id === o.id); await tx(store, 'readwrite', t => { t.objectStore(store).put(o); }); if (i < 0) a.push(o); else a[i] = o; };
 const del = async (store, id) => { await tx(store, 'readwrite', t => { t.objectStore(store).delete(id); }); S[store] = S[store].filter(x => x.id !== id); };
-const saveSet = p => { Object.assign(S.set, p); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
+const saveSet = p => { Object.assign(S.set, p); if ('goalYear' in p) touchCloud(); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
 const book = id => S.books.find(b => b.id === id);
 const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', genre: '', coverUrl: '', cover: null, added: today(), reads: [], ...o });
 const dup = o => S.books.find(b => norm(b.title) === norm(o.title) && (!norm(b.author) || !norm(o.author) || sameAuthor(b.author, o.author)));
@@ -51,7 +51,7 @@ const I = {
   stats: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>', quote: '<path d="M10 7H5v6h5zm0 6c0 2.500-1.500 4-4 4M19 7h-5v6h5zm0 6c0 2.500-1.500 4-4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .330 1.820l.060.060a2 2 0 1 1-2.830 2.830l-.060-.060a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.090a1.650 1.650 0 0 0-2.900-1.090l-.060.060a2 2 0 1 1-2.830-2.830l.060-.060a1.650 1.650 0 0 0-1.170-2.800H3a2 2 0 0 1 0-4h.090a1.650 1.650 0 0 0 1.090-2.900l-.060-.060a2 2 0 1 1 2.830-2.830l.060.060a1.650 1.650 0 0 0 2.800-1.170V3a2 2 0 0 1 4 0v.090a1.650 1.650 0 0 0 2.800 1.170l.060-.060a2 2 0 1 1 2.830 2.830l-.060.060a1.650 1.650 0 0 0 1.170 2.800H21a2 2 0 0 1 0 4h-.090a1.650 1.650 0 0 0-1.510 1z"/>',
   back: '<path d="M5 12h14M13 6l6 6-6 6"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', tune: '<path d="M4 7h16M7 12h10M10 17h4"/>', phone: '<path d="M7 3h10v18H7zM11 18h2"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',
+  cloud: '<path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',
   clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', img: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.200"/>',
   down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', up: '<path d="M12 16V5M7 9l5-5 5 5M4 20h16"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', share: '<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>'
 };
@@ -170,9 +170,8 @@ const installCard = () => installed() ? '' : `<button class="inst" data-act="ins
 function home() {
   const now = S.books.filter(b => b.status === 'reading').sort((a, b) => (b.touched || '').localeCompare(a.touched || '')), later = S.books.filter(b => b.status === 'later');
   if (!S.books.length) return shelfHero() + `<div class="empty"><h1>המדף עוד ריק</h1><p class="sub">אפשר להביא את כל ההיסטוריה מ-Read More, או להתחיל מהספר שאתה קורא עכשיו.</p>
-    <button class="btn p" data-act="import">${ic('down')}ייבוא מ-Read More</button><button class="btn" data-act="add">${ic('plus')}הוספת ספר</button></div>`;
+    <button class="btn p" data-act="import">${ic('down')}ייבוא מ-Read More</button><button class="btn" data-act="add">${ic('plus')}הוספת ספר</button>${BK() ? '<button class="btn" data-act="cloudask">שחזור מהענן</button>' : ''}</div>`;
   const n = daySum(today()), g = S.set.goalDay || 1, pc = Math.min(1, n / g), st = streak(), C = 2 * Math.PI * 29;
-  const stale = !S.set.lastBackup || S.set.lastBackup < addDays(today(), -30);
   if (!now.some(b => b.id === cur)) cur = now[0]?.id || null;
   return shelfHero() + installCard() +
     `<button class="day" data-act="settings"><svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="29" class="tr"/><circle cx="34" cy="34" r="29" class="fg" stroke-linecap="round" stroke-dasharray="${pc * C} ${C}" transform="rotate(-90 34 34)" ${pc ? '' : 'opacity="0"'}/></svg>
@@ -181,7 +180,7 @@ function home() {
     (now.length ? `<div class="car" id="car">${now.map(b => `<button class="slide" data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div><div class="now" id="now"></div>`
       : `<div class="empty"><p class="sub">אין ספר בקריאה כרגע.</p><button class="btn p" data-act="add">${ic('plus')}מה קוראים עכשיו?</button></div>`) +
     (later.length ? `<h2>הבא בתור</h2><div class="strip">${later.slice(0, 20).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '') +
-    (stale ? `<div class="note row between"><span>${S.set.lastBackup ? 'עבר חודש מהגיבוי האחרון.' : 'הנתונים נשמרים רק בטלפון הזה. כדאי לגבות.'}</span><button class="btn s p" data-act="backup">גיבוי</button></div>` : '');
+    cloudNote();
 }
 function nowPanel() {
   const b = book(cur), el = $('#now'); if (!b || !el) return;
@@ -643,17 +642,18 @@ async function backup() {
   sheet('גיבוי', `<p>הקובץ מוכן: ${count(books.length, 'ספר אחד', 'ספרים')} עם הכריכות, ${nf(S.sessions.length)} רישומי קריאה ו-${nf(S.quotes.length)} ציטוטים.</p><p class="sub" style="margin:8px 0 16px">כדאי לשמור אותו מחוץ לטלפון, למשל ב-Google Drive.</p><button class="btn p" style="width:100%" data-act="backupsave">${ic('down')}הורדת הקובץ</button><button class="btn" style="width:100%;margin-top:10px" data-act="backupshare">${ic('share')}שיתוף, למשל ל-Drive</button>`);
 }
 function download(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
-async function restore(file) {
+async function restore(file, cloud = false) {
   let d; try { d = JSON.parse(await file.text()); if (d.app !== 'my-shelf' || !Array.isArray(d.books)) throw 0; } catch { return importSheet('הקובץ הזה הוא לא גיבוי של המדף שלי.'); }
-  if (S.books.length && !await ask(`בקובץ יש ${nf(d.books.length)} ספרים. ספרים שכבר נמצאים בטלפון יוחלפו בגרסה מהקובץ, ושינויים שעשית בהם יימחקו.`, { title: 'לשחזר מהקובץ?', ok: 'שחזור', bad: true })) return;
+  if (S.books.length && !await ask(`בקובץ יש ${nf(d.books.length)} ספרים. ספרים שכבר נמצאים בטלפון יוחלפו בגרסה מהקובץ, ושינויים שעשית בהם יימחקו.`, { title: cloud ? 'לשחזר מהגיבוי?' : 'לשחזר מהקובץ?', ok: 'שחזור', bad: true })) { if (cloud) closeSheet(); return false; }
   const ok = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x.id === 'string' && /^[a-z0-9]+$/i.test(x.id));
   await tx(['books', 'sessions', 'quotes'], 'readwrite', t => {
     ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', genre: String(b.genre || ''), tags: String(b.tags || ''), finish: String(b.finish || ''), start: String(b.start || ''), reads: (Array.isArray(b.reads) ? b.reads : []).filter(Boolean).map(r => ({ start: String(r.start || ''), finish: String(r.finish || ''), rating: half(r.rating) })), cover: unb64(b.cover) }));
     ok(d.sessions).forEach(s => t.objectStore('sessions').put({ ...s, bookId: String(s.bookId || ''), date: String(s.date || today()), pages: int(s.pages), minutes: int(s.minutes) })); ok(d.quotes).forEach(q => t.objectStore('quotes').put({ ...q, text: String(q.text || ''), page: int(q.page) || '', date: String(q.date || today()) }));
   });
-  const s = d.set; if (s && !S.books.length) await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12 }); await load(); closeSheet(); toast('הגיבוי שוחזר'); if (d.books.some(b => b.coverTemp)) fillPrompt();
+  const s = d.set; if (s && !S.books.length) await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12 }); await load(); closeSheet(); toast('הגיבוי שוחזר'); if (!cloud && d.books.some(b => b.coverTemp)) fillPrompt();
 }
-const fillPrompt = () => setTimeout(() => { const n = lacks().length; if (n) sheet('הספרים יובאו', `<p>${count(n, 'ספר אחד', 'ספרים')} עם כריכה זמנית או פרט חסר. אפשר להשלים אוטומטית מ"עברית" ומ"אינדיבוק". זה לוקח כמה דקות.</p><button class="btn p" style="width:100%;margin-top:16px" data-act="fill">השלמת כריכות ופרטים</button><button class="btn" style="width:100%;margin-top:10px" data-act="close">אחר כך</button>`); }, 400);
+const fillPrompt = () => setTimeout(() => { if (!C.code) { afterImport = true; if (offerCloud()) return; afterImport = false; } showFill(); }, 400);
+const showFill = () => { const n = lacks().length; if (n) sheet('הספרים יובאו', `<p>${count(n, 'ספר אחד', 'ספרים')} עם כריכה זמנית או פרט חסר. אפשר להשלים אוטומטית מ"עברית" ומ"אינדיבוק". זה לוקח כמה דקות.</p><button class="btn p" style="width:100%;margin-top:16px" data-act="fill">השלמת כריכות ופרטים</button><button class="btn" style="width:100%;margin-top:10px" data-act="close">אחר כך</button>`); };
 function exportCsv() {
   const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, H = { title: 'Title', author: 'Author', pages: 'Total Pages', page: 'Current Page', status: 'Status', start: 'Start Date', finish: 'Finish Date', rating: 'Rating', genre: 'Genre', review: 'Review', isbn: 'ISBN', publisher: 'Publisher', tags: 'Tags', coverUrl: 'Cover URL' };
   download(new File(['\uFEFF' + [Object.values(H).map(q).join(','), ...S.books.flatMap(b => b.status === 'done' ? readsOf(b) : [...readsOf(b), b]).map(b => Object.keys(H).map(k => q(b[k])).join(','))].join('\r\n')], `my-books-${today()}.csv`, { type: 'text/csv' }));
@@ -664,7 +664,7 @@ function settings() {
    <label class="l">יעד ספרים לשנה<input class="f" name="goalYear" type="number" inputmode="numeric" min="1" value="${s.goalYear}" required></label><label class="l">מראה<select class="f" name="theme">${[['auto', 'כמו בטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
    <details><summary>חיבור ל-Google Books</summary><label class="l">מפתח Google Books (לא חובה)<input class="f" name="gkey" dir="ltr" autocomplete="off" value="${esc(s.gkey)}"></label><p class="sub">מפתח חינמי מ-Google Cloud משפר את הסריקה ומוסיף ספרים באנגלית. הוא נשמר רק בטלפון הזה.</p></details>
    <button class="btn p" style="width:100%;margin-top:16px">שמירה</button></form>
-   <h2>הנתונים שלי</h2><div class="card list"><button class="li" data-act="import">${ic('down')}ייבוא מ-Read More או מגיבוי</button><button class="li" data-act="fill">${ic('img')}השלמת כריכות ועמודים חסרים</button><button class="li" data-act="pages">${ic('stats')}<span>בדיקת מספרי עמודים<br><span class="sub">${unchecked().length ? count(unchecked().length, 'ספר אחד עוד לא נבדק', 'ספרים עוד לא נבדקו') : 'הכול נבדק'}</span></span></button><button class="li" data-act="backup">${ic('up')}<span>גיבוי מלא<br><span class="sub">${s.lastBackup ? 'האחרון: ' + fmt(s.lastBackup) : 'עוד לא בוצע'}</span></span></button><button class="li" data-act="csv">${ic('stats')}ייצוא לאקסל (CSV)</button></div>`, { full: true });
+   <h2>הנתונים שלי</h2><div class="card list"><button class="li" data-act="cloud">${ic('cloud')}<span>גיבוי אוטומטי לענן<br><span class="sub" id="cst">${cloudLine()}</span></span></button><button class="li" data-act="import">${ic('down')}ייבוא מ-Read More או מגיבוי</button><button class="li" data-act="fill">${ic('img')}השלמת כריכות ועמודים חסרים</button><button class="li" data-act="pages">${ic('stats')}<span>בדיקת מספרי עמודים<br><span class="sub">${unchecked().length ? count(unchecked().length, 'ספר אחד עוד לא נבדק', 'ספרים עוד לא נבדקו') : 'הכול נבדק'}</span></span></button><button class="li" data-act="backup">${ic('up')}<span>גיבוי לקובץ<br><span class="sub">${s.lastBackup ? 'האחרון: ' + fmt(s.lastBackup) : 'עוד לא בוצע'}</span></span></button><button class="li" data-act="csv">${ic('stats')}ייצוא לאקסל (CSV)</button></div>`, { full: true });
 }
 const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.documentElement.dataset.theme = t === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : t; };
 
@@ -672,7 +672,7 @@ const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.doc
 const A = {
   close: leave, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, thisyear: () => { lib = { ...lib, st: 'done', q: '', g: '', y: today().slice(0, 4), m: '', n: PAGE }; delete scrolls.lib; go('lib'); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
-  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, pages: pagesSheet, pagesgo: pagesSave,
+  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, pages: pagesSheet, pagesgo: pagesSave,
   lib: d => { lib.st = d.v; lib.n = PAGE; render(); }, ly: d => { lib.y = d.v; lib.m = ''; lib.n = PAGE; drawLib(d.top); }, lm: d => { lib.m = d.v; lib.n = PAGE; drawLib(d.top); }, more: () => { lib.n += PAGE; $('#libl').innerHTML = libList(); showChips(); }, range: d => { range = d.v; render(); }, author: d => { lib = { ...lib, st: 'done', q: d.v, g: '' }; delete scrolls.lib; go('lib'); },
   genre: d => { lib = { ...lib, st: 'done', q: '', g: GENRES.includes(d.v) ? d.v : '', y: $('#ysel')?.value || '', m: '', n: PAGE }; delete scrolls.lib; go('lib'); }, gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
   cal: d => { const [y, m] = calM.split('-').map(Number); calM = iso(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
@@ -715,6 +715,7 @@ document.addEventListener('change', e => {
   if (t.dataset.map != null) { const s = imp.sheets[+t.dataset.map]; s.open = true; if (t.dataset.f === 'kind') s.kind = t.value; else if (t.value === '') delete s.maps[s.kind][t.dataset.f]; else s.maps[s.kind][t.dataset.f] = +t.value; const y = $('.sh').scrollTop; importReview(); $('.sh').scrollTop = y; }
 });
 const F = {
+  ...cloudForms,
   async book(v) {
     const o = book(draft.id); let keep = null;
     if (o?.status === 'done' && v.status !== 'done') { const c = await ask('הספר כבר לא יהיה מסומן "קראתי". מה לעשות עם הקריאה שהסתיימה?', { title: 'לשנות את המצב?', ok: 'להשאיר אותה בהיסטוריה', alt: 'להסיר אותה מההיסטוריה' }); if (!c) return false; if (c === 'ok') keep = pastRead(o); }
@@ -760,7 +761,7 @@ function offerPages() {
 }
 async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = await all(s); Object.assign(S.set, await tx('kv', 'readonly', t => t.objectStore('kv').get('settings')) || {}); }
 (async () => {
-  try { db = await openDB(); await load(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
+  try { db = await openDB(); await load(); await loadC(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
   theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); render();
   // הנתונים קיימים רק כאן: מבקשים מהטלפון לא לפנות אותם כשנגמר המקום
   navigator.storage?.persist?.().catch(() => {});
@@ -769,6 +770,6 @@ async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = 
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true; if (Date.now() - t0 < 8000 && $('#sheet').hidden && !$('dialog[open]')) location.reload(); else toast('גרסה חדשה תופיע בפתיחה הבאה'); });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  const p = new URLSearchParams(location.search); history.replaceState(null, '', location.pathname);
-  if (p.has('shared')) inbox().catch(console.error); else if (p.has('add')) addSheet(); else if (p.has('progress') && cur) progressSheet(cur); else if (p.has('scan')) scan(); else offerFix();
+  const p = new URLSearchParams(location.search), hash = /^#restore=(.+)/.exec(location.hash); if (C.dirty) setTimeout(() => cloudRun(), 4000); history.replaceState(null, '', location.pathname);
+  if (hash) { const c = cleanCode(hash[1]); if (c) daysSheet(c); else askCode(hash[1]); } else if (p.has('shared')) inbox().catch(console.error); else if (p.has('add')) addSheet(); else if (p.has('progress') && cur) progressSheet(cur); else if (p.has('scan')) scan(); else if (!offerCloud(true)) offerFix();
 })();

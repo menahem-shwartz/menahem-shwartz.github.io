@@ -179,3 +179,4 @@ details{margin-top:18px}summary{font-weight:500;font-size:14px;min-height:44px;d
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 .boot{position:fixed;inset:0;z-index:9;background:#38208F;display:grid;place-items:center}
 .bt{display:block;font:700 23px/1.2 Frank,serif}
+.code{font-weight:600;font-size:21px;letter-spacing:.06em;text-align:center;font-variant-numeric:tabular-nums}.card.code{padding:18px 8px}
