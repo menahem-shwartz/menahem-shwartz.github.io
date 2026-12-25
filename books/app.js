@@ -327,6 +327,8 @@ const LOOK = () => window.BOOKS_CONFIG?.lookupUrl || '';
 async function getJSON(u, ms = 20000) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json(); } finally { clearTimeout(t); } }
 const isbnOf = s => { const d = String(s).replace(/[\s-]/g, ''); return /^(97[89]\d{10}|\d{9}[\dXx])$/.test(d) ? d : ''; };
 async function srcEvrit(q) { if (!LOOK()) return []; return (await getJSON(LOOK() + '?q=' + encodeURIComponent(q))).books || []; }
+// כריכות לספר מסוים. השרת מוודא את הסופר וסולח על הבדלי כתיב
+async function srcCovers(b) { if (!LOOK()) return []; try { return (await getJSON(LOOK() + '?covers=' + encodeURIComponent([b.title, b.author].map(x => String(x || '').replace(/\|/g, ' ')).join('|')), 45000)).books || []; } catch { return []; } }
 async function srcGoogle(q) {
   if (!S.set.gkey) return []; const i = isbnOf(q);
   const d = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(i ? 'isbn:' + i : q)}&maxResults=10&country=IL&key=${encodeURIComponent(S.set.gkey)}`);
@@ -355,7 +357,7 @@ async function shrink(blob) { // כריכה עד 600 פיקסלים, כדי שה
 }
 async function fetchCover(url) {
   url = safeUrl(url); if (!url) return null;
-  const via = [url]; if (LOOK() && /^https:\/\/(images\.e-vrit\.co\.il|indiebook\.co\.il|books\.google\.com)\//.test(url)) via.unshift(LOOK() + '?img=' + encodeURIComponent(url));
+  const via = [url]; if (LOOK() && /^https:\/\/(images\.e-vrit\.co\.il|indiebook\.co\.il|www\.booknet\.co\.il|books\.google\.com)\//.test(url)) via.unshift(LOOK() + '?img=' + encodeURIComponent(url));
   for (const u of via) try { const r = await fetch(u); if (r.ok) { const b = await r.blob(); if (b.size > 900) return await shrink(b); } } catch { /* מנסים את הדרך הבאה */ }
   return null;
 }
@@ -413,8 +415,8 @@ function pickFile(accept, cb, multi) { const i = document.createElement('input')
 async function coverSheet(id) {
   const b = book(id); coverFor = id;
   sheet('כריכה', `<div class="row wrap"><button class="btn p g" data-act="coverfile">${ic('img')}מהגלריה או מהמצלמה</button><button class="btn" data-act="book" data-id="${id}">חזרה</button></div><div id="cvs"><p class="sub" style="padding:20px 0">מחפש כריכות ל"${esc(b.title)}"…</p></div>`, { full: true });
-  const r = await lookup(b.title).catch(() => ({ list: [] })); if (coverFor !== id || !$('#cvs')) return;
-  results = r.list.filter(x => x.cover);
+  const [near, r] = await Promise.all([srcCovers(b), lookup(b.title).catch(() => ({ list: [] }))]); if (coverFor !== id || !$('#cvs')) return;
+  results = [...near, ...r.list].filter((x, i, a) => x.cover && a.findIndex(y => y.cover === x.cover) === i);
   $('#cvs').innerHTML = results.length ? `<h2>כריכות שמצאתי</h2><div class="picks">${results.slice(0, 12).map((x, i) => `<button data-act="usecover" data-i="${i}">${cover(x, safeUrl(x.cover))}<span class="sub">${esc(x.title)}</span></button>`).join('')}</div>` : '<p class="note">לא נמצאו כריכות. אפשר לצלם את הספר או לבחור תמונה.</p>';
 }
 async function setCover(id, blob) { try { const c = await shrink(blob); await put('books', { ...book(id), cover: c, coverTemp: false }); return true; } catch { toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); return false; } }
@@ -429,13 +431,14 @@ async function fillSheet() {
   let ok = 0; const left = [];
   for (let i = 0; i < l.length; i++) {
     if (fillStop) return; $('#fs').textContent = `${i + 1} מתוך ${l.length}: ${l[i].title}`;
-    const r = await lookup(l[i].title).catch(() => ({ list: [] })), t = norm(l[i].title);
+    const r = { list: [] }, t = norm(l[i].title), near = await srcCovers(l[i]);
+    if (!near.length || !l[i].pages || !l[i].author) r.list = (await lookup(l[i].title).catch(() => r)).list;
     // ממלאים לבד רק כשהשם זהה והסופר מתאים. כל השאר נשאר לבחירה ידנית
     const same = r.list.filter(x => norm(x.title) === t && x.author), one = new Set(same.filter(x => /[\u05d0-\u05ea]/.test(x.author)).map(x => norm(x.author)));
     // בלי סופר: רק כשיש תוצאה אחת ברורה לשם של שתי מילים ומעלה
-    const m = l[i].author ? same.filter(x => sameAuthor(x.author, l[i].author)) : one.size === 1 && t.includes(' ') ? same.filter(x => norm(x.author) === [...one][0]) : [], cv = m.find(x => x.cover), pg = m.find(x => x.pages);
+    const m = l[i].author ? same.filter(x => sameAuthor(x.author, l[i].author)) : one.size === 1 && t.includes(' ') ? same.filter(x => norm(x.author) === [...one][0]) : [], cvs = [...near, ...m.filter(x => x.cover)].slice(0, 5), pg = m.find(x => x.pages);
     const b = book(l[i].id); if (fillStop || !b) { if (fillStop) return; continue; }
-    const n = { ...b }; if (cv && (b.coverTemp || !b.cover && !b.coverUrl)) { const c = await fetchCover(cv.cover); if (c || !b.cover) { n.coverUrl = safeUrl(cv.cover); n.cover = c; n.coverTemp = false; } } if (!b.author && m.length) n.author = m[0].author; if (!b.genre && m.length) n.genre = m.map(guessGenre).find(Boolean) || ''; if (pg && !b.pages) { n.pages = int(pg.pages); if (b.status === 'done') n.page = n.pages; }
+    const n = { ...b }; if (cvs.length && (b.coverTemp || !b.cover && !b.coverUrl)) { let c = null, cv; for (cv of cvs) if (c = await fetchCover(cv.cover)) break; if (c || !b.cover) { n.coverUrl = safeUrl((c ? cv : cvs[0]).cover); n.cover = c; n.coverTemp = false; } } if (!b.author && (m[0] || near[0])) n.author = (m[0] || near[0]).author; if (!b.genre && m.length) n.genre = m.map(guessGenre).find(Boolean) || ''; if (pg && !b.pages) { n.pages = int(pg.pages); if (b.status === 'done') n.page = n.pages; }
     if (n.coverUrl !== b.coverUrl || n.pages !== b.pages || n.author !== b.author || (n.genre || '') !== (b.genre || '')) { await put('books', { ...book(b.id), author: n.author, genre: n.genre || '', coverUrl: n.coverUrl, cover: n.cover, coverTemp: n.coverTemp, pages: n.pages, page: n.page }); ok++; }
     if (n.coverTemp || !n.cover && !n.coverUrl) left.push(b.id);
     if (fillStop) return; $('#fb').style.width = (i + 1) / l.length * 100 + '%'; await new Promise(r => setTimeout(r, 350));

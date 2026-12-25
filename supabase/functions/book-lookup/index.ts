@@ -1,17 +1,19 @@
-// המדף שלי: חיפוש ספרים בעברית. קורא דפים ציבוריים של "עברית" ושל "אינדיבוק" ואת הקטלוג הפתוח (SRU) של
+// המדף שלי: חיפוש ספרים בעברית. קורא דפים ציבוריים של "עברית", "אינדיבוק" ו"צומת ספרים" ואת הקטלוג הפתוח (SRU) של
 // הספרייה הלאומית, ולא נוגע בבסיס הנתונים.
 //   ?q=שם ספר או ISBN   חיפוש. מספר העמודים מגיע מאינדיבוק או מהספרייה הלאומית
 //   ?pages=שם|סופר|עמודים ביומן   מהדורות הספר בספרייה הלאומית. אפשר כמה ספרים, מופרדים בירידת שורה
+//   ?covers=שם|סופר   כריכות, בהתאמה סלחנית לכתיב
 //   ?url=...     פרטי ספר מתוך קישור לדף ספר
 //   ?img=...     תמונת כריכה, כדי שהאפליקציה תוכל לשמור אותה במכשיר
 const SITES = [
   { map: "https://www.e-vrit.co.il/sitemaps/product/sitemap/0.xml", max: 6 },
   { map: "https://indiebook.co.il/sitemap.xml", max: 4 },
+  { map: "https://www.booknet.co.il/images_sitemap.xml", max: 4 },
 ];
-const PAGE = /^https:\/\/(?:www\.)?(?:e-vrit\.co\.il\/product\/\d+|indiebook\.co\.il\/shop\/[^\/])/i;
+const PAGE = /^https:\/\/(?:www\.)?(?:e-vrit\.co\.il\/product\/\d+|indiebook\.co\.il\/shop\/[^\/]|booknet\.co\.il\/(?:מוצרים|%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D)\/[^\/])/i;
 const ORIGINS = ["https://menahem-shwartz.github.io"];
 const UA = { "User-Agent": "MyShelf/1.0 (personal reading log; +https://menahem-shwartz.github.io/books)" };
-type Item = { url: string; n: string };
+type Item = { url: string; n: string; b?: string };
 const index = SITES.map(() => ({ items: [] as Item[], at: 0 }));
 
 export const norm = (s: string) => s.normalize("NFKD").replace(/[\u0591-\u05C7]/g, "").toLowerCase().replace(/["'`׳״’‘”“]/g, "").replace(/[^0-9a-z\u05D0-\u05EA]+/g, " ").trim();
@@ -24,7 +26,16 @@ export function meta(html: string, key: string) {
   }
   return "";
 }
+// צומת ספרים: הסופר הוא הקישור הראשון לדף מחבר אחרי הכותרת, והתמונה לפי המק"ט שבסוף הכתובת
+function parseBooknet(html: string, url: string) {
+  const at = html.search(/<h1\b/i), body = html.slice(Math.max(0, at)), txt = (x = "") => ent(x.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  const link = (dir: string) => [...body.slice(0, 20000).matchAll(new RegExp(`<a\\b[^>]*href="[^"]*/(?:${dir}|${encodeURIComponent(dir)})/[^"]*"[^>]*>([\\s\\S]*?)</a>`, "gi"))].map((m) => txt(m[1])).filter(Boolean);
+  const sku = (url.match(/-(\d{6,14})$/) || [])[1] || "", year = +((txt(body.slice(0, 20000)).match(/שנת הוצאה\s*:?\s*\D{0,6}(?:\d{1,2}\s+)?(\d{4})/) || [])[1] || 0);
+  return { title: txt((body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]), author: link("מחברים")[0] || "", pages: 0, year, category: link("קטגוריות").slice(0, 3).join(", ").slice(0, 200),
+    cover: sku ? `https://www.booknet.co.il/Images/Site/Products/${sku}.jpg` : "", url, source: "צומת ספרים" };
+}
 export function parseBook(html: string, url: string) {
+  if (/booknet\.co\.il/.test(url)) return parseBooknet(html, url);
   const full = meta(html, "og:title").replace(/\s*\|\s*(?:עברית|אינדיבוק).*$/, "").trim();
   const alt = meta(html, "og:image:alt").trim();
   const indie = /indiebook\.co\.il/.test(url), by = full.lastIndexOf(" מאת ");
@@ -43,8 +54,11 @@ export function parseBook(html: string, url: string) {
 export function parseSitemap(xml: string): Item[] {
   const out: Item[] = [];
   for (const m of xml.matchAll(/<loc>\s*([^<\s]+\/(?:product\/\d+|shop)\/[^<\s]+)\s*<\/loc>/g)) {
+    if (/booknet\.co\.il/.test(m[1])) continue;
     try { const u = ent(m[1]); out.push({ url: u, n: norm(decodeURIComponent(u.split("/").pop()!)) }); } catch { /* כתובת פגומה */ }
   }
+  // מפת התמונות של צומת ספרים: כתובת, תמונה ושם
+  for (const m of xml.matchAll(/<loc>\s*(https:\/\/www\.booknet\.co\.il\/[^<\s]+-\d{6,14})\s*<\/loc>[\s\S]*?<image:title>([^<]*)<\/image:title>/g)) if (/[\u05d0-\u05ea]/.test(m[2])) out.push({ url: ent(m[1]), n: norm(ent(ent(m[2]))) });
   return out;
 }
 export function search(items: Item[], q: string, max = 6) {
@@ -62,15 +76,15 @@ export function search(items: Item[], q: string, max = 6) {
     return { it, s };
   }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.it);
 }
-const get = async (u: string) => {
-  const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(12000) });
+const get = async (u: string, ms = 12000) => {
+  const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error("site " + r.status);
   return r;
 };
 async function loadIndex(i: number) {
   const x = index[i];
   if (!x.items.length || Date.now() - x.at > 864e5) {
-    const next = parseSitemap(await (await get(SITES[i].map)).text());
+    const next = parseSitemap(await (await get(SITES[i].map, 30000)).text());
     if (next.length) { x.items = next; x.at = Date.now(); }
   }
   return x.items;
@@ -142,6 +156,27 @@ export function pick(l: Edition[], logged = 0) {
   const ok = l.filter((e) => e.pages >= logged * 0.94), from = ok.length ? ok : l, n = (e: Edition) => from.filter((x) => Math.abs(x.pages - e.pages) <= 8).length;
   return [...from].sort((a, b) => n(b) - n(a) || b.year - a.year)[0];
 }
+// כריכות: ההתאמה סלחנית לכתיב, לכותרת משנה ולציון כרך, והסופר מאומת בדף הספר
+const noVol = (t: string) => t.replace(/[\s,:–-]+(?:(?:חלק|כרך)\s+\S+|[א-ו]['׳]?)$/, "");
+export function near(items: Item[], title: string, max = 3) {
+  const x = bones(title), y = bones(noVol(title)), m = bones(mainPart(noVol(title))), out: { it: Item; s: number }[] = [];
+  for (const it of items) {
+    if (it.n[0] !== x[0]) continue;
+    const b = it.b ??= bones(it.n);
+    const s = b === x ? 5 : b === y ? 4 : b === m && m.length > 2 ? 3 : (m.length > 3 && b.startsWith(m + " ")) ? 2 : (b.length > 5 && x.startsWith(b + " ")) ? 1 : 0;
+    if (s) out.push({ it, s: s - b.length / 1000 });
+  }
+  return out.sort((a, b) => b.s - a.s).slice(0, max);
+}
+export async function covers(title: string, author: string) {
+  const r = await Promise.allSettled(SITES.map(async (_, i) => {
+    const l = near(await loadIndex(i), title, author ? 4 : 2).filter((x) => author || (x.s > 3.5 && norm(title).includes(" ")));
+    const b = await Promise.allSettled(l.map((x) => book(x.it.url)));
+    return b.flatMap((x) => x.status === "fulfilled" && x.value.cover && x.value.author && (!author || samePerson(author, x.value.author)) ? [x.value] : []);
+  }));
+  const down = r.map((x, i) => x.status === "rejected" ? new URL(SITES[i].map).hostname : "").filter(Boolean);
+  return { books: r.flatMap((x) => x.status === "fulfilled" ? x.value : []), down };
+}
 async function byIsbn(isbn: string) {
   const r = (await sru(`alma.isbn="${isbn}"`, 3)).find((x) => x.main); if (!r) return null;
   return { title: r.main, author: r.by, pages: pagesOf(r.extent), year: r.year, category: "", cover: "", url: "", source: "הספרייה הלאומית", publisher: r.publisher, isbn };
@@ -154,9 +189,14 @@ export async function handler(req: Request) {
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   if (req.method !== "GET") return json({ error: "method" }, 405);
   const p = new URL(req.url).searchParams;
-  if (!ORIGINS.includes(o) && !(o === "" && p.has("pages"))) return json({ error: "origin" }, 403);
+  if (!ORIGINS.includes(o) && !(o === "" && (p.has("pages") || p.has("covers")))) return json({ error: "origin" }, 403);
   try {
     const q = (p.get("q") || "").slice(0, 120), url = p.get("url"), img = p.get("img");
+    const cov = p.get("covers");
+    if (cov) {
+      const [t, a = ""] = cov.slice(0, 300).split("|"), c = await covers(t, a);
+      return json(c, c.down.length ? 206 : 200);
+    }
     const list = p.get("pages");
     if (list) {
       const rows = list.slice(0, 6000).split("\n").filter(Boolean).slice(0, 12).map((x) => x.split("|"));
@@ -190,7 +230,7 @@ export async function handler(req: Request) {
     }
     if (img) {
       const u = new URL(img);
-      if (u.protocol !== "https:" || !["images.e-vrit.co.il", "indiebook.co.il", "books.google.com"].includes(u.hostname)) return json({ error: "unsupported" }, 400);
+      if (u.protocol !== "https:" || !["images.e-vrit.co.il", "indiebook.co.il", "www.booknet.co.il", "cdn.booknet.co.il", "books.google.com"].includes(u.hostname)) return json({ error: "unsupported" }, 400);
       const r = await get(u.href), t = r.headers.get("content-type") || "";
       if (!t.startsWith("image/") || +(r.headers.get("content-length") || 0) > 6e6) return json({ error: "not image" }, 415);
       return new Response(r.body, { headers: { ...h, "Content-Type": t, "Cache-Control": "public, max-age=604800" } });
