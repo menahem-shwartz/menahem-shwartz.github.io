@@ -29,7 +29,9 @@ export function meta(html: string, key: string) {
 // צומת ספרים: הסופר הוא הקישור הראשון לדף מחבר אחרי הכותרת, והתמונה לפי המק"ט שבסוף הכתובת
 function parseBooknet(html: string, url: string) {
   const at = html.search(/<h1\b/i), body = html.slice(Math.max(0, at)), txt = (x = "") => ent(x.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-  const link = (dir: string) => [...body.slice(0, 20000).matchAll(new RegExp(`<a\\b[^>]*href="[^"]*/(?:${dir}|${encodeURIComponent(dir)})/[^"]*"[^>]*>([\\s\\S]*?)</a>`, "gi"))].map((m) => txt(m[1])).filter(Boolean);
+  const path = (tag: string) => { const h = ent((tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean) || ""); try { return decodeURIComponent(h); } catch { return h; } };
+  const links = [...body.slice(0, 60000).matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/gi)].map((m) => ({ p: path(m[1]), t: txt(m[2]) || ent((m[1].match(/title="([^"]*)"/i) || [])[1] || "") }));
+  const link = (dir: string) => links.filter((l) => l.t && l.p.includes("/" + dir + "/")).map((l) => l.t);
   const sku = (url.match(/-(\d{6,14})$/) || [])[1] || "", year = +((txt(body.slice(0, 20000)).match(/שנת הוצאה\s*:?\s*\D{0,6}(?:\d{1,2}\s+)?(\d{4})/) || [])[1] || 0);
   return { title: txt((body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]), author: link("מחברים")[0] || "", pages: 0, year, category: link("קטגוריות").slice(0, 3).join(", ").slice(0, 200),
     cover: sku ? `https://www.booknet.co.il/Images/Site/Products/${sku}.jpg` : "", url, source: "צומת ספרים" };
