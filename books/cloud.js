@@ -39,7 +39,7 @@ function touchCloud() {
 const hashes = new WeakMap();
 async function coverId(code, blob) { let h = hashes.get(blob); if (!h) { h = hex(await sha(enc.encode('my-shelf-cover:' + code + hex(await sha(await blob.arrayBuffer()))))); hashes.set(blob, h); } return h; }
 function cloudRun(force = false, onStep) { return cloudBusy ||= cloudSync(force, onStep).finally(() => { cloudBusy = null; }); }
-async function cloudSync(force, onStep) {
+async function cloudSync(force, onStep, again = false) {
   clearTimeout(cloudT); if (!C.code || !BK() || !S.books.length || C.stop && !force) return false;
   // מדף שפתאום התרוקן לא דורס גיבוי טוב
   if (!force && C.n >= 10 && S.books.length < C.n / 2) { await saveC({ stop: 'drop' }); return false; }
@@ -57,8 +57,10 @@ async function cloudSync(force, onStep) {
     await flush();
     const { gkey, timer, ...set } = S.set, doc = { app: 'my-shelf', v: 1, at: new Date().toISOString(), books, sessions: S.sessions, quotes: S.quotes, set };
     const body = await seal(key, await pipe(enc.encode(JSON.stringify(doc)), new CompressionStream('gzip')));
-    const r = await api('put', owner, { device: C.device, books: books.length, prev: C.at || null, force, body });
+    const r = await api('put', owner, { device: C.device, books: books.length, prev: C.at || null, force, body, refs: [...new Set(books.map(b => b.cover).filter(Boolean))], partial: again });
     if (code !== C.code) return false;
+    // השרת מוודא שכל הכריכות של הגיבוי באמת אצלו. אם חסרה אחת, שולחים שוב
+    if (r.missing) { cloudHave = null; return await cloudSync(force, onStep, true); }
     if (r.conflict) { await saveC({ stop: 'conflict', other: { at: r.at, books: r.books } }); return false; }
     await saveC({ at: r.at, n: books.length, dirty: rev !== cloudRev, stop: '', other: null, fail: '' });
     if (rev !== cloudRev) { clearTimeout(cloudT); cloudT = setTimeout(() => cloudRun(), 12000); }
@@ -84,7 +86,11 @@ function cloudNote() {
   if (!BK()) return '';
   if (!C.code) return n('הספרים שמורים רק בטלפון הזה.', 'גיבוי אוטומטי');
   if (C.stop || C.fail && (!C.at || Date.now() - new Date(C.at) > 2 * 864e5)) return n(cloudLine(), 'בדיקה');
-  return C.saved ? '' : n('כדאי לשמור את קוד השחזור במקום בטוח.', 'הצגת הקוד');
+  if (!C.saved) return n('כדאי לשמור את קוד השחזור במקום בטוח.', 'הצגת הקוד');
+  // עותק חודשי מחוץ לענן, כדי לא להיות תלויים בשירות אחד
+  const last = S.set.lastBackup;
+  if (S.books.length < 10 || last && last >= addDays(today(), -30) || C.fileLater && C.fileLater > today()) return '';
+  return `<div class="note"><p>${last ? 'עבר חודש מאז ששמרת עותק ב-Google Drive.' : 'כדאי לשמור פעם בחודש עותק נוסף ב-Google Drive.'}</p><div class="row" style="margin-top:10px"><button class="btn s p" data-act="backup">שמירת עותק</button><button class="btn s" data-act="filelater">בשבוע הבא</button></div></div>`;
 }
 function offerCloud(auto) {
   if (!BK() || C.code || !S.books.length || auto && C.later >= today()) return false;
@@ -99,7 +105,7 @@ function cloudSheet() {
     : C.stop === 'drop' ? `<p class="note err">בגיבוי יש ${nf(C.n)} ספרים, וכאן ${nf(S.books.length)}. הגיבוי נעצר כדי לא לדרוס אותו.</p><button class="btn p" ${w} data-act="clouddays">שחזור מהגיבוי</button><button class="btn bad" ${w} data-act="cloudforce">זה בסדר, לגבות את מה שיש כאן</button>` : '';
   sheet('גיבוי לענן', `<p id="cst">${cloudLine()}</p>${stop}<h2>קוד השחזור</h2><div class="card code sel" dir="ltr">${showCode(C.code)}</div><p class="sub" style="margin-top:10px">רק עם הקוד הזה אפשר לשחזר את הספרים. אם הוא יאבד יחד עם הטלפון, אי אפשר יהיה לפתוח את הגיבוי. כדאי לשלוח אותו לעצמך, למשל במייל או ב-WhatsApp.</p>
    <button class="btn p" ${w} data-act="cloudshare">${ic('share')}שליחת הקוד לעצמי</button><button class="btn" ${w} data-act="cloudcopy">העתקת הקוד</button>
-   ${afterImport ? `<button class="btn" ${w} data-act="cloudlater">שמרתי, להמשיך</button>` : `<button class="btn" ${w} data-act="cloudnow">גיבוי עכשיו</button><button class="btn" ${w} data-act="clouddays">שחזור מיום קודם</button>`}`, { full: true });
+   ${afterImport ? `<button class="btn" ${w} data-act="cloudlater">שמרתי, להמשיך</button>` : `<button class="btn" ${w} data-act="cloudnow">גיבוי עכשיו</button><button class="btn" ${w} data-act="clouddays">שחזור מגרסה קודמת</button>`}`, { full: true });
 }
 async function cloudOn() {
   const st = sheet('גיבוי לענן', '<p id="cp">מכין את הגיבוי הראשון…</p><div class="bar"><i id="cb" style="width:4%"></i></div><p class="sub">זה לוקח בערך דקה. אפשר לסגור, והגיבוי ימשיך כל עוד האפליקציה פתוחה.</p>');
@@ -111,16 +117,16 @@ const askCode = (v = '', err = '') => sheet('שחזור מהענן', `<form data
 let found = null;
 async function daysSheet(code) {
   sheet('שחזור מהענן', '<p>מחפש את הגיבוי…</p>'); let d;
-  try { d = (await api('list', await ownerOf(code))).days; } catch { return askCode(showCode(code), 'אין חיבור לשרת הגיבוי. כדאי לנסות שוב בעוד רגע.'); }
+  try { d = (await api('list', await ownerOf(code), { v: 2 })).days; } catch { return askCode(showCode(code), 'אין חיבור לשרת הגיבוי. כדאי לנסות שוב בעוד רגע.'); }
   if (!d.length) return askCode(showCode(code), 'לא נמצא גיבוי לקוד הזה. כדאי לבדוק שכל התווים נכונים.');
   found = { code, d }; const [a, ...r] = d;
-  sheet('נמצא גיבוי', `<p>${count(a.books, 'ספר אחד', 'ספרים')}, ${fmtAt(a.at)}</p><button class="btn p" style="width:100%;margin-top:16px" data-act="cloudget" data-i="0">שחזור</button>${r.length ? `<h2>גיבויים קודמים</h2><div class="card list">${r.map((x, i) => `<button class="li between" data-act="cloudget" data-i="${i + 1}"><span>${fmtAt(x.at)}</span><span class="sub">${count(x.books, 'ספר אחד', 'ספרים')}</span></button>`).join('')}</div>` : ''}`);
+  sheet('נמצא גיבוי', `<p>${count(a.books, 'ספר אחד', 'ספרים')}, ${fmtAt(a.at)}</p><button class="btn p" style="width:100%;margin-top:16px" data-act="cloudget" data-i="0">שחזור</button>${r.length ? `<h2>גרסאות קודמות</h2><div class="card list">${r.map((x, i) => `<button class="li between" data-act="cloudget" data-i="${i + 1}"><span>${fmtAt(x.at)}</span><span class="sub">${count(x.books, 'ספר אחד', 'ספרים')}</span></button>`).join('')}</div>` : ''}`);
 }
 async function cloudGet(i) {
   const { code, d } = found, x = d[i]; clearTimeout(cloudT);
   sheet('משחזר', '<p id="cp">מוריד את הספרים…</p><div class="bar"><i id="cb" style="width:4%"></i></div>');
   try {
-    const owner = await ownerOf(code), key = await keyOf(code), g = await api('get', owner, { day: x.day }), doc = JSON.parse(new TextDecoder().decode(await pipe(await unseal(key, g.body), new DecompressionStream('gzip'))));
+    const owner = await ownerOf(code), key = await keyOf(code), g = await api('get', owner, { id: x.id }), doc = JSON.parse(new TextDecoder().decode(await pipe(await unseal(key, g.body), new DecompressionStream('gzip'))));
     const hs = [...new Set(doc.books.map(b => b.cover).filter(Boolean))], got = new Map();
     for (let k = 0; k < hs.length; k += 24) {
       for (const it of (await api('getc', owner, { hashes: hs.slice(k, k + 24) })).items) { const u = await unseal(key, it.b), z = u.indexOf(10); got.set(it.h, await b64(new Blob([u.subarray(z + 1)], { type: new TextDecoder().decode(u.subarray(0, z)) }))); }
@@ -134,6 +140,7 @@ async function cloudGet(i) {
   } catch (e) { console.error(e); askCode(showCode(code), 'השחזור לא הושלם. כדאי לבדוק את החיבור ולנסות שוב.'); }
 }
 const cloudActions = {
+  filelater: async () => { await saveC({ fileLater: addDays(today(), 7) }); render(); },
   cloud: () => cloudSheet(), cloudon: cloudOn, cloudask: () => askCode(), clouddays: () => daysSheet(C.code), cloudget: d => cloudGet(+d.i),
   cloudlater: () => { const f = afterImport; afterImport = false; if (C.code) saveC({ saved: true }); closeSheet(); if (f) setTimeout(showFill, 400); },
   cloudshare: async () => { if (!navigator.share) return cloudActions.cloudcopy(); try { await navigator.share({ text: shareText() }); await saveC({ saved: true }); toast('נשמר'); } catch { /* בוטל */ } },

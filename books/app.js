@@ -730,7 +730,7 @@ async function backup() {
   toast('מכין גיבוי…'); const books = []; for (const b of S.books) books.push({ ...b, cover: b.cover ? await b64(b.cover) : null });
   const { gkey, timer, ...set } = S.set; // מפתח אישי לא נכנס לקובץ הגיבוי
   backupFile = new File([JSON.stringify({ app: 'my-shelf', v: 1, at: new Date().toISOString(), books, sessions: S.sessions, quotes: S.quotes, set })], `my-shelf-${today()}.json`, { type: 'application/json' });
-  sheet('גיבוי', `<p>הקובץ מוכן: ${count(books.length, 'ספר אחד', 'ספרים')} עם הכריכות, ${nf(S.sessions.length)} רישומי קריאה ו-${nf(S.quotes.length)} ציטוטים.</p><p class="sub" style="margin:8px 0 16px">כדאי לשמור אותו מחוץ לטלפון, למשל ב-Google Drive.</p><button class="btn p" style="width:100%" data-act="backupsave">${ic('down')}הורדת הקובץ</button><button class="btn" style="width:100%;margin-top:10px" data-act="backupshare">${ic('share')}שיתוף, למשל ל-Drive</button>`);
+  sheet('גיבוי', `<p>הקובץ מוכן: ${count(books.length, 'ספר אחד', 'ספרים')} עם הכריכות, ${nf(S.sessions.length)} רישומי קריאה ו-${nf(S.quotes.length)} ציטוטים.</p><p class="sub" style="margin:8px 0 16px">כדאי לשמור אותו מחוץ לטלפון. הקובץ לא מוצפן, אז עדיף מקום פרטי.</p><button class="btn p" style="width:100%" data-act="backupshare">${ic('share')}שמירה ב-Google Drive</button><button class="btn" style="width:100%;margin-top:10px" data-act="backupsave">${ic('down')}הורדה לטלפון</button>`);
 }
 function download(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
 async function restore(file, cloud = false) {
