@@ -40,7 +40,7 @@ const GRULES = [[/ילדים|נוער|juvenile|children|young adult/i, 6], [/ש�
 function guessGenre(o) {
   const n = {}; if (norm(o.author)) for (const b of S.books) if (b.genre && norm(b.author) === norm(o.author)) n[b.genre] = (n[b.genre] || 0) + 1;
   const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; if (best) return best[0];
-  const c = o.category || '', hit = c && GRULES.find(([re]) => re.test(c)); return hit ? GENRES[hit[1]] : '';
+  const c = o.source === 'צומת ספרים' ? (o.category || '').split(',')[0] : o.category || '', hit = c && GRULES.find(([re]) => re.test(c)); return hit ? GENRES[hit[1]] : '';
 }
 const genreOpts = (v, none) => `<option value="">${none}</option>` + [...new Set([...GENRES, ...S.books.map(b => b.genre).filter(Boolean)])].map(g => `<option ${g === v ? 'selected' : ''}>${esc(g)}</option>`).join('');
 
@@ -485,6 +485,8 @@ async function pagesSave() {
   const run = pagesRun, set = new Map(run.dif.filter(x => x.on).map(x => [x.id, x.now])), ch = [];
   for (const x of run.rows) { const b = book(x.id); if (!b) continue; const p = set.get(x.id); if (p) ch.push({ ...b, pages: p, page: b.status === 'done' ? p : Math.min(b.page, p), pagesOk: true }); else if (x.now) ch.push({ ...b, pagesOk: true }); }
   await tx('books', 'readwrite', t => { ch.forEach(b => t.objectStore('books').put(b)); }); await load(); pagesRun = null; closeSheet(); toast(set.size ? `עודכנו ${count(set.size, 'ספר אחד', 'ספרים')}` : 'נשמר');
+  const n = S.books.filter(b => b.coverTemp || !b.cover && !b.coverUrl).length;
+  if (n) setTimeout(() => { if ($('#sheet').hidden) sheet('להשלים גם כריכות?', `<p>ל-${count(n, 'ספר אחד', 'ספרים')} אין כריכה סופית. החיפוש בודק את "עברית", "אינדיבוק" ו"צומת ספרים", וסולח על הבדלי כתיב.</p><button class="btn p" style="width:100%;margin-top:16px" data-act="fill">חיפוש כריכות</button><button class="btn" style="width:100%;margin-top:10px" data-act="close">אחר כך, דרך ההגדרות</button>`); }, 600);
 }
 
 /* ---------- ייבוא ---------- */
