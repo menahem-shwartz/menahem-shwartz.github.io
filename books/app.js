@@ -31,7 +31,7 @@ const put = async (store, o) => { const a = S[store], i = a.findIndex(x => x.id 
 const del = async (store, id) => { await tx(store, 'readwrite', t => { t.objectStore(store).delete(id); }); S[store] = S[store].filter(x => x.id !== id); };
 const saveSet = p => { Object.assign(S.set, p); if ('goalYear' in p) touchCloud(); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
 const book = id => S.books.find(b => b.id === id);
-const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', genre: '', coverUrl: '', cover: null, added: today(), reads: [], ...o });
+const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', genre: '', genres: [], coverUrl: '', cover: null, added: today(), reads: [], ...o });
 const dup = o => S.books.find(b => norm(b.title) === norm(o.title) && (!norm(b.author) || !norm(o.author) || sameAuthor(b.author, o.author)));
 const sameAuthor = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); return x.some(w => w.length > 2 && y.includes(w)); };
 
@@ -44,7 +44,12 @@ function guessGenre(o) {
   const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; if (best) return best[0];
   const c = o.source === 'צומת ספרים' ? (o.category || '').split(',')[0] : o.category || '', hit = c && GRULES.find(([re]) => re.test(c)); return hit ? GENRES[hit[1]] : '';
 }
-const genreOpts = (v, none) => `<option value="">${none}</option>` + [...new Set([...GENRES, ...S.books.map(b => b.genre).filter(Boolean)])].map(g => `<option ${g === v ? 'selected' : ''}>${esc(g)}</option>`).join('');
+// לכל ספר ז'אנר ראשי אחד (genre), שלפיו הנתונים מסתכמים בלי כפילות, ועוד ז'אנרים נוספים לסינון ולחיפוש (genres)
+const genresOf = b => [...new Set([b.genre, ...(b.genres || [])].filter(Boolean))];
+const allGenres = () => [...new Set([...GENRES, ...S.books.flatMap(genresOf)])];
+const genreForm = b => `<label class="l">ז'אנר ראשי<select class="f" name="genre">${genreOpts(b.genre, 'לא נבחר')}</select></label>
+   <fieldset class="gx"><legend>ז'אנרים נוספים</legend><input type="hidden" name="gx" value="1">${allGenres().map(g => `<label><input type="checkbox" name="genres" value="${esc(g)}" ${genresOf(b).includes(g) && g !== b.genre ? 'checked' : ''}><span>${esc(g)}</span></label>`).join('')}</fieldset>`;
+const genreOpts = (v, none) => `<option value="">${none}</option>` + allGenres().map(g => `<option ${g === v ? 'selected' : ''}>${esc(g)}</option>`).join('');
 
 /* ---------- תצוגה: עזרים ---------- */
 const I = {
@@ -160,7 +165,7 @@ function eta(b) {
 }
 
 /* ---------- מסכים ---------- */
-let tab = 'home', cur = null, lib = { st: 'done', q: '', sort: 'date', g: '', y: '', m: '', n: 60 }, range = 'week', year = null, gby = 'books', calM = '';
+let tab = 'home', cur = null, lib = { st: 'done', q: '', sort: 'date', g: '', y: '', m: '', n: 60 }, range = 'week', year = null, gby = 'books', gmode = 'main', calM = '';
 const TABS = [['home', 'קורא עכשיו', 'home'], ['lib', 'המדף', 'shelf'], ['add', '', 'plus'], ['stats', 'נתונים', 'stats'], ['quotes', 'ציטוטים', 'quote']];
 function render() {
   $('#nav').innerHTML = TABS.map(([k, l, i]) => k === 'add' ? `<button class="plus" data-act="add" aria-label="הוספת ספר"><span>${ic(i)}</span></button>` : `<button data-act="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><span class="ni">${ic(i)}</span>${l}</button>`).join('');
@@ -224,7 +229,7 @@ const grid = l => `<div class="grid">${l.slice(0, lib.n).map(libCell).join('')}<
 const chip = (act, v, on, l, n) => `<button data-act="${act}" data-v="${v}" aria-pressed="${on}">${l}${n == null ? '' : ` <span class="num">${nf(n)}</span>`}</button>`;
 function libList() {
   const q = norm(lib.q), he = (a, b) => a.localeCompare(b, 'he'), dn = b => count(b, 'ספר אחד', 'ספרים');
-  const pool = k => k === 'done' ? allDone() : S.books.filter(b => b.status === k), ok = b => (!lib.g || b.genre === lib.g) && (!q || norm([b.title, b.author, b.genre, b.tags].join(' ')).includes(q));
+  const pool = k => k === 'done' ? allDone() : S.books.filter(b => b.status === k), ok = b => (!lib.g || (lib.gm ? b.genre === lib.g : genresOf(b).includes(lib.g))) && (!q || norm([b.title, b.author, ...genresOf(b), b.tags].join(' ')).includes(q));
   const by1 = { date: (a, b) => (b.finish || b.start || b.added || '').localeCompare(a.finish || a.start || a.added || ''), title: (a, b) => he(a.title, b.title), author: (a, b) => he(a.author, b.author), rating: (a, b) => b.rating - a.rating, pages: (a, b) => b.pages - a.pages }[lib.sort], l = pool(lib.st).filter(ok).sort(by1);
   const shown = a => lib.st === 'done' && lib.sort === 'date' ? byYear(a) : `<h2>${STAT[lib.st]} <span class="sub">${dn(a.length)}</span></h2>${grid(a)}`;
   const byYear = a => { const m = {}; a.forEach(b => (m[yearOf(b) || NOY] ||= []).push(b)); return `<p class="sub" style="margin-top:14px">${dn(a.length)} ב"${STAT.done}"</p>` + Object.keys(m).sort((x, y) => (x === NOY) - (y === NOY) || y.localeCompare(x)).map(k => `<h2>${k} <span class="sub">${dn(m[k].length)}</span></h2><div class="grid">${m[k].map(libCell).join('')}</div>`).join(''); };
@@ -252,7 +257,7 @@ function libList() {
 const MONF = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 // מצייר את הרשימה מחדש, ושומר על השבב הנבחר גלוי
 function filterSheet() {
-  const y = $('#sheet').hidden ? 0 : $('.sh').scrollTop, gs = [...new Set(S.books.map(b => b.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')), c = (a, v, on, l) => `<button data-act="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+  const y = $('#sheet').hidden ? 0 : $('.sh').scrollTop, gs = [...new Set(S.books.flatMap(genresOf))].sort((a, b) => a.localeCompare(b, 'he')), c = (a, v, on, l) => `<button data-act="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
   sheet('מיון וסינון', `<h3>מיון</h3><div class="chips wrap">${[['date', 'תאריך'], ['title', 'שם הספר'], ['author', 'סופר'], ['rating', 'דירוג'], ['pages', 'אורך']].map(([v, l]) => c('lsort', v, lib.sort === v, l)).join('')}</div><h3>ז'אנר</h3><div class="chips wrap">${c('lgen', '', !lib.g, 'הכול')}${gs.map(g => c('lgen', g, lib.g === g, g)).join('')}</div><div class="row" style="margin-top:22px"><button class="btn p g" data-act="close">הצגה</button><button class="btn" data-act="freset">איפוס</button></div>`); $('.sh').scrollTop = y;
 }
 function drawLib(top) {
@@ -307,11 +312,12 @@ function authors(done) {
 }
 function genreStats(dy, years) {
   if (!dy.length) return '';
-  const w = b => gby === 'books' ? 1 : b.pages, m = {}; dy.forEach(b => { const g = b.genre || "בלי ז'אנר"; m[g] = (m[g] || 0) + w(b); });
-  const l = Object.entries(m).sort((a, b) => b[1] - a[1]), tot = l.reduce((a, x) => a + x[1], 0) || 1, mx = l[0][1] || 1, ys = years.slice(-6), all = {};
-  allDone().filter(b => b.genre).forEach(b => { const o = all[b.genre] ||= { n: 0 }; o[yearOf(b)] = (o[yearOf(b)] || 0) + 1; o.n++; });
+  const w = b => gby === 'books' ? 1 : b.pages, of = b => gmode === 'main' ? [b.genre].filter(Boolean) : genresOf(b), m = {}; dy.forEach(b => { const g = of(b); for (const x of g.length ? g : ["בלי ז'אנר"]) m[x] = (m[x] || 0) + w(b); });
+  const l = Object.entries(m).sort((a, b) => b[1] - a[1]), tot = dy.reduce((a, b) => a + w(b), 0) || 1, mx = l[0][1] || 1, ys = years.slice(-6), all = {};
+  allDone().forEach(b => of(b).forEach(g => { const o = all[g] ||= { n: 0 }; o[yearOf(b)] = (o[yearOf(b)] || 0) + 1; o.n++; }));
   const peak = Math.max(1, ...Object.values(all).flatMap(o => ys.map(y => o[y] || 0)));
-  return `<div class="card" style="margin-top:12px"><div class="seg">${[['books', 'לפי ספרים'], ['pages', 'לפי עמודים']].map(([k, t]) => `<button data-act="gby" data-v="${k}" aria-pressed="${gby === k}">${t}</button>`).join('')}</div>
+  return `<div class="card" style="margin-top:12px"><div class="seg">${[['books', 'לפי ספרים'], ['pages', 'לפי עמודים']].map(([k, t]) => `<button data-act="gby" data-v="${k}" aria-pressed="${gby === k}">${t}</button>`).join('')}</div><div class="seg">${[['main', "ז'אנר ראשי"], ['all', "כל הז'אנרים"]].map(([k, t]) => `<button data-act="gmode" data-v="${k}" aria-pressed="${gmode === k}">${t}</button>`).join('')}</div>
+   <p class="sub" style="margin-bottom:6px">${gmode === 'main' ? "כל ספר נספר פעם אחת, והסכום הוא 100%." : "ספר נספר בכל ז'אנר שהוא שייך אליו, ולכן הסכום יכול לעבור 100%."}</p>
    ${l.map(([g, n]) => `<button class="gr" data-act="genre" data-v="${esc(g)}"><span class="row between"><span>${esc(g)}</span><span class="sub num">${nf(n)} · ${Math.round(n / tot * 100)}%</span></span><span class="gb"><i style="width:${n / mx * 100}%"></i></span></button>`).join('')}</div>
    ${ys.length > 1 ? `<h2>ז'אנרים לפי שנה</h2><div class="card scroll"><table class="gt"><tr><th>ספרים</th>${ys.map(y => `<th>${y}</th>`).join('')}</tr>${Object.entries(all).sort((a, b) => b[1].n - a[1].n).map(([g, o]) => `<tr><th>${esc(g)}</th>${ys.map(y => { const v = o[y] || 0; return `<td class="num" style="background:rgba(139,47,224,${v ? (.1 + v / peak * .45).toFixed(2) : 0})">${v || ''}</td>`; }).join('')}</tr>`).join('')}</table></div>` : ''}`;
 }
@@ -348,7 +354,7 @@ const quoteCard = q => { const b = book(q.bookId); return `<div class="card q"><
 const STB = { reading: 'קורא עכשיו', later: 'לקרוא בהמשך', done: 'קראתי', dropped: 'נטשתי' };
 // כל פרט בדף הספר הוא שורה שאפשר ללחוץ עליה ולתקן: [תווית, איך מציגים, מתי מציגים]
 const BF = {
-  title: ['שם הספר', b => b.title], author: ['סופר', b => b.author], genre: ["ז'אנר", b => b.genre], status: ['מצב', b => STB[b.status]],
+  title: ['שם הספר', b => b.title], author: ['סופר', b => b.author], genre: ["ז'אנר", b => genresOf(b).join(' · ')], status: ['מצב', b => STB[b.status]],
   pages: ['מספר עמודים', b => b.pages && nf(b.pages)], page: ['עמוד נוכחי', b => b.page && nf(b.page), b => b.status === 'reading' || b.status === 'dropped'],
   start: ['תאריך התחלה', b => fmt(b.start), b => b.status !== 'later'], finish: ['תאריך סיום', b => fmt(b.finish), b => b.status === 'done'], rating: ['דירוג', b => b.rating && '★ ' + b.rating],
   publisher: ['הוצאה', b => b.publisher], year: ['שנת הוצאה', b => b.year], isbn: ['ISBN', b => b.isbn], tags: ['תגיות', b => b.tags], review: ['דעתי על הספר', b => b.review]
@@ -372,7 +378,7 @@ function bookSheet(id) {
 // תיקון של פרט אחד מדף הספר
 function fieldSheet(id, k) {
   const b = book(id), l = BF[k][0], num = 'type="number" inputmode="numeric" min="0"', date = `type="date" max="${today()}"`;
-  const inp = k === 'genre' ? `<label class="l">${l}<select class="f" name="genre">${genreOpts(b.genre, 'לא נבחר')}</select></label>`
+  const inp = k === 'genre' ? genreForm(b)
     : k === 'status' ? `<label class="l">${l}<select class="f" name="status">${Object.entries(STB).map(([v, t]) => `<option value="${v}" ${b.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`
     : k === 'review' ? `<label class="l">${l}<textarea class="f" name="review" style="min-height:150px">${esc(b.review)}</textarea></label>`
     : k === 'rating' ? starRow(b.rating) : fld(k, l, b[k], { title: 'required', pages: num, page: num, year: num, isbn: 'inputmode="numeric"', start: date, finish: date, tags: 'placeholder="מתח, מתורגם"' }[k] || '');
@@ -412,7 +418,7 @@ function editSheet(b, isNew) {
    ${fld('title', 'שם הספר', b.title, 'required')}${fld('author', 'סופר', b.author)}
    <div class="two">${fld('pages', 'מספר עמודים', b.pages, 'type="number" inputmode="numeric" min="0"')}${fld('page', 'עמוד נוכחי', b.page, 'type="number" inputmode="numeric" min="0"')}</div>
    <label class="l">מצב<select class="f" name="status">${Object.entries(STB).map(([k, l]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-   <label class="l">ז'אנר<select class="f" name="genre">${genreOpts(b.genre, 'לא נבחר')}</select></label>
+   ${genreForm(b)}
    <div class="two">${fld('start', 'תאריך התחלה', b.start, `type="date" max="${today()}"`)}${fld('finish', 'תאריך סיום', b.finish, `type="date" max="${today()}"`)}${fld('publisher', 'הוצאה', b.publisher)}${fld('isbn', 'ISBN', b.isbn, 'inputmode="numeric"')}${fld('year', 'שנת הוצאה', b.year, 'type="number" inputmode="numeric" min="0"')}</div>
    ${fld('tags', 'תגיות', b.tags, 'placeholder="מתח, מתורגם"')}<label class="l">דעתי על הספר<textarea class="f" name="review">${esc(b.review)}</textarea></label>
    <button class="btn p" style="width:100%;margin-top:18px">שמירה</button></form>`, { full: true });
@@ -732,7 +738,7 @@ async function restore(file, cloud = false) {
   if (S.books.length && !await ask(`בקובץ יש ${nf(d.books.length)} ספרים. ספרים שכבר נמצאים בטלפון יוחלפו בגרסה מהקובץ, ושינויים שעשית בהם יימחקו.`, { title: cloud ? 'לשחזר מהגיבוי?' : 'לשחזר מהקובץ?', ok: 'שחזור', bad: true })) { if (cloud) closeSheet(); return false; }
   const ok = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x.id === 'string' && /^[a-z0-9]+$/i.test(x.id));
   await tx(['books', 'sessions', 'quotes'], 'readwrite', t => {
-    ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', genre: String(b.genre || ''), tags: String(b.tags || ''), finish: String(b.finish || ''), start: String(b.start || ''), reads: (Array.isArray(b.reads) ? b.reads : []).filter(Boolean).map(r => ({ start: String(r.start || ''), finish: String(r.finish || ''), rating: half(r.rating) })), cover: unb64(b.cover) }));
+    ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', genre: String(b.genre || ''), genres: (Array.isArray(b.genres) ? b.genres : []).map(String), tags: String(b.tags || ''), finish: String(b.finish || ''), start: String(b.start || ''), reads: (Array.isArray(b.reads) ? b.reads : []).filter(Boolean).map(r => ({ start: String(r.start || ''), finish: String(r.finish || ''), rating: half(r.rating) })), cover: unb64(b.cover) }));
     ok(d.sessions).forEach(s => t.objectStore('sessions').put({ ...s, bookId: String(s.bookId || ''), date: String(s.date || today()), pages: int(s.pages), minutes: int(s.minutes) })); ok(d.quotes).forEach(q => t.objectStore('quotes').put({ ...q, text: String(q.text || ''), page: int(q.page) || '', date: String(q.date || today()) }));
   });
   const s = d.set; if (s && !S.books.length) await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12 }); await load(); closeSheet(); toast('הגיבוי שוחזר'); if (!cloud && d.books.some(b => b.coverTemp)) fillPrompt();
@@ -740,7 +746,7 @@ async function restore(file, cloud = false) {
 const fillPrompt = () => setTimeout(() => { if (!C.code) { afterImport = true; if (offerCloud()) return; afterImport = false; } showFill(); }, 400);
 const showFill = () => { const n = lacks().length; if (n) sheet('הספרים יובאו', `<p>${count(n, 'ספר אחד', 'ספרים')} עם כריכה זמנית או פרט חסר. אפשר להשלים אוטומטית מ"עברית" ומ"אינדיבוק". זה לוקח כמה דקות.</p><button class="btn p" style="width:100%;margin-top:16px" data-act="fill">השלמת כריכות ופרטים</button><button class="btn" style="width:100%;margin-top:10px" data-act="close">אחר כך</button>`); };
 function exportCsv() {
-  const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, H = { title: 'Title', author: 'Author', pages: 'Total Pages', page: 'Current Page', status: 'Status', start: 'Start Date', finish: 'Finish Date', rating: 'Rating', genre: 'Genre', review: 'Review', isbn: 'ISBN', publisher: 'Publisher', tags: 'Tags', coverUrl: 'Cover URL' };
+  const q = v => { v = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, H = { title: 'Title', author: 'Author', pages: 'Total Pages', page: 'Current Page', status: 'Status', start: 'Start Date', finish: 'Finish Date', rating: 'Rating', genre: 'Genre', genres: 'More Genres', review: 'Review', isbn: 'ISBN', publisher: 'Publisher', tags: 'Tags', coverUrl: 'Cover URL' };
   download(new File(['\uFEFF' + [Object.values(H).map(q).join(','), ...S.books.flatMap(b => b.status === 'done' ? readsOf(b) : [...readsOf(b), b]).map(b => Object.keys(H).map(k => q(b[k])).join(','))].join('\r\n')], `my-books-${today()}.csv`, { type: 'text/csv' }));
 }
 function settings() {
@@ -757,9 +763,9 @@ const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.doc
 const A = {
   close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, thisyear: () => { lib = { ...lib, st: 'done', q: '', g: '', y: today().slice(0, 4), m: '', n: PAGE }; delete scrolls.lib; go('lib'); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
-  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, pages: pagesSheet, pagesgo: pagesSave,
-  retry: () => runSearch($('#addq').value), lib: d => { lib.st = d.v; lib.n = PAGE; render(); }, ly: d => { lib.y = d.v; lib.m = ''; lib.n = PAGE; drawLib(d.top); }, lm: d => { lib.m = d.v; lib.n = PAGE; drawLib(d.top); }, more: () => { lib.n += PAGE; $('#libl').innerHTML = libList(); showChips(); }, range: d => { range = d.v; render(); }, sttab: d => { stTab = d.v; render(); scrollTo(0, 0); }, author: d => { lib = { ...lib, st: 'done', q: d.v, g: '' }; delete scrolls.lib; go('lib'); },
-  genre: d => { lib = { ...lib, st: 'done', q: '', g: GENRES.includes(d.v) ? d.v : '', y: $('#ysel')?.value || '', m: '', n: PAGE }; delete scrolls.lib; go('lib'); }, gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
+  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, pages: pagesSheet, pagesgo: pagesSave,
+  retry: () => runSearch($('#addq').value), lib: d => { lib.st = d.v; lib.n = PAGE; render(); }, ly: d => { lib.y = d.v; lib.m = ''; lib.n = PAGE; drawLib(d.top); }, lm: d => { lib.m = d.v; lib.n = PAGE; drawLib(d.top); }, more: () => { lib.n += PAGE; $('#libl').innerHTML = libList(); showChips(); }, range: d => { range = d.v; render(); }, gmode: d => { gmode = d.v; render(); }, sttab: d => { stTab = d.v; render(); scrollTo(0, 0); }, author: d => { lib = { ...lib, st: 'done', q: d.v, g: '' }; delete scrolls.lib; go('lib'); },
+  genre: d => { lib = { ...lib, st: 'done', q: '', g: GENRES.includes(d.v) ? d.v : '', gm: gmode === 'main', y: $('#ysel')?.value || '', m: '', n: PAGE }; delete scrolls.lib; go('lib'); }, gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
   cal: d => { const [y, m] = calM.split('-').map(Number); calM = iso(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
   setgenre: async d => { await put('books', { ...book(d.id), genre: d.v }); settle(); toast('נשמר: ' + d.v); },
   book: d => { if (d.id === cur || !$('#car')?.contains(document.activeElement)) bookSheet(d.id); else { cur = d.id; $(`#car [data-id="${d.id}"]`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } },
@@ -803,7 +809,7 @@ document.addEventListener('change', e => {
 });
 // שמירת ספר, מהטופס המלא או מתיקון של פרט אחד. מחזיר null כשהשמירה בוטלה
 async function saveBook(d, v) {
-  const o = book(d.id); let keep = null; v = { ...d, ...v };
+  const o = book(d.id); let keep = null; v = { ...d, ...v }; delete v.gx; v.genres = (v.genres || []).filter(g => g !== v.genre);
   const err = !o || v.start !== o.start || v.finish !== o.finish ? dateErr(v.start, v.status === 'done' ? v.finish : '') : ''; if (err) { toast(err); return null; }
   if (o?.status === 'done' && v.status !== 'done') { const c = await ask('הספר כבר לא יהיה מסומן "קראתי". מה לעשות עם הקריאה שהסתיימה?', { title: 'לשנות את המצב?', ok: 'להשאיר אותה בהיסטוריה', alt: 'להסיר אותה מההיסטוריה' }); if (!c) return null; if (c === 'ok') keep = pastRead(o); }
   const b = { ...v, title: v.title.trim(), author: v.author.trim(), pages: int(v.pages), year: int(v.year), page: int(v.page), touched: new Date().toISOString() }; if (b.pages) b.page = Math.min(b.page, b.pages); if (b.status === 'done') b.page = b.pages; else b.finish = ''; if (keep) { b.reads = [...(o.reads || []), keep]; if (v.start === o.start) b.start = v.status === 'reading' ? today() : ''; if (b.page === o.page) b.page = 0; }
@@ -845,7 +851,7 @@ const F = {
   async quote(v, d) { const o = S.quotes.find(q => q.id === d.id); await put('quotes', { id: d.id || uid(), text: v.text.trim(), bookId: v.bookId, page: int(v.page) || '', date: o?.date || today() }); settle(); toast('הציטוט נשמר'); },
   async settings(v) { await saveSet({ goalDay: int(v.goalDay) || 1, goalYear: int(v.goalYear) || 1, goalType: v.goalType, theme: v.theme, gkey: v.gkey.trim() }); theme(); closeSheet(); toast('נשמר'); }
 };
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; f.dataset.busy = 1; const was = dirty; dirty = false; F[f.dataset.form](Object.fromEntries(new FormData(f)), f.dataset).then(x => { if (x === false) { delete f.dataset.busy; dirty = was; } }).catch(x => { console.error(x); delete f.dataset.busy; dirty = was; toast('השמירה נכשלה. אפשר לנסות שוב'); }); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; f.dataset.busy = 1; const was = dirty; dirty = false; const fd = new FormData(f), v = Object.fromEntries(fd); if (v.gx) v.genres = fd.getAll('genres'); F[f.dataset.form](v, f.dataset).then(x => { if (x === false) { delete f.dataset.busy; dirty = was; } }).catch(x => { console.error(x); delete f.dataset.busy; dirty = was; toast('השמירה נכשלה. אפשר לנסות שוב'); }); });
 
 /* ---------- שיתוף מאפליקציה אחרת ---------- */
 const inboxImage = async () => { const r = await (await caches.open('books-inbox')).match('./inbox/image'); return r ? r.blob() : null; };
