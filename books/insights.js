@@ -5,6 +5,8 @@ const doneMonth = ym => allDone().filter(b => (b.finish || '').startsWith(ym));
 const logSum = (pre, k = 'pages') => S.sessions.reduce((a, s) => a + (s.date.startsWith(pre) ? s[k] || 0 : 0), 0);
 // היעד של שנה שעברה נשמר בנפרד, כדי ששינוי של היעד השנה לא ישנה את ההיסטוריה
 const goalOf = y => y === today().slice(0, 4) ? S.set.goalYear : int(S.set.goalsBy?.[y]);
+// לכל חודש יעד משלו: goalsM לספרים, goalsMP לעמודים
+const goalM = (ym, k = 'goalsM') => int(S.set[k]?.[ym]);
 const mName = ym => MONF[+ym.slice(5, 7) - 1];
 function pace(y, n, goal) {
   if (!goal || y !== today().slice(0, 4)) return ''; if (n >= goal) return 'היעד הושג';
@@ -13,17 +15,23 @@ function pace(y, n, goal) {
 }
 const ring = (n, g, r = 29, w = 9) => { const c = 2 * Math.PI * r, p = g ? Math.min(1, n / g) : 0; return `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" class="tr" style="stroke-width:${w}"/><circle cx="34" cy="34" r="${r}" class="fg" style="stroke-width:${w}" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 34 34)" ${p ? '' : 'opacity="0"'}/></svg>`; };
 function goalCards() {
-  const n = daySum(today()), g = S.set.goalDay || 1, st = streak(), ym = today().slice(0, 7), m = doneMonth(ym).length, mg = S.set.goalMonth;
-  const card = (r, a, b) => `<button class="gc" data-act="goals">${r}<span><b>${a}</b><span class="sub">${b}</span></span></button>`;
+  const n = daySum(today()), g = S.set.goalDay || 1, st = streak(), ym = today().slice(0, 7), m = doneMonth(ym).length, mg = goalM(ym);
+  const card = (r, a, b) => `<button class="gc" data-act="goals" data-v="${ym}">${r}<span><b>${a}</b><span class="sub">${b}</span></span></button>`;
   return `<div class="gcs">${card(ring(n, g), `${nf(n)}/${nf(g)} ${unit()}`, n >= g ? 'היעד היומי הושג' : st > 1 ? `היום · ${nf(st)} ימים ברצף` : 'היעד היומי')}${mg ? card(ring(m, mg), `${nf(m)}/${nf(mg)} ספרים`, m >= mg ? `היעד של ${mName(ym)} הושג` : `ב${mName(ym)}`) : card(ring(0, 0), 'יעד חודשי', `לקבוע יעד ל${mName(ym)}`)}</div>`;
 }
-function goalsSheet() {
+let gmCur = '', gmDraft = {};
+const addM = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + p2(d.getMonth() + 1); };
+const gmKeep = f => { gmDraft[gmCur] = [int(f.goalMonth.value), int(f.goalMonthP.value)]; };
+function gmPick(sel) { const f = sel.form; gmKeep(f); gmCur = sel.value; const [a, b] = gmDraft[gmCur] || [goalM(gmCur), goalM(gmCur, 'goalsMP')]; f.goalMonth.value = a || ''; f.goalMonthP.value = b || ''; $('#gmhint').textContent = gmHint(gmCur); }
+const gmHint = ym => { const n = doneMonth(ym).length, now = today().slice(0, 7); return ym > now ? 'החודש הזה עוד לא התחיל.' : `${ym === now ? 'עד עכשיו' : 'בחודש הזה'}: ${count(n, 'ספר אחד', 'ספרים')}, ${nf(logSum(ym))} עמודים ביומן.`; };
+function goalsSheet(ym) {
+  const now = today().slice(0, 7); gmCur = /^\d{4}-\d\d$/.test(ym || '') ? ym : now; gmDraft = {}; const ms = [...Array(25)].map((_, i) => addM(now, 12 - i)); if (!ms.includes(gmCur)) ms.push(gmCur);
   const s = S.set, num = 'type="number" inputmode="numeric" min="0"', done = allDone().filter(b => b.finish), yrs = [...new Set(done.map(yearOf))], avg = yrs.length ? done.length / yrs.length : 0;
   const can = 'Notification' in window && 'serviceWorker' in navigator && !NA, on = s.notify && can && Notification.permission === 'granted';
-  sheet('היעדים שלי', `<form data-form="goals"><h3>ספרים</h3><div class="two">${fld('goalMonth', 'בחודש', s.goalMonth || '', num + ' placeholder="בלי יעד"')}${fld('goalYear', 'בשנה', s.goalYear, 'type="number" inputmode="numeric" min="1" required')}</div>
+  sheet('היעדים שלי', `<form data-form="goals"><h3>יעד חודשי</h3><p class="sub">לכל חודש יעד משלו. שינוי של חודש אחד לא משנה את האחרים.</p><label class="l">חודש<select class="f" id="gmsel">${ms.map(m => `<option value="${m}" ${m === gmCur ? 'selected' : ''}>${mName(m)} ${m.slice(0, 4)}${goalM(m) ? ` (יעד: ${nf(goalM(m))})` : ''}</option>`).join('')}</select></label><div class="two">${fld('goalMonth', 'ספרים', goalM(gmCur) || '', num + ' placeholder="בלי יעד"')}${fld('goalMonthP', 'עמודים ביומן', goalM(gmCur, 'goalsMP') || '', num + ' placeholder="בלי יעד"')}</div><p class="sub" id="gmhint" style="margin-top:8px" aria-live="polite">${gmHint(gmCur)}</p>
+   <h3>יעד שנתי</h3>${fld('goalYear', `ספרים ב-${today().slice(0, 4)}`, s.goalYear, 'type="number" inputmode="numeric" min="1" required')}
    ${avg ? `<p class="sub" style="margin-top:8px">הממוצע שלך: ${avg.toFixed(0)} ספרים בשנה, ${(avg / 12).toFixed(1)} בחודש.</p>` : ''}
    <h3>קצב קריאה</h3><div class="two">${fld('goalDay', 'ביום', s.goalDay, 'type="number" inputmode="numeric" min="1" required')}<label class="l">נמדד ב<select class="f" name="goalType"><option value="pages">עמודים</option><option value="minutes" ${s.goalType === 'minutes' ? 'selected' : ''}>דקות</option></select></label></div>
-   ${fld('goalMonthP', 'עמודים בחודש, לפי יומן הקריאה', s.goalMonthP || '', num + ' placeholder="בלי יעד"')}
    <button class="btn p" style="width:100%;margin-top:18px">שמירה</button></form>
    <h3 style="margin-top:26px">התראות</h3><p class="sub" style="margin:4px 0 10px">${on ? 'פעילות. תקבל תזכורת כשהיעד היומי, הרצף או היעד החודשי בסכנה.' : 'כשתגיע ליעד או להישג, האפליקציה תחגוג איתך ברגע שזה קורה. אפשר לקבל גם תזכורות כשהיא סגורה.'}</p>
    ${DEMO ? '' : NA ? '<p class="note">תזכורות כשהאפליקציה סגורה עוד לא נתמכות בגרסת האנדרואיד המותקנת.</p>' : `<button class="btn" style="width:100%" data-act="notify">${on ? 'כיבוי התזכורות' : 'הפעלת תזכורות'}</button>`}`);
@@ -37,7 +45,7 @@ async function toggleNotify() {
   await saveSet({ notify: 1 }); await saveAlerts(); goalsSheet(); toast('התזכורות פעילות');
 }
 // תמונת מצב קטנה, שממנה ה-service worker מחליט אם יש על מה להזכיר
-const saveAlerts = () => { const t = today(), ym = t.slice(0, 7), last = S.sessions.reduce((a, s) => s.date > a ? s.date : a, ''); return tx('kv', 'readwrite', x => { x.objectStore('kv').put({ on: !!S.set.notify, day: t, n: daySum(t), g: S.set.goalDay, unit: unit(), streak: streak(), last, ym, m: doneMonth(ym).length, mg: S.set.goalMonth || 0, month: mName(ym) }, 'alerts'); }); };
+const saveAlerts = () => { const t = today(), ym = t.slice(0, 7), last = S.sessions.reduce((a, s) => s.date > a ? s.date : a, ''); return tx('kv', 'readwrite', x => { x.objectStore('kv').put({ on: !!S.set.notify, day: t, n: daySum(t), g: S.set.goalDay, unit: unit(), streak: streak(), last, ym, m: doneMonth(ym).length, mg: goalM(ym), month: mName(ym) }, 'alerts'); }); };
 
 /* ---------- דרגות והישגים ---------- */
 const LEVELS = [[0, 'בראשית הדרך'], [1000, 'קורא'], [5000, 'קורא קבוע'], [15000, 'קורא מסור'], [30000, 'אוהב ספר'], [60000, 'בן בית בספרייה'], [100000, 'ביבליופיל'], [150000, 'איש ספר'], [250000, 'אוצר הספרייה'], [400000, 'שומר הספרייה']];
@@ -103,7 +111,7 @@ const winSoon = () => { clearTimeout(winT); winT = setTimeout(() => checkWins().
 async function checkWins() {
   if (!db || !$('#sheet').hidden || $('dialog[open]') || J && !J.done) return; if (S.set.notify) saveAlerts();
   const d = allDone(), w = S.set.wins, bs = badgeState(), lv = level().i, t = today(), ym = t.slice(0, 7), y = t.slice(0, 4), hit = [];
-  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [S.set.goalMonth, d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(S.set.goalMonth, 'ספר אחד בחודש', 'ספרים בחודש'), ym], [S.set.goalMonthP, logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(S.set.goalMonthP)} עמודים בחודש`, ym], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
+  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [goalM(ym), d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(goalM(ym), 'ספר אחד בחודש', 'ספרים בחודש'), ym], [goalM(ym, 'goalsMP'), logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(goalM(ym, 'goalsMP'))} עמודים בחודש`, ym], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
   const next = { n: d.length, level: Math.max(lv, w?.level || 0), badges: { ...(w?.badges || {}) }, goals: [...(w?.goals || [])], day: w?.day || '' };
   for (const g of goals) if (!next.goals.includes(g[2])) { next.goals.push(g[2]); hit.push({ t: g[3], s: g[4], share: g[5], goal: 1 }); }
   for (const b of bs) if (b.id !== 'goals' && b.t > (next.badges[b.id] || 0)) { next.badges[b.id] = b.t; hit.push({ t: b.name, s: tierName(b, b.tiers[b.t - 1]), b }); }
@@ -132,7 +140,7 @@ const genreTop = (of, list) => { const cnt = l => { const m = {}; l.forEach(b =>
 
 /* ---------- מסך הנתונים ---------- */
 const MON = ['ינו', 'פבר', 'מרץ', 'אפר', 'מאי', 'יוני', 'יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ'];
-const barsHtml = (r, line = 0, act = '') => { const m = Math.max(1, line, ...r.map(x => x[1])); return `<div class="bars${act ? ' tap' : ''}" ${act ? 'role="group"' : 'role="img"'} aria-label="${esc(r.map(x => x[0] + ': ' + x[1]).join(', '))}">${line ? `<em style="bottom:calc(17px + ${line / m * .78} * (100% - 17px))"><span>יעד ${nf(line)}</span></em>` : ''}${r.map(([l, v, k]) => { const t = act && k ? 'button' : 'div'; return `<${t} class="b${v ? '' : ' z'}" ${act && k ? `data-act="${act}" data-v="${k}" aria-label="${esc(l)}: ${nf(v)}"` : ''}><span class="num">${v ? nf(v) : ''}</span><i style="height:calc(${v / m * .78} * (100% - 17px))"></i><u>${l}</u></${t}>`; }).join('')}</div>`; };
+const barsHtml = (r, line = 0, act = '') => { const m = Math.max(1, line, ...r.map(x => Math.max(x[1], x[3] || 0))); return `<div class="bars${act ? ' tap' : ''}" ${act ? 'role="group"' : 'role="img"'} aria-label="${esc(r.map(x => x[0] + ': ' + x[1]).join(', '))}">${line ? `<em style="bottom:calc(17px + ${line / m * .78} * (100% - 17px))"><span>יעד ${nf(line)}</span></em>` : ''}${r.map(([l, v, k, g]) => { const t = act && k ? 'button' : 'div'; return `<${t} class="b${v ? '' : ' z'}" ${act && k ? `data-act="${act}" data-v="${k}" aria-label="${esc(l)}: ${nf(v)}${g ? `, יעד ${nf(g)}` : ''}"` : ''}>${g ? `<s style="bottom:calc(17px + ${g / m * .78} * (100% - 17px))"></s>` : ''}<span class="num">${v ? nf(v) : ''}</span><i style="height:calc(${v / m * .78} * (100% - 17px))"></i><u>${l}</u></${t}>`; }).join('')}</div>`; };
 const STABS = [['act', 'סקירה'], ['genres', "ז'אנרים"], ['recs', 'הישגים'], ['world', 'מול העולם']];
 let stTab = 'act';
 const statYears = () => [...new Set([today().slice(0, 4), ...allDone().map(yearOf), ...S.sessions.map(s => s.date.slice(0, 4))].filter(y => /^\d{4}$/.test(y)))].sort();
@@ -161,12 +169,12 @@ function overview(y) {
   const tile = (v, l) => `<div class="card"><b class="num">${v}</b><span class="sub">${l}</span></div>`;
   return stepper(y) + `<div class="yh"><div class="row between"><div><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר שסיימתי' : 'ספרים שסיימתי'}</span></div>${goal ? `<button class="yr2" data-act="goals" aria-label="${nf(n)} מתוך יעד של ${nf(goal)}">${ring(n, goal, 28, 8)}<span class="num">${Math.round(n / goal * 100)}%</span></button>` : ''}</div>
     ${goal ? `<p>${n >= goal ? `היעד של ${nf(goal)} הושג` : `עוד ${nf(goal - n)} ליעד של ${nf(goal)}`}${pace(y, n, goal) && n < goal ? ` · ${pace(y, n, goal)}` : ''}</p>` : ''}${prev ? `<p>${dif ? `${nf(Math.abs(dif))} ${dif > 0 ? 'יותר' : 'פחות'} מאשר` : 'בדיוק כמו'} ${y === Y ? 'בתאריך הזה ' : ''}ב-${py}</p>` : ''}
-    <div class="row wrap" style="margin-top:14px">${n ? `<button class="btn s" data-act="sharecard" data-v="${y}">${ic('share')}${all ? 'שיתוף' : `שיתוף ${y}`}</button>` : ''}${!all && n >= 3 ? `<button class="btn s" data-act="story" data-v="${y}">${ic('play')}סיכום מונפש</button>` : ''}${y === Y ? '<button class="btn s" data-act="goals">יעדים</button>' : ''}</div></div>
+    <div class="row wrap" style="margin-top:14px">${n > 1 ? `<button class="btn s" data-act="yearbooks" data-v="${y}">${ic('shelf')}כל ${nf(n)} הספרים</button>` : ''}${n ? `<button class="btn s" data-act="sharecard" data-v="${y}">${ic('share')}${all ? 'שיתוף' : `שיתוף ${y}`}</button>` : ''}${!all && n >= 3 ? `<button class="btn s" data-act="story" data-v="${y}">${ic('play')}סיכום מונפש</button>` : ''}${y === Y ? '<button class="btn s" data-act="goals">יעדים</button>' : ''}</div></div>
    <div class="tiles" style="margin-top:12px">${tile(nf(pg), 'עמודים בספרים שסיימתי')}${tile(n ? nf(Math.round(pg / n)) : '–', 'עמודים בספר בממוצע')}${tile(rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–', 'דירוג ממוצע')}${tile(nf(days), 'ימי קריאה ביומן')}</div>
-   ${brief(y, dy)}${all ? '' : `<h2>לפי חודש</h2><div class="card"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.</p>${barsHtml(MON.map((m, i) => { const k = y + '-' + p2(i + 1); return [m, dy.filter(b => b.finish.startsWith(k)).length, k <= T.slice(0, 7) ? k : '']; }), y === Y ? S.set.goalMonth || 0 : 0, 'month')}</div>`}
+   ${brief(y, dy)}${all ? '' : `<h2>לפי חודש</h2><div class="card"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.${MON.some((_, i) => goalM(y + '-' + p2(i + 1))) ? ' הקו הזהוב הוא היעד של אותו חודש.' : ''}</p>${barsHtml(MON.map((m, i) => { const k = y + '-' + p2(i + 1); return [m, dy.filter(b => b.finish.startsWith(k)).length, k <= T.slice(0, 7) ? k : '', goalM(k)]; }), 0, 'month')}</div>`}
    ${statYears().length > 1 && allDone().length ? `<h2>לפי שנה</h2><div class="card">${barsHtml(statYears().slice(-8).map(x => [x, doneIn(x).length, x]), 0, 'styear')}</div>` : ''}
    ${len.length ? `<h2>אורך הספרים</h2><div class="card">${donut(len, [nf(n), 'ספרים'], 'אורך הספרים')}${longest?.pages ? `<p class="sub" style="margin-top:12px">הארוך ביותר: <b>${esc(longest.title)}</b>, ${nf(longest.pages)} עמודים</p>` : ''}</div>` : ''}
-   ${n ? `<h2>${all ? 'הספרים האחרונים' : 'הספרים של ' + y}</h2><div class="strip">${[...dy].sort((a, b) => (b.finish || '').localeCompare(a.finish || '')).slice(0, 60).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : ''}
+   ${n ? `<div class="row between" style="margin-top:28px"><h2 style="margin:0">${all ? 'הספרים האחרונים' : 'הספרים של ' + y}</h2>${n > 1 ? `<button class="btn s" data-act="yearbooks" data-v="${y}">הצגת כל ה-${nf(n)}</button>` : ''}</div><div class="strip">${[...dy].sort((a, b) => (b.finish || '').localeCompare(a.finish || '')).slice(0, 60).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : ''}
    ${y === Y ? activity() : ''}${calendar()}`;
 }
 // השנה בכמה משפטים, רק כשיש מה לומר
@@ -179,8 +187,8 @@ function brief(y, dy) {
   return out.length > 1 ? `<h2>${y === 'all' ? 'במבט כולל' : 'השנה בקצרה'}</h2><div class="card brief">${out.map(t => `<p>${t}</p>`).join('')}</div>` : '';
 }
 function monthSheet(ym) {
-  const l = doneMonth(ym).sort((a, b) => a.finish.localeCompare(b.finish)), pg = l.reduce((a, b) => a + (b.pages || 0), 0), read = logSum(ym), days = new Set(S.sessions.filter(s => s.date.startsWith(ym)).map(s => s.date)).size, cur = ym === today().slice(0, 7), g = cur ? S.set.goalMonth : 0;
-  sheet(mName(ym) + ' ' + ym.slice(0, 4), `<div class="tiles">${[[nf(l.length), g ? `ספרים, מתוך יעד של ${nf(g)}` : 'ספרים שסיימתי'], [nf(pg), 'עמודים בספרים האלה'], [nf(read), 'עמודים ביומן'], [nf(days), 'ימי קריאה']].map(([v, t]) => `<div class="card"><b class="num">${v}</b><span class="sub">${t}</span></div>`).join('')}</div>
+  const l = doneMonth(ym).sort((a, b) => a.finish.localeCompare(b.finish)), pg = l.reduce((a, b) => a + (b.pages || 0), 0), read = logSum(ym), days = new Set(S.sessions.filter(s => s.date.startsWith(ym)).map(s => s.date)).size, g = goalM(ym), gp = goalM(ym, 'goalsMP');
+  sheet(mName(ym) + ' ' + ym.slice(0, 4), `<div class="tiles">${[[nf(l.length), g ? `ספרים, מתוך יעד של ${nf(g)}${l.length >= g ? ' ✓' : ''}` : 'ספרים שסיימתי'], [nf(pg), 'עמודים בספרים האלה'], [nf(read), gp ? `עמודים ביומן, מתוך יעד של ${nf(gp)}` : 'עמודים ביומן'], [nf(days), 'ימי קריאה']].map(([v, t]) => `<div class="card"><b class="num">${v}</b><span class="sub">${t}</span></div>`).join('')}</div><button class="btn s" style="margin-top:12px" data-act="goals" data-v="${ym}">${g || gp ? 'שינוי היעד של' : 'קביעת יעד ל'}${g || gp ? ' ' : ''}${mName(ym)}</button>
    ${l.length ? `<div class="picks" style="margin-top:18px">${l.map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '<p class="sub" style="margin-top:16px">לא הסתיימו ספרים בחודש הזה.</p>'}${l.length || read ? `<button class="btn p" style="width:100%;margin-top:18px" data-act="sharecard" data-v="${ym}">${ic('share')}שיתוף החודש</button>` : ''}`, { key: 'month', again: () => monthSheet(ym) });
 }
 function activity() {
@@ -272,7 +280,12 @@ async function worldGo(y) {
 /* ---------- כרטיס לשיתוף ---------- */
 let cardFile = null;
 async function drawCard(key) {
-  const all = key === 'all', mon = key.length === 7, l = mon ? doneMonth(key) : doneIn(key), W0 = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W0; c.height = H;
+  const all = key === 'all', mon = key.length === 7, l = mon ? doneMonth(key) : doneIn(key), W0 = 1080, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W0;
+  // כל הספרים נכנסים: יותר ספרים נותנים כריכות קטנות יותר וכרטיס גבוה יותר
+  const top = [...new Map([...l].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.finish || '').localeCompare(a.finish || '')).map(b => [b.id, b])).values()], gap = top.length > 15 ? 14 : 20; let cols = 5, cw, ch, rowsN;
+  for (;; cols++) { cw = (920 - (cols - 1) * gap) / cols; ch = cw * 1.5; rowsN = Math.max(1, Math.ceil(top.length / cols)); if (rowsN * (ch + gap) - gap <= 660 || cols === 12) break; }
+  while (rowsN * (ch + gap) - gap > 660) rowsN--; const more = Math.max(0, top.length - rowsN * cols), pick = more ? top.slice(0, rowsN * cols - 1) : top, D = Math.round(Math.max(0, rowsN * (ch + gap) - gap - 252)), H = 1350 + D; c.height = H;
+  if (!all && !more) pick.sort((a, b) => (a.finish || '').localeCompare(b.finish || ''));
   await Promise.all(['800 100px Frank', '700 50px Frank', '400 40px Rubik', '600 40px Rubik'].map(f => document.fonts.load(f, 'אב12'))).catch(() => {});
   const g = x.createLinearGradient(0, 0, W0, H); g.addColorStop(0, '#3E2A8C'); g.addColorStop(.5, '#251659'); g.addColorStop(1, '#150C33'); x.fillStyle = g; x.fillRect(0, 0, W0, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
   x.strokeStyle = 'rgba(207,165,80,.55)'; x.lineWidth = 2; x.strokeRect(34, 34, W0 - 68, H - 68);
@@ -280,21 +293,21 @@ async function drawCard(key) {
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
   tx1(all ? 'כל הספרים שלי' : mon ? `${mName(key)} ${key.slice(0, 4)} שלי בספרים` : `${key} שלי בספרים`, R, 140, '700 62px Frank', '#fff');
   tx1(nf(l.length), R, 400, '800 270px Frank', '#CFA550'); x.font = '800 270px Frank'; const nw = x.measureText(nf(l.length)).width; tx1(l.length === 1 ? 'ספר' : 'ספרים', R - nw - 30, 400, '700 80px Frank');
-  const goal = mon ? key === today().slice(0, 7) ? S.set.goalMonth : 0 : all ? 0 : goalOf(key), pg = l.reduce((a, b) => a + (b.pages || 0), 0), G = topOf(l, b => b.genre), au = topOf(l, b => b.author), rt = l.filter(b => b.rating);
+  const goal = mon ? goalM(key) : all ? 0 : goalOf(key), pg = l.reduce((a, b) => a + (b.pages || 0), 0), G = topOf(l, b => b.genre), au = topOf(l, b => b.author), rt = l.filter(b => b.rating);
   if (goal && l.length >= goal) { x.font = '600 38px Rubik'; const t = 'היעד הושג', w = x.measureText(t).width + 56; x.fillStyle = '#CFA550'; rr(80, 320, w, 72, 20); x.fill(); x.fillStyle = '#1C1140'; x.fillText(t, 80 + w - 28, 369); }
-  // הכריכות: המדורגים ביותר. ספר בלי כריכה שמורה מקבל כריכה מצוירת
-  const pick = [...new Map([...l].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.finish || '').localeCompare(a.finish || '')).map(b => [b.id, b])).values()].slice(0, 5), cw = 168, ch = 252, gap = 20;
+  // הכריכות. ספר בלי כריכה שמורה מקבל כריכה מצוירת
   for (const [i, b] of pick.entries()) {
-    const px = R - cw - i * (cw + gap), py = 470; x.save(); rr(px, py, cw, ch, 10); x.clip(); let im = null; if (b.cover) im = await createImageBitmap(b.cover).catch(() => null);
+    const px = R - cw - i % cols * (cw + gap), py = 470 + Math.floor(i / cols) * (ch + gap); x.save(); rr(px, py, cw, ch, Math.max(5, cw / 17)); x.clip(); let im = null; if (b.cover) im = await createImageBitmap(b.cover).catch(() => null);
     if (im) { const k = Math.max(cw / im.width, ch / im.height); x.drawImage(im, px + (cw - im.width * k) / 2, py + (ch - im.height * k) / 2, im.width * k, im.height * k); }
-    else { x.fillStyle = HUES[[...(b.title || '?')].reduce((a, z) => a + z.codePointAt(0), 0) % HUES.length]; x.fillRect(px, py, cw, ch); x.textAlign = 'center'; const ws = b.title.split(' '), ls = ['']; x.font = '700 27px Frank'; for (const w of ws) { if (x.measureText(ls.at(-1) + ' ' + w).width > cw - 24 && ls.at(-1)) ls.push(w); else ls[ls.length - 1] = (ls.at(-1) + ' ' + w).trim(); } ls.slice(0, 5).forEach((s, j) => tx1(s, px + cw / 2, py + 50 + j * 33, '700 27px Frank', '#fff', cw - 16)); x.textAlign = 'right'; }
+    else { x.fillStyle = HUES[[...(b.title || '?')].reduce((a, z) => a + z.codePointAt(0), 0) % HUES.length]; x.fillRect(px, py, cw, ch); x.textAlign = 'center'; const ws = b.title.split(' '), ls = ['']; const fs = Math.max(13, Math.round(cw * .16)), ft = `700 ${fs}px Frank`; x.font = ft; for (const w of ws) { if (x.measureText(ls.at(-1) + ' ' + w).width > cw * .86 && ls.at(-1)) ls.push(w); else ls[ls.length - 1] = (ls.at(-1) + ' ' + w).trim(); } ls.slice(0, 5).forEach((s, j) => tx1(s, px + cw / 2, py + fs * 1.85 + j * fs * 1.22, ft, '#fff', cw * .9)); x.textAlign = 'right'; }
     x.restore();
   }
+  if (more) { const i = pick.length, px = R - cw - i % cols * (cw + gap), py = 470 + Math.floor(i / cols) * (ch + gap); x.strokeStyle = 'rgba(207,165,80,.7)'; x.lineWidth = 2; rr(px, py, cw, ch, 6); x.stroke(); x.textAlign = 'center'; tx1('+' + nf(more + 1), px + cw / 2, py + ch / 2 + cw * .13, `700 ${Math.round(cw * .36)}px Frank`, '#CFA550', cw * .9); x.textAlign = 'right'; }
   const rows = [['עמודים', nf(pg)], ["הז'אנר המוביל", G[0]], ['הסופר המוביל', au[1] > 1 ? `${au[0]}, ${nf(au[1])} ספרים` : ''], ['דירוג ממוצע', rt.length ? (rt.reduce((a, b) => a + b.rating, 0) / rt.length).toFixed(1) + ' ★' : '']].filter(r => r[1]).slice(0, 4);
-  rows.forEach(([k, v], i) => { const py = 805 + i * 68; tx1(k, R, py, '400 38px Rubik', '#CFC4E4', 330); tx1(v, R - 340, py, '600 40px Rubik', '#fff', 570); });
+  rows.forEach(([k, v], i) => { const py = 805 + D + i * 68; tx1(k, R, py, '400 38px Rubik', '#CFC4E4', 330); tx1(v, R - 340, py, '600 40px Rubik', '#fff', 570); });
   const sp = [...l].sort((a, b) => (a.finish || '').localeCompare(b.finish || '')).slice(-60), n = Math.max(sp.length, 12), sw = Math.min(46, 900 / n - 4); let p = -1, sx = R - 10;
-  for (const b of sp) { let k = [...b.title].reduce((a, z) => a + z.codePointAt(0), 0) % 5; if (k === p) k = (k + 1) % 5; p = k; const h = 60 + Math.min(1, (b.pages || 200) / 650) * 70; x.fillStyle = SPINE[k]; x.fillRect(sx - sw, 1220 - h, sw, h); sx -= sw + 4; }
-  x.fillStyle = '#CFA550'; rr(80, 1220, W0 - 160, 12, 4); x.fill(); tx1('המדף שלי', R, 1295, '700 44px Frank'); x.textAlign = 'left'; tx1(level().name, 80, 1293, '400 36px Rubik', '#CFC4E4', 500);
+  for (const b of sp) { let k = [...b.title].reduce((a, z) => a + z.codePointAt(0), 0) % 5; if (k === p) k = (k + 1) % 5; p = k; const h = 60 + Math.min(1, (b.pages || 200) / 650) * 70; x.fillStyle = SPINE[k]; x.fillRect(sx - sw, 1220 + D - h, sw, h); sx -= sw + 4; }
+  x.fillStyle = '#CFA550'; rr(80, 1220 + D, W0 - 160, 12, 4); x.fill(); tx1('המדף שלי', R, 1295 + D, '700 44px Frank'); x.textAlign = 'left'; tx1(level().name, 80, 1293 + D, '400 36px Rubik', '#CFC4E4', 500);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], `my-shelf-${key}.png`, { type: 'image/png' })) : no(Error('card')), 'image/png'));
 }
 async function cardSheet(key) {
@@ -332,7 +345,7 @@ async function ideasSheet(id) {
 }
 
 const insightActions = {
-  goals: goalsSheet, notify: toggleNotify, badge: d => badgeSheet(d.v), month: d => monthSheet(d.v), sharecard: d => cardSheet(d.v), world: d => worldGo(d.v), ideas: d => ideasSheet(d.book),
+  goals: d => goalsSheet(d.v), yearbooks: d => openDrill(true, d.v === 'all' ? { y: 'all' } : { y: d.v }), notify: toggleNotify, badge: d => badgeSheet(d.v), month: d => monthSheet(d.v), sharecard: d => cardSheet(d.v), world: d => worldGo(d.v), ideas: d => ideasSheet(d.book),
   allbadges: () => { closeSheet(); stTab = 'recs'; if (tab === 'stats') { render(); scrollTo(0, 0); } else { scrolls.stats = 0; go('stats'); } },
   styear: d => { if (!d.v) return; year = d.v; calM = ''; render(); },
   slice: (d, el) => { const w = el.closest('.donut'); $('.mid b', w).textContent = d.n; $('.mid span', w).textContent = d.l; $$('circle', w).forEach(c => c.classList.toggle('off', c !== el)); },
@@ -341,5 +354,5 @@ const insightActions = {
   ideasave: async (d, el) => { const q = ideas[+d.i]; await put('quotes', { id: uid(), text: q.t, bookId: q.bookId, page: '', date: today(), src: 'ויקיציטוט', ...(q.by ? { bookTitle: q.by } : {}) }); el.outerHTML = '<span class="sub">שמור ✓</span>'; toast('הציטוט נשמר'); }
 };
 const insightForms = {
-  async goals(v) { const y = today().slice(0, 4), g = int(v.goalYear) || 1; await saveSet({ goalYear: g, goalMonth: int(v.goalMonth), goalMonthP: int(v.goalMonthP), goalDay: int(v.goalDay) || 1, goalType: v.goalType, goalsBy: { ...(S.set.goalsBy || {}), [y]: g } }); settle(); toast('נשמר'); }
+  async goals(v, form) { gmDraft[gmCur] = [int(v.goalMonth), int(v.goalMonthP)]; const gmSave = () => { const o = { goalsM: { ...(S.set.goalsM || {}) }, goalsMP: { ...(S.set.goalsMP || {}) } }; for (const [m, [a, b]] of Object.entries(gmDraft)) { o.goalsM[m] = a; o.goalsMP[m] = b; } return o; }; const y = today().slice(0, 4), g = int(v.goalYear) || 1; await saveSet({ goalYear: g, ...gmSave(), goalDay: int(v.goalDay) || 1, goalType: v.goalType, goalsBy: { ...(S.set.goalsBy || {}), [y]: g } }); settle(); toast('נשמר'); }
 };
