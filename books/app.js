@@ -84,7 +84,7 @@ function coverSrc(b) {
   if (b.cover) { const h = urls.get(b.id); if (h && h.blob === b.cover) return h.url; if (h) URL.revokeObjectURL(h.url); const url = URL.createObjectURL(b.cover); urls.set(b.id, { blob: b.cover, url }); return url; }
   return safeUrl(b.coverUrl);
 }
-const HUES = ['#4A12D6', '#8A1F6A', '#1F5C8A', '#1D6B4F', '#8A4A12', '#A3263D', '#3A3F8F'];
+const HUES = ['#3B2A78', '#6B2747', '#24506B', '#28574A', '#6F4622', '#7E2B34', '#33395F'];
 function cover(b, src = coverSrc(b)) {
   const c = HUES[[...(b.title || '?')].reduce((a, x) => a + x.codePointAt(0), 0) % HUES.length];
   return `<span class="cover"><span class="ph" style="background:${c}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></span>${src ? `<img src="${esc(src)}" alt="" loading="lazy" style="position:relative" onerror="this.remove()">` : ''}</span>`;
@@ -200,7 +200,7 @@ function render() {
 const topbar = (h, extra = '') => `<div class="top"><h1>${h}</h1><div class="row">${extra}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div></div>`;
 
 // המדף: כל ספר שהסתיים השנה הוא שדרה. הגובה לפי מספר העמודים, והמקום הריק הוא מה שנשאר עד היעד
-const SPINE = ['#FFFFFF', '#F6B73C', '#8FC6F4', '#F27C66', '#C9B6FF'];
+const SPINE = ['#F2EADA', '#CFA550', '#7FA3B8', '#A8505A', '#A799D6'];
 function shelfHero() {
   const y = today().slice(0, 4), d = doneIn(y).sort((a, b) => a.finish.localeCompare(b.finish)), goal = S.set.goalYear, left = Math.max(0, goal - d.length); let p = -1;
   const sp = d.map(b => { let c = [...b.title].reduce((a, x) => a + x.codePointAt(0), 0) % 5; if (c === p) c = (c + 1) % 5; p = c; return `<i style="height:${Math.round(50 + Math.min(1, (b.pages || 200) / 650) * 50)}%;background:${SPINE[c]}"></i>`; }).join('') + '<i class="gap"></i>'.repeat(Math.min(left, 120));
