@@ -3,7 +3,7 @@
 'use strict';
 const C = { code: '', device: '', at: '', n: 0, dirty: false, saved: false, stop: '', other: null, fail: '', later: '', kept: false, born: '' };
 let cloudRev = 0, cloudT = 0, cloudBusy = null, cloudHave = null, cloudFirst = 0, afterImport = false;
-const BK = () => window.BOOKS_CONFIG?.backupUrl || '';
+const BK = () => DEMO ? '' : window.BOOKS_CONFIG?.backupUrl || '';
 const saveC = p => { Object.assign(C, p); return tx('kv', 'readwrite', t => { t.objectStore('kv').put({ ...C }, 'cloud'); }); };
 const loadC = async () => { Object.assign(C, await tx('kv', 'readonly', t => t.objectStore('kv').get('cloud')) || {}); if (!C.born) await saveC({ born: new Date().toISOString() }); };
 

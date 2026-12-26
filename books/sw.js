@@ -1,7 +1,7 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
 // בכל גרסה חדשה מעלים את המספר כאן. זה מה שגורם לטלפון להביא את הקבצים החדשים
-const V = 'books-v9', COVERS = 'books-covers', INBOX = 'books-inbox';
-const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
+const V = 'books-v10', COVERS = 'books-covers', INBOX = 'books-inbox';
+const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
   './fonts/rubik-hebrew-wght-normal.woff2', './fonts/rubik-latin-wght-normal.woff2', './fonts/frank-ruhl-libre-hebrew-wght-normal.woff2', './fonts/frank-ruhl-libre-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
