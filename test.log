@@ -1,0 +1,39 @@
+Performing Streamed Install
+Success
+
+['WaitTime: 7268', 'Complete']
+OK  opens 1.0/1
+OK  webview Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+OK  add books 30
+OK  private files written files/data: covers state-20261226.json state.json  files/data/covers: 071f08fc2038a3c65c24f4fbb721fed4f70e78887a7f485030df59f812368fb2
+OK  browser storage deleted 
+['WaitTime: 2793', 'Complete']
+OK  everything is back [30, 15, True, False]
+['WaitTime: 2131', 'Complete']
+OK  updated from the site ['1.0/9', '1.0/9']
+OK  books kept 
+['WaitTime: 1818', 'Complete']
+OK  stays on the new version 1.0/9
+['WaitTime: 9', 'Complete']
+OK  share text הוספת ספר
+עברית
+חנות ספרים
+עברית
+חנות ספרים · עברית
+קורא עכשיו
+לקרוא
+קראתי
+הוספה ידנית
+['WaitTime: 2229', 'Complete']
+OK  shortcut 
+OK  keeps working in the background [3, 28]
+OK  notification 4
+OK  service stopped 
+['WaitTime: 371', 'Complete']
+OK  download my-shelf-test.json 
+OK  share sheet 1
+OK  share sheet shown topResumedActivity=ActivityRecord{86ee08a u0 com.android.intentresolver/.ChooserActivity t12}
+      state=RESUMED delayedResume=false finishing=false
+  Resumed activities in task display areas (from t
+['WaitTime: 10', 'Complete']
+OK  dark mode 
