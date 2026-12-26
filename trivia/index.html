@@ -131,7 +131,12 @@ label.f .fs{font:500 11px var(--body);color:var(--mut);margin-inline-start:6px;l
 .hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
 .err{color:var(--a);font-size:14px;min-height:1.2em;margin:0;text-align:center}
 .warn,.invited{background:rgba(255,196,0,.14);border:var(--bw) solid rgba(200,150,0,.45);color:var(--tx);border-radius:var(--r2);padding:10px 12px;font-size:14px}
-.invited{font-weight:500}
+.invited{font-weight:500}.invited:not(.hide){display:grid;gap:4px;text-align:center}.invited b{font-size:20px}.invited span{font-size:16px}.invited bdi{font:700 20px var(--mono);letter-spacing:.12em}
+#invCancel{display:none}
+#setup.joining :is(#prof,#quick,#bzBtn,.nav,.sect,#topicBtn,#setBar,#play,#create,.or,#codeIn,#rival),#setup.joining .grp:not([data-g=friends]),#setup.joining .grp[data-g=friends]>.gh{display:none!important}
+#setup.joining #invited{margin:14px 0 12px}#setup.joining #invCancel{display:block}#setup.joining .join{display:block}#setup.joining #joinBtn{width:100%;min-height:58px;font-size:20px}
+#apov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center}
+#apov>div{display:grid;gap:12px;width:min(320px,100%)}#apov h3{font:700 26px var(--disp,var(--body));margin:0}#apov p{margin:0 0 8px;color:var(--mut)}#qconf{z-index:9100}
 input.bad{border-color:var(--a)!important;animation:shake .35s}
 .nav{display:flex;justify-content:space-around;padding-top:2px}
 .nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut);min-width:64px;min-height:48px}
@@ -1106,16 +1111,16 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
       <div class="rival hide" id="rival"></div>
     </div>
     <div id="twoPane" class="hide">
-      <p class="invited hide" id="invited">הוזמנתם למשחק! כתבו את השם שלכם ולחצו "הצטרפות".</p>
+      <div class="invited hide" id="invited"><b>הוזמנתם למשחק!</b><span>קוד החדר: <bdi id="invCode"></bdi></span><small>כתבו את השם שלכם ולחצו "הצטרפות"</small></div>
       <input id="me" class="single" maxlength="12" placeholder="השם שלך (חובה)" autocomplete="off" enterkeyhint="done" spellcheck="false" autocorrect="off" autocapitalize="words" aria-label="השם שלך">
       <button class="go" id="create" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>פותחים חדר</button>
       <p class="or">או הצטרפות עם קוד</p>
       <div class="join" style="margin-top:12px">
-        <input id="codeIn" maxlength="14" placeholder="0000" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="characters" dir="ltr" aria-label="קוד משחק">
+        <input id="codeIn" maxlength="4" placeholder="0000" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" spellcheck="false" autocorrect="off" dir="ltr" aria-label="קוד משחק, 4 ספרות">
         <button id="joinBtn">הצטרפות</button>
       </div>
-      <button type="button" class="codeKb" id="codeKb">יש בקוד גם אותיות? מקלדת מלאה</button>
       <p class="err" id="err"></p>
+      <button type="button" class="codeKb" id="invCancel">לא עכשיו, למסך הבית</button>
       <div class="warn hide" id="noRoom">החיבור החי לא זמין כרגע (אולי בגלל האינטרנט או חוסם פרסומות), אז משחקים במצב קוד: כל אחד משחק בטלפון שלו באותן שאלות בדיוק, ובסוף משווים ניקוד.</div>
     </div>
     <div class="sect"><span>נושאים</span><small id="topicN"></small></div>
@@ -2069,12 +2074,13 @@ function xBegin(role,cfg){
 function xAsk(){
   if(N.pz){N.resume=xAsk;return}
   const s=N.st;if(!s||s.ph==='end')return;s.ph='q';s.perm=s.perms[s.i];s.picks=[null,null];s.dts=[null,null];N.pick=[null,null];N.pre=null;N.frz=false;N.susp=0;
-  N.tlx=XM.role==='ladder'?30000:0;
-  const go=()=>{renderQ(s);if(XM.role==='ladder')$('#nqnum').textContent='שאלה '+(s.i+1)+' · על '+money(LADDER[s.i]);xBar();
+  N.tlx=XM.role==='ladder'?30000:0;N.rq=0;
+  const go=()=>{if(N.st!==s||s.ph==='end')return;if(N.pz){N.resume=go;return}renderQ(s);if(XM.role==='ladder')$('#nqnum').textContent='שאלה '+(s.i+1)+' · על '+money(LADDER[s.i]);xBar();
     const it=ALL[s.order[s.i]];trkTick({i:s.i,phase:'q',q:String(it.q).slice(0,300),scores:XM.role==='ladder'?[s.i]:s.sc.slice()});
-    if(XM.role==='cpu'){const L=CPUS[XM.cfg.lvl];clearTimeout(N.cpuT);N.cpuT=setTimeout(cpuAnswer,READ+tlim(it)*(L.t[0]+Math.random()*(L.t[1]-L.t[0])))}};
+    if(XM.role==='cpu'){const L=CPUS[XM.cfg.lvl];cpuIn(READ+tlim(it)*(L.t[0]+Math.random()*(L.t[1]-L.t[0])))}};
   if(XM.role==='ladder')ladderShow(s.i,go);else go();
 }
+function cpuIn(ms){clearTimeout(N.cpuT);N.cpuAt=performance.now()+ms;N.cpuT=setTimeout(cpuAnswer,ms)}
 function cpuAnswer(){
   const s=N.st;if(!s||s.ph!=='q'||XM.role!=='cpu'||!nil(s.picks[1]))return;if(N.pz){N.cpuT=setTimeout(cpuAnswer,500);return}
   const it=ALL[s.order[s.i]],L=CPUS[XM.cfg.lvl],acc=Math.min(.97,L.acc+((it.d||2)===1?.1:(it.d||2)===3?-.12:(it.d||2)===4?-.25:0));let v;
@@ -2088,7 +2094,7 @@ function xPick(v){
   const s=N.st;if(!s||s.ph!=='q'||!nil(s.picks[0]))return;
   if(XM.role==='ladder'&&N.pre!==v){N.pre=v;[...NE.ans.children].forEach((b,i)=>b.classList.toggle('pre',i===v));NE.lock.textContent='תשובה סופית? לחצו שוב';NE.lock.classList.add('on');fx('tap',8);return}
   s.picks[0]=v;s.dts[0]=performance.now()-N.t0;N.pick[0]=v;NE.lock.classList.remove('on');markPick(NE,N.it,v);fx('buzz0',15);
-  if(XM.role==='cpu'){if(nil(s.picks[1])){clearTimeout(N.cpuT);N.cpuT=setTimeout(cpuAnswer,350+Math.random()*900)}else xRevealSoon()}
+  if(XM.role==='cpu'){if(nil(s.picks[1])){cpuIn(350+Math.random()*900)}else xRevealSoon()}
   else xRevealSoon();
 }
 function xRevealSoon(){if(!N.st||N.st.ph!=='q'||N.susp)return;N.susp=1;cancelAnimationFrame(N.raf);suspense([NE]);const dc=XM.role!=='ladder'&&decisive(N.st.i,N.st.n,N.st.sc);if(dc)suspense([NE],true);const w=XM.role==='ladder'?1900:dc?SUSP2:SUSP;if(XM.role==='ladder')fx('sus');setTimeout(()=>{N.susp=0;unsuspense([NE]);xReveal()},w)}
@@ -2537,7 +2543,8 @@ async function create(){
   if(TOPICS&&!TOPICS.length)setTopics(null);
   if(needName()||!poolOk())return;
   err('');await roomReady();N.name=myName();
-  const k=nextK();const code=String(k*48+PEN*24+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0')+(TOPICS||EQW||NOORD?'-'+maskOf(TOPICS||CATLIST,{eq:EQW,noord:NOORD}):'');
+  // הקוד הוא תמיד 4 ספרות. הנושאים לא נכנסים אליו: בחדר חי המארח בוחר את השאלות ושולח אותן לכולם
+  const k=nextK();const code=String(k*48+PEN*24+DIFF*3+CNT.indexOf(S.n2)).padStart(4,'0');
   if(!room){soloLobby(code);return}
   {const ok=await openRoom(code,'host');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
   N.st={role:'host',name:N.name,ph:'lobby',g:0,i:0,q:0,n:S.n2,cu:CU,bt:BET,tm:0,order:[],perm:[],pl:[{id:N.id,n:N.name,tm:-1}],sc:[0],picks:[null],ans:[0],gain:[0]};
@@ -2546,14 +2553,13 @@ async function create(){
 function guestPres(a){if(a!==undefined)N.lastA=a;return{role:'guest',name:N.name,id:N.id,tm:N.myTm,tk:N.myTmK|0,a:N.lastA,ch:N.lastCh,bt:N.lastBt,rv:N.rvk}}
 function gsend(a){if(N.r)N.r.presence(guestPres(a)).catch(()=>{})}
 async function joinGame(){
-  err('');const code=$('#codeIn').value.replace(/[\s–—]/g,m=>/\s/.test(m)?'':'-').toUpperCase();
-  if(!/^\d{4}(-[0-9A-Z]{1,12})?$/.test(code)){err('הקוד צריך להיות 4 ספרות (ואם יש, גם החלק שאחרי המקף)');return}
-  if(!codeOk(code)){err('חלק הנושאים בקוד לא תקין');return}
+  err('');const code=$('#codeIn').value.replace(/\D/g,'');
+  if(!/^\d{4}$/.test(code)){err('הקוד צריך להיות 4 ספרות');return}
   if(needName())return;
   await roomReady();N.name=myName();seenK(codeBase(code)/48|0);
   if(!room){soloLobby(code);return}
   {const ok=await openRoom(code,'guest');if(ok==='solo'){soloLobby(code);return}if(!ok)return}
-  gsend(null);saveNet();
+  gsend(null);saveNet();joinDone();
   lobby();
 }
 function push(){if(N.r){N.r.presence(N.st).catch(()=>{});saveNet()}}
@@ -2573,13 +2579,17 @@ function selectText(el){try{const r=document.createRange();r.selectNodeContents(
 $('#invCopy').addEventListener('click',()=>{const u=$('#invUrl').textContent,b=$('#invCopy');
   const ok=()=>{b.textContent='הקישור הועתק';setTimeout(()=>{b.textContent='העתקת קישור'},1600)};
   try{navigator.clipboard.writeText(u).then(ok,()=>selectText($('#invUrl')))}catch(e){selectText($('#invUrl'))}});
+// נכנסו מקישור הזמנה: במקום מסך הבית המלא רואים רק את ההזמנה, השם וכפתור ההצטרפות
 function hashJoin(){
-  const m=/^#join-(\d{4}(?:-[0-9a-z]{1,12})?)$/i.exec(location.hash||'');if(!m)return false;
+  const m=/^#join-(\d{4})/i.exec(location.hash||'');if(!m)return false;
   const b=$('#play').querySelector('button[data-v=two]');if(b)b.click();
-  $('#codeIn').value=m[1].toUpperCase();$('#invited').classList.remove('hide');openGrp('friends',true);
-  if(myName())$('#joinBtn').focus();else $('#me').focus();
+  $('#codeIn').value=m[1];$('#invCode').textContent=m[1];$('#invited').classList.remove('hide');openGrp('friends',true);
+  $('#setup').classList.add('joining');$('#setup').scrollTop=0;scrollTo(0,0);
+  if(!myName())$('#me').focus({preventScroll:true});
   return true;
 }
+function joinDone(){$('#setup').classList.remove('joining');$('#invited').classList.add('hide');if(/^#join-/i.test(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}}
+$('#invCancel').addEventListener('click',()=>{joinDone();$('#codeIn').value='';err('')});
 window.addEventListener('hashchange',hashJoin);
 function lobby(){
   show('lobby');$('#codeOut').textContent=N.code;$('#codeOut').classList.toggle('long',N.code.length>4);const host=N.role==='host';
@@ -2722,7 +2732,7 @@ function cdShow(done){
 }
 // מארח
 function hostNew(){
-  MARKS.clear();const s=N.st;s.rt=null;s.pz=0;s.msg=null;s.vd=0;s.bt=BET;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];
+  MARKS.clear();const s=N.st;s.rt=null;s.pz=0;s.msg=null;s.vd=0;s.bt=BET;s.tp=TOPICS?TOPICS.length:0;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];
   s.ph='cd';s.q=(s.q|0)+1;push();netScreen();blankHalf();preloadQs(s.order,0,4);cdShow(()=>hostAsk());
   trkStart('live',s.n,pnames(s),{room:N.code});
 }
@@ -2830,7 +2840,7 @@ function guestApply(p){
   if(!pl.length)return;const P=pl.length;
   const fix=(x,f,d)=>{x=arr(x).slice(0,P).map(f);while(x.length<P)x.push(d);return x};
   const pk=p.pk&&typeof p.pk==='object'?{w:p.pk.w|0,o:arr(p.pk.o).slice(0,3).map(x=>String(x).slice(0,40))}:null;
-  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,vd:p.vd?1:0,at:Number.isFinite(p.at)?p.at:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
+  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,tp:p.tp|0,vd:p.vd?1:0,at:Number.isFinite(p.at)?p.at:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
     sc:fix(p.sc,x=>x|0,0),picks:fix(p.picks,x=>nil(x)?null:Number(x),null),ans:fix(p.ans,x=>x===1||x===2?x:0,0),gain:fix(p.gain,x=>x|0,0)};
   const m=pl.findIndex(x=>x.id===N.id);N.me=m;N.full=m<0&&P>=MAXP;
   if(m>=0&&s.ph!=='lobby'){if(!!s.pz!==!!N.pz)netPause(!!s.pz);if(s.msg&&s.msg.id&&s.msg.id!==N.msgId){N.msgId=s.msg.id;adminMsg(s.msg.t)}}
@@ -2862,7 +2872,7 @@ function qDelay(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.
 function qLate(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(1500,h-s.at))}
 function renderQAt(s){clearTimeout(N.rqT);const d=qDelay(s);if(d<30){renderQ(s);return}const tok=s.g+':'+s.i+':'+s.q;
   N.rqT=setTimeout(()=>{const c=N.st;if(c&&c.ph==='q'&&c.g+':'+c.i+':'+c.q===tok)renderQ(c)},d)}
-function renderQ(s){
+function renderQ(s){N.rq=1;
   const it=ALL[s.order[s.i]];N.it=it;const late=qLate(s);N.lastSec=0;if(s.i===0){N.stk=0;stkShow(NE,0)}
   $('#nqnum').textContent='שאלה '+(s.i+1)+' מתוך '+s.n;
   $('#ndots').innerHTML=s.order.map((_,k)=>'<i class="'+(k<=s.i?'d':'')+'"></i>').join('');
@@ -3109,14 +3119,14 @@ function startDaily(){
   if(!nm){openGrp('friends',true);const el=$('#n1');el.classList.add('bad');el.placeholder='כתבו שם ואז "האתגר היומי"';el.focus();return}
   $('#me').value=nm;myName();soloLobby(dailyCode());N.daily=dayKey();N.name=nm;setTimeout(()=>{const e=$('#lobbyStatus');if(e)e.textContent='10 שאלות, אותן שאלות לכל מי שמשחק היום. הציון הראשון של היום נשמר.'},0);$('#lobbyTitle').textContent='האתגר היומי · '+new Date().toLocaleDateString('he-IL',{day:'numeric',month:'long'});
 }
-function soloLobby(code){
+function soloLobby(code){joinDone();
   if(N.r)leaveNet();N.daily='';
   $('#lobbyMe').classList.add('hide');$('#lobbyPl').innerHTML='';showInvite(code);
   N.role='solo';N.code=code;S.net=true;N.st=null;
   show('lobby');
   $('#lobbyTitle').textContent='קוד המשחק';$('#codeOut').textContent=code;$('#codeOut').classList.toggle('long',code.length>4);
   $('#pulse').classList.add('ok');
-  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):'')+((codeBase(code)/3|0)%8?' · רמה: '+DL((codeBase(code)/3|0)%8):'')+((codeBase(code)/24|0)%2?' · עונש על טעות':'')+(codeFlags(code).eq?' · משקל שווה לנושאים':'')+(codeFlags(code).noord?' · בלי שאלות סידור':'');
+  const cs=codeSel(code);$('#lobbyStatus').textContent='מצב קוד: '+CNT[codeBase(code)%3]+' שאלות זהות בשני הטלפונים'+(cs?' · נושאים: '+cs.join(', '):' · כל הנושאים')+((codeBase(code)/3|0)%8?' · רמה: '+DL((codeBase(code)/3|0)%8):'')+((codeBase(code)/24|0)%2?' · עונש על טעות':'')+(codeFlags(code).eq?' · משקל שווה לנושאים':'')+(codeFlags(code).noord?' · בלי שאלות סידור':'');
   $('#lobbyHint').textContent='שאר השחקנים מקלידים את אותו קוד. לוחצים יחד על "מתחילים". הניקוד כמו במשחק הרגיל, ובסוף משווים.';
   $('#netStart').classList.remove('hide');$('#netStart').disabled=false;$('#soloSwitch').classList.add('hide');
 }
@@ -3232,7 +3242,7 @@ $('#histBtn').addEventListener('click',()=>{if(histTab!=='games'){histTab='games
 // ---- טבלת שיאים ----
 // במשחק בחדר או במצב קוד, ההגדרות נקבעות לפי הקוד של המשחק (של מי שיצר אותו), לא לפי ההגדרות המקומיות
 function gameCfg(){
-  if(S.net&&N.code){const b=codeBase(N.code),sel=codeSel(N.code);return{diff:(b/3|0)%8,pen:!!((b/24|0)%2),topics:sel?sel.length:0}}
+  if(S.net&&N.code){const b=codeBase(N.code);return{diff:(b/3|0)%8,pen:!!((b/24|0)%2),topics:N.role==='host'?(TOPICS?TOPICS.length:0):N.role==='guest'&&N.st?N.st.tp|0:0}}
   return{diff:DIFF|0,pen:!!PEN,topics:TOPICS?TOPICS.length:0};
 }
 const DEFN=new Set(['','אדום','כחול','ירוק','כתום','שחקן']);
@@ -3697,8 +3707,34 @@ function askQuit(where){
   d.addEventListener('click',e=>{const b=e.target.closest('[data-qc]');if(b)closeQuit(b.dataset.qc==='out');else if(e.target===d)closeQuit(false)});
 }
 function closeQuit(out){const d=$('#qconf');if(!d)return;const w=d.dataset.w;d.remove();
-  if(out){QPZ=false;if(w==='game'){S.paused=false;quitOne()}else if(w==='blitz'){bzStop();show('setup')}else quitNet()}else if(w==='game')qPause(false);else if(w==='blitz')bzPause(false)}
+  if(out){apClear();QPZ=false;if(w==='game'){S.paused=false;quitOne()}else if(w==='blitz'){bzStop();show('setup')}else quitNet()}else if(w==='game')qPause(false);else if(w==='blitz')bzPause(false)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qconf')){e.stopPropagation();closeQuit(false)}},true);
+
+// ===== השהיה אוטומטית: שיחה, נעילת מסך או מעבר לאפליקציה אחרת עוצרים את השעון =====
+// רק במשחקים שכולם על הטלפון הזה. בחדר משותף שאר השחקנים ממשיכים, ולכן שם אין השהיה
+var AP='';
+function autoPause(){
+  if(AP)return;const id=curScr();
+  if(id==='game'){if(S.paused)return;S.paused=true;S.pauseAt=performance.now();cancelAnimationFrame(S.raf);if(S.betting)clearTimeout(S.betT)}
+  else if(id==='net'){if(!XR.has(N.role)||N.pz||!N.st||N.st.ph==='end')return;N.pz=true;N.pauseAt=performance.now();cancelAnimationFrame(N.raf);clearTimeout(N.cpuT)}
+  else if(id==='blitz'){if(BZ.paused||!$('#bzEnd').classList.contains('hide'))return;bzPause(true)}
+  else return;
+  try{MUS.stop()}catch(e){}
+  AP=id;const d=document.createElement('div');d.id='apov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML='<div><h3>המשחק מושהה</h3><p>השעון עצר כשיצאתם. השאלה מחכה לכם.</p><button class="go" type="button">ממשיכים</button></div>';
+  document.body.appendChild(d);d.querySelector('button').addEventListener('click',apResume);
+}
+function apClear(){if(!AP)return;const id=AP;AP='';const d=$('#apov');if(d)d.remove();
+  if(id==='game'){S.paused=false;S.resume=null}else if(id==='net'){N.pz=false;N.resume=null}}
+function apResume(){if(!AP)return;const id=AP,now=performance.now();let f=null;
+  if(id==='game'){f=S.resume;S.t0+=now-S.pauseAt}else if(id==='net'){f=N.resume;N.t0+=now-N.pauseAt}
+  apClear();
+  if(id==='blitz'){bzPause(false);return}
+  if(f){f();return}
+  if(id==='game'){if(S.betting)S.betT=setTimeout(()=>{S.bets=S.bets.map(b=>b==null?0:b);betDone()},BETTIME);else if(!S.locked&&!S.susp&&S.it)S.raf=requestAnimationFrame(tick);return}
+  const s=N.st;if(s&&s.ph==='q'&&N.rq&&!N.susp){N.raf=requestAnimationFrame(netTick);if(XM.role==='cpu'&&nil(s.picks[1]))cpuIn(Math.max(300,(N.cpuAt||0)-N.pauseAt))}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
 
 // ===== כפתור "חזור" של הטלפון =====
 // כל מסך שאינו מסך הבית, וכל חלון שנפתח, מוסיפים רשומה אחת להיסטוריה. "חזור" סוגר אותם במקום לצאת מהאפליקציה
@@ -3734,6 +3770,7 @@ function curtain(){
 }
 {const show0=show;let endT=0;
   show=function(id){
+    if(AP&&id!==AP)apClear();
     clearTimeout(endT);const cur=curScr();
     if(id==='end'&&(cur==='game'||cur==='net')&&CURT()){
       const d=curtain();
@@ -3818,7 +3855,7 @@ function bzStart(){
     if(k>0){cd.innerHTML='<b>'+k+'</b>';cd.firstChild.classList.add('in');bzSnd('cd');k--;BZ.cdT=setTimeout(step,700)}
     else{cd.innerHTML='<b class="go">יאללה!</b>';bzSnd('go');BZ.cdT=setTimeout(()=>{cd.classList.add('hide');bzGo()},450)}};
   clearTimeout(BZ.cdT);step()}
-function bzGo(){BZ.on=true;BZ.t0=performance.now();BZ.pl.forEach((P,p)=>bzNext(p));cancelAnimationFrame(BZ.raf);BZ.raf=requestAnimationFrame(bzTick)}
+function bzGo(){BZ.on=true;BZ.t0=performance.now();BZ.pl.forEach((P,p)=>bzNext(p));cancelAnimationFrame(BZ.raf);BZ.raf=requestAnimationFrame(bzTick);if(AP)bzPause(true)}
 function bzNext(p){const P=BZ.pl[p];let i=takeFresh(BZ.deck,BZ.rec,BZ.shown);if(i==null){BZ.deck=fresh(bzPool());i=BZ.deck.pop()}
   BZ.shown.push(i);P.it=i;const it=ALL[i];P.perm=it.t==='tf'?(it.o[0]==='נכון'?[0,1]:[1,0]):shuf([0,1,2,3]);
   P.q.innerHTML=(it.t==='img'?'<div class="bzFlag">'+flagSvg(FL[it.f])+'</div>':'')+'<div class="bzQt">'+esc(it.q)+'</div>';
@@ -3844,7 +3881,7 @@ function bzTick(now){if(!BZ.on)return;if(BZ.paused){BZ.raf=requestAnimationFrame
   try{MUS.go(left/BZ.dur)}catch(e){}
   if(left<=0){bzEnd();return}BZ.raf=requestAnimationFrame(bzTick)}
 function bzPause(on){if(!BZ.on)return;if(on){if(BZ.paused)return;BZ.paused=true;BZ.pauseAt=performance.now();try{MUS.stop()}catch(e){}}
-  else{if(!BZ.paused)return;const d=performance.now()-BZ.pauseAt;BZ.t0+=d;BZ.pl.forEach(P=>{if(P.frz)P.frz+=d});BZ.paused=false}}
+  else{if(!BZ.paused||AP)return;const d=performance.now()-BZ.pauseAt;BZ.t0+=d;BZ.pl.forEach(P=>{if(P.frz)P.frz+=d});BZ.paused=false}}
 function bzStop(){BZ.on=false;BZ.paused=false;cancelAnimationFrame(BZ.raf);clearTimeout(BZ.cdT);BZ.pl.forEach(P=>clearTimeout(P.frzT));try{MUS.stop()}catch(e){}wake(false);$('#bzCd').classList.add('hide')}
 function bzEnd(){bzStop();markSeen(BZ.shown);bzSnd('end');const el=$('#blitz');el.classList.remove('hurry');el.classList.add('done');$('#bzClock').textContent='0';
   const c=BZ.cfg,R=bzBest(),key='b'+c.dur,solo=c.n===1,P0=BZ.pl[0];let rec=false;
@@ -3951,19 +3988,12 @@ function prReveal(){const c=PR.cnt,L=[];
   d.querySelector('button').addEventListener('click',()=>{d.remove();if(one)qPause(false)})}
 
 // ===== שדות טקסט נוחים בטלפון: מקלדת מספרים לקוד, Enter שמתקדם, הדבקת קישור הזמנה =====
-{const ci=$('#codeIn'),kb=$('#codeKb');
-  const setKb=full=>{ci.inputMode=full?'text':'numeric';if(full)ci.removeAttribute('pattern');else ci.setAttribute('pattern','[0-9]*');kb.textContent=full?'רק ספרות? מקלדת מספרים':'יש בקוד גם אותיות? מקלדת מלאה'};
-  kb.addEventListener('click',()=>{setKb(ci.inputMode==='numeric');ci.blur();setTimeout(()=>ci.focus(),60)});
+{const ci=$('#codeIn');
   // קוד מתוך קישור הזמנה או הודעת וואטסאפ שהודבקו
-  const grab=t=>{const m=/#join-(\d{4}(?:-[0-9a-z]{1,12})?)/i.exec(t)||/(?:^|\D)(\d{4}(?:-[0-9a-z]{1,12})?)(?![0-9a-z])/i.exec(t);return m?m[1].toUpperCase():''};
-  ci.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'',c=grab(t);if(!c)return;e.preventDefault();ci.value=c;if(/[A-Z]/.test(c))setKb(true);ci.dispatchEvent(new Event('input'))});
-  ci.addEventListener('input',()=>{let v=ci.value.toUpperCase().replace(/[\s–—_]/g,'');
-    if(ci.inputMode==='numeric')v=v.replace(/[^0-9A-Z-]/g,'');
-    if(/^\d{5,}$/.test(v))v=v.slice(0,4)+'-'+v.slice(4); // מקף אוטומטי אחרי 4 ספרות
-    if(v!==ci.value)ci.value=v;if(/[A-Z]/.test(v)&&ci.inputMode==='numeric')setKb(true);
-    $('#joinBtn').classList.toggle('ready',/^\d{4}(-[0-9A-Z]+)?$/.test(v))});
-  ci.addEventListener('focus',()=>{if(ci.value)setTimeout(()=>ci.select(),0)});
-  if(/[A-Z]/i.test(ci.value))setKb(true)}
+  const grab=t=>{const m=/#join-(\d{4})/i.exec(t)||/(?:^|\D)(\d{4})(?!\d)/.exec(t);return m?m[1]:''};
+  ci.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'',c=grab(t);if(!c)return;e.preventDefault();ci.value=c;ci.dispatchEvent(new Event('input'))});
+  ci.addEventListener('input',()=>{const v=ci.value.replace(/\D/g,'').slice(0,4);if(v!==ci.value)ci.value=v;$('#joinBtn').classList.toggle('ready',v.length===4)});
+  ci.addEventListener('focus',()=>{if(ci.value)setTimeout(()=>ci.select(),0)})}
 // Enter במקלדת מעביר לשדה הבא או מתחיל
 const onEnter=(sel,fn)=>document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(!t.matches||!t.matches(sel))return;e.preventDefault();fn(t)});
 onEnter('#n1',()=>$('#n2').focus());
