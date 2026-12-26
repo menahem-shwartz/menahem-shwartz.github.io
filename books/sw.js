@@ -1,6 +1,6 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
 // בכל גרסה חדשה מעלים את המספר כאן. זה מה שגורם לטלפון להביא את הקבצים החדשים
-const V = 'books-v12', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
+const V = 'books-v13', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
 const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './insights.js', './ocr.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
   './fonts/rubik-hebrew-wght-normal.woff2', './fonts/rubik-latin-wght-normal.woff2', './fonts/frank-ruhl-libre-hebrew-wght-normal.woff2', './fonts/frank-ruhl-libre-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
