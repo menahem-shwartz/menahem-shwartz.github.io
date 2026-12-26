@@ -188,7 +188,7 @@ let W = null, wRun = null;
 const saveW = () => tx('kv', 'readwrite', t => { t.objectStore('kv').put(W, 'world'); });
 const loadW = async () => { W = await tx('kv', 'readonly', t => t.objectStore('kv').get('world')) || { books: {}, authors: {} }; };
 const wAuthors = () => { const o = {}; allDone().forEach(b => { if (b.author) o[b.author] = (o[b.author] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5); };
-const stale = x => !x || Date.now() - x.at > 60 * 864e5;
+const stale = x => !x || Date.now() - x.at > 60 * 864e5; const staleA = x => stale(x) || x.v !== 2;
 const wLine = (x, mine) => [x.n ? count(x.n, 'קורא אחד', 'קוראים') : '', x.rc >= 5 ? `★ ${x.r.toFixed(1)}` : '', mine ? `שלי ★ ${mine}` : '', x.langs ? count(x.langs, 'ויקיפדיה בשפה אחת', 'שפות בוויקיפדיה') : ''].filter(Boolean).join(' · ');
 function world(y) {
   if (!W) { loadW().then(() => tab === 'stats' && render()); return stepper(y, false); }
@@ -198,7 +198,7 @@ function world(y) {
   return stepper(y, false) + `<div class="yh"><div><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'} ב-${y}</span></div><p>${!n ? '40% מהמבוגרים בסקר לא קראו אף ספר בשנה. ספר אחד כבר שם אותך בצד השני.' : `${top < 30 ? 'רק ' : ''}${top}% מהמבוגרים בסקר קראו ${n >= 50 ? '50 ספרים או יותר' : count(B[at][0], 'ספר אחד או יותר', 'ספרים או יותר')} בשנה.`}</p>${n > SURVEY.avg ? `<p>פי ${(n / SURVEY.avg).toFixed(1)} מהממוצע, ${nf(SURVEY.avg)} ספרים. החציון הוא ${nf(SURVEY.median)}.</p>` : `<p>הממוצע הוא ${nf(SURVEY.avg)} ספרים, והחציון ${nf(SURVEY.median)}.</p>`}</div>
    <div class="card" style="margin-top:12px">${B.map((b, i) => `<div class="gr${i === at ? ' me' : ''}"><span class="row between"><span>${b[3]}${i === at ? ' <em>כאן אני</em>' : ''}</span><span class="sub num">${b[2]}%</span></span><span class="gb"><i style="width:${b[2] / 40 * 100}%"></i></span></div>`).join('')}<p class="sub" style="margin-top:8px">אין סקר אמין שמכסה את כל העולם, ולכן ההשוואה היא לסקר ארצי בארה"ב.</p>${src}</div>
    <h2>ז'אנרים</h2><div class="card list">${SURVEY.genres.map(([g, p]) => { const c = dy.filter(b => genresOf(b).includes(g)).length; return `<button class="li between" data-act="genre" data-v="${g}" data-y="${y}" data-m="all"><span><b>${g}</b><br><span class="sub">${p}% מהקוראים בסקר קראו לפחות אחד</span></span><span class="num" style="font-weight:600;flex:none">${c ? 'אצלי ' + nf(c) : 'עוד לא'}</span></button>`; }).join('')}</div>
-   <h2>הספרים והסופרים שלי בעולם</h2>${wRun ? `<div class="card"><p id="wt">${wRun.t}</p><div class="bar"><i id="wb" style="width:${wRun.p}%"></i></div></div>` : miss.length || au.some(([a]) => stale(W.authors[a])) ? `<div class="note"><p>כמה אנשים סימנו כל ספר ב-Open Library, ומה הדירוג שנתנו לו.${checked ? ` נבדקו ${checked} מתוך ${uniq.length} ספרים.` : ''}</p><button class="btn p" style="width:100%;margin-top:12px" data-act="world" data-v="${y}">בדיקת הספרים של ${y}</button></div>` : ''}
+   <h2>הספרים והסופרים שלי בעולם</h2>${wRun ? `<div class="card"><p id="wt">${wRun.t}</p><div class="bar"><i id="wb" style="width:${wRun.p}%"></i></div></div>` : miss.length || au.some(([a]) => staleA(W.authors[a])) ? `<div class="note"><p>כמה אנשים סימנו כל ספר ב-Open Library, ומה הדירוג שנתנו לו.${checked ? ` נבדקו ${checked} מתוך ${uniq.length} ספרים.` : ''}</p><button class="btn p" style="width:100%;margin-top:12px" data-act="world" data-v="${y}">בדיקת הספרים של ${y}</button></div>` : ''}
    ${got.length ? `<div class="card list" style="margin-top:12px">${got[0].x.n ? row(got[0], 'הכי נפוץ') : ''}${rare && rare !== got[0] ? row(rare, 'הכי נדיר') : ''}${rate && Math.abs(rate.d) >= .5 ? row(rate, rate.d > 0 ? 'אהבת יותר מכולם' : 'אהבת פחות מכולם') : ''}</div><details class="gd"><summary>כל הספרים שנמצאו (${got.length})</summary><div class="card list">${got.map(g => row(g)).join('')}</div></details>` : checked && !wRun ? '<p class="sub" style="margin-top:12px">הספרים שנבדקו לא נמצאו במאגר. הוא חלש בספרות עברית חדשה.</p>' : ''}
    ${au.some(([a]) => W.authors[a]?.n) ? `<h2>הסופרים שקראתי הכי הרבה</h2><div class="card list">${au.filter(([a]) => W.authors[a]?.n).map(([a, c]) => `<button class="li" data-act="author" data-v="${esc(a)}"><span style="flex:1"><b>${esc(a)}</b><br><span class="sub">${wLine(W.authors[a])}</span></span><span class="sub">${count(c, 'ספר אחד', 'ספרים')} אצלי</span></button>`).join('')}</div>` : ''}
    ${got.length ? '<p class="sub" style="margin-top:12px">"קוראים" הם משתמשי Open Library שסימנו את הספר, לא כל מי שקרא אותו. הנתונים מ-Open Library ומוויקינתונים.</p>' : ''}`;
@@ -218,12 +218,17 @@ async function worldBook(b) {
   const [s, r] = await Promise.all([getJSON(`${OLB}/works/${id}/bookshelves.json`), getJSON(`${OLB}/works/${id}/ratings.json`)]);
   return Object.assign(out, { n: Object.values(s.counts || {}).reduce((a, v) => a + int(v), 0), r: Number(r.summary?.average) || 0, rc: int(r.summary?.count) });
 }
+// המאגר מכיר סופרים זרים רק בשמם הלועזי, ולכן קודם מזהים את הסופר בוויקינתונים ומשם לוקחים את המזהה שלו
 async function worldAuthor(a) {
-  const one = a.split(',')[0].trim(), x = ((await getJSON(`${OLB}/search/authors.json?limit=5&q=${encodeURIComponent(one)}`)).docs || []).filter(d => [d.name, ...(d.alternate_names || [])].some(n => norm(n) === norm(one) || sameAuthor(n, one) && norm(n).split(' ').length === norm(one).split(' ').length && norm(n).split(' ').at(-1) === norm(one).split(' ').at(-1))).sort((p, q) => (q.readinglog_count || 0) - (p.readinglog_count || 0))[0];
-  return { at: Date.now(), n: x?.readinglog_count || 0, r: Number(x?.ratings_average) || 0, rc: int(x?.ratings_count), langs: 0 };
+  const one = a.split(',')[0].trim(), n1 = norm(one), out = { at: Date.now(), v: 2, n: 0, r: 0, rc: 0, langs: 0 }, ol = async q => (await getJSON(`${OLB}/search/authors.json?limit=20&q=${encodeURIComponent(q)}`)).docs || [];
+  const exact = e => names(e).some(n => norm(n) === n1), id = e => vals(e, 'P648').find(x => /^OL\d+A$/.test(x));
+  const e = (await wdGet(await wdFind(one), 'claims|sitelinks|labels|aliases')).filter(e => id(e) && (exact(e) || names(e).some(n => n1.split(' ').every(w => norm(n).split(' ').includes(w))))).sort((p, q) => wikis(q) - wikis(p))[0]; let x;
+  if (e) { out.langs = wikis(e); for (const q of [...new Set([e.labels?.en?.value, ...(e.aliases?.en || []).slice(0, 2).map(z => z.value)].filter(Boolean))]) { x = (await ol(q)).find(d => d.key === id(e)); if (x) break; } }
+  x ||= (await ol(one)).filter(d => [d.name, ...(d.alternate_names || [])].some(n => norm(n) === n1)).sort((p, q) => (q.readinglog_count || 0) - (p.readinglog_count || 0))[0];
+  return x ? Object.assign(out, { n: x.readinglog_count || 0, r: Number(x.ratings_average) || 0, rc: int(x.ratings_count) }) : out;
 }
 async function worldGo(y) {
-  if (wRun) return; const bs = [...new Map(doneIn(y).map(b => [b.id, b])).values()].filter(b => stale(W.books[b.id])), as = wAuthors().map(x => x[0]).filter(a => stale(W.authors[a])), jobs = [...as.map(a => ['authors', a, a, () => worldAuthor(a)]), ...bs.map(b => ['books', b.id, b.title, () => worldBook(b)])]; let bad = 0, row = 0;
+  if (wRun) return; const bs = [...new Map(doneIn(y).map(b => [b.id, b])).values()].filter(b => stale(W.books[b.id])), as = wAuthors().map(x => x[0]).filter(a => staleA(W.authors[a])), jobs = [...as.map(a => ['authors', a, a, () => worldAuthor(a)]), ...bs.map(b => ['books', b.id, b.title, () => worldBook(b)])]; let bad = 0, row = 0;
   wRun = { t: 'מתחילים…', p: 0 }; render();
   try {
     for (const [i, [k, id, name, f]] of jobs.entries()) {
