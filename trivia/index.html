@@ -2984,7 +2984,7 @@ function renderTopics(){
   $('#topicSum').textContent=topicSum();
   try{paintDiff($('#diff'),lvlCounts(x=>(!TOPICS||TOPICS.includes(x.c))&&!(NOORD&&x.t==='ord')))}catch(e){}
   const n=poolSize();
-  $('#topicHint').textContent=n.toLocaleString('en-US')+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(TOPICS||DIFF||EQW||NOORD?'. במשחק בכמה טלפונים הבחירה נכנסת לקוד.':'')+(n===0?' · אין שאלות בבחירה הזו':'');
+  $('#topicHint').textContent=n.toLocaleString('en-US')+' שאלות במאגר הנבחר'+(n<60?' · מעט שאלות, הן יחזרו מהר':'')+(n===0?' · אין שאלות בבחירה הזו':'');
 }
 function setTopics(t){TOPICS=t&&t.length&&t.length<CATLIST.length?t:null;try{localStorage.setItem('duel-topics',JSON.stringify(TOPICS||[]))}catch(e){}renderTopics()}
 $('#topicBtn').addEventListener('click',()=>{const b=$('#topicBox'),o=b.classList.toggle('hide');$('#topicBtn').setAttribute('aria-expanded',String(!o))});
