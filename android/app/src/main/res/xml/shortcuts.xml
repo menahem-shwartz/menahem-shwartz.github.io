@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="progress" android:enabled="true" android:icon="@drawable/s_prog" android:shortcutShortLabel="@string/s_prog"><intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.menahemshwartz.myshelf" android:targetClass="io.github.menahemshwartz.myshelf.MainActivity" android:data="shelf:progress" /></shortcut>
+  <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/s_add" android:shortcutShortLabel="@string/s_add"><intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.menahemshwartz.myshelf" android:targetClass="io.github.menahemshwartz.myshelf.MainActivity" android:data="shelf:add" /></shortcut>
+  <shortcut android:shortcutId="scan" android:enabled="true" android:icon="@drawable/s_scan" android:shortcutShortLabel="@string/s_scan"><intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.menahemshwartz.myshelf" android:targetClass="io.github.menahemshwartz.myshelf.MainActivity" android:data="shelf:scan" /></shortcut>
+</shortcuts>

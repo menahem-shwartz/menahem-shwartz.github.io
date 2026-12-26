@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">המדף שלי</string><string name="s_prog">עדכון התקדמות</string><string name="s_add">הוספת ספר</string><string name="s_scan">סריקת ברקוד</string>
+  <color name="brand">#38208F</color>
+  <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item><item name="android:windowBackground">@color/brand</item>
+    <item name="android:statusBarColor">@color/brand</item>
+  </style>
+</resources>
