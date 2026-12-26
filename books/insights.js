@@ -59,7 +59,7 @@ const BADGES = [
   ['author', 'נאמן לסופר', 'ספרים של סופר אחד', [3, 5, 10, 20], d => topOf(d, b => norm(b.author))[1]],
   ['again', 'קריאה חוזרת', 'קריאות חוזרות', [1, 5, 10], d => d.filter(b => b.nth > 1).length],
   ['quotes', 'אוסף הציטוטים', 'ציטוטים ששמרת', [1, 10, 50], () => S.quotes.length],
-  ['goals', 'עומד ביעדים', 'יעדים חודשיים ושנתיים שהושגו', [1, 6, 12, 24], () => (S.set.wins?.goals || []).length]
+  ['goals', 'עומד ביעדים', 'יעדים ואתגרים שהושגו', [1, 6, 12, 24], () => (S.set.wins?.goals || []).length]
 ];
 const badgeState = () => { const d = allDone(); return BADGES.map(([id, name, what, tiers, f]) => { const v = f(d), t = tiers.filter(x => v >= x).length; return { id, name, what, tiers, v, t, next: tiers[t] || 0, top: t === tiers.length }; }); };
 const short = n => typeof n === 'string' ? n : n >= 1000 ? nf(Math.floor(n / 1000)) + 'K' : nf(n);
@@ -103,7 +103,7 @@ const winSoon = () => { clearTimeout(winT); winT = setTimeout(() => checkWins().
 async function checkWins() {
   if (!db || !$('#sheet').hidden || $('dialog[open]') || J && !J.done) return; if (S.set.notify) saveAlerts();
   const d = allDone(), w = S.set.wins, bs = badgeState(), lv = level().i, t = today(), ym = t.slice(0, 7), y = t.slice(0, 4), hit = [];
-  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [S.set.goalMonth, d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(S.set.goalMonth, 'ספר אחד בחודש', 'ספרים בחודש'), ym], [S.set.goalMonthP, logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(S.set.goalMonthP)} עמודים בחודש`, ym]].filter(g => g[0] > 0 && g[1] >= g[0]);
+  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [S.set.goalMonth, d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(S.set.goalMonth, 'ספר אחד בחודש', 'ספרים בחודש'), ym], [S.set.goalMonthP, logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(S.set.goalMonthP)} עמודים בחודש`, ym], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
   const next = { n: d.length, level: Math.max(lv, w?.level || 0), badges: { ...(w?.badges || {}) }, goals: [...(w?.goals || [])], day: w?.day || '' };
   for (const g of goals) if (!next.goals.includes(g[2])) { next.goals.push(g[2]); hit.push({ t: g[3], s: g[4], share: g[5], goal: 1 }); }
   for (const b of bs) if (b.id !== 'goals' && b.t > (next.badges[b.id] || 0)) { next.badges[b.id] = b.t; hit.push({ t: b.name, s: tierName(b, b.tiers[b.t - 1]), b }); }
@@ -114,7 +114,7 @@ async function checkWins() {
 }
 function celebrate(l) {
   $('#toast').classList.remove('on'); const a = l[0], share = l.find(x => x.share)?.share;
-  sheet(a.goal ? 'יעד הושג' : a.lv ? 'דרגה חדשה' : 'עיטור חדש', `<div class="win"><div class="hl" aria-hidden="true"></div>${medal(a.b || { t: 1, top: true, tiers: [a.goal ? '✓' : level().i + 1] })}</div>${l.map(x => `<p style="text-align:center;margin-bottom:12px"><b class="bt">${esc(x.t)}</b><span class="sub">${esc(x.s)}</span></p>`).join('')}${share ? `<button class="btn p" style="width:100%" data-act="sharecard" data-v="${share}">${ic('share')}שיתוף</button>` : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="allbadges">לכל ההישגים</button>`); buzz(30);
+  sheet(a.goal ? a.share ? 'יעד הושג' : 'אתגר הושלם' : a.lv ? 'דרגה חדשה' : 'עיטור חדש', `<div class="win"><div class="hl" aria-hidden="true"></div>${medal(a.b || { t: 1, top: true, tiers: [a.goal ? '✓' : level().i + 1] })}</div>${l.map(x => `<p style="text-align:center;margin-bottom:12px"><b class="bt">${esc(x.t)}</b><span class="sub">${esc(x.s)}</span></p>`).join('')}${share ? `<button class="btn p" style="width:100%" data-act="sharecard" data-v="${share}">${ic('share')}שיתוף</button>` : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="allbadges">לכל ההישגים</button>`); buzz(30);
 }
 
 /* ---------- עוגה ---------- */
@@ -151,7 +151,7 @@ function stats() {
   return topbar('נתונים') + `<div class="tabs" role="group" aria-label="סוג הנתונים">${STABS.map(([k, l]) => `<button data-act="sttab" data-v="${k}" aria-pressed="${stTab === k}">${l}</button>`).join('')}</div>` + {
     act: () => any || S.sessions.length ? overview(y) : none('כשתתחיל לקרוא, הנתונים יופיעו כאן.'),
     genres: () => any ? stepper(y) + (genreStats(doneIn(y), statYears()) || `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
-    recs: () => levelCard() + badgeGrid() + records(allDone(), statYears()) + authors(allDone()),
+    recs: () => levelCard() + chalCards() + badgeGrid() + records(allDone(), statYears()) + authors(allDone()),
     world: () => world(y === 'all' ? today().slice(0, 4) : y)
   }[stTab]();
 }
@@ -161,7 +161,7 @@ function overview(y) {
   const tile = (v, l) => `<div class="card"><b class="num">${v}</b><span class="sub">${l}</span></div>`;
   return stepper(y) + `<div class="yh"><div class="row between"><div><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר שסיימתי' : 'ספרים שסיימתי'}</span></div>${goal ? `<button class="yr2" data-act="goals" aria-label="${nf(n)} מתוך יעד של ${nf(goal)}">${ring(n, goal, 28, 8)}<span class="num">${Math.round(n / goal * 100)}%</span></button>` : ''}</div>
     ${goal ? `<p>${n >= goal ? `היעד של ${nf(goal)} הושג` : `עוד ${nf(goal - n)} ליעד של ${nf(goal)}`}${pace(y, n, goal) && n < goal ? ` · ${pace(y, n, goal)}` : ''}</p>` : ''}${prev ? `<p>${dif ? `${nf(Math.abs(dif))} ${dif > 0 ? 'יותר' : 'פחות'} מאשר` : 'בדיוק כמו'} ${y === Y ? 'בתאריך הזה ' : ''}ב-${py}</p>` : ''}
-    <div class="row" style="margin-top:14px">${n ? `<button class="btn s" data-act="sharecard" data-v="${y}">${ic('share')}${all ? 'שיתוף' : `שיתוף ${y}`}</button>` : ''}${y === Y ? '<button class="btn s" data-act="goals">היעדים שלי</button>' : ''}</div></div>
+    <div class="row wrap" style="margin-top:14px">${n ? `<button class="btn s" data-act="sharecard" data-v="${y}">${ic('share')}${all ? 'שיתוף' : `שיתוף ${y}`}</button>` : ''}${!all && n >= 3 ? `<button class="btn s" data-act="story" data-v="${y}">${ic('play')}סיכום מונפש</button>` : ''}${y === Y ? '<button class="btn s" data-act="goals">יעדים</button>' : ''}</div></div>
    <div class="tiles" style="margin-top:12px">${tile(nf(pg), 'עמודים בספרים שסיימתי')}${tile(n ? nf(Math.round(pg / n)) : '–', 'עמודים בספר בממוצע')}${tile(rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–', 'דירוג ממוצע')}${tile(nf(days), 'ימי קריאה ביומן')}</div>
    ${brief(y, dy)}${all ? '' : `<h2>לפי חודש</h2><div class="card"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.</p>${barsHtml(MON.map((m, i) => { const k = y + '-' + p2(i + 1); return [m, dy.filter(b => b.finish.startsWith(k)).length, k <= T.slice(0, 7) ? k : '']; }), y === Y ? S.set.goalMonth || 0 : 0, 'month')}</div>`}
    ${statYears().length > 1 && allDone().length ? `<h2>לפי שנה</h2><div class="card">${barsHtml(statYears().slice(-8).map(x => [x, doneIn(x).length, x]), 0, 'styear')}</div>` : ''}
