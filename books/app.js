@@ -143,6 +143,7 @@ function go(t) { const out = t === 'lib' && tab === 'lib' && drill; if (t === ta
 const buzz = n => { try { navigator.vibrate?.(n); } catch { /* אין רטט */ } };
 addEventListener('popstate', () => {
   if (skipPop) { skipPop--; if ($('#sheet').hidden) syncTab(); return; }
+  if (ocrClose) { history.pushState({ sheet: 1 }, ''); return ocrClose(); }
   if (!$('#sheet').hidden) { if (dirty) { history.pushState({ sheet: 1 }, ''); leave(); } else if (trail.length) reopen(); else hideSheet(); }
   else { const at = history.state?.tab || 0; if (tab !== 'home' && !at) go('home'); else if (drill?.back && at < 2) go('stats'); }
 });
@@ -445,7 +446,7 @@ async function timerSheet(id) {
 function quoteSheet(id, bookId) {
   const q = S.quotes.find(x => x.id === id) || { id: '', text: '', page: '', bookId: bookId || cur || '' };
   const bs = [...S.books].sort((a, b) => (a.status !== 'reading') - (b.status !== 'reading') || a.title.localeCompare(b.title, 'he'));
-  sheet(id ? 'עריכת ציטוט' : 'ציטוט חדש', `<form data-form="quote" data-id="${q.id}"><label class="l">הציטוט<textarea class="f" name="text" required style="min-height:150px">${esc(q.text)}</textarea></label>
+  sheet(id ? 'עריכת ציטוט' : 'ציטוט חדש', `<form data-form="quote" data-id="${q.id}"><button type="button" class="btn" style="width:100%" data-act="qphoto">${ic('img')}צילום מהספר</button><label class="l">הציטוט<textarea class="f" name="text" required style="min-height:150px">${esc(q.text)}</textarea></label>
    <label class="l">ספר<select class="f" name="bookId"><option value="">${esc(!book(q.bookId) && q.bookTitle || 'ללא ספר')}</option>${bs.map(b => `<option value="${b.id}" ${b.id === q.bookId ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>${fld('page', 'עמוד', q.page, 'type="number" inputmode="numeric" min="0"')}
    <button class="btn p" style="width:100%;margin-top:18px">שמירה</button>${id ? `<button type="button" class="btn bad" style="width:100%" data-act="delquote" data-id="${id}">מחיקת הציטוט</button>` : ''}</form>`);
 }
@@ -739,6 +740,7 @@ const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.doc
 /* ---------- אירועים ---------- */
 const A = {
   demo: () => location.replace('./?demo=1'), demoexit: () => { db.close(); const q = indexedDB.deleteDatabase(DB), go = () => location.replace('./'); q.onsuccess = q.onerror = q.onblocked = go; },
+  qphoto: () => pickFile('image/*', f => photoQuote(f[0], t => { const a = $('#sheet textarea[name=text]'); if (!a) return; a.value = (a.value.trim() ? a.value.trim() + '\n' : '') + t; dirty = true; toast('הטקסט נוסף. כדאי לעבור עליו לפני השמירה'); })),
   close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
   filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, ...jobActions, ...insightActions, pages: pagesSheet, pagesgo: pagesSave,
