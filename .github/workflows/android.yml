@@ -5,6 +5,7 @@ on:
     branches: [main, android-dev]
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
+concurrency: android
 permissions: { contents: write }
 jobs:
   build:
@@ -21,10 +22,19 @@ jobs:
           mkdir -p android/app/src/main/assets out
           cp -r books android/app/src/main/assets/www
           rm -rf android/app/src/main/assets/www/download
-          cd android && gradle --no-daemon --console=plain assembleRelease 2>&1 | tee ../out/build.log
+          (cd android && gradle --no-daemon --console=plain assembleRelease 2>&1 | tee ../out/build.log)
+          # גרסת בדיקה שמתחילה עם מספר גרסה ישן, כדי לבדוק שהיא מתעדכנת מהאתר
+          sed -i "s/books-v[0-9]*'/books-v1'/" android/app/src/main/assets/www/sw.js
+          (cd android && gradle --no-daemon --console=plain assembleDebug 2>&1 | tee -a ../out/build.log)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q websocket-client
+      - name: Try it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: python3 android/test.py }
       - name: Publish result
         if: always()
         run: |
+          mkdir -p out
           cp android/app/build/outputs/apk/release/*.apk out/unsigned.apk || true
           cp "$(ls -d $ANDROID_HOME/build-tools/35* | tail -1)/lib/apksigner.jar" out/ || true
           echo "$GITHUB_SHA ${{ job.status }}" > out/status.txt

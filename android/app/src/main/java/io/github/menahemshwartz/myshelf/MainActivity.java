@@ -43,10 +43,11 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
   private static final int FILE = 1, CAM = 2, CAM_FILE = 3, NOTE = 4;
   private WebView web; private Web www; private Store store; private View top, bottom;
-  private ValueCallback<Uri[]> fileCb; private WebChromeClient.FileChooserParams fileParams; private Uri photo; private PermissionRequest camReq; private String shared = "";
+  private ValueCallback<Uri[]> fileCb; private WebChromeClient.FileChooserParams fileParams; private Uri photo; private PermissionRequest camReq; private String shared = ""; private long left;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);   // רק בגרסת הבדיקה
     store = new Store(this); www = new Web(this);
     LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(0xFF38208F);
     top = new View(this); bottom = new View(this); top.setBackgroundColor(0xFF38208F); bottom.setBackgroundColor(0xFF38208F);
@@ -141,6 +142,12 @@ public class MainActivity extends Activity {
 
   @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
   @Override protected void onPause() { super.onPause(); if (web != null) web.evaluateJavascript("window.nativeSave&&nativeSave(true)", null); }
+  // חוזרים לאפליקציה אחרי הפסקה: בודקים עדכון, ואם כבר ירד וכלום לא פתוח באמצע, עוברים אליו
+  @Override protected void onStop() { super.onStop(); left = System.currentTimeMillis(); }
+  @Override protected void onStart() {
+    super.onStart(); if (web == null || left == 0) return; www.update();
+    if (www.newer() && System.currentTimeMillis() - left > 60000) web.evaluateJavascript("$('#sheet').hidden&&(!J||J.done)", r -> { if ("true".equals(r)) recreate(); });
+  }
   @Override protected void onDestroy() { stopService(new Intent(this, JobService.class)); if (web != null) web.destroy(); super.onDestroy(); }
 
   /** מה שהאפליקציה יכולה לבקש מהטלפון. */

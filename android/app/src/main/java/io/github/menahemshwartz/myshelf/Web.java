@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 class Web {
   static final String HOST = "menahem-shwartz.github.io", BASE = "https://" + HOST + "/books/";
   private static final Pattern VER = Pattern.compile("const V = 'books-v(\\d+)'");
-  private final Context c; private final SharedPreferences p; private final File root; private File dir; private int version;
+  private final Context c; private final SharedPreferences p; private final File root; private File dir; private int version; private long checked;
 
   Web(Context c) {
     this.c = c; p = c.getSharedPreferences("web", 0); root = new File(c.getFilesDir(), "www");
@@ -48,7 +48,10 @@ class Web {
   }
   private static void wipe(File f) { File[] l = f.listFiles(); if (l != null) for (File x : l) wipe(x); f.delete(); }
 
+  /** ירדה גרסה חדשה מזו שפתוחה עכשיו */
+  boolean newer() { int v = p.getInt("version", 0); return v > version && v != p.getInt("bad", 0); }
   void update() {
+    if (System.currentTimeMillis() - checked < 1800000) return; checked = System.currentTimeMillis();
     new Thread(() -> {
       try {
         String sw = new String(get("sw.js"), StandardCharsets.UTF_8); int v = ver(sw);
