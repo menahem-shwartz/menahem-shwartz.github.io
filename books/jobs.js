@@ -5,10 +5,12 @@ let J = null, jobOn = false, jobHid = false, jobLock = null;
 const saveJ = () => tx('kv', 'readwrite', t => { J ? t.objectStore('kv').put(J, 'job') : t.objectStore('kv').delete('job'); });
 const loadJ = async () => { J = await tx('kv', 'readonly', t => t.objectStore('kv').get('job')) || null; };
 const napJ = ms => new Promise(r => setTimeout(r, ms));
-const ready = () => navigator.onLine && !document.hidden ? Promise.resolve() : new Promise(r => { const f = () => { if (navigator.onLine && !document.hidden) { removeEventListener('online', f); document.removeEventListener('visibilitychange', f); r(); } }; addEventListener('online', f); document.addEventListener('visibilitychange', f); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) jobHid = true; else if (J && !J.done) { keepAwake(); runJob(); } });
+// באפליקציית אנדרואיד התהליך ממשיך גם כשהיא ברקע, בזכות ההתראה
+const away = () => document.hidden && !NA;
+const ready = () => navigator.onLine && !away() ? Promise.resolve() : new Promise(r => { const f = () => { if (navigator.onLine && !away()) { removeEventListener('online', f); document.removeEventListener('visibilitychange', f); r(); } }; addEventListener('online', f); document.addEventListener('visibilitychange', f); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) jobHid = !NA; else if (J && !J.done) { keepAwake(); runJob(); } });
 // המסך לא נכבה באמצע תהליך
-async function keepAwake() { try { if (J && !J.done && !document.hidden) jobLock = await navigator.wakeLock?.request('screen'); } catch { /* לא חובה */ } }
+async function keepAwake() { if (NA) return NA.awake(!!J && !J.done); try { if (J && !J.done && !document.hidden) jobLock = await navigator.wakeLock?.request('screen'); } catch { /* לא חובה */ } }
 
 const JOBS = {
   fill: { name: 'חיפוש כריכות ופרטים', size: 1, empty: false, async step(ids) { const b = book(ids[0]); if (!b) return true; const r = await fillOne(b); if (r.found === false && jobHid) return false; if (r.ok) J.ok++; if (r.left) J.left.push(b.id); await napJ(250); return true; } },
@@ -36,7 +38,7 @@ async function runJob() {
       me.i = Math.min(me.ids.length, me.i + k.size); await saveJ(); paintJob();
     }
     if (J && J.i >= J.ids.length && !J.done) await endJob();
-  } finally { jobOn = false; jobLock?.release?.().catch(() => {}); jobLock = null; if (J && !J.done) setTimeout(runJob, 50); }
+  } finally { jobOn = false; NA?.awake(false); jobLock?.release?.().catch(() => {}); jobLock = null; if (J && !J.done) setTimeout(runJob, 50); }
 }
 async function endJob() {
   const watching = !!$('#jobs');
@@ -45,6 +47,7 @@ async function endJob() {
 }
 const jobText = () => J.done ? 'הסתיים' : `${nf(Math.min(J.i + 1, J.ids.length))} מתוך ${nf(J.ids.length)}`;
 function paintJob() {
+  if (NA) { if (J && !J.done && !J.hold) NA.job(JOBS[J.type].name + ': ' + jobText(), Math.round(J.i / J.ids.length * 100)); else NA.jobEnd(); }
   let el = $('#job'); if (!J) { el?.remove(); return; }
   if (!el) { el = document.createElement('button'); el.id = 'job'; el.dataset.act = 'job'; document.body.append(el); }
   el.innerHTML = `<span>${JOBS[J.type].name}</span><span class="num">${J.done ? 'הסתיים. להצגה' : jobText()}</span><i style="width:${J.done ? 100 : J.i / J.ids.length * 100}%"></i>`;

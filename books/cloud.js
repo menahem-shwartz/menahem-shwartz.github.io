@@ -152,10 +152,10 @@ async function coversBatch(ids) {
 const CRED = 'המדף שלי - קוד שחזור';
 function envOf() {
   const u = navigator.userAgent, b = (navigator.userAgentData?.brands || []).map(x => x.brand).find(x => !/not|chromium/i.test(x));
-  const browser = navigator.brave ? 'Brave' : /; wv\)/.test(u) ? 'חלון פנימי של אפליקציה אחרת' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox/.test(u) ? 'Firefox' : /EdgA?\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : b || (/Chrome/.test(u) ? 'Chrome' : 'לא ידוע');
+  const browser = NA ? 'אפליקציית אנדרואיד' : navigator.brave ? 'Brave' : /; wv\)/.test(u) ? 'חלון פנימי של אפליקציה אחרת' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox/.test(u) ? 'Firefox' : /EdgA?\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : b || (/Chrome/.test(u) ? 'Chrome' : 'לא ידוע');
   return { browser, mode: installed() ? 'app' : 'tab' };
 }
-const persisted = async () => { try { return await navigator.storage.persisted(); } catch { return false; } };
+const persisted = async () => { if (NA) return true; try { return await navigator.storage.persisted(); } catch { return false; } };
 const markOf = () => { try { return JSON.parse(localStorage.getItem('shelf-mark')) || null; } catch { return null; } };
 // סימן במקום אחסון נפרד: אם הוא שורד והספרים לא, הדפדפן פינה מקום ולא נמחק הכול
 function markAlive() { if (C.code && S.books.length) try { localStorage.setItem('shelf-mark', JSON.stringify({ code: C.code, n: S.books.length, at: new Date().toISOString() })); } catch { /* לא חובה */ } }
@@ -175,6 +175,7 @@ const keepBtn = () => window.PasswordCredential ? `<button class="btn p" style="
 function whySheet(prev) {
   if (!$('#sheet').hidden) return; const e = envOf(), p = prev?.env, w = lostHow; lostHow = '';
   const t = w === 'evicted' ? '<p><b>הדפדפן פינה את הספרים כדי לחסוך מקום.</b> זה קורה כשהאחסון בטלפון כמעט מלא. כדאי לפנות מקום בטלפון.</p>'
+    : NA && p?.browser !== e.browser ? '<p><b>הספרים עברו לאפליקציה.</b> מעכשיו הם נשמרים בתיקייה פרטית בטלפון, וניקוי של הדפדפן לא משפיע עליהם. אפשר להסיר את הקיצור הישן ממסך הבית.</p>'
     : p && p.browser !== e.browser ? `<p><b>האפליקציה נפתחה בדפדפן אחר.</b> קודם השתמשת ב-${esc(p.browser)}, ועכשיו ב-${esc(e.browser)}. לכל דפדפן יש זיכרון נפרד, אז כדאי לפתוח תמיד מאותו אייקון.</p>`
     : p ? `<p><b>כל נתוני האתר נמחקו מ-${esc(e.browser)}.</b> אם זה לא טלפון חדש ולא מחקת בעצמך, יש הגדרה או אפליקציית ניקוי שמוחקת אותם. ב"בדיקת אחסון" כתוב מה לבדוק.</p>`
     : '<p>הגיבוי הזה נשמר לפני שהאפליקציה התחילה לרשום איפה היא רצה, אז הפעם אין דרך לדעת. אם זה יקרה שוב, הסיבה תופיע כאן.</p>';
@@ -186,7 +187,7 @@ async function healthSheet() {
   const rows = [['דפדפן', e.browser], ['נפתחה', e.mode === 'app' ? 'כאפליקציה מותקנת' : 'כלשונית בדפדפן'], ['מוגנת מפינוי מקום', ok ? 'כן' : 'לא'], ['הזיכרון הזה קיים מאז', fmtAt(C.born)], ['ספרים בטלפון', nf(S.books.length)], ['שימוש', `${mb(q.usage)} מתוך ${mb(q.quota)}`], ['גיבוי', cloudLine()], ['קוד במנהל הסיסמאות', C.kept ? 'נשלח לשמירה' : 'לא']];
   healthText = 'בדיקת אחסון, המדף שלי\n' + rows.map(r => r.join(': ')).join('\n') + '\n' + navigator.userAgent;
   sheet('בדיקת אחסון', `<div class="card list">${rows.map(([a, b]) => `<div class="row between" style="min-height:46px;border-bottom:1px solid var(--line)"><span>${a}</span><b style="text-align:end;font-weight:500">${esc(b)}</b></div>`).join('')}</div>
-   <h2>אם הספרים נמחקים</h2><ol class="steps"><li>בהגדרות הדפדפן, חפש "נתוני אתרים". האפשרות למחוק נתונים כשסוגרים את החלונות צריכה להיות כבויה.</li><li>בדוק אם אפליקציית ניקוי או "טיפול במכשיר" מנקה את הדפדפן.</li><li>אל תפתח את האפליקציה בגלישה בסתר.</li></ol>
+   ${NA ? '<p class="note">הספרים שמורים בתיקייה הפרטית של האפליקציה. הם יימחקו רק אם האפליקציה תוסר או אם תמחק את הנתונים שלה בהגדרות הטלפון.</p>' : `<h2>אם הספרים נמחקים</h2><ol class="steps"><li>בהגדרות הדפדפן, חפש "נתוני אתרים". האפשרות למחוק נתונים כשסוגרים את החלונות צריכה להיות כבויה.</li><li>בדוק אם אפליקציית ניקוי או "טיפול במכשיר" מנקה את הדפדפן.</li><li>אל תפתח את האפליקציה בגלישה בסתר.</li></ol>`}
    ${C.code && !C.kept ? keepBtn() : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="healthcopy">העתקת הדוח</button>`, { full: true });
 }
 

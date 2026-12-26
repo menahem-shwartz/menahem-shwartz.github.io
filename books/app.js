@@ -24,7 +24,7 @@ const openDB = () => new Promise((ok, no) => {
   r.onupgradeneeded = () => { for (const s of ['books', 'sessions', 'quotes']) r.result.createObjectStore(s, { keyPath: 'id' }); r.result.createObjectStore('kv'); };
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
-const tx = (stores, mode, fn) => new Promise((ok, no) => { const t = db.transaction(stores, mode); if (mode === 'readwrite' && stores !== 'kv') t.addEventListener('complete', touchCloud); const out = fn(t); t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error); });
+const tx = (stores, mode, fn) => new Promise((ok, no) => { const t = db.transaction(stores, mode); if (mode === 'readwrite') t.addEventListener('complete', () => { if (stores !== 'kv') touchCloud(); nativeTouch(); }); const out = fn(t); t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error); });
 const all = s => tx(s, 'readonly', t => t.objectStore(s).getAll());
 const S = { books: [], sessions: [], quotes: [], set: { goalType: 'pages', goalDay: 20, goalYear: 12, theme: 'auto', gkey: '', lastBackup: '', timer: null } };
 const put = async (store, o) => { const a = S[store], i = a.findIndex(x => x.id === o.id); await tx(store, 'readwrite', t => { t.objectStore(store).put(o); }); if (i < 0) a.push(o); else a[i] = o; };
@@ -122,6 +122,7 @@ const mix = (h, k) => '#' + [1, 3, 5].map((i, j) => Math.round(parseInt(h.slice(
 function statusBar() {
   const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), sh = $('#sheet').firstChild, open = !$('#sheet').hidden, base = tab === 'home' ? v('--brand') : v('--bg');
   $('meta[name=theme-color]').content = open ? sh?.classList.contains('full') ? v('--bg') : mix(base, .55) : base;
+  const c6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c; NA?.bars(c6($('meta[name=theme-color]').content), c6(open ? v('--bg') : v('--card')));
 }
 // כפתור "חזרה": סוגר גיליון, אחר כך חוזר למסך הבית, ורק משם יוצא
 let skipPop = 0;
@@ -196,7 +197,7 @@ function shelfHero() {
 }
 // התקנה: בלי זה האפליקציה נשארת לשונית בדפדפן
 let installEv = null;
-const installed = () => ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode:${m})`).matches) || navigator.standalone;
+const installed = () => !!NA || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode:${m})`).matches) || navigator.standalone;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; if (db && $('#sheet').hidden && tab === 'home') render(); });
 addEventListener('appinstalled', () => { installEv = null; render(); toast('הותקנה. אפשר לפתוח ממסך הבית'); });
 const installCard = () => installed() ? '' : `<button class="inst" data-act="install"><img src="icons/icon-192.png" alt="" width="44" height="44"><span><b>להתקין בטלפון</b><span class="sub">מסך מלא, בלי שורת הכתובת של הדפדפן</span></span></button>`;
@@ -730,7 +731,7 @@ async function backup() {
   backupFile = new File([JSON.stringify({ app: 'my-shelf', v: 1, at: new Date().toISOString(), books, sessions: S.sessions, quotes: S.quotes, set })], `my-shelf-${today()}.json`, { type: 'application/json' });
   sheet('גיבוי', `<p>הקובץ מוכן: ${count(books.length, 'ספר אחד', 'ספרים')} עם הכריכות, ${nf(S.sessions.length)} רישומי קריאה ו-${nf(S.quotes.length)} ציטוטים.</p><p class="sub" style="margin:8px 0 16px">כדאי לשמור אותו מחוץ לטלפון. הקובץ לא מוצפן, אז עדיף מקום פרטי.</p><button class="btn p" style="width:100%" data-act="backupshare">${ic('share')}שמירה ב-Google Drive</button><button class="btn" style="width:100%;margin-top:10px" data-act="backupsave">${ic('down')}הורדה לטלפון</button>`);
 }
-function download(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+function download(f) { if (NA) { naB64(f).then(b => { if (!NA.download(f.name, f.type || 'application/octet-stream', b)) toast('השמירה לא הצליחה'); }); return; } const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
 async function restore(file, cloud = false) {
   let d; try { d = JSON.parse(await file.text()); if (d.app !== 'my-shelf' || !Array.isArray(d.books)) throw 0; } catch { return importSheet('הקובץ הזה הוא לא גיבוי של המדף שלי.'); }
   if (S.books.length && !await ask(`בקובץ יש ${nf(d.books.length)} ספרים. ספרים שכבר נמצאים בטלפון יוחלפו בגרסה מהקובץ, ושינויים שעשית בהם יימחקו.`, { title: cloud ? 'לשחזר מהגיבוי?' : 'לשחזר מהקובץ?', ok: 'שחזור', bad: true })) { if (cloud) closeSheet(); return false; }
@@ -874,17 +875,17 @@ function offerPages() {
 }
 async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = await all(s); Object.assign(S.set, await tx('kv', 'readonly', t => t.objectStore('kv').get('settings')) || {}); }
 (async () => {
-  try { db = await openDB(); await load(); await loadC(); await loadJ(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
+  try { db = await openDB(); await load(); await loadC(); await loadJ(); await nativeLoad(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
   theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); render();
   // הנתונים קיימים רק כאן: מבקשים מהטלפון לא לפנות אותם כשנגמר המקום
   navigator.storage?.persist?.().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if (!NA && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = navigator.serviceWorker.controller, t0 = Date.now(); let done = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true; if (Date.now() - t0 < 8000 && $('#sheet').hidden && !$('dialog[open]')) location.reload(); else toast('גרסה חדשה תופיע בפתיחה הבאה'); });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   const p = new URLSearchParams(location.search), hash = /^#restore=(.+)/.exec(location.hash); if (C.dirty) setTimeout(() => cloudRun(), 4000); history.replaceState(null, '', location.pathname);
-  paintJob(); runJob(); markAlive();
+  paintJob(); runJob(); markAlive(); NA?.ready();
   if (!S.books.length && !C.code && !hash && !p.has('shared')) { if (await autoRecover()) return; }
-  if (hash) { const c = cleanCode(hash[1]); if (c) daysSheet(c); else askCode(hash[1]); } else if (p.has('shared')) inbox().catch(console.error); else if (p.has('add')) addSheet(); else if (p.has('progress') && cur) progressSheet(cur); else if (p.has('scan')) scan(); else if (!offerCloud(true)) offerFix();
+  if (hash) { const c = cleanCode(hash[1]); if (c) daysSheet(c); else askCode(hash[1]); } else if (p.has('shared')) nativeShared().then(inbox).catch(console.error); else if (p.has('add')) addSheet(); else if (p.has('progress') && cur) progressSheet(cur); else if (p.has('scan')) scan(); else if (!offerCloud(true)) offerFix();
 })();
