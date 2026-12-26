@@ -23,7 +23,7 @@ async function demoSeed() {
   for (let d = 0, at = 412; d < 19; d++) { const n = [14, 22, 31, 18, 25, 12, 27][d % 7]; sessions.push({ id: uid(), bookId: a.id, date: addDays(today(), -d), pages: n, minutes: n * 2, from: at - n, to: at }); at -= n; }
   [[1, 24, 36], [3, 36, 0]].forEach(([d, n, f]) => sessions.push({ id: uid(), bookId: b.id, date: addDays(today(), -d), pages: n, minutes: n * 2, from: f, to: f + n }));
   quotes.push({ id: uid(), text: 'כל המשפחות המאושרות דומות זו לזו. כל משפחה אומללה, אומללה בדרכה שלה.', bookId: a.id, page: 1, date: today() }, { id: uid(), text: 'להיות או לא להיות, זאת השאלה.', bookId: books.find(x => x.title === 'המלט').id, page: 88, date: addDays(today(), -9) });
-  await tx(['books', 'sessions', 'quotes', 'kv'], 'readwrite', t => { for (const [n, l] of Object.entries({ books, sessions, quotes })) { const o = t.objectStore(n); o.clear(); l.forEach(x => o.put(x)); } t.objectStore('kv').put({ ...S.set, goalDay: 20, goalYear: 20, readsFixed: 1, pagesAsked: 1, timer: null, demoDay: today() }, 'settings'); });
+  await tx(['books', 'sessions', 'quotes', 'kv'], 'readwrite', t => { for (const [n, l] of Object.entries({ books, sessions, quotes })) { const o = t.objectStore(n); o.clear(); l.forEach(x => o.put(x)); } t.objectStore('kv').put({ ...S.set, goalDay: 20, goalYear: 20, goalMonth: 2, goalsBy: { [Y - 1]: 6, [Y]: 20 }, readsFixed: 1, pagesAsked: 1, timer: null, demoDay: today() }, 'settings'); });
   await load();
 }
 document.body.insertAdjacentHTML('beforeend', '<div id="demo"><span>מדף לדוגמה</span><button class="btn s p" data-act="demoexit">להתחיל מדף משלי</button></div>');

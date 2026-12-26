@@ -1,7 +1,7 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
 // בכל גרסה חדשה מעלים את המספר כאן. זה מה שגורם לטלפון להביא את הקבצים החדשים
-const V = 'books-v10', COVERS = 'books-covers', INBOX = 'books-inbox';
-const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
+const V = 'books-v11', COVERS = 'books-covers', INBOX = 'books-inbox';
+const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './insights.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
   './fonts/rubik-hebrew-wght-normal.woff2', './fonts/rubik-latin-wght-normal.woff2', './fonts/frank-ruhl-libre-hebrew-wght-normal.woff2', './fonts/frank-ruhl-libre-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
@@ -26,3 +26,19 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(COVERS).then(c => c.match(r).then(h => h || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
   }
 });
+
+// תזכורת יומית ליעדים. הדפדפן מעיר את האפליקציה בערך פעם ביום, ורק אם היא מותקנת והמשתמש אישר
+const kv = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open('my-shelf', 1); r.onupgradeneeded = () => { r.transaction.abort(); }; r.onerror = () => no(r.error); r.onsuccess = () => { const d = r.result, t = d.transaction('kv', mode), q = fn(t.objectStore('kv')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); no(t.error); }; }; });
+const num = (n, one, many) => n === 1 ? one : n + ' ' + many;
+function reminder(a, now = new Date()) {
+  const p = n => String(n).padStart(2, '0'), day = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), t = day(now), yest = day(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+  if (!a?.on || now.getHours() < 8 || now.getHours() > 22) return '';
+  if (a.mg && a.ym === t.slice(0, 7) && a.m < a.mg && left <= 5) return `${left ? (left === 1 ? 'נשאר יום אחד' : `נשארו ${left} ימים`) + ' ל' + a.month : 'היום האחרון של ' + a.month}, וחסר לך ${num(a.mg - a.m, 'ספר אחד', 'ספרים')} ליעד החודשי.`;
+  if (a.last === yest && a.streak >= 3) return `כבר ${a.streak} ימים ברצף. כמה עמודים היום ישמרו על הרצף.`;
+  const n = a.day === t ? a.n : 0; return n < a.g ? `עוד ${a.g - n} ${a.unit} ליעד היומי.` : '';
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'goals') e.waitUntil((async () => {
+  const today = new Date().toDateString(); if (await kv('readonly', s => s.get('alertDay')) === today) return; const m = reminder(await kv('readonly', s => s.get('alerts'))); if (!m) return;
+  await kv('readwrite', s => s.put(today, 'alertDay')); await self.registration.showNotification('המדף שלי', { body: m, icon: 'icons/icon-192.png', badge: 'icons/mono-512.png', tag: 'goals', lang: 'he', dir: 'rtl' });
+})()); });
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./'))); });
