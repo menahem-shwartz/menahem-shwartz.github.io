@@ -19,11 +19,13 @@ async function demoSeed() {
     add(x, { status: 'done', page: x[2], finish, start: addDays(finish, -Math.ceil(x[2] / 30)), rating: [5, 4, 4.5, 3, 5, 4, 3.5][i % 7], added: finish });
   });
   const a = add(['אנה קרנינה', 'לב טולסטוי', 860, 2, 1], { status: 'reading', page: 412, start: addDays(today(), -20), touched: '2' }), b = add(['סידהרתא', 'הרמן הסה', 152, 15, 1], { status: 'reading', page: 60, start: addDays(today(), -5), touched: '1' });
+  [['עשרים שנה אחרי', 'אלכסנדר דיומא', 880, 2, 18], ['האיש הבלתי נראה', "ה' ג' ולס", 192, 4, 2]].forEach(x => add(x, { status: 'later', added: addDays(today(), -240) }));
+  [['שלושת המוסקטרים', 1], ['עשרים שנה אחרי', 2]].forEach(([t, v]) => Object.assign(books.find(x => x.title === t), { series: 'המוסקטרים', vol: v }));
   [['דון קיחוטה', 'מיגל דה סרוונטס', 1072, 2, 19], ['הגלגול', 'פרנץ קפקא', 96, 20, 2], ['מלחמה ושלום', 'לב טולסטוי', 1424, 2, 18]].forEach(x => add(x, { status: 'later' }));
   for (let d = 0, at = 412; d < 19; d++) { const n = [14, 22, 31, 18, 25, 12, 27][d % 7]; sessions.push({ id: uid(), bookId: a.id, date: addDays(today(), -d), pages: n, minutes: n * 2, from: at - n, to: at }); at -= n; }
   [[1, 24, 36], [3, 36, 0]].forEach(([d, n, f]) => sessions.push({ id: uid(), bookId: b.id, date: addDays(today(), -d), pages: n, minutes: n * 2, from: f, to: f + n }));
   quotes.push({ id: uid(), text: 'כל המשפחות המאושרות דומות זו לזו. כל משפחה אומללה, אומללה בדרכה שלה.', bookId: a.id, page: 1, date: today() }, { id: uid(), text: 'להיות או לא להיות, זאת השאלה.', bookId: books.find(x => x.title === 'המלט').id, page: 88, date: addDays(today(), -9) });
-  await tx(['books', 'sessions', 'quotes', 'kv'], 'readwrite', t => { for (const [n, l] of Object.entries({ books, sessions, quotes })) { const o = t.objectStore(n); o.clear(); l.forEach(x => o.put(x)); } t.objectStore('kv').put({ ...S.set, goalDay: 20, goalYear: 20, goalMonth: 2, goalsBy: { [Y - 1]: 6, [Y]: 20 }, readsFixed: 1, pagesAsked: 1, timer: null, demoDay: today() }, 'settings'); });
+  await tx(['books', 'sessions', 'quotes', 'kv'], 'readwrite', t => { for (const [n, l] of Object.entries({ books, sessions, quotes })) { const o = t.objectStore(n); o.clear(); l.forEach(x => o.put(x)); } t.objectStore('kv').put({ ...S.set, goalDay: 20, goalYear: 20, goalMonth: 2, goalsBy: { [Y - 1]: 6, [Y]: 20 }, readsFixed: 1, pagesAsked: 1, chal: [{ id: 'demochal', type: 'genre', val: 'קלאסיקה', n: 10, from: Y + '-01-01', to: Y + '-12-31' }], timer: null, demoDay: today() }, 'settings'); });
   await load();
 }
 document.body.insertAdjacentHTML('beforeend', '<div id="demo"><span>מדף לדוגמה</span><button class="btn s p" data-act="demoexit">להתחיל מדף משלי</button></div>');
