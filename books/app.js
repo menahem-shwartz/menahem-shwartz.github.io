@@ -74,7 +74,7 @@ const I = {
   stats: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>', quote: '<path d="M10 7H5v6h5zm0 6c0 2.500-1.500 4-4 4M19 7h-5v6h5zm0 6c0 2.500-1.500 4-4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .330 1.820l.060.060a2 2 0 1 1-2.830 2.830l-.060-.060a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.090a1.650 1.650 0 0 0-2.900-1.090l-.060.060a2 2 0 1 1-2.830-2.830l.060-.060a1.650 1.650 0 0 0-1.170-2.800H3a2 2 0 0 1 0-4h.090a1.650 1.650 0 0 0 1.090-2.900l-.060-.060a2 2 0 1 1 2.830-2.830l.060.060a1.650 1.650 0 0 0 2.800-1.170V3a2 2 0 0 1 4 0v.090a1.650 1.650 0 0 0 2.800 1.170l.060-.060a2 2 0 1 1 2.830 2.830l-.060.060a1.650 1.650 0 0 0 1.170 2.800H21a2 2 0 0 1 0 4h-.090a1.650 1.650 0 0 0-1.510 1z"/>',
   back: '<path d="M5 12h14M13 6l6 6-6 6"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', tune: '<path d="M4 7h16M7 12h10M10 17h4"/>', phone: '<path d="M7 3h10v18H7zM11 18h2"/>',
-  cloud: '<path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',
+  cloud: '<path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', cam: '<path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>', bolt: '<path d="M13 3L6 13.500h5L10 21l7-10.500h-5z"/>', lens: '<path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',
   clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', img: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.200"/>',
   down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', up: '<path d="M12 16V5M7 9l5-5 5 5M4 20h16"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', share: '<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>'
 };
@@ -447,7 +447,7 @@ async function timerSheet(id) {
 function quoteSheet(id, bookId) {
   const q = S.quotes.find(x => x.id === id) || { id: '', text: '', page: '', bookId: bookId || cur || '' };
   const bs = [...S.books].sort((a, b) => (a.status !== 'reading') - (b.status !== 'reading') || a.title.localeCompare(b.title, 'he'));
-  sheet(id ? 'עריכת ציטוט' : 'ציטוט חדש', `<form data-form="quote" data-id="${q.id}"><button type="button" class="btn" style="width:100%" data-act="qphoto">${ic('img')}צילום מהספר</button><label class="l">הציטוט<textarea class="f" name="text" required style="min-height:150px">${esc(q.text)}</textarea></label>
+  sheet(id ? 'עריכת ציטוט' : 'ציטוט חדש', `<form data-form="quote" data-id="${q.id}"><button type="button" class="btn" style="width:100%" data-act="qcam">${ic('cam')}צילום מהספר</button><label class="l">הציטוט<textarea class="f" name="text" required style="min-height:150px">${esc(q.text)}</textarea></label>
    <label class="l">ספר<select class="f" name="bookId"><option value="">${esc(!book(q.bookId) && q.bookTitle || 'ללא ספר')}</option>${bs.map(b => `<option value="${b.id}" ${b.id === q.bookId ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>${fld('page', 'עמוד', q.page, 'type="number" inputmode="numeric" min="0"')}
    <button class="btn p" style="width:100%;margin-top:18px">שמירה</button>${id ? `<button type="button" class="btn bad" style="width:100%" data-act="delquote" data-id="${id}">מחיקת הציטוט</button>` : ''}</form>`);
 }
@@ -522,23 +522,6 @@ async function addResult(i, st) {
   if (st === 'reading') { cur = b.id; tab = 'home'; }
   if (st === 'done') finishSheet(b.id); else genreSheet(b.id);
   toast('נוסף למדף: ' + b.title);
-}
-
-/* ---------- סריקת ברקוד ---------- */
-const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('load')); document.head.append(s); });
-async function scan() {
-  let stop = false, stream, zx;
-  sheet('סריקת ברקוד', '<video id="vid" playsinline muted></video><p class="sub" id="scanmsg" style="text-align:center;margin-top:12px">כוון את המצלמה לברקוד שבגב הספר.</p>', { full: true, close: () => { stop = true; zx?.reset(); stream?.getTracks().forEach(t => t.stop()); } });
-  const v = $('#vid'), hit = c => { if (stop || !isbnOf(c)) return false; navigator.vibrate?.(60); addSheet(c); return true; };
-  try {
-    const cam = { video: { facingMode: 'environment', width: { ideal: 1280 } } };
-    const native = 'BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('ean_13');
-    if (native) {
-      stream = await navigator.mediaDevices.getUserMedia(cam); if (stop) return stream.getTracks().forEach(t => t.stop());
-      v.srcObject = stream; await v.play(); const d = new BarcodeDetector({ formats: ['ean_13'] });
-      while (!stop) { for (const c of await d.detect(v).catch(() => [])) if (hit(c.rawValue)) return; await new Promise(r => setTimeout(r, 180)); }
-    } else { if (!window.ZXing) await script('lib/zxing.min.js'); if (stop) return; zx = new ZXing.BrowserMultiFormatReader(); await zx.decodeFromConstraints(cam, v, r => r && hit(r.getText())); }
-  } catch (e) { const m = $('#scanmsg'); if (m) { m.className = 'err'; m.textContent = e.name === 'NotAllowedError' ? 'אין הרשאה למצלמה. אפשר לאשר אותה בהגדרות האתר בדפדפן, או להקליד את מספר ה-ISBN.' : 'המצלמה לא נפתחה. אפשר להקליד את מספר ה-ISBN בשדה החיפוש.'; } }
 }
 
 /* ---------- כריכות ---------- */
@@ -741,7 +724,8 @@ const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.doc
 /* ---------- אירועים ---------- */
 const A = {
   demo: () => location.replace('./?demo=1'), demoexit: () => { db.close(); const q = indexedDB.deleteDatabase(DB), go = () => location.replace('./'); q.onsuccess = q.onerror = q.onblocked = go; },
-  qphoto: () => pickFile('image/*', f => photoQuote(f[0], t => { const a = $('#sheet textarea[name=text]'); if (!a) return; a.value = (a.value.trim() ? a.value.trim() + '\n' : '') + t; dirty = true; toast('הטקסט נוסף. כדאי לעבור עליו לפני השמירה'); })),
+  qcam: () => quoteCam(t => { const a = $('#sheet textarea[name=text]'); if (!a) return; a.value = (a.value.trim() ? a.value.trim() + '\n' : '') + t; dirty = true; toast('הטקסט נוסף. כדאי לעבור עליו לפני השמירה'); }),
+  scanphoto: () => photoIn(scanFile),
   close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
   filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, ...jobActions, ...insightActions, ...planActions, pages: pagesSheet, pagesgo: pagesSave,
