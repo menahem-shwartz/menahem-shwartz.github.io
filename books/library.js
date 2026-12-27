@@ -13,7 +13,7 @@ function hallLoad(names = HALL_IMG) {
     const I = {}; await Promise.all(im.map(async (b, i) => { I[names[i]] = await createImageBitmap(b, { imageOrientation: 'flipY' }); })); return I;
   })().finally(() => { delete hallP[names[0]]; });
 }
-const hallWarm = async (names = HALL_IMG) => { if (!('caches' in window) || navigator.connection?.saveData) return; for (const u of ['lib/hall/three.js', ...names.map(n => `lib/hall/${n}.webp`)]) await hallGet(u); };
+const hallWarm = async (names = HALL_IMG) => { if (!('caches' in window) || navigator.connection?.saveData) return; for (const u of ['lib/hall/three.js', ...names.map(n => `lib/hall/${n}.webp`), ...(names === HALL_IMG ? ['lib/hall/piano.bin'] : [])]) await hallGet(u); };
 const hsm = v => { v = Math.min(1, Math.max(0, v)); return v * v * v * (v * (6 * v - 15) + 10); }, hbell = u => Math.abs(u) >= 1 ? 0 : .5 + .5 * Math.cos(Math.PI * u), hmix = (a, b, k) => a + (b - a) * k;
 
 /* ---------- החלל ---------- */
@@ -66,7 +66,7 @@ function hallCabinet(H, { cols, rows, covers, title = '' }) {
 
 /* ---------- הסרט ---------- */
 async function hallFilm(T, I, X) {
-  const { el, go } = T, { head, key, l, n, cv, pg, g, mid, num, lab, em, cap, vault, wr } = X, H = hallStage(T, I), { Q, C, S, VW, VH } = H; el.classList.add('lib'); let run = true, frame = null; const loop = now => { if (!run || !el.isConnected) { if (run) { run = false; H.free(); } return; } frame?.(now); H.draw(now); requestAnimationFrame(loop); };
+  const { el, go } = T, { head, key, l, n, cv, pg, g, mid, num, lab, em, cap, vault, wr, snd } = X, H = hallStage(T, I), { Q, C, S, VW, VH } = H; el.classList.add('lib'); let run = true, frame = null; const loop = now => { if (!run || !el.isConnected) { if (run) { run = false; H.free(); } return; } frame?.(now); H.draw(now); requestAnimationFrame(loop); };
   // סצנה: פונקציה שמקבלת זמן במילישניות. נגיעה במסך מדלגת לסוף
   const scene = (ms, f) => new Promise(ok => { const t0 = performance.now(); let done = false; frame = now => { const t = T.fast ? ms : Math.min(ms, now - t0); f(t); if (t >= ms && !done) { done = true; ok(); } }; if (T.fast) { f(ms); ok(); } });
   const hero = c => H.coverT(c), dn = `translateY(${VH * .345 + (VH < 720 ? 18 : 0)}px) scale(.73)`; $('.cam', el).hidden = true; $('.fog', el).hidden = true; T.at(1, () => {}); go(H.cv, [{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: 'ease-out' });
@@ -101,7 +101,7 @@ async function hallFilm(T, I, X) {
   const KF = [[600, 0], ...heroes.flatMap(h => [[h.t + UP * .8, h.i + 1], [h.t + UP + HOLD * .85, h.i + 1]]), [ms - 1300, m]], cAt = t => { let k = 1; while (k < KF.length - 1 && KF[k][0] < t) k++; const [a, x] = KF[k - 1], [b, y] = KF[k], e = Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a))); return x + (y - x) * (e * e * (3 - 2 * e) * .6 + e * .4); };
   const count1 = t => { const u = cAt(t), i = Math.floor(u), q = i >= m ? n : i ? pick[i - 1] + 1 + (pick[i] - pick[i - 1]) * (u - i) : u, f = Math.floor(q), k = i >= m ? n : i ? pick[i - 1] + 1 : 0; set(Math.min(n, f + Math.max(0, (q - f - .6) / .4))); const mo = MONF[+l[Math.max(0, k - 1)].finish.slice(5, 7) - 1]; if (mo !== was) { was = mo; lab.textContent = mo; const mp = l.filter(b => MONF[+b.finish.slice(5, 7) - 1] === mo).reduce((a, b) => a + (b.pages || 0), 0); em.textContent = mp ? `${nf(mp)} עמודים` : ''; if (!T.fast) lab.animate([{ opacity: .1, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' }); } };
   T.at(ms - 900, () => { if (!T.fast) go($('.dawn', el), [{ opacity: 0, easing: 'cubic-bezier(.5,0,.8,.5)' }, { opacity: 1, offset: .36 }, { opacity: 1, offset: .44, easing: 'cubic-bezier(.2,.4,.3,1)' }, { opacity: 0 }], { duration: 2650 }); });
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop); snd?.corridor({ ms, heroes: heroes.map(h => h.t), up: UP * .72 / 1000, FK });
   await scene(ms, t => {
     const d = dAt(t), e = hsm(t / 2600) * hsm((ms - 700 - t) / 2400), a = t / turn * 2 * Math.PI; C.position.set(.17 * Math.sin(a - .5) * e, EY + .05 * Math.sin(a * .8) * e, z0 - d); C.rotation.set((.045 + .03 * Math.sin(a * .63 + .8)) * e, -.3 * Math.sin(a) * e, .026 * Math.cos(a) * e, 'YXZ'); C.updateMatrixWorld(); sun.material.opacity = .42 + .5 * (d / end) ** 3; let W = 0; hal.material.opacity = 0;
     for (const h of heroes) {
@@ -119,12 +119,13 @@ async function hallFilm(T, I, X) {
     if (!el.isConnected) return null; if (T.fast) break; const L = ids.filter(i => l[i].genre === name).sort((a, b) => (l[b].rating || 0) - (l[a].rating || 0) || a - b), sh = L.slice(0, 9), cols = [2, 4].includes(sh.length) ? 2 : 3, rows = Math.ceil(sh.length / cols), old = cabs[0], cb = hallCabinet(H, { cols, rows, covers: sh.map(i => H.coverT(cv[i])), title: name }); if (old) { H.dissolve(1100, cb.G); S.remove(old.G); } cabs = [cb]; H.resetPerf();
     const D = camFit(cb.W + .95, cb.H - .1, { w: VW, h: VH * .74 }), pp = L.reduce((a, i) => a + (l[i].pages || 0), 0), s = k % 2 ? -1 : 1, D2 = k ? 3500 : 4400; cb.cells.forEach(c => cb.light(c, 0));
     T.at(k ? 700 : 1000, () => { if (T.fast || !el.isConnected) return; $('b', cap).textContent = k ? 'עוד נושא שחזרת אליו' : 'הנושא של השנה'; const e = $('span', cap); e.innerHTML = `<b class="num hn">0</b> ספרים${pp ? ` · ${nf(pp)} עמודים` : ''}`; countUp($('.hn', e), cnt, 1500); cap.classList.add('ct'); go(cap, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none', offset: .16, easing: 'linear' }, { opacity: 1, transform: 'none', offset: .88 }, { opacity: 0, transform: 'none' }], { duration: D2 - (k ? 900 : 1200), easing: 'ease-out' }); });
+    snd?.cabinet(k, { D: D2 / 1000, cells: cb.cells.map((c, i) => ((k ? 550 : 850) + (Math.floor(i / cols) * .9 + i % cols) * 210 + 200) / 1000) });
     await scene(D2, t => { const e = hsm(t / D2 * .62 + .19), u = (e - .13) / .74; C.position.set(s * hmix(.5, -.12, u), hmix(cb.mid - .25, cb.mid - .02, u), hmix(D * 1.26, D * .97, u)); C.lookAt(s * hmix(.06, -.02, u), cb.mid - .12 * D * .3, 0); cb.cells.forEach((c, i) => { const r = Math.floor(i / cols), q = hsm((t - (k ? 550 : 850) - (r * .9 + i % cols) * 210) / 620); cb.light(c, q); }); const f = .75 + .25 * hsm(t / 1500); cb.lamps.forEach(w => { w.material.opacity = .62 * f + .03 * Math.sin(t / 170); }); });
   }
   if (!el.isConnected) return null; cap.classList.remove('hc', 'ct'); cap.style.opacity = 0;
 
   // ---- רגע העמודים, מעל ספרייה מעומעמת
-  if (!T.fast) { if (!cabs.length) { cabs = [hallCabinet(H, { cols: 3, rows: 3, covers: ids.slice(0, 9).map(i => H.coverT(cv[i])) })]; const c = cabs[0]; C.position.set(0, c.mid, camFit(c.W + .9, c.H, { w: VW, h: VH * .74 })); C.lookAt(0, c.mid, 0); } go(H.cv, [{ filter: 'brightness(1)' }, { filter: 'brightness(.2)' }], { duration: 900 }); const c0 = cabs[0], z = C.position.z; let t0 = performance.now(); frame = now => { C.position.z = z * (1 + .16 * hsm((now - t0) / 9000)); }; await T.wait(350); await vault(); if (!el.isConnected) return null; go(H.cv, [{ filter: 'brightness(.2)' }, { filter: 'brightness(1)' }], { duration: 900 }); }
+  if (!T.fast) { if (!cabs.length) { cabs = [hallCabinet(H, { cols: 3, rows: 3, covers: ids.slice(0, 9).map(i => H.coverT(cv[i])) })]; const c = cabs[0]; C.position.set(0, c.mid, camFit(c.W + .9, c.H, { w: VW, h: VH * .74 })); C.lookAt(0, c.mid, 0); } go(H.cv, [{ filter: 'brightness(1)' }, { filter: 'brightness(.2)' }], { duration: 900 }); const c0 = cabs[0], z = C.position.z; let t0 = performance.now(); frame = now => { C.position.z = z * (1 + .16 * hsm((now - t0) / 9000)); }; await T.wait(350); if (pg) snd?.pages(4.6); await vault(); if (!el.isConnected) return null; go(H.cv, [{ filter: 'brightness(.2)' }, { filter: 'brightness(1)' }], { duration: 900 }); }
 
   // ---- 3. הקיר הגדול: מתחילים קרוב לספר אחד, ומתרחקים עד שרואים את כל השנה
   const bx = { x: wr.left, y: wr.top, w: wr.width, h: wr.height }, best = (() => { let o = null; for (let c = 2; c <= Math.min(n, 26); c++) { const r = Math.ceil(n / c), D = camFit(c * CW + .56, r * CH + 1.3, { w: bx.w, h: bx.h }), q = D * (1 + .45 * (c * r - n) / c); if (!o || q < o.q - 1e-6) o = { c, r, D, q }; } return o; })(), gap = best.c * best.r - n >> 1, wall = hallCabinet(H, { cols: best.c, rows: best.r, covers: (a => [...a.slice(0, best.c * (best.r - 1)), ...Array(gap).fill(null), ...a.slice(best.c * (best.r - 1))])(ids.map(i => H.coverT(cv[i]))) }); if (cabs[0]) { if (!T.fast) H.dissolve(1200, wall.G); S.remove(cabs[0].G); } H.resetPerf(); mid.style.opacity = 0;
@@ -146,6 +147,7 @@ async function hallFilm(T, I, X) {
     setN(Math.min(n, c0));
   };
   T.at(T1, () => { if (!T.fast && el.isConnected) { strike(hn); buzz([14, 40, 14]); } }); T.at(T1 + 900, () => { gem.style.opacity = ''; go(gem, [{ opacity: 0 }, { opacity: 1 }], { duration: 900 }); });
+  snd?.wall({ lands: full.map(c => (c.t + DUR * .9) / 1000), T1: T1 / 1000 });
   await scene(D3, crane); if (!el.isConnected) return null; run = false;
   // תמונה אחת מפורטת של הסצנה הסופית, שאפשר להתקרב בתוכה. מכאן אין יותר תלת-ממד שרץ ברקע
   await new Promise(requestAnimationFrame); crane(D3); const dp = Math.min(3, devicePixelRatio || 1), k = Math.min(dp * 1.9, 4000 / VW, 4000 / VH, Math.sqrt(1.1e7 / (VW * VH))); H.R.setPixelRatio(k); H.R.setSize(VW, VH, false); H.R.render(S, C); const snap = document.createElement('canvas'); snap.width = H.cv.width; snap.height = H.cv.height; snap.getContext('2d').drawImage(H.cv, 0, 0); snap.className = 'wcv'; H.cv.replaceWith(snap);
