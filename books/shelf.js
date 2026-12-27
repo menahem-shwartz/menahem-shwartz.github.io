@@ -70,9 +70,9 @@ function shelfBox(y) {
   return `<section class="sbox">${now ? yearCap(n, y) : `<div class="cap"><button class="cn" data-act="goals" data-v="${y}"><b>${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'}<br>ב-${y}</span></button></div>`}${n ? `<button class="btn" data-act="reel" data-v="${y}">${ic('play')}להציג את ${y}</button>` : ''}</section>`;
 }
 // המדף של מסך הבית: האחרון שהסתיים ראשון, ולפניו המקום שמחכה לספר הבא
-function homeShelf(y, reading) {
+function homeShelf(y) {
   const d = yearShelf(y).reverse(), left = Math.max(0, (S.set.goalYear || 0) - d.length), k = d.length ? Math.min(1, left) : Math.min(5, Math.max(1, left));
-  return `<div class="hsh"><div class="cvs" role="group" aria-label="הספרים שסיימתי ב-${y}">${`<i class="slot${reading ? ' wait' : ''}" aria-hidden="true"></i>`.repeat(k)}${d.map(coverBtn).join('')}</div><span class="plank"></span></div>`;
+  return `<div class="hsh"><div class="cvs" role="group" aria-label="הספרים שסיימתי ב-${y}">${'<i class="slot" aria-hidden="true"></i>'.repeat(k)}${d.map(coverBtn).join('')}</div><span class="plank"></span></div>`;
 }
 // צבעי הכריכות מחושבים ברקע, לרקע של המסך ולספר התלת-ממדי
 function shelfTones(y) { const l = yearShelf(y); if (l.some(b => b.cover && TN[b.id]?.k !== toneKey(b))) toneRun ||= tones(l).then(nowTone).catch(console.error).finally(() => { toneRun = null; }); }

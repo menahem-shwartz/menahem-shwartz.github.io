@@ -50,7 +50,7 @@ function periodSheet(k = today().slice(0, 7), back) {
    ${n ? `<div class="pfoot"><button class="btn gold" data-act="reel" data-v="${k}">${ic('play')}הצגה</button><button class="btn" data-act="sharecard" data-v="${k}">${ic('share')}שיתוף</button></div>` : ''}`, { full: true, key: 'per', again: () => periodSheet(perKey, true) });
   el.classList.add('per'); el.scrollTop = 0; statusBar(); if (back || !fx()) return;
   // הספרים נכנסים למדף אחד אחרי השני, והמספר רץ איתם
-  $$('.cvr .cvb', el).slice(0, 28).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-34px) scale(1.06)' }, { opacity: 1, transform: 'translateY(0)', offset: .75 }, { transform: 'translateY(-3px)', offset: .87 }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 120 + i * 55, easing: E_OUT, fill: 'backwards' })); const b = $('.pgo b', el), bar = $('.per .bar i') || $('.bar i', el); if (b && n) countUp(b, n, Math.min(1500, 500 + n * 55)); if (bar) bar.animate([{ width: 0 }, {}], { duration: 1100, easing: E_OUT });
+  $$('.cvr .cvb', el).slice(0, 28).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-34px) scale(1.06)' }, { opacity: 1, transform: 'translateY(0)', offset: .75 }, { transform: 'translateY(-3px)', offset: .87 }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 200 + i * 85, easing: E_OUT, fill: 'backwards' })); const b = $('.pgo b', el), bar = $('.per .bar i') || $('.bar i', el); if (b && n) countUp(b, n); if (bar) bar.animate([{ width: 0 }, {}], { duration: 1900 + Math.min(60, n) * 34, easing: E_OUT });
 }
 // בחירת היעד של תקופה אחת
 const goalPick = k => k.length === 7 ? goalMonth(k) : goalYearPick(k);

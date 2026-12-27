@@ -25,8 +25,17 @@ function motes(cv, n = 34) {
   };
 }
 const LIGHT = '<div class="beam" aria-hidden="true"></div>';
-// מספר שרץ עד הערך שלו ונעצר ברכות
-function countUp(e, to, ms) { const t0 = performance.now(), f = t => { if (!e.isConnected) return; const p = Math.min(1, (t - t0) / ms); e.textContent = nf(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(f); }; f(t0); }
+// מונה מתגלגל: כל ספרה היא גלגל שמסתובב, והעשרות זזות רק כשהאחדות עוברות את התשע.
+// set(v) מקבל גם ערך באמצע הדרך, ולכן הגלגל נעצר לרגע על כל מספר
+function odo(e, to) {
+  const L = String(Math.max(1, Math.round(to))).length; e.classList.add('odo'); e.setAttribute('aria-label', nf(to)); e.innerHTML = Array.from({ length: L }, () => `<i><u>${'01234567890'.split('').map(d => `<s>${d}</s>`).join('')}</u></i>`).join(''); const W = $$('i', e), U = $$('u', e);
+  return v => { const n = Math.floor(v), f = v - n, r = f < .35 ? 0 : (q => q * q * (3 - 2 * q))((f - .35) / .65); for (let k = 0; k < L; k++) { const p = 10 ** k, w = Math.floor(n / p), at = w % 10 + (n % p === p - 1 ? r : 0), i = L - 1 - k, on = k === 0 ? 1 : Math.min(1, w + (n % p === p - 1 ? r : 0)); U[i].style.transform = `translateY(${-at / 11 * 100}%)`; W[i].style.width = on * .6 + 'em'; W[i].style.opacity = on; } };
+}
+// from עד to: מתחיל מהר ונוחת לאט, מספר אחרי מספר, ובסוף פעימת אור
+function countUp(e, to, ms = 1900 + Math.min(60, to) * 34, from = 0) {
+  const set = odo(e, to), t0 = performance.now(); set(from); const f = t => { if (!e.isConnected) return; const p = Math.min(1, (t - t0) / ms); set(p < 1 ? from + (to - from) * (1 - (1 - p) ** 2.6) : to); if (p < 1) requestAnimationFrame(f); else strike(e); }; requestAnimationFrame(f);
+}
+const strike = e => { e.animate([{ transform: 'none', filter: 'brightness(1)' }, { transform: 'scale(1.13)', filter: 'brightness(1.5) drop-shadow(0 0 22px rgba(240,215,154,.8))', offset: .3 }, { transform: 'none', filter: 'brightness(1)' }], { duration: 900, easing: E_OUT }); buzz(14); };
 // במה מלאה. כל ההנפשות נבנות עליה, ונגיעה במסך מדלגת לסוף
 function openStage(cls, label, html) {
   const el = document.createElement('dialog'); el.className = 'fin ' + cls; el.setAttribute('aria-label', label); el.innerHTML = `<canvas class="fcv" aria-hidden="true"></canvas>${LIGHT}${html}`; $('#toast').classList.remove('on'); document.body.append(el); el.showModal(); $('.fbtn button:last-child', el)?.focus({ preventScroll: true, focusVisible: false });
@@ -58,7 +67,7 @@ async function finishShow(id) {
   const q = sc.getBoundingClientRect(), r0 = slot.getBoundingClientRect(); sc.scrollLeft += r0.left + r0.width / 2 - q.left - q.width / 2;
   const r = slot.getBoundingClientRect(), z = bk.getBoundingClientRect(), dx = r.left + r.width / 2 - z.left - W / 2, dy = r.top + r.height / 2 - z.top - H / 2, mag = 1500 / (1500 - th / 2), sx = r.width / W / mag, sy = r.height / H / mag;
   f3.style.cssText = `--th:${th}px;--bw:${W}px`; $('.fs', el).style.cssText += `;width:${th}px;height:${H}px;--k:${H / s.h}`;
-  const land = () => { slot.style.visibility = ''; bk.style.visibility = 'hidden'; $('#fcap', el).innerHTML = cap(n); };
+  const land = () => { slot.style.visibility = ''; bk.style.visibility = 'hidden'; $('#fcap', el).innerHTML = cap(n); if (fx() && !T.fast) countUp($('.cn b', el), n, 1100, n - 1); };
   slot.style.visibility = 'hidden'; if (!fx()) { land(); T.end(); return true; }
   const D = 9000, K = (t, st, e) => ({ offset: t / D, ...st, ...(e ? { easing: e } : {}) }), all = (e, k) => go(e, k, { duration: D }), P = (x, y1, rx, ry, k) => ({ transform: `perspective(1500px) translateX(${x}px) translateY(${y1}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${k})` });
   // הגוף כולו
@@ -76,7 +85,7 @@ async function finishShow(id) {
   const fly = all(bk, [K(0, B(0, 0, 0)), K(6900, B(0, 0, 0), 'cubic-bezier(.3,0,.4,1)'), K(7420, B(dx * .18, up, .3, 2), 'cubic-bezier(.45,.05,.5,1)'), K(8020, B(dx, dy - r.height * .62, 1, -2.5), E_IN), K(8330, B(dx, dy, 1), 'cubic-bezier(.2,.7,.4,1)'), K(8500, B(dx, dy - 10, 1, .8), 'cubic-bezier(.6,0,.8,.4)'), K(8680, B(dx, dy, 1)), K(D, B(dx, dy, 1))]);
   [-1, 1].forEach(d => { for (let i = 1; i < 4; i++) { const e = $$('.fshelf .cvb', el)[at + d * i]; if (e) go(e, [{ transform: 'none' }, { transform: `translateX(${-d * (7 - i * 1.8)}px) rotate(${-d * (2.2 - i * .6)}deg)`, offset: .35, easing: 'cubic-bezier(.3,.6,.4,1)' }, { transform: 'none' }], { duration: 620, delay: 8310 + i * 22, fill: 'none' }); } });
   T.at(1350, () => { if (!T.done) T.mo.burst(innerWidth / 2, z.top + H / 2, 46, 230); }); T.at(8330, () => { T.mo.burst(r.left + r.width / 2, r.bottom - 6, 54, 170); buzz([16, 40, 10]); });
-  fly.finished.then(() => { land(); T.end(); $('.plank i', el).animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: E_OUT }); $('.cn b', el).animate([{ transform: 'scale(1.5)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: E_OUT }); }).catch(() => {});
+  fly.finished.then(() => { land(); T.end(); $('.plank i', el).animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: E_OUT }); }).catch(() => {});
   return true;
 }
 
@@ -117,28 +126,28 @@ async function reel(key, a = null, rest = []) {
   planks.forEach((p, i) => go(p, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 900, delay: fly ? 1e6 : 250 + i * 110, easing: E_OUT }));
   if (fly) {
     // ---- הטיסה. מעל 72 ספרים נבחר מדגם שווה, והמונה סופר את כולם
-    const m = Math.min(n, 72), pick = Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), wld = $('.wld', el), Z = m > 30 ? 92 : 130, w = Math.min(innerWidth * .44, 210, innerHeight * .24), far = 700, end = far + m * Z + 260, ms = 2800 + m * 62;
+    const m = Math.min(n, 72), pick = Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), wld = $('.wld', el), Z = m > 30 ? 92 : 130, w = Math.min(innerWidth * .44, 210, innerHeight * .24), far = 700, end = far + m * Z - 90, ms = 3800 + m * 88;
     pick.forEach((k, i) => { const c = cv[k], s = i % 2 ? -1 : 1, v = Math.floor(i / 2) % 2 ? 1 : -1; c.className = 'fc'; c.style.cssText = `width:${w}px;height:${w * 1.5}px;margin:${-w * .75}px 0 0 ${-w / 2}px;transform:translate3d(${s * (innerWidth * .5 + w * .06)}px,${v * w * .82}px,${-far - i * Z}px) rotateY(${-s * 62}deg)`; wld.append(c); });
     const cam = go(wld, [{ transform: 'translate3d(0,0,0) rotateZ(0deg)' }, { transform: `translate3d(0,0,${end * .5}px) rotateZ(-1.6deg)`, offset: .5 }, { transform: `translate3d(0,0,${end}px) rotateZ(0deg)` }], { duration: ms, easing: 'cubic-bezier(.4,.06,.42,1)' }); go($('.cam', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); go($('.fog', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); go(mid, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: E_OUT });
-    let was = ''; const tick = () => { if (!el.isConnected || !wld.isConnected) return; const p = cam.effect.getComputedTiming().progress ?? 1, z = p * end, i = Math.max(0, Math.min(m, Math.floor((z - far + 420) / Z) + 1)), k = i >= m ? n : i ? pick[i - 1] + 1 : 0; num.textContent = nf(k); const mo = k ? MONF[+l[k - 1].finish.slice(5, 7) - 1] : MONF[+l[0].finish.slice(5, 7) - 1]; if (mo !== was) { was = mo; lab.textContent = mo; if (!T.fast) lab.animate([{ opacity: .1, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); } if (p < 1) requestAnimationFrame(tick); }; tick();
-    await T.wait(ms - 260); if (!el.isConnected) return; num.textContent = nf(n); buzz([18, 50, 30]); go($('.fog', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 500 }); await T.wait(260); if (!el.isConnected) return;
+    const set = odo(num, n); let was = ''; const tick = () => { if (!el.isConnected || !wld.isConnected) return; const p = cam.effect.getComputedTiming().progress ?? 1, z = p * end, u = Math.max(0, Math.min(m, (z - far + 420) / Z + 1)), i = Math.floor(u), q = i >= m ? n : i ? pick[i - 1] + 1 + (pick[i] - pick[i - 1]) * (u - i) : u, k = i >= m ? n : i ? pick[i - 1] + 1 : 0; set(q); const mo = k ? MONF[+l[k - 1].finish.slice(5, 7) - 1] : MONF[+l[0].finish.slice(5, 7) - 1]; if (mo !== was) { was = mo; lab.textContent = mo; if (!T.fast) lab.animate([{ opacity: .1, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); } if (p < 1) requestAnimationFrame(tick); }; tick();
+    await T.wait(ms - 260); if (!el.isConnected) return; set(n); if (!T.fast) strike(num); go($('.cam', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 750, easing: 'ease-in' }); go($('.fog', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 500 }); await T.wait(1000); if (!el.isConnected) return;
     // ---- כל הכריכות מגיעות מאחורי הצופה ומתיישבות בארון
     planks.forEach((p, i) => { p.getAnimations().forEach(q => q.cancel()); go(p, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 800, delay: i * 70, easing: E_OUT }); });
     const gapT = Math.min(60, 1500 / n), midW = innerWidth / 2; cv.forEach((_, i) => { const c = place(i), dx = (pos[i][0] + F.w / 2 - W / 2) * 1.5, dy = (pos[i][1] - H / 2) * 1.3; go(c, [{ transform: `perspective(900px) translate3d(${dx + (i % 2 ? -1 : 1) * midW * .5}px,${dy - 60}px,620px) rotateY(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'perspective(900px) translate3d(0,0,0) rotateY(0deg)', opacity: 1 }], { duration: 1150, delay: 150 + i * gapT, easing: E_OUT }); }); wld.remove();
     go(mid, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${head.getBoundingClientRect().top + 50 - innerHeight * .46}px) scale(.75)` }], { duration: 700, easing: E_IO }); await T.wait(150 + n * gapT + 750);
   } else {
     // ---- ספר אחר ספר
-    const cap = $('.rcap', el), D = n <= 4 ? 1750 : n <= 8 ? 1250 : Math.max(420, 9500 / n), w = Math.min(innerWidth * .5, 210, innerHeight * .27), wr = wall.getBoundingClientRect(), cx = innerWidth / 2 - wr.left - w / 2, cy = innerHeight * .44 - wr.top - w * .75; const veil = go($('.veil', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); await T.wait(450);
+    const cap = $('.rcap', el), D = n <= 4 ? 2100 : n <= 8 ? 1550 : Math.max(560, 12500 / n), w = Math.min(innerWidth * .5, 210, innerHeight * .27), wr = wall.getBoundingClientRect(), cx = innerWidth / 2 - wr.left - w / 2, cy = innerHeight * .44 - wr.top - w * .75; const hn = $('b', head), set = odo(hn, n), roll = (a, z) => { const t0 = performance.now(), f = t => { if (!el.isConnected || T.fast) return; const p = Math.min(1, (t - t0) / 750); set(a + (z - a) * p); if (p < 1) requestAnimationFrame(f); }; f(t0); }; set(0); $('div span', head).style.opacity = 0; go(head, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); const veil = go($('.veil', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); await T.wait(450);
     for (let i = 0; i < n; i++) {
       if (!el.isConnected) return; const c = place(i), k = w / F.w, ox = cx - pos[i][0] + (w - F.w) / 2, oy = cy - pos[i][1] + (w - F.w) * .75, at = (x, y, s, ry) => `perspective(1100px) translate(${x}px,${y}px) scale(${s}) rotateY(${ry}deg)`; c.style.zIndex = 5 + i;
       go(c, [{ transform: at(ox, oy + 40, k * .35, 75), opacity: 0, easing: E_OUT }, { transform: at(ox, oy, k, -6), opacity: 1, offset: .36, easing: 'linear' }, { transform: at(ox, oy, k * 1.03, 5), opacity: 1, offset: .64, easing: E_IO }, { transform: at(0, 0, 1, 0), opacity: 1 }], { duration: D * 1.35 });
-      $('b', cap).textContent = l[i].title; $('span', cap).textContent = l[i].author || ''; go(cap, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: D }); if (i) cv[i - 1].style.zIndex = 1; await T.wait(D);
+      $('b', cap).textContent = l[i].title; $('span', cap).textContent = l[i].author || ''; go(cap, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: D }); T.at(D * .3, () => roll(i, i + 1)); if (i) cv[i - 1].style.zIndex = 1; await T.wait(D);
     }
-    await T.wait(D * .35); if (!el.isConnected) return; cv.forEach(c => { c.style.zIndex = 1; }); veil.cancel(); go($('.veil', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 900 });
+    await T.wait(D * .35); if (!el.isConnected) return; set(n); if (!T.fast) strike(hn); cv.forEach(c => { c.style.zIndex = 1; }); veil.cancel(); go($('.veil', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 900 });
   }
   if (!el.isConnected) return;
   // ---- הסיום: הכותרת, ואור שעובר על כל הארון
-  buzz([14, 40, 26]); go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); if (!fly && !T.fast) countUp($('b', head), n, 900); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
+  if (fly) go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); go($('div span', head), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 350, easing: E_OUT }); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
   const wb = wall.getBoundingClientRect(); T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); out.cancel(); intro.style.opacity = 0; T.end();
 }
 
