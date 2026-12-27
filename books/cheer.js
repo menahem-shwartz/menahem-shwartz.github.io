@@ -7,10 +7,10 @@ const E_OUT = 'cubic-bezier(.16,.84,.3,1)', E_IO = 'cubic-bezier(.65,.02,.2,1)',
 
 /* ---------- אבק זהב ---------- */
 function motes(cv, n = 34) {
-  const x = cv.getContext('2d'), D = Math.min(2, devicePixelRatio || 1), L = []; let W, H, raf = 0, last = performance.now(), on = true, fl = 0; const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; }; size();
+  const x = cv.getContext('2d'), D = Math.min(2, devicePixelRatio || 1), L = []; let W, H, raf = 0, last = performance.now(), on = true, fl = 0, rest = false, clean = false; const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; }; size();
   const R = (a, b) => a + Math.random() * (b - a), air = y => ({ k: 0, x: R(0, W), y: y ?? H + 10, vx: R(-7, 7), vy: R(-26, -9), r: R(.6, 2.1), a: R(.15, .6), p: R(0, 6) }); for (let i = 0; i < n; i++) L.push(air(R(0, H)));
   const f = t => {
-    if (!on || !cv.isConnected) return; const dt = Math.min(.05, (t - last) / 1000); last = t; x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
+    if (!on || !cv.isConnected) return; const dt = Math.min(.05, (t - last) / 1000); last = t; if (rest) { for (let i = L.length - 1; i >= 0; i--) if (!L[i].k) L.splice(i, 1); if (!L.length) { if (!clean) x.clearRect(0, 0, cv.width, cv.height); clean = true; raf = requestAnimationFrame(f); return; } } clean = false; x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
     for (let i = L.length - 1; i >= 0; i--) {
       const m = L[i]; m.x += m.vx * dt; m.y += m.vy * dt; m.p += dt * 2.2; if (!m.k) { if (fl > .02) { const g = Math.min(.12, fl * dt * .85); m.x += (m.x - W / 2) * g; m.y += (m.y - H * .46) * g; m.r = Math.min(3.4, m.r * (1 + g * .55)); if (m.x < -8 || m.x > W + 8 || m.y > H + 8 || m.y < -8) { L[i] = Object.assign(air(), { x: W / 2 + R(-W * .3, W * .3), y: H * .46 + R(-H * .2, H * .2), r: R(.5, 1.3) }); } } else if (m.y < -10) L[i] = air(); x.globalAlpha = m.a * (.55 + .45 * Math.sin(m.p)); x.fillStyle = '#F0D79A'; x.beginPath(); x.arc(m.x, m.y, m.r, 0, 7); x.fill(); continue; }
       m.life -= dt; if (m.life <= 0) { L.splice(i, 1); continue; } m.vy += m.g * dt; m.vx *= 1 - m.d * dt; m.vy *= 1 - m.d * dt; x.globalAlpha = Math.min(1, m.life * 1.6); x.fillStyle = m.c;
@@ -21,7 +21,7 @@ function motes(cv, n = 34) {
   return {
     burst(px, py, q = 40, v = 190) { for (let i = 0; i < q; i++) { const a = R(0, 6.28), s = R(.2, 1) * v; L.push({ k: 1, x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, r: R(.8, 2.6), g: 70, d: 1.9, life: R(.6, 1.5), p: 0, c: ['#F0D79A', '#CFA550', '#FFF3CF'][i % 3] }); } },
     rain(q = 90) { for (let i = 0; i < q; i++) L.push({ k: 2, x: R(0, W), y: R(-H * .7, -10), vx: R(-22, 22), vy: R(60, 170), r: R(3, 6.5), g: 34, d: .5, life: R(3, 5.2), p: R(0, 6), s: R(-1.6, 1.6), c: ['#F0D79A', '#CFA550', '#FFF3CF', '#A799D6', '#B98A34'][i % 5] }); },
-    flow(v) { fl = v; },
+    flow(v) { fl = v; }, rest() { rest = true; },
     stop() { on = false; cancelAnimationFrame(raf); }
   };
 }
