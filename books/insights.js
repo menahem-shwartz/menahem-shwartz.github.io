@@ -125,7 +125,7 @@ const genreTop = (of, list) => { const cnt = l => { const m = {}; l.forEach(b =>
 /* ---------- מסך הנתונים ---------- */
 const MON = ['ינו', 'פבר', 'מרץ', 'אפר', 'מאי', 'יוני', 'יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ'];
 const barsHtml = (r, line = 0, act = '') => { const m = Math.max(1, line, ...r.map(x => Math.max(x[1], x[3] || 0))); return `<div class="bars${act ? ' tap' : ''}" ${act ? 'role="group"' : 'role="img"'} aria-label="${esc(r.map(x => x[0] + ': ' + x[1]).join(', '))}">${line ? `<em style="bottom:calc(17px + ${line / m * .78} * (100% - 17px))"><span>יעד ${nf(line)}</span></em>` : ''}${r.map(([l, v, k, g]) => { const t = act && k ? 'button' : 'div'; return `<${t} class="b${v ? '' : ' z'}" ${act && k ? `data-act="${act}" data-v="${k}" aria-label="${esc(l)}: ${nf(v)}${g ? `, יעד ${nf(g)}` : ''}"` : ''}>${g ? `<s style="bottom:calc(17px + ${g / m * .78} * (100% - 17px))"></s>` : ''}<span class="num">${v ? nf(v) : ''}</span><i style="height:calc(${v / m * .78} * (100% - 17px))"></i><u>${l}</u></${t}>`; }).join('')}</div>`; };
-const STABS = [['act', 'סקירה'], ['genres', "ז'אנרים"], ['recs', 'הישגים'], ['world', 'מול העולם']];
+const STABS = [['act', 'סקירה'], ['genres', 'נושאים'], ['recs', 'הישגים'], ['world', 'מול העולם']];
 let stTab = 'act';
 const statYears = () => [...new Set([today().slice(0, 4), ...allDone().map(yearOf), ...S.sessions.map(s => s.date.slice(0, 4))].filter(y => /^\d{4}$/.test(y)))].sort();
 const statYear = () => { const l = statYears(), Y = today().slice(0, 4); if (year === 'all' || year && l.includes(year)) return year; return doneIn(Y).length || S.sessions.some(s => s.date.startsWith(Y)) ? Y : allDone().map(yearOf).filter(Boolean).sort().at(-1) || Y; };
@@ -142,7 +142,7 @@ function stats() {
   const y = statYear(), none = t => `<div class="empty"><p class="sub">${t}</p><button class="btn p" data-act="add">${ic('plus')}הוספת ספר</button></div>`, any = allDone().length;
   return topbar('נתונים') + `<div class="tabs" role="group" aria-label="סוג הנתונים">${STABS.map(([k, l]) => `<button data-act="sttab" data-v="${k}" aria-pressed="${stTab === k}">${l}</button>`).join('')}</div>` + {
     act: () => any || S.sessions.length ? overview(y) : none('כשתתחיל לקרוא, הנתונים יופיעו כאן.'),
-    genres: () => any ? stepper(y) + (genreStats(doneIn(y), statYears()) || `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
+    genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + "<h2>ז'אנרים</h2>" : '') + (genreStats(doneIn(y), statYears()) || `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
     recs: () => levelCard() + chalCards() + badgeGrid() + records(allDone(), statYears()) + authors(allDone()),
     world: () => world(y === 'all' ? today().slice(0, 4) : y)
   }[stTab]();

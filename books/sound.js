@@ -42,13 +42,18 @@ const sndScore = B => ({
   },
   // אקורד השיא
   big(t, k) { B.drum(t, .34 * k); for (const m of [26, 38, 45, 50, 57, 62, 66, 69, 74, 78]) B.note(t + (m - 26) * .0009, m, (m < 50 ? .52 : .46) * k, 5.2); B.pad(t, [38, 50, 57, 62, 66, 69], 2.0, 1 * k, .6 * k, { at: .06, rl: 3.4 }); [81, 86, 90, 93, 98].forEach((m, i) => B.note(t + .34 + i * .11, m, .34 * k, 3)); },
-  // ארון של נושא: כל תא שנדלק הוא צליל
-  cabinet(t0, k, { D, cells }) { const c = ['G', 'Em', 'Bm'][k % 3], C = CH_[c], sc = { G: [67, 69, 71, 74, 76, 79, 81, 83, 86], Em: [64, 67, 71, 74, 76, 79, 83, 86, 88], Bm: [66, 69, 71, 74, 78, 81, 83, 86, 90] }[c]; B.pad(t0 + .1, C.slice(1), D, .26, .36, { at: 1, rl: 1.6 }); B.note(t0 + .15, C[0], .42, D); [1, 2, 3, 4].forEach((p, j) => B.note(t0 + .15 + j * .24, C[p], .32, D * .7)); cells.forEach((t, i) => { B.click(t0 + t - .02, .035, .5 - i % 3 * .5); B.note(t0 + t, sc[i % 9], .27, 1.6, { pan: .5 - i % 3 * .5 }); }); const m = { G: [74, 71], Em: [79, 76], Bm: [78, 74] }[c]; B.note(t0 + D * .62, m[0], .36, 1.6); B.note(t0 + D * .82, m[1], .32, 1.8); },
+  // נושא: הנושא המוזיקלי נפרש לאט סביב המילה, וכל ספר שמצטרף הוא צליל. נושא כבד מקבל רק אקורדים נמוכים ומנגינה חשופה
+  topic(t0, k, { D, cells, grave }) {
+    const seq = grave ? ['Em', 'Bm'] : k ? ['G', 'D'] : ['Bm', 'G', 'D', 'A'], mel = { Em: [79, 78], Bm: k || grave ? [74, 71] : [78, 81], G: k ? [74, 71] : [83, 81], D: [78, 74], A: [76, 73] }, bar = D / seq.length; if (!k && !grave) B.whoosh(t0 + .1, 1.1, .035);
+    seq.forEach((c, i) => { const t = t0 + .15 + i * bar, C = CH_[c], v = grave ? .30 : k ? .34 : .36 + .05 * i; B.pad(t, C.slice(1, grave ? 4 : 5), bar, .28, .36, { at: 1, rl: 1.6 }); B.note(t, C[0] < 33 ? C[0] + 12 : C[0], v, bar); (grave ? [2, 3] : [1, 2, 3, 4, 5, 3]).forEach((p, j, a) => B.note(t + (j + (grave ? 1 : 0)) * bar / (a.length + (grave ? 1 : 0)), C[p], v * .72, bar * .5)); mel[c].forEach((m, j) => B.note(t + j * bar * .5 + .02, m, v * 1.1, bar * .7)); });
+    if (!grave) cells.forEach((x, i) => { const c = CH_[seq[Math.min(seq.length - 1, Math.max(0, Math.floor((x - .15) / bar)))]], u = [c[3] + 12, c[4] + 12, c[5] + 12, c[3] + 24, c[4] + 24]; B.page(t0 + x - .5, .03, Math.sin(i * 2.4) * .7); B.note(t0 + x, u[i % 5], .22, 1.4, { pan: Math.sin(i * 2.4) * .6 }); });
+  },
   // ספירת העמודים: פעימה שמתקרבת, ועצירה כשהמספר ננעל
   pages(t0, D) { const lock = t0 + D, n = Math.round(D / .29); B.pad(t0, [33 + 12, 52, 57], D - .1, .16, .85, { at: 1.2, rl: .35 }); for (let i = 0; i < n; i++) { const t = t0 + i * D / n, x = i / n; B.note(t, i % 2 ? 57 : 45, .2 + .34 * x, .3); if (i % 4 === 0) B.note(t, [69, 73, 76, 79][Math.min(3, Math.floor(x * 4))], .22 + .3 * x, 1); B.wood(t, .04 + .06 * x, i % 2 ? .3 : -.3); } B.drum(lock, .3); for (const m of [31, 43, 50, 55, 59, 62, 66, 69, 74]) B.note(lock + (m - 31) * .001, m, .42, 3.4); B.pad(lock, [43, 50, 55, 59, 66], 1.2, .55, .3, { at: .05, rl: 1.6 }); },
   // הקיר: כל ספר שנוחת הוא צליל בתוך האקורד, והנושא חוזר במלואו עד שהקיר שלם
   wall(t0, { lands, T1, from }) {
     const end = t0 + T1, s = t0 + .25, seq = ['G', 'DF', 'Em', 'Bm', 'G', 'Asus'], mel = [[71, 74], [78, 81], [79, 76], [78, 74], [83, 81], [76, 81]], bar = (end - s) / seq.length; seq.forEach((c, i) => { const t = s + i * bar, C = CH_[c], v = .34 + .30 * i / 5; B.pad(t, C.slice(1, 5), bar, .3 + .1 * i, .4 + .11 * i, { at: .5, rl: .8 }); B.note(t, C[0] < 33 ? C[0] + 12 : C[0], v, bar); [1, 2, 3, 4, 3, 2].forEach((p, j) => B.note(t + j * bar / 6, C[p], v * .66, bar * .4)); mel[i].forEach((m, j) => { B.note(t + j * bar / 2, m, v * 1.15, bar * .6); if (i > 2) B.note(t + j * bar / 2, m - 12, v * .8, bar * .5); }); if (i > 2) B.drum(t, .07 + .035 * i); });
+    B.whoosh(t0 + .15, 1.7, .08); for (let i = 0; i < 22; i++) B.page(t0 + .3 + i * .1 + Math.random() * .06, .05, Math.sin(i * 2.4) * .9);
     let pr = -1; lands.forEach((x, i) => { const t = t0 + x; if (i % 3 === 0) B.page(t - .9, .035, Math.sin(i * 2.4) * .8); if (t - pr < .085) return; pr = t; const j = Math.min(seq.length - 1, Math.max(0, Math.floor((t - s) / bar))), C = CH_[seq[j]], u = [C[3] + 12, C[4] + 12, C[5] + 12, C[3] + 24, C[4] + 24]; B.wood(t, .085, Math.sin(i * 1.7) * .6); B.note(t, u[(i * 2 + (i >> 2)) % 5], .22, .9, { pan: .6 - (i % 6) * .24 }); });
     for (let i = 0; i < 5; i++) B.drum(end - .9 + i * .18, .05 + .035 * i); B.big(end + .02, 1.05);
     // סיום: המשפט הראשון חוזר לאט, לבד, ונרגע
@@ -66,6 +71,6 @@ function sndStart(T) {
   const hush = (s = .5) => { vol(0, s); const l = [...B.live]; setTimeout(() => { for (const n of l) try { n.stop(); } catch { /* כבר נגמר */ } if (!dead) B.out.gain.setTargetAtTime(sndOn() ? .85 : 0, ctx.currentTime, .02); }, s * 1000 + 60); };
   const kill = () => { if (dead) return; dead = true; vol(0, .5); document.removeEventListener('visibilitychange', hid); setTimeout(() => ctx.close().catch(() => {}), 900); }, hid = () => { if (document.hidden) kill(); }; document.addEventListener('visibilitychange', hid);
   const sk = T.skip, cl = T.close; T.skip = () => { if (!T.fast && !dead) { hush(.35); setTimeout(() => { if (!dead && el.isConnected) score.big(ctx.currentTime + .05, .7); }, 520); } sk(); }; T.close = f => { kill(); cl(f); };
-  for (const k of ['corridor', 'cabinet', 'pages', 'wall']) D[k] = (...a) => { if (dead || T.fast || !el.isConnected || ctx.state !== 'running') return; try { score[k](ctx.currentTime + .03, ...a); } catch (e) { console.warn(e); } };
+  for (const k of ['corridor', 'topic', 'pages', 'wall']) D[k] = (...a) => { if (dead || T.fast || !el.isConnected || ctx.state !== 'running') return; try { score[k](ctx.currentTime + .03, ...a); } catch (e) { console.warn(e); } };
   return D;
 }
