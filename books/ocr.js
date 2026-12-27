@@ -29,15 +29,16 @@ async function ocrRead(src, [l, t, r, b]) {
   for (const bl of data.blocks || []) for (const p of bl.paragraphs) for (const ln of p.lines) for (const wd of ln.words) { const s = wd.text.replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim(); if (s && !(/^[^\u05d0-\u05ea\w]+$/.test(s) && wd.confidence < 60 && !/^[-–—"'.,!?]$/.test(s))) out.push({ s, c: wd.confidence }); }
   return out;
 }
-async function photoQuote(file, done, { box: frame = null, again = null } = {}) {
-  let src; try { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 3200 / Math.max(bm.width, bm.height)); src = document.createElement('canvas'); src.width = Math.round(bm.width * k); src.height = Math.round(bm.height * k); src.getContext('2d').drawImage(bm, 0, 0, src.width, src.height); bm.close(); } catch { return toast('הקובץ הזה הוא לא תמונה שאפשר לקרוא'); }
+// step: [מספר התמונה, כמה יש] כשעוברים על כמה תמונות. skip ו-stop נקראים בדילוג ובסגירה, ואז המנוע נשאר ער לתמונה הבאה
+async function photoQuote(file, done, { box: frame = null, again = null, step = null, skip = null, stop = null } = {}) {
+  let src; try { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 3200 / Math.max(bm.width, bm.height)); src = document.createElement('canvas'); src.width = Math.round(bm.width * k); src.height = Math.round(bm.height * k); src.getContext('2d').drawImage(bm, 0, 0, src.width, src.height); bm.close(); } catch { toast(step ? `תמונה ${step[0]} לא נפתחה, עוברים הלאה` : 'הקובץ הזה הוא לא תמונה שאפשר לקרוא'); return skip?.(); }
   ocrWorker().catch(() => {}); // מתחיל לרדת כבר עכשיו, בזמן שמסמנים
   const el = document.createElement('dialog'); el.className = 'phd'; el.setAttribute('aria-label', 'ציטוט מצילום'); document.body.append(el);
   let box = frame || [.06, .3, .94, .7], alive = true, words = [], from = 0, to = -1, tap = 0;
-  const close = () => { alive = false; ocrClose = null; el.close(); el.remove(); const w = ocrW; ocrW = null; w?.then(x => x.terminate()).catch(() => {}); }; ocrClose = close; el.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  const head = t => `<header class="sh"><button class="icon" data-x="close" aria-label="ביטול">${ic('x')}</button><h2>${t}</h2></header>`;
+  const close = keep => { alive = false; ocrClose = null; el.close(); el.remove(); if (keep) return; const w = ocrW; ocrW = null; w?.then(x => x.terminate()).catch(() => {}); }; ocrClose = () => close(); const quit = () => { close(); stop?.(); }; el.addEventListener('cancel', e => { e.preventDefault(); quit(); });
+  const head = t => `<header class="sh"><button class="icon" data-x="close" aria-label="ביטול">${ic('x')}</button><h2>${t}</h2>${step ? `<span class="sub num" style="margin-inline-start:auto">תמונה ${step[0]} מתוך ${step[1]}</span>` : ''}</header>`;
   function mark(err = '') {
-    el.innerHTML = head('סימון המשפט') + `<p class="sub">גוררים את הפינות, כך שבמסגרת יהיו רק השורות של הציטוט.</p>${err ? `<p class="err" role="alert">${err}</p>` : ''}<div class="phs"><div class="phi"><div class="phb">${['nw', 'ne', 'sw', 'se'].map(c => `<i class="${c}" data-c="${c}"></i>`).join('')}</div></div></div><div class="row"><button class="btn p g" data-x="read">זיהוי הטקסט</button><button class="btn" data-x="turn">סיבוב</button>${again ? '<button class="btn" data-x="again">צילום חוזר</button>' : ''}</div>`;
+    el.innerHTML = head('סימון המשפט') + `<p class="sub">גוררים את הפינות, כך שבמסגרת יהיו רק השורות של הציטוט.</p>${err ? `<p class="err" role="alert">${err}</p>` : ''}<div class="phs"><div class="phi"><div class="phb">${['nw', 'ne', 'sw', 'se'].map(c => `<i class="${c}" data-c="${c}"></i>`).join('')}</div></div></div><div class="row"><button class="btn p g" data-x="read">זיהוי הטקסט</button><button class="btn" data-x="turn">סיבוב</button>${again ? '<button class="btn" data-x="again">צילום חוזר</button>' : ''}${skip ? '<button class="btn" data-x="skip">דילוג</button>' : ''}</div>`;
     const st = $('.phs', el), im = $('.phi', el), bx = $('.phb', el); im.prepend(src);
     const k = Math.min(st.clientWidth / src.width, st.clientHeight / src.height); im.style.width = src.width * k + 'px'; im.style.height = src.height * k + 'px';
     const put = () => { bx.style.left = box[0] * 100 + '%'; bx.style.top = box[1] * 100 + '%'; bx.style.width = (box[2] - box[0]) * 100 + '%'; bx.style.height = (box[3] - box[1]) * 100 + '%'; }; put();
@@ -51,7 +52,7 @@ async function photoQuote(file, done, { box: frame = null, again = null } = {}) 
     };
   }
   function pick() {
-    el.innerHTML = head('בחירת המילים') + `<p class="sub">לוחצים על המילה הראשונה ואז על האחרונה. מילה עם קו מתחתיה כדאי לבדוק.</p><div class="phw">${words.map((w, i) => `<button data-i="${i}" class="${w.c < 75 ? 'low' : ''}">${esc(w.s)}</button>`).join(' ')}</div><div class="row"><button class="btn p g" data-x="use">הוספה לציטוט</button><button class="btn" data-x="mark">סימון מחדש</button></div>`; paint();
+    el.innerHTML = head('בחירת המילים') + `<p class="sub">לוחצים על המילה הראשונה ואז על האחרונה. מילה עם קו מתחתיה כדאי לבדוק.</p><div class="phw">${words.map((w, i) => `<button data-i="${i}" class="${w.c < 75 ? 'low' : ''}">${esc(w.s)}</button>`).join(' ')}</div><div class="row"><button class="btn p g" data-x="use">${step && step[0] < step[1] ? 'לתמונה הבאה' : step ? 'סיום' : 'הוספה לציטוט'}</button><button class="btn" data-x="mark">סימון מחדש</button></div>`; paint();
   }
   const paint = () => $$('.phw button', el).forEach((b, i) => { const on = i >= from && i <= to; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   async function read() {
@@ -62,9 +63,9 @@ async function photoQuote(file, done, { box: frame = null, again = null } = {}) 
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.x;
     if (b.dataset.i) { const i = +b.dataset.i; if (!tap) { from = to = i; tap = 1; } else { if (i < from) to = from, from = i; else to = i; tap = 0; } paint(); }
-    else if (a === 'close') close(); else if (a === 'again') { close(); again(); } else if (a === 'read') read(); else if (a === 'mark') mark();
+    else if (a === 'close') quit(); else if (a === 'skip') { close(true); skip(); } else if (a === 'again') { close(); again(); } else if (a === 'read') read(); else if (a === 'mark') mark();
     else if (a === 'turn') { const c = document.createElement('canvas'); c.width = src.height; c.height = src.width; const x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0); src = c; mark(); }
-    else if (a === 'use') { const t = words.slice(from, to + 1).map(w => w.s).join(' ').replace(/\s+([,.!?;:])/g, '$1'); close(); done(t); }
+    else if (a === 'use') { const t = words.slice(from, to + 1).map(w => w.s).join(' ').replace(/\s+([,.!?;:])/g, '$1'); close(!!step); done(t); }
   });
   el.showModal(); mark();
 }

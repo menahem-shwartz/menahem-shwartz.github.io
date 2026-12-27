@@ -179,7 +179,7 @@ async function reel(key, a = null, rest = []) {
   if (!el.isConnected) return;
   // ---- הסיום: הכותרת, ואור שעובר על כל הארון
   if (fly) go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
-  const wb = box; T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); if (!el.isConnected) return; if (!fly) { await T.wait(700); view.still(); } wall.remove(); out.cancel(); intro.style.opacity = 0; view.zoom(); T.end();
+  const wb = box; T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); if (!el.isConnected) return; if (!fly) { await T.wait(700); view.still(); } wall.remove(); out.cancel(); intro.style.opacity = 0; await T.wait(1100); if (!el.isConnected) return; view.zoom(); T.end();
 }
 
 /* ---------- היעד היומי: רגע קצר שלא עוצר את הקריאה ---------- */

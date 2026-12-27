@@ -1,6 +1,6 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
 // בכל גרסה חדשה מעלים את המספר כאן. זה מה שגורם לטלפון להביא את הקבצים החדשים
-const V = 'books-v24', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
+const V = 'books-v25', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
 const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './insights.js', './shelf.js', './goals.js', './wall.js', './cheer.js', './share.js', './quotes.js', './ocr.js', './camera.js', './story.js', './plan.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
   './fonts/plex-he-400.woff2', './fonts/plex-la-400.woff2', './fonts/plex-he-500.woff2', './fonts/plex-la-500.woff2', './fonts/plex-he-600.woff2', './fonts/plex-la-600.woff2', './fonts/plex-he-700.woff2', './fonts/plex-la-700.woff2', './fonts/karantina-he.woff2', './fonts/karantina-la.woff2', './fonts/gveret-he.woff2', './fonts/gveret-la.woff2', './fonts/david-he.woff2', './fonts/david-la.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

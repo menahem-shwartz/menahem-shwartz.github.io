@@ -106,7 +106,7 @@ async function quoteCam(done) {
   const close = () => { dead = true; cam?.stop(); ocrClose = null; el.close(); el.remove(); }; ocrClose = close; el.addEventListener('cancel', e => { e.preventDefault(); close(); });
   const edit = (f, box) => photoQuote(f, done, { box, again: () => quoteCam(done) });
   $('.csh', el).onclick = async e => {
-    const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; if (b.dataset.c === 'gal') return pickFile('image/*', f => { close(); edit(f[0]); });
+    const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; if (b.dataset.c === 'gal') return pickFile('image/*', f => { close(); if (f.length > 1) photoBatch(f); else edit(f[0]); }, true);
     b.disabled = true; msg.textContent = 'מצלם. לא להזיז…'; const f = $('.cfr', el), r = camRegion(v, f, cam.css), ar = v.videoWidth / v.videoHeight; cam.focus((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); await nap(700); if (dead) return;
     const shot = await cam.photo().catch(() => null); if (dead) return; if (!shot) { b.disabled = false; msg.textContent = 'הצילום לא הצליח. אפשר לנסות שוב.'; return; }
     buzz(30); let same = shot instanceof HTMLCanvasElement; if (!same) try { const bm = await createImageBitmap(shot, { imageOrientation: 'from-image' }); same = Math.abs(bm.width / bm.height / ar - 1) < .03; bm.close(); } catch { /* photoQuote יודיע */ } if (dead) return; close(); edit(shot, same ? r : null);
