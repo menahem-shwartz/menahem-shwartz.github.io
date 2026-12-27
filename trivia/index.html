@@ -1353,7 +1353,7 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="data.js?v=67"></script>
+<script src="data.js?v=68"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1451,7 +1451,7 @@ const PRE=new Map();
 function preloadQs(order,from,cnt){(order||[]).slice(from,from+cnt).forEach(ix=>{const it=ALL[ix];if(!it||it.t!=='img'||it.k!=='ph')return;const u='ph/'+PH[it.f][0]+'.webp';if(PRE.has(u))return;const im=new Image();im.decoding='async';im.src=u;PRE.set(u,im);if(PRE.size>60)PRE.delete(PRE.keys().next().value)})}
 function phCredits(){
   const b=$('#phCr');if(b.dataset.done)return;b.dataset.done=1;
-  b.innerHTML=PH.map(p=>'<li><a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p[7])+'" target="_blank" rel="noopener">'+esc(p[2])+'</a> <span dir="auto">'+esc(p[6])+'</span></li>').join('');
+  const sn=new Set();b.innerHTML=PH.filter(p=>!sn.has(p[0])&&sn.add(p[0])).map(p=>'<li><a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p[7])+'" target="_blank" rel="noopener">'+esc(p[2])+'</a> <span dir="auto">'+esc(p[6])+'</span></li>').join('')+'<li><a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">חלק מהדגלים: flag-icons</a> <span dir="auto">Panayiotis Lipiridis · MIT</span></li>';
 }
 
 {const hh=s=>{let x=5381;for(const ch of s)x=(x*33+ch.charCodeAt(0))>>>0;return x};
