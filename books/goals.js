@@ -81,12 +81,15 @@ function goalMonth(ym) {
 }
 // הרגע שבו היעד מתקבל: העיטור נחתם במרכז הבמה
 async function goalAccept() {
-  const st = $('.gst'), v = whl.get(), msg = await gsave(v), md = $('#gmd'); dirty = false; okState(true, v); buzz([14, 60, 30]); $('#gwh').textContent = msg;
-  if (!calm()) {
+  const st = $('.gst'), v = whl.get(), msg = await gsave(v), pk = $('#gmp') ? here.key.slice(2) : gy, n0 = (pk.length === 7 ? doneMonth(pk) : doneIn(pk)).length, w = S.set.wins;
+  // יעד שכבר הושג ברגע הבחירה לא נחגג, ויעד שהועלה יכול להיחגג שוב
+  if (w) await saveSet({ wins: { ...w, goals: [...(w.goals || []).filter(k => k !== pk), ...(v && n0 >= v ? [pk] : [])] } });
+  const md = $('#gmd'); dirty = false; okState(true, v); buzz([14, 60, 30]); $('#gwh').textContent = msg;
+  if (fx()) {
     const r = document.createElement('i'); r.className = 'gbr'; md.append(r); r.animate([{ transform: 'scale(.6)', opacity: .9 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 1100, delay: 260, fill: 'both', easing: 'cubic-bezier(.16,.84,.3,1)' }).finished.then(() => r.remove());
     md.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.75) rotate(-9deg)', offset: .32, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: 'scale(.93) rotate(0)', offset: .52 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' }); st.animate([{ boxShadow: 'inset 0 0 0 1px rgba(207,165,80,.4)' }, { boxShadow: 'inset 0 0 0 2px rgba(207,165,80,1), 0 0 44px rgba(207,165,80,.35)', offset: .45 }, { boxShadow: 'inset 0 0 0 1px rgba(207,165,80,.4)' }], { duration: 1500 });
   }
-  setTimeout(() => { if (st.isConnected) settleGoal(); }, calm() ? 400 : 1300);
+  setTimeout(() => { if (st.isConnected) settleGoal(); }, fx() ? 1300 : 400);
 }
 const settleGoal = () => /^(per|month)$/.test(trail.at(-1)?.key) ? up() : closeSheet();
 const goalActions = {

@@ -14,12 +14,13 @@ function pace(y, n, goal) {
   return d > 0 ? `${count(d, 'ספר אחד', 'ספרים')} לפני הקצב` : d === 0 ? 'בדיוק בקצב' : `${count(-d, 'ספר אחד', 'ספרים')} להשלמת הקצב`;
 }
 const ring = (n, g, r = 29, w = 9) => { const c = 2 * Math.PI * r, p = g ? Math.min(1, n / g) : 0; return `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" class="tr" style="stroke-width:${w}"/><circle cx="34" cy="34" r="${r}" class="fg" style="stroke-width:${w}" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 34 34)" ${p ? '' : 'opacity="0"'}/></svg>`; };
-// מסך הבית: רק החודש הנוכחי, ומתחתיו היום. חודש שעוד לא נבחר לו יעד מחכה לבחירה
+// מסך הבית: החודש הנוכחי, ומתחתיו השנה והיום בקטן. חודש בלי יעד מחכה לבחירה
 function goalCards() {
-  const n = daySum(today()), g = S.set.goalDay || 1, st = streak(), ym = today().slice(0, 7), l = doneMonth(ym).sort((a, b) => b.finish.localeCompare(a.finish)), m = l.length, mg = goalM(ym), hit = mg && m >= mg;
-  return `<div class="mc"><button class="mcb" data-act="goals" data-v="${ym}"><span class="mct"><b>הקריאה של ${mName(ym)}</b><span class="num">${mg ? `${nf(m)} מתוך ${nf(mg)} ספרים${hit ? m > mg ? ', מעבר ליעד' : ', היעד הושג' : ''}` : m ? `${count(m, 'ספר אחד', 'ספרים')} עד עכשיו` : 'עוד לא הסתיים ספר החודש'}</span></span>${m ? `<span class="mcf" aria-hidden="true">${l.slice(0, 3).map(b => cover(b)).join('')}</span>` : ''}
-    <span class="bar${mg ? '' : ' none'}"><i style="width:${mg ? Math.min(100, m / mg * 100) : 0}%"></i></span></button>${mg ? '' : `<button class="btn s p" data-act="gpick" data-v="${ym}">לבחור יעד ל${mName(ym)}</button>`}</div>
-   <button class="dc" data-act="daily">${ring(n, g)}<span><b class="num">${nf(n)}/${nf(g)} ${unit()} היום</b><span class="sub">${n >= g ? 'היעד היומי הושג' : 'היעד היומי'}${st > 1 ? ` · ${nf(st)} ימים ברצף` : ''}</span></span></button>`;
+  const T = today(), y = T.slice(0, 4), n = daySum(T), g = S.set.goalDay || 1, st = streak(), ym = T.slice(0, 7), l = doneMonth(ym).sort((a, b) => b.finish.localeCompare(a.finish)), m = l.length, mg = goalM(ym), hit = mg && m >= mg, yn = doneIn(y).length, yg = S.set.goalYear;
+  return `<div class="mc"><button class="mcb" data-act="goals" data-v="${ym}"><span class="mct"><b>${mName(ym)}</b><span class="num">${mg ? `${nf(m)} מתוך ${nf(mg)} ספרים${hit ? m > mg ? ', מעבר ליעד' : ', היעד הושג' : ''}` : m ? `${count(m, 'ספר אחד', 'ספרים')} עד עכשיו` : 'עוד לא הסתיים ספר החודש'}</span></span>${m ? `<span class="mcf" aria-hidden="true">${l.slice(0, 4).map(b => cover(b)).join('')}</span>` : ''}
+    <span class="bar${mg ? '' : ' none'}"><i style="width:${mg ? Math.min(100, m / mg * 100) : 0}%"></i></span></button>${mg ? '' : `<button class="btn s" data-act="gpick" data-v="${ym}">לבחור יעד ל${mName(ym)}</button>`}</div>
+   <div class="duo"><button data-act="myshelf" aria-label="המדף של ${y}: ${nf(yn)} מתוך ${nf(yg)} ספרים"><span class="dt"><b>${y}</b><span class="num">${nf(yn)}/${nf(yg)}</span></span>${miniShelf(y)}</button>
+   <button data-act="daily"><span class="dt"><b>היום</b><span>${st > 1 ? `${nf(st)} ימים ברצף` : ''}</span></span><span class="dd">${ring(n, g, 29, 6)}<span class="num"><b>${nf(n)}</b> מתוך ${nf(g)}<br>${unit()}</span></span></button></div>`;
 }
 async function toggleNotify() {
   if (S.set.notify && window.Notification?.permission === 'granted') { await saveSet({ notify: 0 }); try { (await navigator.serviceWorker.ready).periodicSync?.unregister('goals'); } catch { /* לא נרשם */ } dailySheet(); return toast('התזכורות כובו'); }
@@ -96,20 +97,15 @@ const winSoon = () => { clearTimeout(winT); winT = setTimeout(() => checkWins().
 async function checkWins() {
   if (!db || !$('#sheet').hidden || $('dialog[open]') || J && !J.done) return; if (S.set.notify) saveAlerts();
   const d = allDone(), w = S.set.wins, bs = badgeState(), lv = level().i, t = today(), ym = t.slice(0, 7), y = t.slice(0, 4), hit = [];
-  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [goalM(ym), d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(goalM(ym), 'ספר אחד בחודש', 'ספרים בחודש'), ym], [goalM(ym, 'goalsMP'), logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(goalM(ym, 'goalsMP'))} עמודים בחודש`, ym], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
+  const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [goalM(ym), d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(goalM(ym), 'ספר אחד בחודש', 'ספרים בחודש'), ym], [goalM(ym, 'goalsMP'), logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(goalM(ym, 'goalsMP'))} עמודים בחודש`, ym, 1], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
   const next = { n: d.length, level: Math.max(lv, w?.level || 0), badges: { ...(w?.badges || {}) }, goals: [...(w?.goals || [])], day: w?.day || '' };
-  for (const g of goals) if (!next.goals.includes(g[2])) { next.goals.push(g[2]); hit.push({ t: g[3], s: g[4], share: g[5], goal: 1 }); }
+  for (const g of goals) if (!next.goals.includes(g[2])) { next.goals.push(g[2]); hit.push({ t: g[3], s: g[4], share: g[5], pg: g[6], goal: 1 }); }
   for (const b of bs) if (b.id !== 'goals' && b.t > (next.badges[b.id] || 0)) { next.badges[b.id] = b.t; hit.push({ t: b.name, s: tierName(b, b.tiers[b.t - 1]), b }); }
   if (lv > (w?.level || 0)) hit.push({ t: `דרגה חדשה: ${LEVELS[lv][1]}`, s: `${nf(LEVELS[lv][0])} עמודים`, lv: 1 });
   const dayHit = daySum(t) >= S.set.goalDay && next.day !== t; if (dayHit) next.day = t;
   if (w && JSON.stringify(w) === JSON.stringify(next)) return; await saveSet({ wins: next });
-  if (!w || d.length - w.n > 5) return; if (hit.length) return celebrate(hit); if (dayHit) toast('היעד היומי הושג');
+  if (!w || d.length - w.n > 5) return; if (hit.length) return celebrate(hit); if (dayHit) dayPop();
 }
-function celebrate(l) {
-  $('#toast').classList.remove('on'); const a = l[0], share = l.find(x => x.share)?.share;
-  sheet(a.goal ? a.share ? 'יעד הושג' : 'אתגר הושלם' : a.lv ? 'דרגה חדשה' : 'עיטור חדש', `<div class="win"><div class="hl" aria-hidden="true"></div>${medal(a.b || { t: 1, top: true, tiers: [a.goal ? '✓' : level().i + 1] })}</div>${l.map(x => `<p style="text-align:center;margin-bottom:12px"><b class="bt">${esc(x.t)}</b><span class="sub">${esc(x.s)}</span></p>`).join('')}${share ? `<button class="btn p" style="width:100%" data-act="sharecard" data-v="${share}">${ic('share')}שיתוף</button>` : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="allbadges">לכל ההישגים</button>`); buzz(30);
-}
-
 /* ---------- עוגה ---------- */
 // parts: [תווית, ערך, צבע, פעולה]. לחיצה על פרוסה מציגה אותה במרכז
 function donut(parts, mid, name) {

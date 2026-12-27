@@ -64,15 +64,19 @@ function yearCap(n, y) {
    <button class="cg" data-act="goals"><span class="ct"><b>${hit ? over ? `${nf(over)} מעבר ליעד` : 'היעד הושג' : over === -1 ? 'עוד ספר אחד ליעד' : `עוד ${nf(-over)} ליעד`}</b><span>${hit ? `היעד היה ${count(g, 'ספר אחד', 'ספרים')}` : p.replace('להשלמת הקצב', 'מתחת לקצב')}</span></span><span class="cr">${ring(n, g, 29, 5)}<span>${hit ? '✓' : nf(g)}</span></span></button></div>`;
 }
 const yearShelf = y => doneIn(y).sort((a, b) => a.finish.localeCompare(b.finish));
-function shelfHero() {
-  const y = today().slice(0, 4), d = yearShelf(y), left = Math.max(0, S.set.goalYear - d.length);
-  return `<header class="hero"><div class="top"><h1>המדף שלי</h1>${allDone().length ? `<button class="lvc" data-act="allbadges">${level().name}</button>` : ''}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>
-   <div class="case"><div class="spines" id="shelf" role="group" aria-label="הספרים שסיימתי ב-${y}">${d.map(spineBtn).join('')}${'<i class="gap"></i>'.repeat(Math.min(left, d.length ? 6 : 12))}</div></div><span class="plank"></span>
-   ${yearCap(d.length, y)}</header>`;
+// המדף המלא. הבית שלו הוא לשונית "המדף", לשנה שמוצגת שם
+function shelfBox(y) {
+  const now = y === today().slice(0, 4), d = yearShelf(y), left = now ? Math.max(0, S.set.goalYear - d.length) : 0;
+  return `<section class="sbox"><div class="case"><div class="spines" id="shelf" data-y="${y}" role="group" aria-label="הספרים שסיימתי ב-${y}">${d.map(spineBtn).join('')}${'<i class="gap"></i>'.repeat(Math.min(left, d.length ? 6 : 12))}</div></div><span class="plank"></span>${now ? yearCap(d.length, y) : ''}</section>`;
 }
-let shelfAt = null, shelfN = 0;
+// תזכורת קטנה למסך הבית: אותן שדרות בזעיר, בלי שמות
+function miniShelf(y) {
+  const d = yearShelf(y), g = S.set.goalYear, n = d.length, W = 140, H = 44, tot = d.reduce((a, b) => a + spineOf(b).w, 0), k = Math.min(H / SH, W * Math.min(1, n / Math.max(g, 1)) / Math.max(1, tot)); let x = W;
+  return `<svg class="ms" viewBox="0 0 ${W} ${H + 5}" aria-hidden="true">${d.map(b => { const s = spineOf(b), w = s.w * k, h = Math.min(H, s.h * H / SH); x -= w; return `<rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(.6, w - .5).toFixed(1)}" height="${h.toFixed(1)}" rx=".8" fill="${s.c}"/>`; }).join('')}<rect x="0" y="${H}" width="${W}" height="4" rx="2" fill="var(--line)"/><rect x="${(W * (1 - Math.min(1, n / Math.max(g, 1)))).toFixed(1)}" y="${H}" width="${(W * Math.min(1, n / Math.max(g, 1))).toFixed(1)}" height="4" rx="2" fill="#CFA550"/></svg>`;
+}
+let shelfAt = null, shelfN = 0, shelfY = '';
 function shelfReady() {
-  const el = $('#shelf'); if (!el) return; const last = $$('.sp', el).at(-1), max = el.scrollWidth - el.clientWidth, y = today().slice(0, 4);
+  const el = $('#shelf'); if (!el) return; const last = $$('.sp', el).at(-1), max = el.scrollWidth - el.clientWidth, y = el.dataset.y; if (shelfY !== y) { shelfAt = null; shelfY = y; }
   el.parentNode.classList.toggle('more', max > 4);
   if (max > 4 && last) {
     // הספר האחרון שהסתיים נראה תמיד, עם קצת מקום פנוי אחריו
@@ -82,7 +86,11 @@ function shelfReady() {
     shelfN = n;
   } else shelfAt = 0;
   el.addEventListener('scroll', () => { shelfAt = el.scrollLeft; }, { passive: true });
-  const l = yearShelf(y); if (l.some(b => b.cover && TN[b.id]?.k !== toneKey(b))) toneRun ||= tones(l).then(() => { for (const n of $$('#shelf .sp')) { const b = book(n.dataset.id); if (b) n.style.cssText = spineCss(spineOf(b)); } }).catch(console.error).finally(() => { toneRun = null; });
+  shelfTones(y);
+}
+// משלים צבעים שעוד לא חושבו, וצובע את מה שעל המסך
+function shelfTones(y) {
+  const l = yearShelf(y); if (l.some(b => b.cover && TN[b.id]?.k !== toneKey(b))) toneRun ||= tones(l).then(() => { for (const n of $$('#shelf .sp')) { const b = book(n.dataset.id); if (b) n.style.cssText = spineCss(spineOf(b)); } if ($('.ms')) $('.ms').outerHTML = miniShelf(today().slice(0, 4)); nowTone(); }).catch(console.error).finally(() => { toneRun = null; });
 }
 function glide(el, to, ms) {
   const from = el.scrollLeft, t0 = performance.now(); let stop = false; for (const e of ['pointerdown', 'wheel', 'touchstart']) el.addEventListener(e, () => { stop = true; }, { once: true, passive: true });
@@ -90,43 +98,6 @@ function glide(el, to, ms) {
 }
 // נגיעה בשדרה: הספר נשלף מעט, ואז נפתח
 const spineTap = (d, el) => { if (calm()) return bookSheet(d.id); el.classList.add('out'); buzz(8); setTimeout(() => { bookSheet(d.id); el.classList.remove('out'); }, 190); };
-
-/* ---------- ספר שהסתיים נכנס למדף ---------- */
-async function finishShow(id) {
-  const b = book(id), y = yearOf(b); if (!b || y !== today().slice(0, 4)) return false; await tones([b]).catch(() => {});
-  const l = yearShelf(y), at = l.findLastIndex(x => x.id === id), n = l.length, goal = S.set.goalYear, el = document.createElement('dialog'), src = coverSrc(b), s = spineOf(b), later = S.books.some(x => x.status === 'later');
-  el.className = 'fin'; el.setAttribute('aria-label', 'הספר נכנס למדף');
-  el.innerHTML = `<div class="fglow"></div><div class="ftxt"><span>סיימת לקרוא</span><b>${esc(b.title)}</b>${b.rating ? `<em role="img" aria-label="דירוג ${b.rating} מתוך 5">${'★'.repeat(b.rating)}${b.rating % 1 ? '½' : ''}</em>` : ''}</div>
-   <div class="fshelf"><div class="case"><div class="spines">${l.map(spineBtn).join('')}${'<i class="gap"></i>'.repeat(Math.min(4, Math.max(0, goal - n)))}</div></div><span class="plank"><i></i></span><div id="fcap">${yearCap(n - 1, y)}</div></div>
-   <div class="fbk"><div class="f3"><div class="ff">${cover(b, src)}<i class="sheen"></i></div><div class="fs sp s${s.s}" style="${spineCss(s)}">${spineB(b, s)}</div></div></div>
-   <div class="fbtn">${later ? `<button class="btn gold" data-x="next">מה לקרוא עכשיו?</button>` : ''}<button class="btn" data-x="done">${later ? 'סיום' : 'למדף שלי'}</button></div>`;
-  document.body.append(el); el.showModal(); $('[data-x=done]', el).focus({ preventScroll: true, focusVisible: false }); await document.fonts.ready;
-  const slot = $$('.fshelf .sp', el)[at], sc = $('.fshelf .spines', el), bk = $('.fbk', el), f3 = $('.f3', el), W = bk.offsetWidth, H = bk.offsetHeight, th = Math.min(72, Math.max(28, s.w / s.h * H * .8)), anims = [];
-  const q = sc.getBoundingClientRect(), r0 = slot.getBoundingClientRect(); sc.scrollLeft += r0.left + r0.width / 2 - q.left - q.width / 2;
-  const r = slot.getBoundingClientRect(), z = bk.getBoundingClientRect(), dx = r.left + r.width / 2 - z.left - W / 2, dy = r.top + r.height / 2 - z.top - H / 2, mag = 1400 / (1400 - W / 2), sx = r.width / th / mag, sy = r.height / H / mag; // השדרה קרובה לעין ולכן נראית מעט גדולה
-  f3.style.setProperty('--th', th + 'px'); $('.fs', el).style.cssText += `;width:${th}px;height:${H}px;--k:${H / s.h}`;
-  const go = (e, k, o) => { const a = e.animate(k, { fill: 'both', ...o }); anims.push(a); return a; }, out = 'cubic-bezier(.16,.84,.3,1)', io = 'cubic-bezier(.62,.02,.2,1)';
-  const land = () => { slot.style.visibility = ''; bk.style.visibility = 'hidden'; $('#fcap', el).innerHTML = yearCap(n, y); el.classList.add('end'); };
-  slot.style.visibility = 'hidden';
-  const finish = () => { for (const a of anims) try { a.finish(); } catch { /* הסתיימה */ } };
-  if (calm()) land(); else {
-    // 1. הכריכה עולה ואור עובר עליה. 2. הספר מסתובב אל השדרה. 3. הוא גולש למקום שנפתח לו במדף
-    go($('.fglow', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
-    go($('.ftxt', el), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 350, easing: out });
-    go(f3, [{ transform: 'perspective(1400px) translateY(46px) rotateY(26deg) scale(.82)' }, { transform: 'perspective(1400px) translateY(0) rotateY(-9deg) scale(1)' }], { duration: 1300, easing: out });
-    go(bk, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }); // השקיפות על העטיפה: על f3 היא מבטלת את התלת־ממד
-    go($('.sheen', el), [{ transform: 'translateX(130%) skewX(-18deg)' }, { transform: 'translateX(-190%) skewX(-18deg)' }], { duration: 1100, delay: 750, easing: 'ease-in-out' });
-    go($('.fshelf', el), [{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 1350, easing: out });
-    go(slot, [{ marginInlineStart: '0', width: '0px' }, { width: r.width + 'px' }], { duration: 800, delay: 2050, easing: io });
-    go(f3, [{ transform: 'perspective(1400px) translateY(0) rotateY(-9deg) scale(1)' }, { transform: 'perspective(1400px) translateY(0) rotateY(-90deg) scale(1)' }], { duration: 950, delay: 2000, easing: io }).effect.updateTiming({ fill: 'forwards' });
-    const fly = go(bk, [{ transform: 'none' }, { transform: `translate(${dx}px,${dy - 34}px) scale(${sx},${sy})`, offset: .74, easing: 'cubic-bezier(.4,0,.5,1)' }, { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }], { duration: 1500, delay: 2250, easing: 'cubic-bezier(.55,.05,.25,1)' });
-    fly.finished.then(() => { land(); buzz(18); $('.plank i', el).animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: out }); $('.cn b', el).animate([{ transform: 'translateY(7px)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 500, easing: out }); }).catch(() => {});
-  }
-  const close = next => { el.close(); el.remove(); shelfAt = null; shelfN = 0; render(); if (next) A.pick(); };
-  el.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  el.addEventListener('click', e => { e.stopPropagation(); const x = e.target.closest('[data-x]')?.dataset.x; if (!el.classList.contains('end')) return finish(); if (x) close(x === 'next'); });
-  return true;
-}
 
 /* ---------- אותן שדרות על קנבס, לשיתוף ולסיכום השנה ---------- */
 // px הוא הצד השמאלי ו-base הוא קו המדף. k הוא יחס ההגדלה מול מדף בגובה SH
