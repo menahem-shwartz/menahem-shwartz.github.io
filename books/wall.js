@@ -3,7 +3,7 @@
 'use strict';
 function wallView(T, { l, cv, at, w, planks, box }) {
   const el = T.el, D = Math.min(3, devicePixelRatio || 1), VW = innerWidth, VH = innerHeight, n = l.length, h = w * 1.5, M = 14, mk = cls => { const c = document.createElement('canvas'); c.className = cls; c.width = Math.round(VW * D); c.height = Math.round(VH * D); c.setAttribute('aria-hidden', 'true'); return c; };
-  const base = mk('wcv'), x = base.getContext('2d'); $('.fog', el).after(base); x.imageSmoothingQuality = 'high';
+  const base = mk('wcv'), x = base.getContext('2d'); $('.cam', el).after(base); x.imageSmoothingQuality = 'high';
   const shade = (c, px, py, k) => { c.save(); c.shadowColor = 'rgba(5,2,18,.75)'; c.shadowBlur = 11 * k; c.shadowOffsetY = 6 * k; c.fillStyle = '#160C38'; c.beginPath(); c.roundRect(px + 2 * k, py + 2 * k, w * k - 4 * k, h * k - 4 * k, 2 * k); c.fill(); c.restore(); };
   // כל כריכה בגודל הסופי שלה, עם הצל, מוכנה מראש
   const small = l.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.ceil((w + 2 * M) * D); c.height = Math.ceil((h + 2 * M) * D); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; shade(q, M * D, M * D, D); q.drawImage(cv[i], M * D, M * D, w * D, h * D); return c; });
