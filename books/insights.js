@@ -15,12 +15,15 @@ function pace(y, n, goal) {
 }
 const ring = (n, g, r = 29, w = 9) => { const c = 2 * Math.PI * r, p = g ? Math.min(1, n / g) : 0; return `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" class="tr" style="stroke-width:${w}"/><circle cx="34" cy="34" r="${r}" class="fg" style="stroke-width:${w}" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 34 34)" ${p ? '' : 'opacity="0"'}/></svg>`; };
 // מסך הבית: החודש הנוכחי, ומתחתיו השנה והיום בקטן. חודש בלי יעד מחכה לבחירה
-function goalCards() {
-  const T = today(), y = T.slice(0, 4), n = daySum(T), g = S.set.goalDay || 1, st = streak(), ym = T.slice(0, 7), l = doneMonth(ym).sort((a, b) => b.finish.localeCompare(a.finish)), m = l.length, mg = goalM(ym), hit = mg && m >= mg, yn = doneIn(y).length, yg = S.set.goalYear;
-  return `<div class="mc"><button class="mcb" data-act="goals" data-v="${ym}"><span class="mct"><b>${mName(ym)}</b><span class="num">${mg ? `${nf(m)} מתוך ${nf(mg)} ספרים${hit ? m > mg ? ', מעבר ליעד' : ', היעד הושג' : ''}` : m ? `${count(m, 'ספר אחד', 'ספרים')} עד עכשיו` : 'עוד לא הסתיים ספר החודש'}</span></span>${m ? `<span class="mcf" aria-hidden="true">${l.slice(0, 4).map(b => cover(b)).join('')}</span>` : ''}
-    <span class="bar${mg ? '' : ' none'}"><i style="width:${mg ? Math.min(100, m / mg * 100) : 0}%"></i></span></button>${mg ? '' : `<button class="btn s" data-act="gpick" data-v="${ym}">לבחור יעד ל${mName(ym)}</button>`}</div>
-   <div class="duo"><button data-act="myshelf" aria-label="המדף של ${y}: ${nf(yn)} מתוך ${nf(yg)} ספרים"><span class="dt"><b>${y}</b><span class="num">${nf(yn)}/${nf(yg)}</span></span>${miniShelf(y)}</button>
-   <button data-act="daily"><span class="dt"><b>היום</b><span>${st > 1 ? `${nf(st)} ימים ברצף` : ''}</span></span><span class="dd">${ring(n, g, 29, 6)}<span class="num"><b>${nf(n)}</b> מתוך ${nf(g)}<br>${unit()}</span></span></button></div>`;
+// שני היעדים בתוך הראש של מסך הבית. נגיעה פותחת את הדף של התקופה
+function goalNums() {
+  const T = today(), y = T.slice(0, 4), ym = T.slice(0, 7), m = doneMonth(ym).length, n = doneIn(y).length, mg = goalM(ym), yg = S.set.goalYear, two = (k, nm, v, g) => `<button data-act="goals" data-v="${k}"><small>${nm}</small><span class="num"><b>${nf(v)}</b>${g ? ` מתוך ${nf(g)}` : v === 1 ? ' ספר' : ' ספרים'}</span><span class="bar${g ? '' : ' none'}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%"></i></span>${g ? '' : '<em>לבחור יעד</em>'}</button>`;
+  const lm = mg - m, ly = yg - n, say = mg && lm === 1 ? `עוד ספר אחד והיעד של ${mName(ym)} הושלם` : ly === 1 ? `עוד ספר אחד והיעד של ${y} הושלם` : mg && lm === 0 ? `היעד של ${mName(ym)} הושג` : ly === 0 ? `היעד של ${y} הושג` : '';
+  return `<div class="nums">${two(ym, mName(ym), m, mg)}${two(y, 'השנה', n, yg)}</div>${say ? `<p class="nsay">${say}</p>` : ''}`;
+}
+function dayCard() {
+  const n = daySum(today()), g = S.set.goalDay || 1, st = streak();
+  return `<button class="day" data-act="daily">${ring(n, g, 29, 6)}<span class="num"><b>${nf(n)}</b> מתוך ${nf(g)} ${unit()} היום</span>${st > 1 ? `<span class="num sub">${nf(st)} ימים ברצף</span>` : ''}</button>`;
 }
 async function toggleNotify() {
   if (S.set.notify && window.Notification?.permission === 'granted') { await saveSet({ notify: 0 }); try { (await navigator.serviceWorker.ready).periodicSync?.unregister('goals'); } catch { /* לא נרשם */ } dailySheet(); return toast('התזכורות כובו'); }
@@ -236,7 +239,8 @@ const wdGet = async (ids, props) => ids.length ? Object.values((await getJSON(WD
 const vals = (e, p) => (e.claims?.[p] || []).map(c => c.mainsnak?.datavalue?.value).filter(Boolean).map(v => v.id || v);
 const wikis = e => Object.keys(e.sitelinks || {}).filter(k => /^[a-z_]+wiki$/.test(k) && !/^(commons|species|wikidata|meta)/.test(k)).length;
 const names = e => [...Object.values(e.labels || {}).map(x => x.value), ...Object.values(e.aliases || {}).flat().map(x => x.value)];
-const mainTitle = t => String(t).split(/\s*[:|(]|\s+[–-]\s+/)[0].trim() || t;
+// נקודתיים בין ספרות הן חלק מהשם ("06:29") ולא התחלה של כותרת משנה
+const mainTitle = t => String(t).split(/\s*(?:[|(]|:(?!\d)|(?<!\d):)|\s+[–-]\s+/)[0].trim() || t;
 async function worldBook(b) {
   const out = { at: Date.now(), n: 0, r: 0, rc: 0, langs: 0 }; if (!b.author) return out; let id = '';
   const es = (await wdGet(await wdFind(mainTitle(b.title)), 'claims|sitelinks')).filter(e => vals(e, 'P50').length);

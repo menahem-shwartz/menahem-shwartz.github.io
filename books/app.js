@@ -196,7 +196,7 @@ function render() {
   if (tab !== 'lib') endDrill(); winSoon();
   $('#nav').innerHTML = TABS.map(([k, l, i]) => k === 'add' ? `<button class="plus" data-act="add" aria-label="הוספת ספר"><span>${ic(i)}</span></button>` : `<button data-act="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><span class="ni">${ic(i)}</span>${l}</button>`).join('');
   $('#view').innerHTML = { home, lib: library, stats, quotes }[tab]();
-  if (tab === 'home') { carousel(); shelfTones(today().slice(0, 4)); } if (tab === 'lib') { showChips(); shelfReady(); $('#flt').classList.toggle('on', lib.sort !== 'date' || !!lib.g || !!lib.m); }
+  if (tab === 'home') { nowPanel(); shelfTones(today().slice(0, 4)); } if (tab === 'lib') { showChips(); $('#flt').classList.toggle('on', lib.sort !== 'date' || !!lib.g || !!lib.m); }
 }
 const topbar = (h, extra = '') => `<div class="top"><h1>${h}</h1><div class="row">${extra}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div></div>`;
 
@@ -208,15 +208,15 @@ addEventListener('appinstalled', () => { installEv = null; render(); toast('הו
 const installCard = () => installed() || DEMO ? '' : `<button class="inst" data-act="install"><img src="icons/icon-192.png" alt="" width="44" height="44"><span><b>להתקין בטלפון</b><span class="sub">מסך מלא, בלי שורת הכתובת של הדפדפן</span></span></button>`;
 function home() {
   const now = S.books.filter(b => b.status === 'reading').sort((a, b) => (b.touched || '').localeCompare(a.touched || '')), later = S.books.filter(b => b.status === 'later');
-  if (!S.books.length) return `<header class="hero"><div class="top"><h1>המדף שלי</h1><button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>${shelfBox(today().slice(0, 4))}</header>` + `<div class="empty"><h1>המדף עוד ריק</h1><p class="sub">יומן קריאה אישי: מה קוראים עכשיו, כמה נשאר ומה כבר נקרא. הכול נשמר במכשיר שלך, בלי הרשמה.</p>
+  if (!S.books.length) return `<header class="hero"><div class="top"><h1>המדף שלי</h1><button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>${homeShelf(today().slice(0, 4))}</header>` + `<div class="empty"><h1>המדף עוד ריק</h1><p class="sub">יומן קריאה אישי: מה קוראים עכשיו, כמה נשאר ומה כבר נקרא. הכול נשמר במכשיר שלך, בלי הרשמה.</p>
     <button class="btn p" data-act="add">${ic('plus')}הוספת הספר הראשון</button>${DEMO ? '' : `<button class="btn" data-act="demo">${ic('shelf')}הצצה למדף לדוגמה</button><h2>כבר יש לך רשימת ספרים?</h2><div class="row"><button class="btn s g" data-act="import">ייבוא מקובץ</button>${BK() ? '<button class="btn s g" data-act="cloudask">שחזור מהענן</button>' : ''}</div>`}</div>`;
   if (!now.some(b => b.id === cur)) cur = now[0]?.id || null;
-  // המסך הזה הוא של הספר שנקרא עכשיו. המדף, החודש והיום הם תזכורות קטנות מתחתיו
+  // למעלה כל הספרים שבקריאה, מתחתם המדף של השנה והיעדים. הכול נראה בלי לגלול
   return `<header class="hero nowh"><div class="top"><h1>קורא עכשיו</h1>${allDone().length ? `<button class="lvc" data-act="allbadges">${level().name}</button>` : ''}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>` +
-    (now.length ? `<div class="car" id="car">${now.map(b => `<button class="slide" data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div><div class="now" id="now"></div>`
+    (now.length ? `<div class="car${now.length > 3 ? ' many' : ''}" id="car">${[...now].sort((a, b) => (b.id === cur) - (a.id === cur)).map(b => `<button class="slide${b.id === cur ? ' on' : ''}" data-act="nowpick" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}<span class="bar"><i style="width:${b.pages ? Math.min(100, b.page / b.pages * 100) : 0}%"></i></span></button>`).join('')}</div><div class="now" id="now"></div>`
       : `<div class="nonow"><p>אין ספר בקריאה כרגע</p><button class="btn gold" data-act="add">${ic('plus')}מה קוראים עכשיו?</button>${later.length ? '<button class="btn" data-act="pick">לבחור מהרשימה שלי</button>' : ''}</div>`) +
-    (S.set.timer ? `<button class="btn tmr" data-act="timer" data-id="${S.set.timer.bookId}">${ic('clock')}הטיימר פועל. חזרה לטיימר</button>` : '') + '</header>' +
-    goalCards() + installCard() +
+    (S.set.timer ? `<button class="btn tmr" data-act="timer" data-id="${S.set.timer.bookId}">${ic('clock')}הטיימר פועל. חזרה לטיימר</button>` : '') + homeShelf(today().slice(0, 4), now.length) + goalNums() + '</header>' +
+    dayCard() + installCard() +
     (later.length ? `<div class="row between" style="margin-top:28px"><h2 style="margin:0">הבא בתור</h2>${later.length > 1 ? '<button class="btn s" data-act="pick">מה לקרוא עכשיו?</button>' : ''}</div><div class="strip">${later.slice(0, 20).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '') +
     storyCard() + cloudNote();
 }
@@ -232,12 +232,6 @@ function nowPanel() {
    ${b.pages ? `<div class="bar"><i style="width:${pc}%"></i></div><div class="row between sub num"><span>עמוד ${nf(b.page)} מתוך ${nf(b.pages)}, ${pc}%</span><span>${end ? 'הגעת לסוף' : eta(b).replace('בקצב הזה תסיים ב-', 'סיום צפוי ')}</span></div>`
     : `<div class="sub num" style="margin-top:12px">${b.page ? `עמוד ${nf(b.page)}` : 'עוד לא נרשמה התקדמות'}</div><button class="btn s" style="margin-top:8px" data-act="field" data-id="${b.id}" data-f="pages">${ic('plus')}הוספת מספר העמודים בספר</button>`}
    <div class="row" style="margin-top:10px">${end ? `<button class="btn gold g" data-act="finish" data-id="${b.id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${b.id}">תיקון עמוד</button>` : `<button class="btn gold g" data-act="progress" data-id="${b.id}">עדכון התקדמות</button><button class="btn" data-act="timer" data-id="${b.id}">${ic('clock')}טיימר</button>`}<button class="btn" style="padding:10px 14px" data-act="quote" data-book="${b.id}" aria-label="ציטוט חדש">${ic('quote')}</button></div>`;
-}
-function carousel() {
-  const c = $('#car'); if (!c) return;
-  const mark = () => { const m = c.getBoundingClientRect(), x = m.left + m.width / 2; let best, bd = 1e9; for (const s of c.children) { const r = s.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); if (d < bd) { bd = d; best = s; } } for (const s of c.children) s.classList.toggle('on', s === best); if (best.dataset.id !== cur || !$('#now').innerHTML) { cur = best.dataset.id; nowPanel(); } };
-  const el = $(`[data-id="${cur}"]`, c); if (el) { const m = c.getBoundingClientRect(), r = el.getBoundingClientRect(); c.scrollLeft += r.left + r.width / 2 - m.left - m.width / 2; }
-  mark(); c.addEventListener('scroll', () => requestAnimationFrame(() => c.isConnected && mark()), { passive: true });
 }
 const STAT = { done: 'נקראו', later: 'לקרוא', reading: 'בקריאה', dropped: 'ננטשו' };
 function library() {
@@ -303,7 +297,7 @@ function filterSheet() {
 }
 function drawLib(top) {
   $('#flt')?.classList.toggle('on', lib.sort !== 'date' || !!lib.g || !!lib.m);
-  $('#libl').innerHTML = libList(); showChips(); shelfReady();
+  $('#libl').innerHTML = libList(); showChips();
   if (top) scrollTo(0, 0);
 }
 function showChips() { for (const c of $$('.chips')) { const el = $('[aria-pressed=true]', c); if (el) { const a = c.getBoundingClientRect(), b = el.getBoundingClientRect(); c.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; } } }
@@ -729,14 +723,14 @@ const A = {
   demo: () => location.replace('./?demo=1'), demoexit: () => { db.close(); const q = indexedDB.deleteDatabase(DB), go = () => location.replace('./'); q.onsuccess = q.onerror = q.onblocked = go; },
   qcam: () => quoteCam(t => { const a = $('#sheet textarea[name=text]'); if (!a) return; a.value = (a.value.trim() ? a.value.trim() + '\n' : '') + t; dirty = true; toast('הטקסט נוסף. כדאי לעבור עליו לפני השמירה'); }),
   scanphoto: () => photoIn(scanFile),
-  close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, myshelf: () => { lib = { ...lib, st: 'done', q: '', g: '', m: '', y: '', sort: 'date' }; scrolls.lib = 0; shelfAt = null; go('lib'); }, fxset: async (d, el) => { await saveSet({ fx: d.v }); $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', b === el)); }, spine: spineTap, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
+  close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, myshelf: () => { lib = { ...lib, st: 'done', q: '', g: '', m: '', y: '', sort: 'date' }; scrolls.lib = 0; go('lib'); }, fxset: async (d, el) => { await saveSet({ fx: d.v }); $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', b === el)); }, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
   theme: async (d, el) => { await saveSet({ theme: d.v }); theme(); $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', b === el)); },
   filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lmf: d => { lib.m = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; lib.m = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, ...jobActions, ...insightActions, ...planActions, ...shareActions, ...goalActions, pages: pagesSheet, pagesgo: pagesSave,
   retry: () => runSearch($('#addq').value), lib: d => { lib.st = d.v; lib.n = PAGE; render(); }, ly: d => { lib.y = d.v; lib.m = ''; lib.n = PAGE; drawLib(d.top); }, lm: d => { lib.m = d.v; lib.n = PAGE; drawLib(d.top); }, more: () => { lib.n += PAGE; $('#libl').innerHTML = libList(); showChips(); }, range: d => { range = d.v; render(); }, gmode: d => { gmode = d.v; render(); }, sttab: d => { stTab = d.v; render(); scrollTo(0, 0); }, author: d => openDrill(true, { q: d.v }),
   genre: d => openDrill(true, { g: d.v, gm: !d.m && (d.n || gmode === 'main'), y: d.y || $('#ysel')?.value || '' }), gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
   cal: d => { const [y, m] = calM.split('-').map(Number); calM = iso(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
-  book: d => { if (d.id === cur || !$('#car')?.contains(document.activeElement)) bookSheet(d.id); else { cur = d.id; $(`#car [data-id="${d.id}"]`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } },
+  book: d => bookSheet(d.id), nowpick: d => { if (d.id === cur) return bookSheet(d.id); cur = d.id; buzz(8); $$('#car .slide').forEach(s => s.classList.toggle('on', s.dataset.id === cur)); nowPanel(); }, reel: d => reel(d.v),
   progress: d => progressSheet(d.id), finish: (d, el) => { // מה שהוקלד בטופס ההתקדמות עובר הלאה
     const f = el.closest('form[data-form=progress]'), was = dirty; finishSheet(d.id, f ? int(f.minutes.value) : int(d.min), f && f.date.value <= today() ? f.date.value : ''); dirty = was;
   }, settoday: () => { $('[name=finish]', $('#sheet')).value = today(); dirty = true; }, field: d => fieldSheet(d.id, d.f), sess: d => sessSheet(d.id, d.book), timer: d => timerSheet(d.id), quote: d => quoteSheet(d.id, d.book), import: () => importSheet(),
@@ -811,7 +805,7 @@ const F = {
   async finish(v, d) {
     const b = book(d.id), err = dateErr(b.start, v.finish); if (err) { toast(err); return false; }
     if (S.set.timer?.bookId === b.id) await saveSet({ timer: null }); if (b.status === 'reading') await logRead(b, b.pages || b.page, int(d.min), v.finish || today());
-    await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre, genres: (v.genres || []).filter(g => g !== v.genre) }); shelfN = 0;
+    await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre, genres: (v.genres || []).filter(g => g !== v.genre) }); 
     if (v.finish) { tab = 'home'; closeSheet(); if (await finishShow(b.id)) return; } else settle(); toast('הספר עבר למדף');
   },
   async read(v, d) {

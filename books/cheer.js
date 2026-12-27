@@ -1,4 +1,5 @@
-/* הרגעים הגדולים: ספר שהסתיים, ויעד יומי, חודשי או שנתי שהושג. */
+/* הרגעים הגדולים: ספר שהסתיים, יעד שהושג, ועיטור חדש. ואותה הצגה גם לפי בקשה, כדי להראות לאחרים.
+   השפה אחת בכולם: אולם חשוך, אור חם, הכריכות האמיתיות ומספר בזהב. בלי קונפטי. */
 'use strict';
 // ההנפשות האלה הן תגובה למשהו שהמשתמש עשה, ולכן הן נשלטות מההגדרות ולא מ"הפחתת תנועה" של הטלפון
 const fx = () => S.set.fx !== 'off';
@@ -23,42 +24,45 @@ function motes(cv, n = 34) {
     stop() { on = false; cancelAnimationFrame(raf); }
   };
 }
-const RAYS = '<div class="rays" aria-hidden="true"></div>';
+const LIGHT = '<div class="beam" aria-hidden="true"></div>';
+// מספר שרץ עד הערך שלו ונעצר ברכות
+function countUp(e, to, ms) { const t0 = performance.now(), f = t => { if (!e.isConnected) return; const p = Math.min(1, (t - t0) / ms); e.textContent = nf(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(f); }; f(t0); }
 // במה מלאה. כל ההנפשות נבנות עליה, ונגיעה במסך מדלגת לסוף
 function openStage(cls, label, html) {
-  const el = document.createElement('dialog'); el.className = 'fin ' + cls; el.setAttribute('aria-label', label); el.innerHTML = `<canvas class="fcv" aria-hidden="true"></canvas>${RAYS}${html}`; $('#toast').classList.remove('on'); document.body.append(el); el.showModal(); $('.fbtn button:last-child', el)?.focus({ preventScroll: true, focusVisible: false });
-  const an = [], T = { el, an, timers: [], done: false, mo: fx() ? motes($('.fcv', el)) : { burst() {}, rain() {}, stop() {} } };
-  T.go = (e, k, o) => { const a = e.animate(k, { fill: 'both', ...o }); an.push(a); return a; };
+  const el = document.createElement('dialog'); el.className = 'fin ' + cls; el.setAttribute('aria-label', label); el.innerHTML = `<canvas class="fcv" aria-hidden="true"></canvas>${LIGHT}${html}`; $('#toast').classList.remove('on'); document.body.append(el); el.showModal(); $('.fbtn button:last-child', el)?.focus({ preventScroll: true, focusVisible: false });
+  const an = [], T = { el, an, done: false, fast: false, mo: fx() ? motes($('.fcv', el)) : { burst() {}, rain() {}, stop() {} } };
+  T.go = (e, k, o) => { const a = e.animate(k, { fill: 'both', ...o }); an.push(a); if (T.fast) a.finish(); return a; };
   T.at = (ms, f) => { const c = T.go(el, [{ outlineOffset: '0px' }, { outlineOffset: '0px' }], { duration: Math.max(1, ms) }); c.finished.then(() => { if (el.isConnected) f(); }).catch(() => {}); };
   T.end = () => { if (T.done) return; T.done = true; el.classList.add('end'); };
-  T.skip = () => { for (const a of [...an]) try { a.finish(); } catch { /* הסתיימה */ } };
-  T.close = then => { T.mo.stop(); for (const a of an) a.cancel(); el.close(); el.remove(); shelfAt = null; shelfN = 0; render(); then?.(); };
+  T.wait = ms => new Promise(ok => T.at(ms, ok));
+  T.skip = () => { T.fast = true; for (const a of [...an]) try { a.finish(); } catch { /* הסתיימה */ } };
+  T.close = then => { T.mo.stop(); for (const a of an) a.cancel(); el.close(); el.remove(); render(); then?.(); };
   el.addEventListener('cancel', e => { e.preventDefault(); T.close(); });
   el.addEventListener('click', e => { e.stopPropagation(); if (!T.done) return T.skip(); const b = e.target.closest('[data-x]'); if (b) T.close(T.on?.[b.dataset.x]); });
-  if (fx()) { T.go($('.rays', el), [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(0) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(14deg) scale(1)' }], { duration: 2200, easing: 'ease-out' }).finished.then(() => el.isConnected && $('.rays', el).animate([{ transform: 'translate(-50%,-50%) rotate(14deg)' }, { transform: 'translate(-50%,-50%) rotate(374deg)' }], { duration: 90000, iterations: Infinity })).catch(() => {}); }
+  if (fx()) T.go($('.beam', el), [{ opacity: 0, transform: 'scaleX(.35)' }, { opacity: 1, transform: 'none' }], { duration: 2200, easing: E_OUT });
   return T;
 }
 
 /* ---------- ספר שהסתיים ---------- */
-// הספר עולה וזורח, נפתח ומדפדף עד המילה "סוף", נסגר, מסתובב אל השדרה וקופץ למקומו במדף
+// הספר עולה וזורח, נפתח ומדפדף עד המילה "סוף", נסגר, מסתובב סיבוב שלם וקופץ למקום שחיכה לו במדף, עם הכריכה קדימה
 async function finishShow(id) {
   const b = book(id), y = yearOf(b); if (!b || !/^\d{4}$/.test(y)) return false; await Promise.all([tones([b]).catch(() => {}), document.fonts.load('700 20px Plex', 'אב').catch(() => {})]);
-  const l = yearShelf(y), at = l.findLastIndex(x => x.id === id), n = l.length, s = spineOf(b), now = y === today().slice(0, 4), later = S.books.some(x => x.status === 'later'), days = b.start && b.finish ? dayGap(b.start, b.finish) + 1 : 0, NL = 8;
+  const l = yearShelf(y).reverse(), at = l.findIndex(x => x.id === id), n = l.length, s = spineOf(b), now = y === today().slice(0, 4), later = S.books.some(x => x.status === 'later'), days = b.start && b.finish ? dayGap(b.start, b.finish) + 1 : 0, NL = 8;
   const cap = k => now ? yearCap(k, y) : `<div class="cap"><span class="cn"><b>${nf(k)}</b><span>${k === 1 ? 'ספר' : 'ספרים'}<br>ב-${y}</span></span></div>`;
   const T = openStage('bk', 'הספר נכנס למדף', `<div class="ftxt"><span>סיימת לקרוא</span><b>${esc(b.title)}</b></div>
-   <div class="fshelf"><div class="case"><div class="spines">${l.map(spineBtn).join('')}</div></div><span class="plank"><i></i></span><div id="fcap">${cap(n - 1)}</div></div>
+   <div class="fshelf"><div class="cvs">${l.map(coverBtn).join('')}</div><span class="plank"><i></i></span><div id="fcap">${cap(n - 1)}</div></div>
    <div class="fbk"><div class="halo"></div><div class="f3"><div class="fback" style="background:${s.c}"></div><div class="fblock"><div class="fend"><b>סוף</b>${b.pages ? `<span>${nf(b.pages)} עמודים</span>` : ''}${days > 1 ? `<span>ב-${nf(days)} ימים</span>` : ''}${b.rating ? `<em>${'★'.repeat(b.rating)}${b.rating % 1 ? '½' : ''}</em>` : ''}</div></div><div class="fedge"></div>${'<div class="leaf"><i></i><i class="r"></i></div>'.repeat(NL)}
      <div class="fcover"><div class="ff">${cover(b)}<i class="sheen"></i></div><div class="fins" style="background:${s.c}"></div></div><div class="fs sp s${s.s}" style="${spineCss(s)}">${spineB(b, s)}</div></div></div>
    <div class="fbtn">${later && now ? '<button class="btn gold" data-x="next">מה לקרוא עכשיו?</button>' : ''}<button class="btn" data-x="done">סיום</button></div>`), { el, go } = T; T.on = { next: () => A.pick() };
-  const slot = $$('.fshelf .sp', el)[at], sc = $('.fshelf .spines', el), bk = $('.fbk', el), f3 = $('.f3', el), W = bk.offsetWidth, H = bk.offsetHeight, th = Math.min(54, Math.max(24, s.w / s.h * H * .7));
+  const slot = $$('.fshelf .cvb', el)[at], sc = $('.fshelf .cvs', el), bk = $('.fbk', el), f3 = $('.f3', el), W = bk.offsetWidth, H = bk.offsetHeight, th = Math.min(54, Math.max(24, s.w / s.h * H * .7));
   const q = sc.getBoundingClientRect(), r0 = slot.getBoundingClientRect(); sc.scrollLeft += r0.left + r0.width / 2 - q.left - q.width / 2;
-  const r = slot.getBoundingClientRect(), z = bk.getBoundingClientRect(), dx = r.left + r.width / 2 - z.left - W / 2, dy = r.top + r.height / 2 - z.top - H / 2, mag = 1500 / (1500 - W / 2), sx = r.width / th / mag, sy = r.height / H / mag;
+  const r = slot.getBoundingClientRect(), z = bk.getBoundingClientRect(), dx = r.left + r.width / 2 - z.left - W / 2, dy = r.top + r.height / 2 - z.top - H / 2, mag = 1500 / (1500 - th / 2), sx = r.width / W / mag, sy = r.height / H / mag;
   f3.style.cssText = `--th:${th}px;--bw:${W}px`; $('.fs', el).style.cssText += `;width:${th}px;height:${H}px;--k:${H / s.h}`;
   const land = () => { slot.style.visibility = ''; bk.style.visibility = 'hidden'; $('#fcap', el).innerHTML = cap(n); };
   slot.style.visibility = 'hidden'; if (!fx()) { land(); T.end(); return true; }
   const D = 9000, K = (t, st, e) => ({ offset: t / D, ...st, ...(e ? { easing: e } : {}) }), all = (e, k) => go(e, k, { duration: D }), P = (x, y1, rx, ry, k) => ({ transform: `perspective(1500px) translateX(${x}px) translateY(${y1}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${k})` });
   // הגוף כולו
-  all(f3, [K(0, P(0, innerHeight * .75, 26, 34, .62), E_OUT), K(1500, P(0, 0, 3, -13, 1), 'ease-in-out'), K(2350, P(0, -6, 2, 7, 1.03), E_IO), K(3400, P(-W * .46, 0, 14, 5, .98), 'ease-in-out'), K(5200, P(-W * .46, -5, 11, -3, 1), E_IO), K(6080, P(0, 0, 2, -11, 1), 'ease-in-out'), K(6250, P(0, 0, 1, -13, 1), E_IO), K(7200, P(0, 0, 0, -90, 1)), K(D, P(0, 0, 0, -90, 1))]);
+  all(f3, [K(0, P(0, innerHeight * .75, 26, 34, .62), E_OUT), K(1500, P(0, 0, 3, -13, 1), 'ease-in-out'), K(2350, P(0, -6, 2, 7, 1.03), E_IO), K(3400, P(-W * .46, 0, 14, 5, .98), 'ease-in-out'), K(5200, P(-W * .46, -5, 11, -3, 1), E_IO), K(6080, P(0, 0, 2, -11, 1), 'ease-in-out'), K(6150, P(0, 0, 1, -13, 1), 'cubic-bezier(.55,.05,.3,1)'), K(7750, P(0, 0, 0, -360, 1)), K(D, P(0, 0, 0, -360, 1))]);
   const cov = $('.fcover', el), turn = a => ({ transform: `translateZ(calc(var(--th)/2)) rotateY(${a}deg)` });
   all(cov, [K(0, turn(0)), K(2450, turn(0), E_IO), K(3350, turn(171), 'linear'), K(5330, turn(171), E_IO), K(6080, turn(0)), K(D, turn(0))]);
   $$('.leaf', el).forEach((p, i) => { const zed = `translateZ(calc(var(--th)/2 - ${1 + i * .35}px))`, a = 168 - i * 1.7, st = v => ({ transform: `${zed} rotateY(${v}deg)` }), o = 2850 + i * 165, c = 4850 + (NL - 1 - i) * 42; all(p, [K(0, st(0)), K(o, st(0), 'cubic-bezier(.45,.05,.35,1)'), K(o + 720, st(a), 'linear'), K(c, st(a), 'cubic-bezier(.5,.05,.3,1)'), K(c + 470, st(0)), K(D, st(0))]); });
@@ -69,8 +73,8 @@ async function finishShow(id) {
   go($('.fshelf', el), [{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 5850, easing: E_OUT }); go(slot, [{ width: '0px' }, { width: r.width + 'px' }], { duration: 760, delay: 6650, easing: E_IO });
   // הקפיצה: עלייה קטנה, קשת אל מעל המקום, נחיתה והתייצבות
   const B = (px, py, k, rot = 0) => ({ transform: `translate(${px}px,${py}px) rotate(${rot}deg) scale(${1 + (sx - 1) * k},${1 + (sy - 1) * k})` }), up = -Math.max(26, H * .13);
-  const fly = all(bk, [K(0, B(0, 0, 0)), K(7050, B(0, 0, 0), 'cubic-bezier(.3,0,.4,1)'), K(7400, B(dx * .18, up, .3, 2), 'cubic-bezier(.45,.05,.5,1)'), K(8020, B(dx, dy - r.height * .62, 1, -2.5), E_IN), K(8330, B(dx, dy, 1), 'cubic-bezier(.2,.7,.4,1)'), K(8500, B(dx, dy - 10, 1, .8), 'cubic-bezier(.6,0,.8,.4)'), K(8680, B(dx, dy, 1)), K(D, B(dx, dy, 1))]);
-  [-1, 1].forEach(d => { for (let i = 1; i < 4; i++) { const e = $$('.fshelf .sp', el)[at + d * i]; if (e) go(e, [{ transform: 'none' }, { transform: `translateX(${-d * (6 - i * 1.6)}px) rotate(${-d * (2.4 - i * .6)}deg)`, offset: .35, easing: 'cubic-bezier(.3,.6,.4,1)' }, { transform: 'none' }], { duration: 620, delay: 8310 + i * 22, fill: 'none' }); } });
+  const fly = all(bk, [K(0, B(0, 0, 0)), K(6900, B(0, 0, 0), 'cubic-bezier(.3,0,.4,1)'), K(7420, B(dx * .18, up, .3, 2), 'cubic-bezier(.45,.05,.5,1)'), K(8020, B(dx, dy - r.height * .62, 1, -2.5), E_IN), K(8330, B(dx, dy, 1), 'cubic-bezier(.2,.7,.4,1)'), K(8500, B(dx, dy - 10, 1, .8), 'cubic-bezier(.6,0,.8,.4)'), K(8680, B(dx, dy, 1)), K(D, B(dx, dy, 1))]);
+  [-1, 1].forEach(d => { for (let i = 1; i < 4; i++) { const e = $$('.fshelf .cvb', el)[at + d * i]; if (e) go(e, [{ transform: 'none' }, { transform: `translateX(${-d * (7 - i * 1.8)}px) rotate(${-d * (2.2 - i * .6)}deg)`, offset: .35, easing: 'cubic-bezier(.3,.6,.4,1)' }, { transform: 'none' }], { duration: 620, delay: 8310 + i * 22, fill: 'none' }); } });
   T.at(1350, () => { if (!T.done) T.mo.burst(innerWidth / 2, z.top + H / 2, 46, 230); }); T.at(8330, () => { T.mo.burst(r.left + r.width / 2, r.bottom - 6, 54, 170); buzz([16, 40, 10]); });
   fly.finished.then(() => { land(); T.end(); $('.plank i', el).animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: E_OUT }); $('.cn b', el).animate([{ transform: 'scale(1.5)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: E_OUT }); }).catch(() => {});
   return true;
@@ -80,35 +84,62 @@ async function finishShow(id) {
 // המסך נבנה לפי מה שהושג: שנה, חודש, או עיטור. מה שהושג באותו רגע ופחות גדול מוצג בשורה קטנה
 function celebrate(l) {
   const rank = h => h.goal && h.share?.length === 4 ? 0 : h.goal && h.share ? 1 : h.goal ? 2 : h.lv ? 3 : 4; l = [...l].sort((a, b) => rank(a) - rank(b)); const a = l[0], kind = rank(a), rest = l.slice(1), key = kind < 2 && !a.pg ? a.share : '';
-  if (key) return goalShow(key, a, rest); const md = medal(a.b || { t: 1, top: true, tiers: [a.goal ? '✓' : level().i + 1] });
-  const T = openStage('md', a.t, `<div class="chm"><div class="halo"></div><div class="coin">${md}</div></div><div class="cht"><span>${a.goal ? 'כל הכבוד' : a.lv ? 'עלית דרגה' : 'עיטור חדש'}</span><b>${esc(a.t.replace('דרגה חדשה: ', ''))}</b><p>${esc(a.s)}</p>${also(rest)}</div><div class="fbtn"><button class="btn gold" data-x="all">לכל ההישגים</button><button class="btn" data-x="done">סיום</button></div>`), { el, go } = T; T.on = { all: () => A.allbadges() };
-  if (!fx()) return T.end(); coinIn(T, $('.coin', el), 200); riseText(T, $('.cht', el), 1500); T.at(1500, () => { const c = $('.coin', el).getBoundingClientRect(); T.mo.burst(c.left + c.width / 2, c.top + c.height / 2, 70, 260); buzz([20, 50, 20]); }); T.at(2700, T.end);
+  if (key) return reel(key, a, rest); const md = medal(a.b || { t: 1, top: true, tiers: [a.goal ? '✓' : level().i + 1] });
+  const T = openStage('md', a.t, `<div class="chm"><div class="halo"></div><svg class="forge" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="1"/></svg><div class="coin">${md}<i class="glint"></i></div></div><div class="cht"><span>${a.goal ? 'היעד הושג' : a.lv ? 'דרגה חדשה' : 'עיטור חדש'}</span><b>${esc(a.t.replace('דרגה חדשה: ', ''))}</b><p>${esc(a.s)}</p>${also(rest)}</div><div class="fbtn"><button class="btn gold" data-x="all">לכל ההישגים</button><button class="btn" data-x="done">סיום</button></div>`), { el, go } = T; T.on = { all: () => A.allbadges() };
+  if (!fx()) return T.end();
+  // קו של אור חורט את הטבעת, ואז העיטור מתגלה בחצי סיבוב אחד איטי
+  go($('.forge circle', el), [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 1300, delay: 250, easing: E_IO }); go($('.forge', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 2100 });
+  go($('.coin', el), [{ transform: 'perspective(900px) rotateY(-96deg) scale(.94)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 1500, delay: 1250, easing: E_OUT }); go($('.halo', el), [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1600, delay: 1300, easing: E_OUT });
+  go($('.glint', el), [{ transform: 'translateX(160%) skewX(-18deg)' }, { transform: 'translateX(-260%) skewX(-18deg)' }], { duration: 1100, delay: 2350, easing: 'ease-in-out' }); riseText(T, $('.cht', el), 1900); T.at(1550, () => buzz([14, 60, 22])); T.at(2500, () => { const c = $('.coin', el).getBoundingClientRect(); T.mo.burst(c.left + c.width / 2, c.top + c.height / 2, 34, 200); }); T.at(3200, T.end);
 }
 const also = r => r.length ? `<div class="alsos">${r.slice(0, 3).map(x => `<span>${esc(x.t)}</span>`).join('')}</div>` : '';
-// העיטור מגיע מרחוק, מסתובב כמו מטבע ונעצר
-const coinIn = (T, e, d) => { T.go(e, [{ transform: 'perspective(900px) translateY(60px) rotateY(-900deg) scale(.1)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'perspective(900px) translateY(0) rotateY(0) scale(1.14)', opacity: 1, offset: .82 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 1500, delay: d, easing: E_OUT }); T.go($('.halo', T.el), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1300, delay: d + 500, easing: E_OUT }); };
 const riseText = (T, e, d) => [...e.children].forEach((c, i) => T.go(c, [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: d + i * 130, easing: E_OUT }));
-async function goalShow(key, a, rest) {
-  const yr = key.length === 4, l = yr ? yearShelf(key) : doneMonth(key).sort((p, q) => p.finish.localeCompare(q.finish)), n = l.length, g = perGoal(key), nm = yr ? key : mName(key); if (yr) await tones(l).catch(() => {});
-  const T = openStage(yr ? 'yr' : 'mo', a.t, `<div class="cht"><span>${yr ? 'השנה שלך' : 'החודש שלך'}</span><b>היעד של ${nm} הושג</b></div>
-   <div class="gcount"><b class="num">0</b><span>${n > g ? `ספרים, ${n - g === 1 ? 'אחד' : nf(n - g)} מעבר ליעד` : n === 1 ? 'ספר' : 'ספרים'}</span></div>${yr ? '<canvas class="wall" aria-hidden="true"></canvas>' : `<div class="fan" aria-hidden="true">${l.slice(-9).map(b => `<div>${cover(b)}</div>`).join('')}</div>`}
-   <div class="gbar"><i></i></div><div class="gseal"><div class="halo"></div><div class="coin">${medal({ t: yr ? 1 : 3, top: yr, tiers: yr ? [g] : [g, g, g, g] })}</div></div>${also(rest)}
-   <div class="fbtn"><button class="btn gold" data-x="share">${ic('share')}שיתוף ${yr ? 'השנה' : 'החודש'}</button><button class="btn" data-x="done">סיום</button></div>`), { el, go } = T; T.on = { share: () => cardSheet(key) };
-  const num = $('.gcount b', el), wall = yr ? wallOf($('.wall', el), l) : null, F = $$('.fan>div', el), m = F.length, build = yr ? Math.min(4200, 1500 + n * 55) : 700 + m * 210, t0 = 600, count1 = p => { num.textContent = nf(Math.round(n * p)); };
-  F.forEach((e, i) => { const c = i - (m - 1) / 2, w = e.offsetWidth, gap = Math.min(w * .62, (innerWidth - 40 - w) / Math.max(1, m - 1)); e.style.cssText = `--e:${(-c * gap).toFixed(1)}px;--y:${(c * c * 1.9).toFixed(1)}px;--a:${(-c * 4.6).toFixed(1)}deg;z-index:${i}`; });
-  const seal = () => { const c = $('.gseal', el).getBoundingClientRect(); T.mo.burst(c.left + c.width / 2, c.top + c.height / 2, yr ? 90 : 60, yr ? 330 : 240); T.mo.rain(yr ? 150 : 46); buzz(yr ? [30, 60, 30, 60, 60] : [24, 60, 24]); if (yr) setTimeout(() => el.isConnected && T.mo.rain(120), 1500); };
-  if (!fx()) { count1(1); wall?.(1); return T.end(); }
-  riseText(T, $('.cht', el), 150); go($('.gcount', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 350 });
-  F.forEach((e, i) => { const d = i % 2 ? 1 : -1, fin = 'translate(calc(-50% + var(--e)),var(--y)) rotate(var(--a))'; go(e, [{ opacity: 0, transform: `translate(calc(-50% + ${d * innerWidth * .7}px),-190px) rotate(${d * 38}deg) scale(1.3)` }, { opacity: 1, offset: .3 }, { opacity: 1, transform: fin }], { duration: 900, delay: t0 + i * 210, easing: E_OUT }); });
-  go($('.gbar', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 400 }); const bar = go($('.gbar i', el), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: build, delay: t0, easing: 'cubic-bezier(.4,.1,.4,1)' });
-  const tick = () => { if (!el.isConnected) return; const p = Math.min(1, bar.effect.getComputedTiming().progress ?? (T.done ? 1 : 0)); count1(p); wall?.(p); if (p < 1) requestAnimationFrame(tick); }; tick(); bar.finished.then(() => { count1(1); wall?.(1); }).catch(() => {});
-  const s0 = t0 + build - 350; coinIn(T, $('.coin', el), s0); T.at(s0 + 1150, seal); T.at(s0 + 2100, T.end);
-}
-// קיר של מדפים לשנה שלמה. p בין 0 ל-1: כמה מהספרים כבר נחתו
-function wallOf(cv, l) {
-  const D = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, x = cv.getContext('2d'), n = l.length; cv.width = W * D; cv.height = H * D; let k = 1, rows; for (; k > .1; k -= .02) { rows = [[]]; let w = 0; for (const b of l) { const q = spineOf(b).w * k; if (w + q > W - 24 && rows.at(-1).length) { rows.push([]); w = 0; } rows.at(-1).push(b); w += q; } if (rows.length * (SH * k + 14) <= H) break; }
-  const step = Math.min(H / rows.length, SH * k + 26), y0 = (H - step * rows.length) / 2, P = []; rows.forEach((row, r) => { let px = W / 2 + row.reduce((a, b) => a + spineOf(b).w * k, 0) / 2; for (const b of row) { const s = spineOf(b), w = s.w * k, h = s.h * k, c = document.createElement('canvas'); c.width = Math.ceil(w * D); c.height = Math.ceil(h * D); const q = c.getContext('2d'); q.scale(D, D); paintSpine(q, b, 0, h, k); px -= w; P.push({ c, px, py: y0 + step * (r + 1) - 9 - h, w, h }); } });
-  return p => { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); P.forEach((s, i) => { const t = Math.min(1, Math.max(0, (p * (n + 5) - i) / 5)), e = t < .72 ? (t / .72) ** 2 : 1 - Math.sin((t - .72) / .28 * Math.PI) * .045; if (t <= 0) return; x.globalAlpha = Math.min(1, t * 2.4); x.drawImage(s.c, s.px, s.py - (1 - e) * 170, s.w, s.h); }); x.globalAlpha = 1; rows.forEach((_, r) => paintPlank(x, 6, y0 + step * (r + 1) - 9, W - 12, 6)); };
+
+/* ---------- ההצגה של חודש או שנה ---------- */
+// שנה: טיסה דרך מסדרון של כל הכריכות לפי הסדר, עם מונה שרץ, ובסוף הן נאספות לארון אחד.
+// חודש (או שנה עם מעט ספרים): כל ספר מגיע אל האור לרגע, ונכנס למקומו על המדף.
+// a: היעד שהושג. בלעדיו זו הצגה לפי בקשה
+async function reel(key, a = null, rest = []) {
+  const yr = key.length === 4, l = shList(key), n = l.length; if (!n) return toast('עוד אין כאן ספרים להציג');
+  const nm = yr ? key : mName(key), pg = l.reduce((q, b) => q + (b.pages || 0), 0), g = perGoal(key), left = g - n, now = today().startsWith(key), facts = [pg && `${nf(pg)} עמודים`, g && (left < 0 ? `${left === -1 ? 'ספר אחד' : nf(-left)} מעבר ליעד` : !left ? 'היעד הושג' : now ? `עוד ${left === 1 ? 'ספר אחד' : nf(left)} ליעד` : '')].filter(Boolean).join(' · ');
+  const T = openStage('rl', a?.t || `${nm}: ${count(n, 'ספר אחד', 'ספרים')}`, `<div class="rint"><span>${a ? 'היעד הושג' : yr ? 'השנה שלי בספרים' : 'החודש שלי בספרים'}</span><b>${nm}</b></div><div class="cam" aria-hidden="true"><div class="wld"></div></div><div class="fog"></div>
+   <div class="rmid"><b class="num">0</b><span></span></div><div class="rhead"><b class="num">${nf(n)}</b><div><b>${n === 1 ? 'ספר' : 'ספרים'} ${yr ? `ב-${key}` : `ב${nm}`}</b><span>${facts}</span></div></div><div class="rwall"></div><div class="rcap"><b></b><span></span></div><i class="sweep"></i>${also(rest)}
+   <div class="fbtn"><button class="btn gold" data-x="share">${ic('share')}שיתוף</button><button class="btn" data-x="done">סיום</button></div>`), { el, go } = T; T.on = { share: () => cardSheet(key) };
+  const fly = yr && n > 7, wall = $('.rwall', el), W = wall.clientWidth, H = wall.clientHeight, gap = n > 40 ? 6 : n > 15 ? 8 : 12, pad = n > 40 ? 12 : n > 15 ? 22 : 34, F = fitRows(n, W - 16, H, gap, pad, yr ? 118 : 150), intro = $('.rint', el), head = $('.rhead', el);
+  // בזמן שהכותרת מופיעה, הכריכות מוכנות ברקע
+  if (fx()) { riseText(T, intro, 200); } else intro.style.opacity = 0;
+  const size = Math.max(F.w, Math.min(innerWidth * (fly ? .44 : .5), 210) * (n > 80 ? .6 : 1)), [cv] = await Promise.all([Promise.all(l.map(b => coverCanvas(b, size))), fx() ? T.wait(1700) : 0]); if (!el.isConnected) return;
+  const step = Math.min(H / F.rows, F.w * 1.5 + pad), top = (H - step * F.rows) / 2, pos = l.map((_, i) => { const r = Math.floor(i / F.cols), c = i % F.cols, inR = F.rows === 1 ? n : F.cols; return [W / 2 + (inR * (F.w + gap) - gap) / 2 - (c + 1) * F.w - c * gap, top + step * (r + 1) - pad * .42 - F.w * 1.5]; });
+  wall.innerHTML = Array.from({ length: F.rows }, (_, r) => `<span class="plank" style="top:${(top + step * (r + 1) - pad * .42).toFixed(1)}px;height:${Math.max(3.5, pad * .22).toFixed(1)}px"></span>`).join('') + '<i class="veil"></i>'; const planks = $$('.plank', wall);
+  const place = i => { const c = cv[i], [x, y] = pos[i]; c.className = 'rc'; c.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${F.w.toFixed(1)}px;height:${(F.w * 1.5).toFixed(1)}px`; wall.append(c); return c; };
+  if (!fx()) { cv.forEach((_, i) => place(i)); el.classList.add('still'); return T.end(); }
+  const out = go(intro, [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(1.5)', filter: 'blur(6px)' }], { duration: 650, easing: 'ease-in' }), mid = $('.rmid', el), num = $('b', mid), lab = $('span', mid);
+  planks.forEach((p, i) => go(p, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 900, delay: fly ? 1e6 : 250 + i * 110, easing: E_OUT }));
+  if (fly) {
+    // ---- הטיסה. מעל 72 ספרים נבחר מדגם שווה, והמונה סופר את כולם
+    const m = Math.min(n, 72), pick = Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), wld = $('.wld', el), Z = m > 30 ? 92 : 130, w = Math.min(innerWidth * .44, 210, innerHeight * .24), far = 700, end = far + m * Z + 260, ms = 2800 + m * 62;
+    pick.forEach((k, i) => { const c = cv[k], s = i % 2 ? -1 : 1, v = Math.floor(i / 2) % 2 ? 1 : -1; c.className = 'fc'; c.style.cssText = `width:${w}px;height:${w * 1.5}px;margin:${-w * .75}px 0 0 ${-w / 2}px;transform:translate3d(${s * (innerWidth * .5 + w * .06)}px,${v * w * .82}px,${-far - i * Z}px) rotateY(${-s * 62}deg)`; wld.append(c); });
+    const cam = go(wld, [{ transform: 'translate3d(0,0,0) rotateZ(0deg)' }, { transform: `translate3d(0,0,${end * .5}px) rotateZ(-1.6deg)`, offset: .5 }, { transform: `translate3d(0,0,${end}px) rotateZ(0deg)` }], { duration: ms, easing: 'cubic-bezier(.4,.06,.42,1)' }); go($('.cam', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); go($('.fog', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); go(mid, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: E_OUT });
+    let was = ''; const tick = () => { if (!el.isConnected || !wld.isConnected) return; const p = cam.effect.getComputedTiming().progress ?? 1, z = p * end, i = Math.max(0, Math.min(m, Math.floor((z - far + 420) / Z) + 1)), k = i >= m ? n : i ? pick[i - 1] + 1 : 0; num.textContent = nf(k); const mo = k ? MONF[+l[k - 1].finish.slice(5, 7) - 1] : MONF[+l[0].finish.slice(5, 7) - 1]; if (mo !== was) { was = mo; lab.textContent = mo; if (!T.fast) lab.animate([{ opacity: .1, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); } if (p < 1) requestAnimationFrame(tick); }; tick();
+    await T.wait(ms - 260); if (!el.isConnected) return; num.textContent = nf(n); buzz([18, 50, 30]); go($('.fog', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 500 }); await T.wait(260); if (!el.isConnected) return;
+    // ---- כל הכריכות מגיעות מאחורי הצופה ומתיישבות בארון
+    planks.forEach((p, i) => { p.getAnimations().forEach(q => q.cancel()); go(p, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 800, delay: i * 70, easing: E_OUT }); });
+    const gapT = Math.min(60, 1500 / n), midW = innerWidth / 2; cv.forEach((_, i) => { const c = place(i), dx = (pos[i][0] + F.w / 2 - W / 2) * 1.5, dy = (pos[i][1] - H / 2) * 1.3; go(c, [{ transform: `perspective(900px) translate3d(${dx + (i % 2 ? -1 : 1) * midW * .5}px,${dy - 60}px,620px) rotateY(${i % 2 ? 40 : -40}deg)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'perspective(900px) translate3d(0,0,0) rotateY(0deg)', opacity: 1 }], { duration: 1150, delay: 150 + i * gapT, easing: E_OUT }); }); wld.remove();
+    go(mid, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${head.getBoundingClientRect().top + 50 - innerHeight * .46}px) scale(.75)` }], { duration: 700, easing: E_IO }); await T.wait(150 + n * gapT + 750);
+  } else {
+    // ---- ספר אחר ספר
+    const cap = $('.rcap', el), D = n <= 4 ? 1750 : n <= 8 ? 1250 : Math.max(420, 9500 / n), w = Math.min(innerWidth * .5, 210, innerHeight * .27), wr = wall.getBoundingClientRect(), cx = innerWidth / 2 - wr.left - w / 2, cy = innerHeight * .44 - wr.top - w * .75; const veil = go($('.veil', el), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); await T.wait(450);
+    for (let i = 0; i < n; i++) {
+      if (!el.isConnected) return; const c = place(i), k = w / F.w, ox = cx - pos[i][0] + (w - F.w) / 2, oy = cy - pos[i][1] + (w - F.w) * .75, at = (x, y, s, ry) => `perspective(1100px) translate(${x}px,${y}px) scale(${s}) rotateY(${ry}deg)`; c.style.zIndex = 5 + i;
+      go(c, [{ transform: at(ox, oy + 40, k * .35, 75), opacity: 0, easing: E_OUT }, { transform: at(ox, oy, k, -6), opacity: 1, offset: .36, easing: 'linear' }, { transform: at(ox, oy, k * 1.03, 5), opacity: 1, offset: .64, easing: E_IO }, { transform: at(0, 0, 1, 0), opacity: 1 }], { duration: D * 1.35 });
+      $('b', cap).textContent = l[i].title; $('span', cap).textContent = l[i].author || ''; go(cap, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: D }); if (i) cv[i - 1].style.zIndex = 1; await T.wait(D);
+    }
+    await T.wait(D * .35); if (!el.isConnected) return; cv.forEach(c => { c.style.zIndex = 1; }); veil.cancel(); go($('.veil', el), [{ opacity: 1 }, { opacity: 0 }], { duration: 900 });
+  }
+  if (!el.isConnected) return;
+  // ---- הסיום: הכותרת, ואור שעובר על כל הארון
+  buzz([14, 40, 26]); go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); if (!fly && !T.fast) countUp($('b', head), n, 900); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
+  const wb = wall.getBoundingClientRect(); T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); out.cancel(); intro.style.opacity = 0; T.end();
 }
 
 /* ---------- היעד היומי: רגע קצר שלא עוצר את הקריאה ---------- */

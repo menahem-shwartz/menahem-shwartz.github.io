@@ -36,18 +36,21 @@ function perStep(k, d) {
   if (k.length === 4) { const v = +k + d; return v < +first.slice(0, 4) || v > Y + 1 ? '' : String(v); }
   const v = addM(k, d); return v < first.slice(0, 7) && v < T.slice(0, 7) || v > `${Y + 1}-12` ? '' : v;
 }
-function periodSheet(k = today().slice(0, 7)) {
+function periodSheet(k = today().slice(0, 7), back) {
   perKey = k; const mon = k.length === 7, l = (mon ? doneMonth(k) : doneIn(k)).sort((a, b) => a.finish.localeCompare(b.finish)), n = l.length, g = perGoal(k), T = today(), now = T.startsWith(k), future = k > T.slice(0, k.length), left = g - n, nm = mon ? mName(k) : k, P = perStep(k, -1), N = perStep(k, 1);
   const last = mon ? `${k}-${p2(new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate())}` : k + '-12-31', days = dayGap(T, last) + 1;
   const say = !g ? '' : left < 0 ? `${count(-left, 'ספר אחד', 'ספרים')} מעבר ליעד` : !left ? 'היעד הושג' : now ? `${left === 1 ? 'נשאר ספר אחד' : `נשארו ${nf(left)} ספרים`}, ${count(days, 'יום אחד', 'ימים')} עד הסוף` : future ? 'עוד לא התחיל' : `חסרו ${count(left, 'ספר אחד', 'ספרים')}`;
   const nav = (v, t, s) => `<button class="icon" data-act="goals" data-v="${v}" aria-label="${t}" ${v ? '' : 'disabled'}>${s}</button>`;
+  const cols = innerWidth >= 960 ? 7 : 4, holes = left > 0 && (now || future) ? Math.min(left, mon ? 12 : cols + (cols - n % cols) % cols) : 0, cells = [...l.map(coverBtn), ...Array(holes).fill('<i class="slot" aria-hidden="true"></i>')], rows = []; for (let i = 0; i < cells.length; i += cols) rows.push(`<div class="cvr" style="--n:${cols}">${cells.slice(i, i + cols).join('')}</div><span class="plank"></span>`);
   const el = sheet(perName(k), `<div class="ptop"><div class="seg" role="group" aria-label="תקופה">${[[mon ? k : (k === T.slice(0, 4) ? T.slice(0, 7) : k + '-01'), 'חודש', mon], [k.slice(0, 4), 'שנה', !mon]].map(([v, t, on]) => `<button data-act="goals" data-v="${v}" aria-pressed="${on}">${t}</button>`).join('')}</div></div>
    <div class="pnav">${nav(P, 'הקודם', '›')}<h1>${perName(k)}</h1>${nav(N, 'הבא', '‹')}</div>
    ${g ? `<div class="pgo"><p><b class="num">${nf(n)}</b><span>מתוך ${count(g, 'ספר אחד', 'ספרים')}</span></p><button class="btn s" data-act="gpick" data-v="${k}">עדכון היעד</button></div><div class="bar"><i style="width:${Math.min(100, n / g * 100)}%"></i></div><p class="psay">${say}</p>`
     : `<div class="pask"><p><b>${n ? `${count(n, 'ספר אחד', 'ספרים')} ${now ? 'עד עכשיו' : 'בלי יעד'}` : `היעד של ${nm} עוד לא נבחר`}</b><span>${future || now ? 'כמה ספרים תרצה לסיים?' : 'לא נקבע יעד לתקופה הזאת.'}</span></p><button class="btn gold" data-act="gpick" data-v="${k}">לבחור יעד</button></div>`}
-   <div class="pgr">${l.map(b => `<button data-act="book" data-id="${b.id}">${cover(b)}<span>${esc(mainTitle(b.title))}</span></button>`).join('')}${left > 0 && !(!now && !future) ? '<i class="slot" aria-hidden="true"></i>'.repeat(Math.min(left, mon ? 12 : 4 + (4 - n % 4) % 4)) : ''}</div>
-   ${n ? `<div class="pfoot"><button class="btn gold" data-act="sharecard" data-v="${k}">${ic('share')}שיתוף</button></div>` : ''}`, { full: true, key: 'per', again: () => periodSheet(perKey) });
-  el.classList.add('per'); el.scrollTop = 0; statusBar();
+   <div class="prs">${rows.join('')}</div>
+   ${n ? `<div class="pfoot"><button class="btn gold" data-act="reel" data-v="${k}">${ic('play')}הצגה</button><button class="btn" data-act="sharecard" data-v="${k}">${ic('share')}שיתוף</button></div>` : ''}`, { full: true, key: 'per', again: () => periodSheet(perKey, true) });
+  el.classList.add('per'); el.scrollTop = 0; statusBar(); if (back || !fx()) return;
+  // הספרים נכנסים למדף אחד אחרי השני, והמספר רץ איתם
+  $$('.cvr .cvb', el).slice(0, 28).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(-34px) scale(1.06)' }, { opacity: 1, transform: 'translateY(0)', offset: .75 }, { transform: 'translateY(-3px)', offset: .87 }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 120 + i * 55, easing: E_OUT, fill: 'backwards' })); const b = $('.pgo b', el), bar = $('.per .bar i') || $('.bar i', el); if (b && n) countUp(b, n, Math.min(1500, 500 + n * 55)); if (bar) bar.animate([{ width: 0 }, {}], { duration: 1100, easing: E_OUT });
 }
 // בחירת היעד של תקופה אחת
 const goalPick = k => k.length === 7 ? goalMonth(k) : goalYearPick(k);

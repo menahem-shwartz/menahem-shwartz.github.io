@@ -1,4 +1,4 @@
-/* המדף של השנה: כל ספר הוא שדרה בצבע הכריכה שלו ובעובי שלו. כאן גם הרגע שבו ספר שהסתיים נכנס למדף. */
+/* המדף של השנה: הכריכות עצמן, על מדף זהב. השדרה והעובי משמשים את הספר התלת-ממדי של רגע הסיום. */
 'use strict';
 /* ---------- צבע מתוך הכריכה ---------- */
 // נשמר פעם אחת לכל כריכה. k מזהה את הכריכה, כך שהחלפת כריכה מחשבת צבע חדש
@@ -53,10 +53,10 @@ async function tones(l) {
 }
 const loadTones = async () => { TN = await tx('kv', 'readonly', t => t.objectStore('kv').get('tones')) || {}; };
 
-/* ---------- המדף בראש מסך הבית ---------- */
+/* ---------- הספרים עומדים על המדף עם הכריכה קדימה ---------- */
 const spineCss = s => `--w:${s.w};--h:${s.h};--c:${s.c};--a:${s.a};--t:${s.ink}`;
 const spineB = (b, s) => { const f = spineText(b, s); return `<b style="--z:${f.z.toFixed(2)}">${f.l.map(esc).join('<br>')}</b>`; };
-const spineBtn = (b, i, n) => { const s = spineOf(b); return `<button class="sp s${s.s}" data-act="spine" data-id="${b.id}" style="${spineCss(s)}" aria-label="${esc(b.title)}${b.pages ? `, ${nf(b.pages)} עמודים` : ''}">${spineB(b, s)}</button>`; };
+const coverBtn = b => `<button class="cvb" data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`;
 // מתחת למדף: כמה נקראו, ועד כמה קרוב היעד
 function yearCap(n, y) {
   const g = S.set.goalYear, over = n - g, hit = over >= 0, p = pace(y, n, g);
@@ -64,49 +64,38 @@ function yearCap(n, y) {
    <button class="cg" data-act="goals"><span class="ct"><b>${hit ? over ? `${nf(over)} מעבר ליעד` : 'היעד הושג' : over === -1 ? 'עוד ספר אחד ליעד' : `עוד ${nf(-over)} ליעד`}</b><span>${hit ? `היעד היה ${count(g, 'ספר אחד', 'ספרים')}` : p.replace('להשלמת הקצב', 'מתחת לקצב')}</span></span><span class="cr">${ring(n, g, 29, 5)}<span>${hit ? '✓' : nf(g)}</span></span></button></div>`;
 }
 const yearShelf = y => doneIn(y).sort((a, b) => a.finish.localeCompare(b.finish));
-// המדף המלא. הבית שלו הוא לשונית "המדף", לשנה שמוצגת שם
+// בלשונית "המדף" הכריכות עצמן מופיעות מתחת, ולכן כאן רק המספר והיעד
 function shelfBox(y) {
-  const now = y === today().slice(0, 4), d = yearShelf(y), left = now ? Math.max(0, S.set.goalYear - d.length) : 0;
-  return `<section class="sbox"><div class="case"><div class="spines" id="shelf" data-y="${y}" role="group" aria-label="הספרים שסיימתי ב-${y}">${d.map(spineBtn).join('')}${'<i class="gap"></i>'.repeat(Math.min(left, d.length ? 6 : 12))}</div></div><span class="plank"></span>${now ? yearCap(d.length, y) : ''}</section>`;
+  const n = yearShelf(y).length, now = y === today().slice(0, 4);
+  return `<section class="sbox">${now ? yearCap(n, y) : `<div class="cap"><button class="cn" data-act="goals" data-v="${y}"><b>${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'}<br>ב-${y}</span></button></div>`}${n ? `<button class="btn" data-act="reel" data-v="${y}">${ic('play')}להציג את ${y}</button>` : ''}</section>`;
 }
-// תזכורת קטנה למסך הבית: אותן שדרות בזעיר, בלי שמות
-function miniShelf(y) {
-  const d = yearShelf(y), g = S.set.goalYear, n = d.length, W = 140, H = 44, tot = d.reduce((a, b) => a + spineOf(b).w, 0), k = Math.min(H / SH, W * Math.min(1, n / Math.max(g, 1)) / Math.max(1, tot)); let x = W;
-  return `<svg class="ms" viewBox="0 0 ${W} ${H + 5}" aria-hidden="true">${d.map(b => { const s = spineOf(b), w = s.w * k, h = Math.min(H, s.h * H / SH); x -= w; return `<rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(.6, w - .5).toFixed(1)}" height="${h.toFixed(1)}" rx=".8" fill="${s.c}"/>`; }).join('')}<rect x="0" y="${H}" width="${W}" height="4" rx="2" fill="var(--line)"/><rect x="${(W * (1 - Math.min(1, n / Math.max(g, 1)))).toFixed(1)}" y="${H}" width="${(W * Math.min(1, n / Math.max(g, 1))).toFixed(1)}" height="4" rx="2" fill="#CFA550"/></svg>`;
+// המדף של מסך הבית: האחרון שהסתיים ראשון, ולפניו המקום שמחכה לספר הבא
+function homeShelf(y, reading) {
+  const d = yearShelf(y).reverse(), left = Math.max(0, (S.set.goalYear || 0) - d.length), k = d.length ? Math.min(1, left) : Math.min(5, Math.max(1, left));
+  return `<div class="hsh"><div class="cvs" role="group" aria-label="הספרים שסיימתי ב-${y}">${`<i class="slot${reading ? ' wait' : ''}" aria-hidden="true"></i>`.repeat(k)}${d.map(coverBtn).join('')}</div><span class="plank"></span></div>`;
 }
-let shelfAt = null, shelfN = 0, shelfY = '';
-function shelfReady() {
-  const el = $('#shelf'); if (!el) return; const last = $$('.sp', el).at(-1), max = el.scrollWidth - el.clientWidth, y = el.dataset.y; if (shelfY !== y) { shelfAt = null; shelfY = y; }
-  el.parentNode.classList.toggle('more', max > 4);
-  if (max > 4 && last) {
-    // הספר האחרון שהסתיים נראה תמיד, עם קצת מקום פנוי אחריו
-    const m = el.getBoundingClientRect(), to = Math.min(0, last.getBoundingClientRect().left - m.left - 34 + el.scrollLeft), n = $$('.sp', el).length;
-    if (shelfAt !== null && shelfN === n) el.scrollLeft = shelfAt;
-    else if (shelfAt === null && !calm() && !document.hidden) { el.scrollLeft = 0; glide(el, to, 1100); } else el.scrollLeft = to;
-    shelfN = n;
-  } else shelfAt = 0;
-  el.addEventListener('scroll', () => { shelfAt = el.scrollLeft; }, { passive: true });
-  shelfTones(y);
-}
-// משלים צבעים שעוד לא חושבו, וצובע את מה שעל המסך
-function shelfTones(y) {
-  const l = yearShelf(y); if (l.some(b => b.cover && TN[b.id]?.k !== toneKey(b))) toneRun ||= tones(l).then(() => { for (const n of $$('#shelf .sp')) { const b = book(n.dataset.id); if (b) n.style.cssText = spineCss(spineOf(b)); } if ($('.ms')) $('.ms').outerHTML = miniShelf(today().slice(0, 4)); nowTone(); }).catch(console.error).finally(() => { toneRun = null; });
-}
-function glide(el, to, ms) {
-  const from = el.scrollLeft, t0 = performance.now(); let stop = false; for (const e of ['pointerdown', 'wheel', 'touchstart']) el.addEventListener(e, () => { stop = true; }, { once: true, passive: true });
-  const f = t => { if (stop || !el.isConnected) return; const p = Math.min(1, (t - t0) / ms), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; el.scrollLeft = from + (to - from) * e; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
-}
-// נגיעה בשדרה: הספר נשלף מעט, ואז נפתח
-const spineTap = (d, el) => { if (calm()) return bookSheet(d.id); el.classList.add('out'); buzz(8); setTimeout(() => { bookSheet(d.id); el.classList.remove('out'); }, 190); };
+// צבעי הכריכות מחושבים ברקע, לרקע של המסך ולספר התלת-ממדי
+function shelfTones(y) { const l = yearShelf(y); if (l.some(b => b.cover && TN[b.id]?.k !== toneKey(b))) toneRun ||= tones(l).then(nowTone).catch(console.error).finally(() => { toneRun = null; }); }
 
-/* ---------- אותן שדרות על קנבס, לשיתוף ולסיכום השנה ---------- */
-// px הוא הצד השמאלי ו-base הוא קו המדף. k הוא יחס ההגדלה מול מדף בגובה SH
-function paintSpine(x, b, px, base, k, al = 1) {
-  const s = spineOf(b), w = s.w * k, h = s.h * k, top = base - h, r = Math.min(3 * k, w / 4); x.save(); x.globalAlpha = al; x.beginPath(); x.roundRect(px, top, w, h, [r, r, 0, 0]); x.clip(); x.fillStyle = s.c; x.fillRect(px, top, w, h);
-  x.fillStyle = s.a; const bar = (at, t) => x.fillRect(px, top + h * at, w, Math.max(1, t * k));
-  if (s.s === 0) { bar(.07, 1); bar(.1, 1); bar(.88, 1); bar(.91, 1); } else if (s.s === 1) { bar(.06, 4); bar(.89, 4); } else if (s.s === 2) { bar(.09, 1.4); bar(.9, 1.4); } else bar(.86, 7);
-  const g = x.createLinearGradient(px, 0, px + w, 0); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(.2, 'rgba(255,255,255,.12)'); g.addColorStop(.42, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(0,0,0,.26)'); x.fillStyle = g; x.fillRect(px, top, w, h);
-  const f = spineText(b, s), z = f.z * k, lh = z * 1.06; x.fillStyle = s.ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.font = `700 ${z}px Plex`; x.translate(px + w / 2, top + h * .495); x.rotate(-Math.PI / 2); f.l.forEach((q, i) => x.fillText(q, 0, (i - (f.l.length - 1) / 2) * lh + z * .04));
-  x.restore(); x.globalAlpha = 1; return w;
+/* ---------- כריכות על קנבס: לשיתוף, לסיכום השנה ולהצגה ---------- */
+// im: התמונה, או null לספר בלי כריכה, ואז מצוירת כריכה בצבע ובשם שלו
+function paintCover(x, b, im, px, py, w, h = w * 1.5) {
+  x.save(); x.beginPath(); x.roundRect(px, py, w, h, Math.max(2, w / 40)); x.clip();
+  if (im) { const k = Math.max(w / im.width, h / im.height); x.drawImage(im, px + (w - im.width * k) / 2, py + (h - im.height * k) / 2, im.width * k, im.height * k); }
+  else {
+    const s = spineOf(b), C = px + w / 2, fit = (t, z, wt, mx) => { x.font = `${wt} ${z}px Plex`; while (x.measureText(t).width > mx && t.length > 2) t = t.replace(/…$/, '').slice(0, -1) + '…'; return t; }; x.fillStyle = s.c; x.fillRect(px, py, w, h); x.strokeStyle = GOLD; x.lineWidth = w * .008; x.strokeRect(px + w * .07, py + w * .07, w * .86, h - w * .14);
+    x.fillStyle = s.ink; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const z = w * .135, ls = ['']; x.font = `700 ${z}px Plex`; for (const q of String(b.title).split(' ')) { if (ls.at(-1) && x.measureText(ls.at(-1) + ' ' + q).width > w * .74) ls.push(q); else ls[ls.length - 1] = (ls.at(-1) + ' ' + q).trim(); }
+    ls.slice(0, 5).forEach((q, i) => x.fillText(fit(q, z, 700, w * .78), C, py + h * .28 + i * w * .165)); x.fillText(fit(String(b.author || ''), w * .078, 400, w * .74), C, py + h * .87);
+  }
+  const e = x.createLinearGradient(px + w, 0, px + w * .9, 0); e.addColorStop(0, 'rgba(0,0,0,.05)'); e.addColorStop(.55, 'rgba(0,0,0,.2)'); e.addColorStop(.75, 'rgba(255,255,255,.14)'); e.addColorStop(1, 'transparent'); x.fillStyle = e; x.fillRect(px + w * .9, py, w * .1, h); x.restore();
 }
+// כריכה אחת כקנבס קטן ברוחב w. ספר שיש לו רק כתובת של תמונה נטען ממנה
+async function coverCanvas(b, w) {
+  const c = document.createElement('canvas'), D = Math.min(2, devicePixelRatio || 1); c.width = Math.round(w * D); c.height = Math.round(w * 1.5 * D); let im = null;
+  if (b.cover) im = await createImageBitmap(b.cover, { resizeWidth: c.width, resizeQuality: 'high' }).catch(() => null);
+  else if (safeUrl(b.coverUrl)) im = await Promise.race([new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = safeUrl(b.coverUrl); }), new Promise(ok => setTimeout(ok, 1500, null))]);
+  paintCover(c.getContext('2d'), b, im, 0, 0, c.width, c.height); im?.close?.(); return c;
+}
+// חלוקה לשורות: הכריכה הגדולה ביותר שבה n ספרים נכנסים לרוחב W ולגובה H. pad הוא הגובה של המדף והרווח
+function fitRows(n, W, H, gap, pad, maxW = 1e9) { let o = { w: 0 }; for (let cols = 1; cols <= Math.max(1, Math.min(n, 24)); cols++) { const rows = Math.ceil(n / cols), w = Math.min(maxW, (W - (cols - 1) * gap) / cols, (H / rows - pad) / 1.5); if (w > o.w + .01) o = { w, cols, rows }; } return o; }
 function paintPlank(x, px, y, w, t, gold = GOLD) { const g = x.createLinearGradient(0, y, 0, y + t); g.addColorStop(0, '#F0D79A'); g.addColorStop(.18, gold); g.addColorStop(1, '#8E6A22'); x.fillStyle = g; x.beginPath(); x.roundRect(px, y, w, t, t * .22); x.fill(); }
