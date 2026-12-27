@@ -862,6 +862,7 @@ async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = 
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   const p = new URLSearchParams(location.search), hash = /^#restore=(.+)/.exec(location.hash); if (C.dirty) setTimeout(() => cloudRun(), 4000); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : ''));
+  if (fx()) setTimeout(() => hallWarm(DESK_IMG).catch(() => {}), 7000); // שולחן הקריאה של סיום ספר, פעם אחת
   paintJob(); runJob(); markAlive(); NA?.ready(); { const y = today().slice(0, 4); const g = int(S.set.goalsBy?.[y]); if (g && g !== S.set.goalYear) saveSet({ goalYear: g }).then(render); else if (!g) saveSet({ goalsBy: { ...(S.set.goalsBy || {}), [y]: S.set.goalYear } }); }
   // עד גרסה 15 היה יעד חודשי אחד לכל החודשים. הוא הופך ליעד של החודש הנוכחי
   if (!S.set.goalsM) { const ym = today().slice(0, 7), a = int(S.set.goalMonth), b = int(S.set.goalMonthP); saveSet({ goalsM: a ? { [ym]: a } : {}, goalsMP: b ? { [ym]: b } : {} }); render(); }

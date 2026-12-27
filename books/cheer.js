@@ -68,7 +68,7 @@ function openStage(cls, label, html) {
 /* ---------- ספר שהסתיים ---------- */
 // הספר עולה וזורח, נפתח ומדפדף עד המילה "סוף", נסגר, מסתובב סיבוב שלם וקופץ למקום שחיכה לו במדף, עם הכריכה קדימה
 async function finishShow(id) {
-  const b = book(id), y = yearOf(b); if (!b || !/^\d{4}$/.test(y)) return false; await Promise.all([tones([b]).catch(() => {}), document.fonts.load('700 20px Plex', 'אב').catch(() => {})]);
+  const b = book(id), y = yearOf(b); if (!b || !/^\d{4}$/.test(y)) return false; const [dk] = await Promise.all([deskReady(1500), tones([b]).catch(() => {}), document.fonts.load('700 20px Plex', 'אב').catch(() => {})]);
   const l = yearShelf(y).reverse(), at = l.findIndex(x => x.id === id), n = l.length, s = spineOf(b), now = y === today().slice(0, 4), later = S.books.some(x => x.status === 'later'), days = b.start && b.finish ? dayGap(b.start, b.finish) + 1 : 0, NL = 8, pgs = l.reduce((a, q) => a + (q.pages || 0), 0);
   const cap = k => now ? yearCap(k, y) : `<div class="cap"><span class="cn"><b>${nf(k)}</b><span>${k === 1 ? 'ספר' : 'ספרים'}<br>ב-${y}</span></span></div>`;
   const T = openStage('bk', 'הספר נכנס למדף', `<div class="ftxt"><span>סיימת לקרוא</span><b>${esc(b.title)}</b></div>
@@ -82,9 +82,10 @@ async function finishShow(id) {
   f3.style.cssText = `--th:${th}px;--bw:${W}px`; $('.fs', el).style.cssText += `;width:${th}px;height:${H}px;--k:${H / s.h}`;
   const land = () => { slot.style.visibility = ''; bk.style.visibility = 'hidden'; $('#fcap', el).innerHTML = cap(n); if (fx() && !T.fast) { countUp($('.cn b', el), n, 1100, n - 1); if (pgs) pagesUp($('.fpg', el), pgs, 3000, pgs - (b.pages || 0)); } else if (pgs) $('.fpg', el).textContent = `${nf(pgs)} עמודים`; };
   slot.style.visibility = 'hidden'; if (!fx()) { land(); T.end(); return true; }
+  let DK = false; if (dk) try { const pv = l.filter(x => x.id !== id).slice(at < 7 ? 0 : at - 7).slice(0, 7), [cb, ...pcv] = await Promise.all([b, ...pv].map(x => coverCanvas(x, W * 1.4))); if (!el.isConnected) return true; deskFinish(T, dk, { b, prev: pv, cb, pcv, rect: { x: z.left + W / 2, y: z.top + H / 2, h: H * mag }, land }); DK = true; } catch (e) { hallBad = true; console.error(e); el.classList.remove('lib', 'dsk'); $('.hall', el)?.remove(); }
   const D = 9000, K = (t, st, e) => ({ offset: t / D, ...st, ...(e ? { easing: e } : {}) }), all = (e, k) => go(e, k, { duration: D }), P = (x, y1, rx, ry, k) => ({ transform: `perspective(1500px) translateX(${x}px) translateY(${y1}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${k})` });
   // הגוף כולו
-  all(f3, [K(0, P(0, innerHeight * .75, 26, 34, .62), E_OUT), K(1500, P(0, 0, 3, -13, 1), 'ease-in-out'), K(2350, P(0, -6, 2, 7, 1.03), E_IO), K(3400, P(-W * .46, 0, 14, 5, .98), 'ease-in-out'), K(5200, P(-W * .46, -5, 11, -3, 1), E_IO), K(6080, P(0, 0, 2, -11, 1), 'ease-in-out'), K(6150, P(0, 0, 1, -13, 1), 'cubic-bezier(.55,.05,.3,1)'), K(7750, P(0, 0, 0, -360, 1)), K(D, P(0, 0, 0, -360, 1))]);
+  all(f3, [K(0, P(0, innerHeight * .75, 26, 34, .62), E_OUT), K(1500, P(0, 0, 3, -13, 1), 'ease-in-out'), K(2350, P(0, -6, 2, 7, 1.03), E_IO), K(3400, P(-W * .46, 0, 14, 5, .98), 'ease-in-out'), K(5200, P(-W * .46, -5, 11, -3, 1), E_IO), ...(DK ? [K(6100, P(0, 0, 0, 0, 1)), K(D, P(0, 0, 0, 0, 1))] : [K(6080, P(0, 0, 2, -11, 1), 'ease-in-out'), K(6150, P(0, 0, 1, -13, 1), 'cubic-bezier(.55,.05,.3,1)'), K(7750, P(0, 0, 0, -360, 1)), K(D, P(0, 0, 0, -360, 1))])]);
   const cov = $('.fcover', el), turn = a => ({ transform: `translateZ(calc(var(--th)/2)) rotateY(${a}deg)` });
   all(cov, [K(0, turn(0)), K(2450, turn(0), E_IO), K(3350, turn(171), 'linear'), K(5330, turn(171), E_IO), K(6080, turn(0)), K(D, turn(0))]);
   $$('.leaf', el).forEach((p, i) => { const zed = `translateZ(calc(var(--th)/2 - ${1 + i * .35}px))`, a = 168 - i * 1.7, st = v => ({ transform: `${zed} rotateY(${v}deg)` }), o = 2850 + i * 165, c = 4850 + (NL - 1 - i) * 42; all(p, [K(0, st(0)), K(o, st(0), 'cubic-bezier(.45,.05,.35,1)'), K(o + 720, st(a), 'linear'), K(c, st(a), 'cubic-bezier(.5,.05,.3,1)'), K(c + 470, st(0)), K(D, st(0))]); });
@@ -92,12 +93,13 @@ async function finishShow(id) {
   all($('.halo', el), [K(0, { opacity: 0, transform: 'scale(.3)' }, E_OUT), K(1500, { opacity: 1, transform: 'scale(1)' }, 'ease-in-out'), K(2300, { opacity: .75, transform: 'scale(1.22)' }, 'ease-in-out'), K(6200, { opacity: .7, transform: 'scale(1)' }, 'ease-in'), K(7100, { opacity: 0, transform: 'scale(.5)' }), K(D, { opacity: 0, transform: 'scale(.5)' })]);
   go($('.sheen', el), [{ transform: 'translateX(150%) skewX(-18deg)' }, { transform: 'translateX(-220%) skewX(-18deg)' }], { duration: 1000, delay: 1250, easing: 'ease-in-out' });
   go($('.ftxt', el), [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 900, easing: E_OUT }); $$('.fend>*', el).forEach((e, i) => go(e, [{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 3850 + i * 190, easing: E_OUT }));
+  T.at(1350, () => { if (!T.done) T.mo.burst(innerWidth / 2, z.top + H / 2, 46, 230); }); if (DK) { go($('.fshelf', el), [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 7100, easing: E_OUT }); return true; }
   go($('.fshelf', el), [{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 5850, easing: E_OUT }); go(slot, [{ width: '0px' }, { width: r.width + 'px' }], { duration: 760, delay: 6650, easing: E_IO });
   // הקפיצה: עלייה קטנה, קשת אל מעל המקום, נחיתה והתייצבות
   const B = (px, py, k, rot = 0) => ({ transform: `translate(${px}px,${py}px) rotate(${rot}deg) scale(${1 + (sx - 1) * k},${1 + (sy - 1) * k})` }), up = -Math.max(26, H * .13);
   const fly = all(bk, [K(0, B(0, 0, 0)), K(6900, B(0, 0, 0), 'cubic-bezier(.3,0,.4,1)'), K(7420, B(dx * .18, up, .3, 2), 'cubic-bezier(.45,.05,.5,1)'), K(8020, B(dx, dy - r.height * .62, 1, -2.5), E_IN), K(8330, B(dx, dy, 1), 'cubic-bezier(.2,.7,.4,1)'), K(8500, B(dx, dy - 10, 1, .8), 'cubic-bezier(.6,0,.8,.4)'), K(8680, B(dx, dy, 1)), K(D, B(dx, dy, 1))]);
   [-1, 1].forEach(d => { for (let i = 1; i < 4; i++) { const e = $$('.fshelf .cvb', el)[at + d * i]; if (e) go(e, [{ transform: 'none' }, { transform: `translateX(${-d * (7 - i * 1.8)}px) rotate(${-d * (2.2 - i * .6)}deg)`, offset: .35, easing: 'cubic-bezier(.3,.6,.4,1)' }, { transform: 'none' }], { duration: 620, delay: 8310 + i * 22, fill: 'none' }); } });
-  T.at(1350, () => { if (!T.done) T.mo.burst(innerWidth / 2, z.top + H / 2, 46, 230); }); T.at(8330, () => { T.mo.burst(r.left + r.width / 2, r.bottom - 6, 54, 170); buzz([16, 40, 10]); });
+  T.at(8330, () => { T.mo.burst(r.left + r.width / 2, r.bottom - 6, 54, 170); buzz([16, 40, 10]); });
   fly.finished.then(() => { land(); T.end(); $('.plank i', el).animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: E_OUT }); }).catch(() => {});
   return true;
 }
@@ -142,7 +144,7 @@ async function reel(key, a = null, rest = []) {
   const fly = yr && n > 7, wall = $('.rwall', el), W = wall.clientWidth, H = wall.clientHeight, gap = n > 40 ? 6 : n > 15 ? 8 : 12, pad = n > 40 ? 12 : n > 15 ? 22 : 34, F = fitRows(n, W - 16, H, gap, pad, yr ? 118 : 150), intro = $('.rint', el), head = $('.rhead', el);
   // בזמן שהכותרת מופיעה, הכריכות מוכנות ברקע
   if (fx()) { riseText(T, intro, 200); } else intro.style.opacity = 0;
-  const size = Math.max(F.w, Math.min(innerWidth * (fly ? .44 : .5), 210) * (n > 80 ? .6 : 1)), slowT = hallR && setTimeout(() => { if (el.isConnected) $('.rint span', el).textContent = 'מכין את הספרייה, רק בפעם הראשונה…'; }, 2600), [cv, , hall] = await Promise.all([Promise.all(l.map(b => coverCanvas(b, size))), fx() ? T.wait(1700) : 0, hallR && Promise.race([hallR, new Promise(ok => setTimeout(ok, 15000, null))])]); clearTimeout(slowT); if (!el.isConnected) return;
+  const size = Math.max(F.w, Math.min(innerWidth * (fly ? .44 : .5), 210) * (n > 80 ? .6 : 1)), slowT = hallR && setTimeout(() => { if (el.isConnected) $('.rint span', el).textContent = 'מכין את הספרייה, רק בפעם הראשונה…'; }, 2600), [cv, , hall] = await Promise.all([Promise.all(l.map(b => coverCanvas(b, size))), fx() ? T.wait(1700) : 0, hallR ? Promise.race([hallR, new Promise(ok => setTimeout(ok, 15000, null))]) : deskReady(5000)]); clearTimeout(slowT); if (!el.isConnected) return;
   const step = Math.min(H / F.rows, F.w * 1.5 + pad), top = (H - step * F.rows) / 2, pos = l.map((_, i) => { const r = Math.floor(i / F.cols), c = i % F.cols, inR = F.rows === 1 ? n : F.cols; return [W / 2 + (inR * (F.w + gap) - gap) / 2 - (c + 1) * F.w - c * gap, top + step * (r + 1) - pad * .42 - F.w * 1.5]; });
   wall.innerHTML = Array.from({ length: F.rows }, (_, r) => `<span class="plank" style="top:${(top + step * (r + 1) - pad * .42).toFixed(1)}px;height:${Math.max(3.5, pad * .22).toFixed(1)}px"></span>`).join('') + '<i class="veil"></i>'; const planks = $$('.plank', wall);
   const place = i => { const c = cv[i], [x, y] = pos[i]; c.className = 'rc'; c.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${F.w.toFixed(1)}px;height:${(F.w * 1.5).toFixed(1)}px`; wall.append(c); return c; };
@@ -157,7 +159,7 @@ async function reel(key, a = null, rest = []) {
     await T.wait(t); if (!el.isConnected) return; if (!T.fast) { strike($('b', v)); T.mo.burst(innerWidth / 2, innerHeight * .45, 60, 300); } await T.wait(1500); if (!el.isConnected) return; go(v, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-innerHeight * .3}px) scale(.35)` }], { duration: 800, easing: E_IO }); await T.wait(450);
   };
   if (view === null) {
-    const H = await hallFilm(T, hall, { key, l, n, cv, pg, g, mid, num, lab: lab, em: $('em', mid), cap: $('.rcap', el), vault, wr }).catch(e => { hallBad = true; console.error(e); return null; }); if (!H) { if (el.isConnected) T.close(); return; } view = H.view; box = H.box; wall.remove();
+    const H = await (fly ? hallFilm : deskFilm)(T, hall, { head, wall, key, l, n, cv, pg, g, mid, num, lab: lab, em: $('em', mid), cap: $('.rcap', el), vault, wr }).catch(e => { hallBad = true; console.error(e); return null; }); if (!H) { if (el.isConnected) T.close(); return; } view = H.view; box = H.box; wall.remove();
   } else if (fly) {
     // ---- הטיסה. מעל 72 ספרים נבחר מדגם שווה, והמונה סופר את כולם
     // המצלמה נוסעת על מסילה אחת בלי פניות חדות: סחיפה איטית מצד לצד והטיה קלה. כדי לראות ספר מקרוב לא מסובבים אליו
@@ -198,8 +200,8 @@ async function reel(key, a = null, rest = []) {
   }
   if (!el.isConnected) return;
   // ---- הסיום: הכותרת, ואור שעובר על כל הארון
-  if (fly) go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
-  const wb = box; T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); if (!el.isConnected) return; if (!fly) { await T.wait(700); view.still(); } wall.remove(); out.cancel(); intro.style.opacity = 0; await T.wait(1100); if (!el.isConnected) return; view.zoom(); T.end();
+  const film = !!el.querySelector('.wcv') && el.classList.contains('lib'); if (fly) go(head, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: E_OUT }); go($('.sweep', el), [{ transform: 'translateX(130%) skewX(-16deg)' }, { transform: 'translateX(-230%) skewX(-16deg)' }], { duration: 1700, delay: 250, easing: 'ease-in-out' });
+  const wb = box; T.at(300, () => { if (!T.fast) for (const f of [.2, .5, .8]) T.mo.burst(wb.left + wb.width * f, wb.top + wb.height * .5, 22, 210); }); await T.wait(900); if (!el.isConnected) return; if (!fly && !film) { await T.wait(700); view.still(); } wall.remove(); out.cancel(); intro.style.opacity = 0; await T.wait(1100); if (!el.isConnected) return; view.zoom(); T.end();
 }
 
 /* ---------- היעד היומי: רגע קצר שלא עוצר את הקריאה ---------- */

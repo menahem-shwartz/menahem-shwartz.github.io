@@ -3,22 +3,22 @@
    בלי WebGL, או כשהקבצים לא ירדו, ההצגה חוזרת למסדרון הפשוט שב-cheer.js. */
 'use strict';
 const HALL = 'books-hall-1', HALL_IMG = ['bay_a', 'bay_b', 'bay_full', 'pil', 'floor', 'vault', 'end', 'cell', 'cell0', 'side', 'cornice', 'base', 'plaque'];
-let hallP = null;
+const hallP = {};
 const hallGet = async u => { const c = await caches.open(HALL).catch(() => null), h = await c?.match(u); if (h) return h.blob(); const r = await fetch(u); if (!r.ok) throw Error('hall ' + r.status); c?.put(u, r.clone()).catch(() => {}); return r.blob(); };
-function hallLoad() {
-  return hallP ||= (async () => {
+function hallLoad(names = HALL_IMG) {
+  return hallP[names[0]] ||= (async () => {
     const g = document.createElement('canvas').getContext('webgl2'); if (!g) throw Error('no webgl'); g.getExtension('WEBGL_lose_context')?.loseContext();
-    const [js, ...im] = await Promise.all([hallGet('lib/hall/three.js'), ...HALL_IMG.map(n => hallGet(`lib/hall/${n}.webp`))]);
+    const [js, ...im] = await Promise.all([hallGet('lib/hall/three.js'), ...names.map(n => hallGet(`lib/hall/${n}.webp`))]);
     if (!window.THREE3) { const u = URL.createObjectURL(new Blob([js], { type: 'text/javascript' })); try { await script(u); } finally { URL.revokeObjectURL(u); } }
-    const I = {}; await Promise.all(im.map(async (b, i) => { I[HALL_IMG[i]] = await createImageBitmap(b, { imageOrientation: 'flipY' }); })); return I;
-  })().finally(() => { hallP = null; });
+    const I = {}; await Promise.all(im.map(async (b, i) => { I[names[i]] = await createImageBitmap(b, { imageOrientation: 'flipY' }); })); return I;
+  })().finally(() => { delete hallP[names[0]]; });
 }
-const hallWarm = async () => { if (!('caches' in window) || navigator.connection?.saveData) return; for (const u of ['lib/hall/three.js', ...HALL_IMG.map(n => `lib/hall/${n}.webp`)]) await hallGet(u); };
+const hallWarm = async (names = HALL_IMG) => { if (!('caches' in window) || navigator.connection?.saveData) return; for (const u of ['lib/hall/three.js', ...names.map(n => `lib/hall/${n}.webp`)]) await hallGet(u); };
 const hsm = v => { v = Math.min(1, Math.max(0, v)); return v * v * v * (v * (6 * v - 15) + 10); }, hbell = u => Math.abs(u) >= 1 ? 0 : .5 + .5 * Math.cos(Math.PI * u), hmix = (a, b, k) => a + (b - a) * k;
 
 /* ---------- החלל ---------- */
 function hallStage(T, I) {
-  const Q = window.THREE3, VW = innerWidth, VH = innerHeight, cv = document.createElement('canvas'); cv.className = 'hall'; cv.setAttribute('aria-hidden', 'true'); $('.cam', T.el).after(cv);
+  const Q = window.THREE3, VW = innerWidth, VH = innerHeight, cv = document.createElement('canvas'); cv.className = 'hall'; cv.setAttribute('aria-hidden', 'true'); ($('.cam', T.el) || $('.ftxt', T.el)).after(cv);
   const R = new Q.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); let pr = Math.min(2, devicePixelRatio || 1); R.setPixelRatio(pr); R.setSize(VW, VH, false); R.setClearColor(0x0d0603);
   const asp = VW / VH, fov = asp < 1 ? Math.min(82, 2 * Math.atan(Math.tan(.384) / asp) * 180 / Math.PI) : 58, C = new Q.PerspectiveCamera(fov, asp, .05, 60), S = new Q.Scene(); S.fog = new Q.Fog(0x2a170a, 5, 27);
   const an = Math.min(8, R.capabilities.getMaxAnisotropy()), tex = (src, o = {}) => { const t = new Q.Texture(src); t.colorSpace = Q.SRGBColorSpace; t.anisotropy = an; t.minFilter = Q.LinearMipmapLinearFilter; t.generateMipmaps = true; if (src instanceof ImageBitmap) t.flipY = false; Object.assign(t, o); t.needsUpdate = true; return t; };
