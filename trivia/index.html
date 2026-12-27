@@ -666,6 +666,78 @@ html[data-theme=minimal] .rival .rgo{background:#111;border-radius:999px}
 .tvm .ans .shp{width:44px;height:44px}.tvm .ans button.pick[data-k]{outline:5px solid #fff;outline-offset:-5px}.tvm .ans button.wrong[data-k]{opacity:.45}.tvm .ans button.right[data-k]{outline:6px solid #fff;outline-offset:-6px}
 .tvm .ans.pad{margin-top:auto}.tvm .fb{display:none}.tvm .q:has(+.ans.bet) .repf{display:none!important}
 html[data-theme=minimal] .tvm .ans button.pick[data-k],html[data-theme=minimal] .tvm .ans button.right[data-k]{outline-color:#111}
+/* big screen: party modes */
+.av{display:inline-grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--pc);font-style:normal;line-height:1;flex:none;box-shadow:inset 0 -.18em 0 rgba(0,0,0,.2);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#tvFx{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.tvr .av,.tvPl span .av,.bg .av{flex:none!important;width:2em;height:2em;overflow:visible}.tvr .av{font-size:1.05em!important}.tvr{gap:.45em}.tvr u{background:none!important;color:var(--mut)!important;width:1em!important}.tvr{transition:box-shadow .3s}
+.tvr .hp{font-size:.95em;letter-spacing:.05em;white-space:nowrap;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.tvr .hp s{text-decoration:none;filter:grayscale(1);opacity:.28}.tvr.gh{opacity:.55}.tvr.gh .av{filter:grayscale(1)}
+.tvr .fr{font:700 .95em var(--body);color:#ff9f1c;white-space:nowrap}html:not([data-theme=neon]) .tvr .fr{color:#b45a00}
+.tvr.fly{z-index:4;overflow:visible;animation:tvFl .9s;box-shadow:0 0 0 .18em #ffd23f,0 .3em 2em rgba(255,190,40,.65)!important}@keyframes tvFl{0%,100%{scale:1}35%{scale:1.13}80%{scale:1.05}}
+.tvr.fly::after{content:"";position:absolute;inset:60% 12% auto;height:3.2em;background:linear-gradient(#ffb703,transparent);filter:blur(.5em);opacity:0;animation:tvTr .8s;pointer-events:none}@keyframes tvTr{20%,60%{opacity:.75}}
+.tvr.shk{animation:tvSk .45s .3s 2}@keyframes tvSk{25%{rotate:-1.6deg;translate:.3em}75%{rotate:1.6deg;translate:-.3em}}
+.tvr.hurt{animation:tvHu .5s 2}@keyframes tvHu{50%{background:var(--a);translate:.4em}}
+.tvPs{position:absolute;z-index:7;inset-inline:0;bottom:7%;display:flex;align-items:center;justify-content:center;gap:1.4em;padding:.6em 0;color:#fff;background:linear-gradient(90deg,#ff4052,#ff9f1c 50%,#4d7cff);transform:skewY(-2deg);box-shadow:0 1em 3em rgba(0,0,0,.45);animation:tvPs 3s cubic-bezier(.2,.9,.2,1) both;font-size:1.25em}
+.tvPs.L{background:linear-gradient(90deg,#8a5a00,#ffd23f 30%,#fff1b8 50%,#ffd23f 70%,#8a5a00);color:#241800}
+@keyframes tvPs{0%{clip-path:inset(0 0 0 100%)}14%{clip-path:inset(0)}84%{clip-path:inset(0);opacity:1}100%{clip-path:inset(0 100% 0 0);opacity:1}}
+.tvPs strong{font:700 2.5em/1 var(--disp)}.tvPs>div{display:flex;align-items:center;gap:.5em}.tvPs .av{font-size:1.9em}.tvPs b{font-size:1.5em}.tvPs .a{animation:tvIn .7s .1s both}.tvPs .a .av{animation:tvHop .4s .5s 5 alternate}.tvPs .z{opacity:.75;animation:tvIz .7s .25s both}@keyframes tvIz{from{translate:-14em}}.tvPs .z .av{animation:tvSpin 1.2s .5s both}
+@keyframes tvIn{from{translate:14em}}@keyframes tvHop{to{translate:0 -.25em;rotate:9deg}}@keyframes tvSpin{to{rotate:380deg}}
+#tv.fls::before{content:"";position:absolute;inset:0;z-index:6;background:#ffd23f;animation:tvW .7s both;pointer-events:none}@keyframes tvW{from{opacity:.75}to{opacity:0}}
+#tv.lst::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 6em rgba(255,170,30,.75);animation:tvLs 1s infinite alternate}@keyframes tvLs{from{opacity:.35}}
+/* slow reveal */
+#tvMain .bz{position:relative;overflow:hidden;border-radius:.6em;display:grid;box-shadow:0 .4em 2em rgba(0,0,0,.35)}#tvMain .bz>*{grid-area:1/1}#tvMain .bz .cr,#tvMain .bz .phx{display:none}#tvMain .phfail .bz .phx{display:block}
+#tvMain.bzz .flag img{height:calc(50vh*var(--f))!important;transition:none}.bzC{width:100%!important;height:100%!important;transition:opacity .4s}.bz.end img{transition:transform .5s!important}
+.bzT{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr)}.bzT i{background:#1b2340;border:1px solid #2c3866;transition:transform .45s,opacity .45s}.bzT i:nth-child(3n){background:#22305c}.bzT i:nth-child(5n){background:#2b2350}.bzT i.x{transform:scale(0) rotate(90deg);opacity:0}
+.tvPt{font:700 1.5em var(--body);color:#ffc21a}html:not([data-theme=neon]) .tvPt{color:#a35f00}
+/* bluff */
+.gap{text-decoration:none;display:inline-block;min-width:3.2em;border-bottom:.12em solid #ffc21a;color:#ffc21a;animation:tvLs .9s infinite alternate}html:not([data-theme=neon]) .gap{color:#a35f00;border-color:#a35f00}
+.tvQ.sm{font-size:calc(2.2em*var(--f))}.ptH p{font-size:1.6em;color:var(--tx2);margin:0 0 1em}.ptW{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}.ptW .av{font-size:2.5em;opacity:.35;filter:grayscale(1);transition:.35s}.ptW .av.in{opacity:1;filter:none;animation:tvJ .5s}@keyframes tvJ{40%{translate:0 -.5em;rotate:12deg}}
+.ptO{display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;padding:.4em}.ptO.n3{grid-template-columns:repeat(3,1fr)}
+.ptO>div{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:4.2em;padding:.5em 1em;border-radius:.8em;background:var(--glass2);border:.14em solid var(--line);animation:tvPop .5s both;transition:opacity .4s,scale .4s,background .4s,border-color .4s}.ptO span{font:700 calc(1.65em*var(--f))/1.2 var(--body)}
+.ptO small{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;font-size:.95em;margin-top:.25em}.ptO small:empty{display:none}.ptO small span{background:#fff;color:#111;border-inline-start:.45em solid var(--pc);border-radius:.4em;padding:.05em .5em;font:700 1.05em var(--body);animation:pop .35s both}
+.ptO .no{opacity:.28}.ptO .cur{scale:1.06;z-index:3;border-color:#ffc21a;box-shadow:0 0 3em rgba(255,194,26,.45)}.ptO .ly{background:#7a1420;border-color:#ff4052;color:#fff}.ptO .tr{background:#13743c;border-color:#5dffa0;color:#fff}
+.ptO em{position:absolute;top:-.7em;inset-inline-end:.6em;font:700 1.25em var(--body);font-style:normal;border-radius:.3em;padding:.1em .6em;background:#ff4052;color:#fff;rotate:-4deg;animation:tvStp .35s both}.ptO em:empty{display:none}.ptO .tr em{background:#5dffa0;color:#04331a}@keyframes tvStp{from{scale:3;opacity:0}}
+/* who */
+.ptP{display:flex;justify-content:center;align-items:flex-end;gap:min(1.4em,1.2vw);min-height:24vh}.ptP>div{display:flex;flex-direction:column;align-items:center;gap:.4em;flex:1;max-width:9em;min-width:0;transition:opacity .4s,scale .4s}.ptP .av{font-size:2.3em}.ptP b{font-size:1.3em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptP p{margin:0;display:flex;flex-direction:column-reverse;align-items:center;font-size:min(1.9em,3.2vh)}.ptP p i{font-style:normal;line-height:.95;rotate:90deg;animation:tvDr .35s cubic-bezier(.5,0,1,.6) both}@keyframes tvDr{from{translate:0 -9em;opacity:0}}
+.ptP .bmp .av{animation:tvBm .3s}@keyframes tvBm{40%{scale:1.2 .8}}.ptP .no{opacity:.35}.ptP .win{scale:1.15}.ptP .win .av{box-shadow:0 0 0 .16em #ffd23f,0 0 1.2em #ffb703;animation:tvHop .35s infinite alternate}
+/* rope */
+.tvrp{position:relative;overflow:hidden;height:15em;border-radius:1em;background:linear-gradient(#7cc7ff 0 55%,#5fae4e 55%)}.rpM{position:absolute;left:50%;bottom:-1.2em;width:11em;height:4.6em;translate:-50%;border-radius:50%;background:radial-gradient(#7a4d26,#4a2e16);box-shadow:inset 0 .5em 1em rgba(0,0,0,.5)}
+.rpR{position:absolute;inset-inline:0;bottom:5.4em;height:.45em;background:repeating-linear-gradient(100deg,#d9b26f 0 .6em,#b98a42 .6em 1.2em);border-radius:1em;direction:ltr}.rpF{position:absolute;left:50%;top:-1.2em;translate:-50%;font-style:normal;font-size:1.8em}
+.rpT{position:absolute;top:-2.4em;display:flex;gap:.5em}.rpT.t1{left:calc(50% + 6.6em)}.rpT.t0{right:calc(50% + 6.6em);flex-direction:row-reverse}.rpT span{display:grid;justify-items:center;animation:tvPl .5s infinite alternate}.rpT.t1 span{--r:16deg}.rpT.t0 span{--r:-16deg}@keyframes tvPl{from{rotate:calc(var(--r)*.4)}to{rotate:var(--r)}}
+.rpT .av{font-size:min(2em,calc(17vw/4));border:.08em solid #fff}.rpT b{font-size:1em;color:#0b2a12;text-shadow:0 0 .4em #fff}.rpT.fall.t0{animation:rpA 1.1s cubic-bezier(.4,0,.8,1) both}.rpT.fall.t1{animation:rpB 1.1s cubic-bezier(.4,0,.8,1) both}@keyframes rpA{to{translate:18em 7em;rotate:50deg;opacity:.2}}@keyframes rpB{to{translate:-18em 7em;rotate:-50deg;opacity:.2}}
+#tvOver.rpO>div{width:min(94vw,80em)}.rpS{display:flex;justify-content:space-between;font:700 2.4em var(--body);margin-bottom:.5em;direction:ltr}.rpS b{direction:rtl}.rpS bdi{font-size:1.3em}#tvOver.rpO h3{font:700 2.2em var(--body);margin:.8em 0 0;color:var(--tx)}
+.rpG{direction:ltr;position:relative;height:1em;border-radius:1em;margin:.2em 0 .8em;background:linear-gradient(90deg,var(--a) 0 50%,var(--b) 50%)}.rpG i{position:absolute;top:50%;translate:-50% -50%;font-style:normal;font-size:1.7em;transition:left 1s;line-height:1}
+/* cards */
+#tvOver.tkc{background:radial-gradient(circle at 50% 45%,#5a2ee0,#1a0f4a 70%);color:#fff}#tvOver.tkc i{display:block;font-style:normal;font-size:9em;line-height:1.1;animation:tvPop .7s both}#tvOver.tkc h2{font:700 5.5em/1.1 var(--disp);margin:.1em 0;animation:tvStp .4s .25s both}#tvOver.tkc p{font-size:2em;max-width:32em;margin:.4em auto;text-wrap:balance;animation:xpIn .5s .7s both}
+.bg .av{font-size:1.2em}.bg{grid-template-columns:auto auto 9em 1fr 4em}.bg{animation:xpIn .5s both}
+/* mode picker */
+#tvMd{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}#tvMd button{display:grid;justify-items:center;align-content:start;gap:.1em;padding:.6em .4em;border-radius:.8em;border:.13em solid var(--line);background:var(--glass);color:var(--tx);font:500 .9em var(--body);text-align:center;cursor:pointer}#tvMd i{font-style:normal;font-size:2em;line-height:1.2}#tvMd b{font-size:1.2em}#tvMd small{font-size:.92em;color:var(--mut);line-height:1.25}#tvMd .sel{border-color:#ffc21a;background:color-mix(in srgb,#ffc21a 18%,var(--panel))}#tvMd button:first-child{grid-column:span 2}
+.tvPl span .av{font-size:.8em;padding:0;border-radius:50%;background:rgba(255,255,255,.25)!important;margin-inline-end:.3em}.tvPl>span{display:inline-flex;align-items:center;font-size:1.6em;padding:.2em .7em .2em .5em}.tvPl:has(>:nth-child(7))>span{font-size:1.3em}.tvPl{min-height:0;flex:none;gap:.45em}.tvP{gap:.75em}.tvP h2{font-size:2em}#tvNar{font-size:1em;color:var(--tx2)}
+.cap p{margin:14px 0 6px;font-weight:700}.mdG{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mdG button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--glass);color:var(--tx);font:600 15px var(--body);text-align:start}.mdG i{font-style:normal;font-size:20px}.mdG small{display:none}.mdG .sel{border-color:#ffc21a;box-shadow:inset 0 0 0 1px #ffc21a}
+/* coronation, always on a dark stage */
+#tvOver.fin{overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 100%,#3a1f7a,#0c0820 70%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:background-color .5s;background-color:#0c0820!important}
+.fnH{position:absolute;top:5%;inset-inline:0;margin:0;font:700 5em/1.1 var(--disp);z-index:4;transition:font-size .3s}
+.fnR{position:absolute;left:50%;top:58%;width:220vmax;height:220vmax;translate:-50% -50%;background:repeating-conic-gradient(rgba(255,210,63,.34) 0 9deg,transparent 9deg 18deg);opacity:0;animation:fnRo 40s linear infinite;transition:opacity .6s}@keyframes fnRo{to{rotate:360deg}}
+.fnL{position:absolute;bottom:-10%;width:26vw;height:130vh;background:linear-gradient(to top,rgba(255,255,255,.34),transparent 85%);clip-path:polygon(46% 100%,54% 100%,100% 0,0 0);transform-origin:50% 100%;opacity:.5}.fnL.l{left:0;animation:fnSw 2.6s infinite alternate ease-in-out}.fnL.r{right:0;animation:fnSw 2.6s infinite alternate-reverse ease-in-out}@keyframes fnSw{from{rotate:-34deg}to{rotate:34deg}}
+.fin.dark{background:#050310!important}.fin.dark .fnL{opacity:.85;animation-duration:.9s}.fin.dark .fp.rz{opacity:.3}.fin.dark .fnH{animation:tvLs .5s infinite alternate}
+.fin.won{background:radial-gradient(ellipse at 50% 70%,#a3650a,#2a1204 75%)!important}.fin.won .fnR{opacity:1}.fin.won .fnL{opacity:.25}.fin.won .fnH{font-size:8.4em;top:2%;background:linear-gradient(100deg,#ffd23f 30%,#fff 48%,#ffd23f 66%) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .06em .1em rgba(0,0,0,.6));animation:tvStp .5s both,fnSh 2s .5s linear infinite}@keyframes fnSh{from{background-position:150% 0}to{background-position:-150% 0}}
+#tvOver.wht::after{content:"";position:absolute;inset:0;z-index:9;background:#fff;animation:tvW .6s both}
+.fnP{display:flex;align-items:flex-end;gap:1.2em;z-index:3;height:74vh}.fp{width:15em;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.fp>i{display:grid;place-items:start center;width:100%;height:0;padding-top:0;overflow:hidden;font:700 5em/1.3 var(--disp);font-style:normal;color:#fff;background:linear-gradient(var(--pc),color-mix(in srgb,var(--pc) 55%,#000));border-radius:.12em .12em 0 0;transition:height .75s cubic-bezier(.2,1.2,.4,1)}.fp.rz.p1>i{height:27vh}.fp.rz.p2>i{height:17vh}.fp.rz.p0>i{height:36vh;background:linear-gradient(#ffe27a,#d99a00);color:#4a3000}
+.fpA{display:grid;justify-items:center;opacity:0;translate:0 -40vh;transition:translate .65s .35s cubic-bezier(.5,0,.7,1.4),opacity .1s .35s}.fp.rz .fpA{opacity:1;translate:0 0}.fpA .av{font-size:3.6em}.fpA b{font:700 2.2em var(--body);max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpA bdi{font:700 2.4em var(--mono)}
+.fpC{width:5.4em;color:#ffd23f;opacity:0;margin-bottom:-1.1em;z-index:2;filter:drop-shadow(0 .2em .3em rgba(0,0,0,.5))}.fp.king .fpC{animation:fnCr .8s 1.1s cubic-bezier(.5,0,.6,1.5) both}@keyframes fnCr{from{opacity:0;translate:0 -40vh;rotate:-50deg}to{opacity:1;rotate:-7deg}}.fp.king .av{font-size:5.2em;animation:tvHop .4s 1.6s infinite alternate}
+.fnC{position:absolute;top:32%;inset-inline:6%;display:flex;flex-wrap:wrap;gap:.8em;justify-content:center;transition:opacity .4s}.fnC span{display:flex;align-items:center;gap:.5em;background:rgba(255,255,255,.12);border-radius:3em;padding:.35em 1em .35em .35em;font-size:1.3em;animation:tvPop .5s both}.fnC bdi{font-weight:700;opacity:.7}.fin.dark .fnC,.fin.won .fnC,.fnC:has(+.fnP .rz){opacity:0}
+.fn2{display:flex;gap:3em;z-index:3;height:68vh;align-items:center}.fnT{width:32em;padding:1.5em;border-radius:2em;background:color-mix(in srgb,var(--tc) 35%,transparent);border:.25em solid var(--tc);transition:1s cubic-bezier(.2,1.3,.4,1)}.fnT>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}.fnT span{display:grid;justify-items:center}.fnT .av{font-size:3em}.fnT b{font-size:1.3em}.fnT h2{font:700 3.4em var(--disp);margin:.3em 0 0}.fnT.win{scale:1.12;box-shadow:0 0 5em #ffd23f;border-color:#ffd23f}.fnT.win span{animation:tvHop .35s infinite alternate}.fnT.los{scale:.7;filter:sepia(1) saturate(1.6) brightness(.55);translate:0 6em;rotate:7deg}
+#tv[data-m=fin] .tvBr{visibility:hidden}
+.tvE1 .pod,.tvE1 .pod *{animation:none!important;opacity:1!important}.tvE1 .wn{animation-delay:.1s!important}.tvE1 .tvB{animation-delay:.4s!important}.tvE2{animation-delay:.3s!important}.awE{font-style:normal;font-size:1.6em;line-height:1}
+/* phone */
+#ptBox{flex:1;min-height:0;overflow-y:auto;display:flex;padding:16px}.tvm.tvp #nhalf{display:none!important}.ptF{margin:auto;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}.ptF h2{margin:0;font:700 27px var(--body);text-align:center}.ptF p{margin:0;text-align:center;color:var(--tx2);font-size:17px}
+#ptIn{font:600 20px var(--body);padding:16px;border-radius:14px;border:2px solid var(--line2);background:var(--field);color:var(--tx);width:100%;text-align:center}#ptIn:focus{border-color:#ffc21a;outline:0}.sent #ptIn,.sent #ptGo,.sent #ptIdea{display:none}.sent #ptMsg{font:700 21px/1.4 var(--body);color:var(--tx)}
+.ptV{display:grid;gap:10px}.ptV.c2,.ptV.wh{grid-template-columns:1fr 1fr}.ptV button{min-height:58px;padding:10px 12px;border-radius:14px;border:2px solid var(--line2);background:var(--glass2);color:var(--tx);font:700 18px/1.25 var(--body);overflow-wrap:anywhere;transition:.2s}.ptV.wh button{display:grid;justify-items:center;gap:6px;border-color:var(--pc)}.ptV.wh .av{font-size:22px}.ptV small{display:block;font-weight:500;opacity:.7}.ptV button:disabled{opacity:.4}.sent .ptV button{opacity:.3}.sent .ptV .pick{opacity:1;border-color:#ffc21a;background:color-mix(in srgb,#ffc21a 25%,var(--panel))}
+.tvm .qt .big{font-size:56px;display:block;margin-top:8px}
+.phW{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;color:#fff;background:#1a1238;animation:xpIn .3s both}.phW.w{background:radial-gradient(#ffe27a,#d99a00);color:#3a2500;animation:phG .5s 6 alternate}@keyframes phG{to{filter:brightness(1.25)}}.phW i{font-style:normal;font-size:110px;line-height:1.1;display:block;animation:tvPop .6s both}.phW h1{font:700 52px var(--disp);margin:0}.phW p{font-size:20px;margin:10px 24px}
+@media (prefers-reduced-motion:reduce){#tv *,.phW,.phW *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+@media (orientation:portrait){#tvMd{grid-template-columns:repeat(2,1fr)}.ptO,.ptO.n3{grid-template-columns:1fr 1fr}.fp{width:11em}}
 /* throws, stakes, funny awards */
 .thb{flex:none;width:40px;height:40px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--glass);font-size:20px;line-height:1;padding:0;display:grid;place-items:center;transition:opacity .2s,filter .2s}
 .thb.hide{display:none}.thb:disabled{opacity:.35;filter:grayscale(1)}
@@ -1405,6 +1477,8 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
       <div class="invBtns"><button id="invCopy">העתקת קישור</button><a id="invWa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
     </div>
     <p class="lobbyStk hide" id="lobbyStk"></p>
+    <p class="lobbyStk hide" id="lobbyMd"></p>
+    <div class="cap hide" id="capMd"></div>
     <button class="setBar stkBar hide" type="button" data-stk id="lobbyStkB"><span></span><b></b></button>
     <button class="go red" id="netStart" disabled>מתחילים</button>
     <button class="go ghost hide" id="soloSwitch">מישהו לא מצליח להתחבר? משחקים במצב קוד</button>
@@ -1417,6 +1491,7 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
   <div class="sboard hide" id="sboard"></div>
   <div class="xbar hide" id="xbar"></div>
   <div class="cdn hide" id="cdn" aria-live="polite"></div>
+  <div class="hide" id="ptBox"></div>
   <div class="half host" id="nhalf">
     <div class="bar"><i></i></div>
     <div class="hd"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="rb" cx="23" cy="23" r="19"/><circle class="rf" cx="23" cy="23" r="19" pathLength="100"/><text x="23" y="28">15</text></svg><span class="me"><svg class="crw" viewBox="0 0 24 18" fill="currentColor" aria-label="בהובלה"><path d="M2 15h20l-1.5-10-5 4L12 2 8.5 9l-5-4z"/></svg><span class="nm"></span><b class="sc">0</b></span><span class="stk"></span><span class="lock">נעול</span><span class="opp"></span></div>
@@ -1468,6 +1543,7 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
       <div id="b4" class="hide"><span class="nm" id="e4"></span><b id="s4"></b></div>
     </div>
     <div class="row2">
+      <div class="cap hide" id="capMd2"></div>
       <button class="go" id="again">עוד סיבוב</button>
       <button class="go ghost" id="toSetup">למסך הבית</button>
     </div>
@@ -2639,6 +2715,8 @@ function endExtras(log,names,sc,locals,mode){
   lbPrepare(mode,log,names,sc,locals);
   const rps=mode==='live'?[me()]:locals,localRate=()=>{try{renderRating(mode==='code'||S.teams?[]:rateGame(names,sc,rps))}catch(e){renderRating([])}};
   if(XMODES.includes(mode)){renderRating([]);if(HAS_DB)srvSubmit('code',log,names,sc,[0]).catch(()=>{});return}
+  // במצבי המסיבה הניקוד לא מודד ידע, ולכן הם לא משפיעים על הדירוג
+  if(mode==='live'&&N.st&&N.st.tv&&mdOf(N.st)!=='cl'){renderRating([]);return}
   if(!HAS_DB)localRate();
   else if(mode==='live'&&N.role==='guest'){renderRating([],true);N.rtShown=false;clearTimeout(N.rtT);N.rtT=setTimeout(()=>{if(!N.rtShown)renderRating([])},12000)}
   else{renderRating([],true);const all=mode==='live'?names.map((_,i)=>i):locals;
@@ -2870,7 +2948,7 @@ function lobbyStatus(){
     $('#lobbyPl').innerHTML=TMN.slice(0,st.tm).map((t,k)=>{const m=pl.map((_,i)=>i).filter(i=>tmOf(st,i)===k);return '<div class="tmRow"><b style="color:'+TMC[k]+'">'+t+' · '+m.length+'</b><div>'+(m.length?m.map(chip).join(''):'<em>עוד אין שחקנים</em>')+'</div></div>'}).join('');
   }else $('#lobbyPl').innerHTML=vis?pl.map((_,i)=>chip(i)).join(''):'';
   teamBox();
-  {const c=!host&&tvPhone()&&N.me===0;$('#netStart').classList.toggle('hide',!host&&!c);if(c)$('#netStart').disabled=pl.length<2}
+  {const c=!host&&tvPhone()&&N.me===0;$('#netStart').classList.toggle('hide',!host&&!c);if(c)$('#netStart').disabled=pl.length<2;capUI()}
   const cu=N.st&&N.st.cu?' · בחירת נושא לשחקן בפיגור פעילה':'';
   if(host){
     const o=pl.slice(1);
@@ -2974,22 +3052,22 @@ function showLock(s){if(N.tv){tvLock(s);return}
 }
 // ספירה לאחור משותפת לפני השאלה הראשונה
 function blankHalf(){NE.qt.innerHTML='';NE.cat.textContent='';NE.ans.innerHTML='';NE.ans.className='ans';NE.lock.classList.remove('on');NE.fb.classList.remove('on');NE.bar.style.transform='scaleX(1)'}
-function cdShow(done){if(N.tv){tvCd(done);return}
+function cdShow(done){if(N.tv){tvCd(done);return}if(tvPhone()){const s=N.st,t=s.tm?tmOf(s,me()):-1;$('#net').classList.add('tvw');NE.qt.removeAttribute('data-r');NE.qt.innerHTML='<b class="big">'+avOf(s,me())+'</b>'+(t>=0?'אתם עם '+TMN[t]+'.<br>':'')+'מתחילים! עיניים למסך הגדול.';thSync(NE);return}
   const el=$('#cdn'),k=N.st&&N.st.stk&&!XR.has(N.role)&&N.role!=='solo'?'<span class="cdStk">על הפרק: '+esc(N.st.stk)+'</span>':'',put=t=>{el.innerHTML='<div>'+t+k+'</div>'};let c=3;put(c);el.classList.remove('hide');fx('tick');clearInterval(N.cdT);
   N.cdT=setInterval(()=>{c--;if(c>0){put(c);fx('tick')}else if(c===0){put('יאללה!');fx('go',40)}else{clearInterval(N.cdT);el.classList.add('hide');if(done)done()}},700);
 }
 // מארח
 function hostNew(){
-  MARKS.clear();const s=N.st;s.rt=null;s.pz=0;s.msg=null;s.vd=0;s.bt=BET;s.stk=STK;s.thn={};s.tp=TOPICS?TOPICS.length:0;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];
+  MARKS.clear();const s=N.st;s.rt=null;s.pz=0;s.msg=null;s.vd=0;s.bt=BET;s.stk=STK;s.thn={};if(N.tv)tvPre(s);s.tp=TOPICS?TOPICS.length:0;s.bets=null;s.bk=0;s.order=pickLocal(s.n);s.n=s.order.length;s.g++;s.i=0;s.sc=s.pl.map(()=>0);s.ans=s.pl.map(()=>0);s.gain=s.pl.map(()=>0);s.pk=null;N.log=[];if(N.tv){s.bn=0;tvPlan(s)}
   s.ph='cd';s.q=(s.q|0)+1;push();netScreen();blankHalf();preloadQs(s.order,0,4);cdShow(()=>hostAsk());
   trkStart('live',s.n,pnames(s),{room:N.code});
 }
 function hostAsk(skip){
   if(N.pz){N.resume=()=>hostAsk(skip);return}
-  const s=N.st,P=s.pl.length;s.vd=0;
+  const s=N.st,P=s.pl.length;s.vd=0;if(N.tv){N.tlx=kdOf(s)==='blur'?20000:0;if(kdOf(s)==='bluff'||kdOf(s)==='who'){ptStart(s);return}}
   if(!skip&&s.cu&&s.i>0&&s.i%3===0&&P>1&&startPick())return;
   if(s.bt&&isLastQ(s.i,s.n)&&s.bk!==s.g){startBet();return}
-  const it=ALL[s.order[s.i]];s.ph='q';s.q=(s.q|0)+1;s.pk=null;s.perm=permFor(it,Math.random);s.at=NETKIND==='claude'?0:Date.now()+QLEAD+(N.tv?1600:0);
+  const it=ALL[s.order[s.i]];s.ph='q';s.q=(s.q|0)+1;s.pk=null;s.perm=permFor(it,Math.random);s.at=NETKIND==='claude'?0:Date.now()+QLEAD+(N.tv?1600+(NAR&&narV()?Math.min(2600,String(it.q).length*32):0):0);
   s.picks=Array(P).fill(null);s.ans=Array(P).fill(0);s.gain=Array(P).fill(0);
   N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);push();renderQAt(s);
   clearTimeout(N.hard);N.hard=setTimeout(hostReveal,qDelay(s)+READ+tlim(it)+8000);
@@ -3053,6 +3131,7 @@ function hostHear(k,p){
   const s=N.st;if(!s)return;
   if(s.ph==='pick'){const c=p.ch;if(s.pk&&s.pk.w===k&&c&&c.g===s.g&&c.i===s.i)hostChoose(c.c|0);return}
   if(s.ph==='bet'){const b=p.bt;if(b&&b.g===s.g&&s.bets&&s.bets[k]==null){s.bets[k]=betClamp(b.b,s.sc[k]);s.ans[k]=1;push();renderBetNet(s);maybeBet()}return}
+  if(s.ph==='pt'){ptHear(k,p);return}
   const a=p.a;
   if(s.ph!=='q'||!a||a.g!==s.g||a.i!==s.i||s.ans[k])return;
   const it=ALL[s.order[s.i]];
@@ -3071,14 +3150,14 @@ function maybeReveal(){
 function hostReveal(){
   const s=N.st;if(s.ph!=='q')return;if(N.pz&&!N.voidQ){N.resume=hostReveal;return}clearTimeout(N.rv);clearTimeout(N.hard);
   const it=ALL[s.order[s.i]];s.picks=N.pick.slice();s.gain=gains2(it,s.perm,s.picks,N.dts);if(isX2(s.i,s.n,s.bt))s.gain=s.gain.map(x=>x*2);if(s.bt&&isLastQ(s.i,s.n)&&s.bets)s.gain=applyBet(s.gain,s.bets);
-  const vd=!!N.voidQ;N.voidQ=false;s.vd=vd?1:0;if(vd)s.gain=s.gain.map(()=>0);
+  const vd=!!N.voidQ;N.voidQ=false;s.vd=vd?1:0;if(vd)s.gain=s.gain.map(()=>0);else if(N.tv)s.gain=tvGain(s,it,s.gain);if(vd){TV.lost=[];TV.back=[]}
   s.gain.forEach((g,p)=>{s.sc[p]+=g});s.ph='r';s.dt=N.dts.map(x=>nil(x)?null:Math.round(x));push();showReveal(s);
   N.log.push({i:s.order[s.i],perm:s.perm,picks:s.picks.slice(),gains:s.gain.slice(),dts:N.dts.slice(),v:vd?1:0});saveNet();
   trkTick({phase:'r',scores:s.sc,entry:entryOf(it,s.perm,s.picks,s.gain,s.i,vd)});
   const pause=N.tv?tvPause(it):(it.t==='num'?PAUSE+900:PAUSE)+(s.pl.length>2?500:0)+xpPause(it),t0=performance.now(),key=s.g+':'+s.i;
   clearTimeout(N.next);
   // ממשיכים רק אחרי שכל הטלפונים הציגו את התשובה (או אחרי 4 שניות נוספות)
-  const go=()=>{clearTimeout(N.next);N.skip=null;if(s.ph!=='r'||N.st!==s)return;s.i++;if(s.i<s.n){if(N.tv)tvInter(s,()=>hostAsk());else hostAsk()}else{s.ph='end';push();netEnd(s)}};N.skip=go;
+  const go=()=>{clearTimeout(N.next);N.skip=null;if(s.ph!=='r'||N.st!==s)return;if(N.tv){tvGo(s);return}s.i++;if(s.i<s.n)hostAsk();else{s.ph='end';push();netEnd(s)}};N.skip=go;
   const tryNext=()=>{if(N.pz){N.next=setTimeout(tryNext,300);return}const el=performance.now()-t0;
     const acked=s.pl.every((x,i)=>(i===0&&!N.tv)||!N.live.has(x.id)||(N.pres[x.id]&&N.pres[x.id].rv===key));
     if(el>=pause&&(acked||el>=pause+4000))go();else N.next=setTimeout(tryNext,150)};
@@ -3088,11 +3167,11 @@ function hostReveal(){
 function guestApply(p){
   if(!p||typeof p.ph!=='string')return;
   const arr=x=>Array.isArray(x)?x:[];
-  const tmc=Math.min(4,Math.max(0,p.tm|0)),pl=arr(p.pl).slice(0,MAXP).map(x=>({id:String(x&&x.id||''),n:String(x&&x.n||'').slice(0,12),tm:Number.isInteger(x&&x.tm)&&x.tm>=0&&x.tm<tmc?x.tm:-1}));
+  const tmc=Math.min(4,Math.max(0,p.tm|0)),pl=arr(p.pl).slice(0,MAXP).map(x=>({id:String(x&&x.id||''),n:String(x&&x.n||'').slice(0,12),tm:Number.isInteger(x&&x.tm)&&x.tm>=0&&x.tm<tmc?x.tm:-1,av:Math.max(0,x&&x.av|0)}));
   if(!pl.length)return;const P=pl.length;
   const fix=(x,f,d)=>{x=arr(x).slice(0,P).map(f);while(x.length<P)x.push(d);return x};
   const pk=p.pk&&typeof p.pk==='object'?{w:p.pk.w|0,o:arr(p.pk.o).slice(0,3).map(x=>String(x).slice(0,40))}:null;
-  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,tv:p.tv?1:0,stk:typeof p.stk==='string'?p.stk.slice(0,40):'',dt:fix(p.dt,x=>nil(x)?null:Math.max(0,x|0),null),bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,tp:p.tp|0,vd:p.vd?1:0,at:Number.isFinite(p.at)?p.at:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
+  const s={ph:p.ph,g:p.g|0,i:p.i|0,q:p.q|0,n:Math.min(20,p.n|0),cu:p.cu?1:0,bt:p.bt?1:0,tv:p.tv?1:0,md:MDS[p.md]?p.md:'cl',kd:arr(p.kd).slice(0,20).map(String),lv:Array.isArray(p.lv)?fix(p.lv,x=>Math.max(0,Math.min(3,x|0)),0):null,pt:p.tv?ptParse(p,P):null,stk:typeof p.stk==='string'?p.stk.slice(0,40):'',dt:fix(p.dt,x=>nil(x)?null:Math.max(0,x|0),null),bets:Array.isArray(p.bets)?fix(p.bets,x=>nil(x)?null:Math.max(0,x|0),null):null,rt:Array.isArray(p.rt)?p.rt.slice(0,12).filter(x=>x&&typeof x==='object'):null,pz:p.pz?1:0,tp:p.tp|0,vd:p.vd?1:0,at:Number.isFinite(p.at)?p.at:0,msg:p.msg&&typeof p.msg==='object'?{id:String(p.msg.id||'').slice(0,20),t:String(p.msg.t||'').slice(0,220)}:null,tm:tmc,order:arr(p.order).map(x=>x|0),perm:arr(p.perm).map(x=>x|0),pl,pk,
     sc:fix(p.sc,x=>x|0,0),picks:fix(p.picks,x=>nil(x)?null:Number(x),null),ans:fix(p.ans,x=>x===1||x===2?x:0,0),gain:fix(p.gain,x=>x|0,0)};
   const m=pl.findIndex(x=>x.id===N.id);N.me=m;N.full=m<0&&P>=MAXP;
   if(m>=0&&s.ph!=='lobby'){if(!!s.pz!==!!N.pz)netPause(!!s.pz);if(s.msg&&s.msg.id&&s.msg.id!==N.msgId){N.msgId=s.msg.id;adminMsg(s.msg.t)}}
@@ -3103,13 +3182,15 @@ function guestApply(p){
     return;
   }
   const key=s.ph+':'+s.g+':'+s.i+':'+s.q;
-  if(key===N.key){if(s.ph==='q'){N.st.ans=s.ans;showLock(s)}else if(s.ph==='bet'){N.st.bets=s.bets;N.st.ans=s.ans;renderBetNet(N.st)}else if(s.ph==='end'&&HAS_DB&&s.rt&&s.rt.length&&!N.rtShown)showRt(s.rt);else if(s.ph==='r'&&s.vd&&!N.st.vd){N.st.sc=s.sc;N.st.gain=s.gain;N.st.vd=1;netScores(N.st);sboard(N.st);const e=N.log[N.log.length-1];if(e){e.gains=e.gains.map(()=>0);e.v=1}}return}
+  if(s.ph==='pt'&&!s.pt)return;
+  if(key===N.key){if(s.ph==='pt'){N.st.ans=s.ans;N.st.pt.bad=s.pt.bad;ptUpd(s)}else if(s.ph==='q'){N.st.ans=s.ans;showLock(s)}else if(s.ph==='bet'){N.st.bets=s.bets;N.st.ans=s.ans;renderBetNet(N.st)}else if(s.ph==='end'&&s.tv&&N.st.md!==s.md&&N.me!==0)N.st.md=s.md;else if(s.ph==='end'&&HAS_DB&&s.rt&&s.rt.length&&!N.rtShown)showRt(s.rt);else if(s.ph==='r'&&s.vd&&!N.st.vd){N.st.sc=s.sc;N.st.gain=s.gain;N.st.vd=1;netScores(N.st);sboard(N.st);const e=N.log[N.log.length-1];if(e){e.gains=e.gains.map(()=>0);e.v=1}}return}
   if(s.ph==='q'||s.ph==='r'){const it=ALL[s.order[s.i]];if(!it)return;const need=it.t==='num'?0:two(it)?2:4;if(s.perm.length!==need||s.perm.some(x=>x<0||x>=need))return}
   if(s.ph==='pick'&&(!s.pk||s.pk.o.length<2))return;
-  N.key=key;N.st=s;saveNet();
+  N.key=key;N.st=s;saveNet();if(s.tv){N.tlx=s.kd[s.i]==='blur'?20000:0;clearTimeout(N.ptT);if(s.ph!=='pt'){$('#net').classList.remove('tvp');$('#ptBox').classList.add('hide')}if(s.ph!=='end')document.querySelectorAll('.phW').forEach(x=>x.remove())}
   if(!$('#net').classList.contains('on')){netScreen();if(s.i===0)N.log=[]}
   if(s.ph==='cd'){N.log=[];blankHalf();sboard(s);cdShow();preloadQs(s.order,0,4)}
   else if(s.ph==='pick')renderPick(s);
+  else if(s.ph==='pt')ptPhone(s);
   else if(s.ph==='bet')renderBetNet(s);
   else if(s.ph==='q'){if(s.i===0)N.log=[];N.pick=Array(P).fill(null);N.dts=Array(P).fill(null);N.sentX='';renderQAt(s);showLock(s)}
   else if(s.ph==='r'){showReveal(s);const d=s.dt.slice();if(N.dts&&N.dts[m]!=null)d[m]=N.dts[m];N.log.push({i:s.order[s.i],perm:s.perm,picks:s.picks.slice(),gains:s.gain.slice(),dts:d});N.rvk=s.g+':'+s.i;gsend()}
@@ -3121,9 +3202,9 @@ function netScreen(){if(N.tv){tvMode('play');return}$('#net').classList.toggle('
 // שעון משותף: המארח קובע לכל שאלה זמן התחלה (at) קצת קדימה, וכל טלפון מציג אותה באותו רגע לפי השעון של המארח
 const QLEAD=700;
 function hostNow(){return N.role==='host'?Date.now():N.off==null?null:Date.now()+N.off}
-function qDelay(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(1500,s.at-h))}
+function qDelay(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(s.tv?6000:1500,s.at-h))}
 function qLate(s){const h=hostNow();if(!s||!s.at||h==null)return 0;return Math.max(0,Math.min(1500,h-s.at))}
-function renderQAt(s){if(N.tv){tvQ(s);return}clearTimeout(N.rqT);const d=qDelay(s);if(d<30){renderQ(s);return}const tok=s.g+':'+s.i+':'+s.q;
+function renderQAt(s){if(N.tv){tvQ(s);return}clearTimeout(N.rqT);const d=qDelay(s);if(d<30){renderQ(s);return}if(tvPhone()&&d>900){blankHalf();NE.qt.removeAttribute('data-r');$('#net').classList.add('tvw');NE.qt.textContent=s.lv&&!s.lv[me()]?'👻 רוח רפאים, קוראים את השאלה…':'קוראים את השאלה על המסך…'}const tok=s.g+':'+s.i+':'+s.q;
   N.rqT=setTimeout(()=>{const c=N.st;if(c&&c.ph==='q'&&c.g+':'+c.i+':'+c.q===tok)renderQ(c)},d)}
 function renderQ(s){N.rq=1;NE.qt.removeAttribute('data-r');$('#net').classList.remove('tvw');
   const it=ALL[s.order[s.i]];N.it=it;const late=qLate(s);N.lastSec=0;if(s.i===0){N.stk=0;stkShow(NE,0)}
@@ -3171,7 +3252,7 @@ function showReveal(s){if(N.tv){tvReveal(s);return}
   const it=ALL[s.order[s.i]],m=me(),k=nil(s.picks[m])?null:s.picks[m];
   const bn=s.bt&&isLastQ(s.i,s.n)&&s.bets&&s.bets[m]?betNote((s.gain[m]||0)>0?s.bets[m]:-s.bets[m]):'';
   revealHalf(NE,it,s.perm,k,s.vd?'השאלה בוטלה על ידי המנהל':fbDuel(it,s.perm,s.picks,m,s.gain,pnames(s)).split(s.tv?' · ':'\n')[0]+bn);netScores(s);sboard(s);
-  const ok=it.t==='num'||it.t==='ord'?(s.gain[m]||0)>0:isRight(it,s.perm,k);if(s.tv){const g=s.gain[m]||0;NE.qt.dataset.r=s.vd?'השאלה בוטלה':g>0?(ok?'נכון!':'')+' '+ltrM('+'+g):k==null?'לא הספקתם':g<0?ltrM(g):it.t==='num'?'רחוק מדי':it.t==='ord'?'הסדר לא נכון':'לא הפעם'}fx(ok?'ok':'bad',ok?30:[60,40,60]);netFx(ok,(s.gain||[])[m]||0);
+  const ok=it.t==='num'||it.t==='ord'?(s.gain[m]||0)>0:isRight(it,s.perm,k);if(s.tv){const g=s.gain[m]||0;NE.qt.dataset.r=s.vd?'השאלה בוטלה':s.lv?svText(s,m,ok):g>0?(ok?'נכון!':'')+' '+ltrM('+'+g):k==null?'לא הספקתם':g<0?ltrM(g):it.t==='num'?'רחוק מדי':it.t==='ord'?'הסדר לא נכון':'לא הפעם'}fx(ok?'ok':'bad',ok?30:[60,40,60]);netFx(ok,(s.gain||[])[m]||0);
 }
 function teamEnd(s){
   const ts=teamScores(s);if(ts.length<2)return;
@@ -3187,18 +3268,19 @@ function teamEnd(s){
 }
 function netEnd(s){
   // מסך גדול: הטלפון מחכה עד שהטקס על המסך נגמר
-  if(N.role==='guest'&&s.tv&&!s.tvd){const k=N.code+':'+s.g;if(N.tvG===k)return;N.tvG=k;cancelAnimationFrame(N.raf);unsuspense([NE]);$('#net').classList.add('tvw');blankHalf();NE.qt.textContent='והמנצח הוא… מסתכלים על המסך הגדול!';clearTimeout(N.tvT);N.tvT=setTimeout(()=>{N.tvG='';if(N.st&&N.st.ph==='end'&&N.st.g===s.g){s.tvd=1;N.st.tvd=1;netEnd(s)}},8000);return}
+  if(N.role==='guest'&&s.tv&&!s.tvd){const k=N.code+':'+s.g;if(N.tvG===k)return;N.tvG=k;cancelAnimationFrame(N.raf);unsuspense([NE]);$('#net').classList.add('tvw');blankHalf();NE.qt.textContent='ועכשיו, הטקס. מסתכלים על המסך הגדול!';$('#net').classList.remove('tvp');clearTimeout(N.tvT);{const w=finT(s.pl.length).w;clearTimeout(N.fpT);N.fpT=setTimeout(()=>{if(N.tvG===k)finPhone(s)},w+250)}N.tvT=setTimeout(()=>{N.tvG='';if(N.st&&N.st.ph==='end'&&N.st.g===s.g){s.tvd=1;N.st.tvd=1;document.querySelectorAll('.phW').forEach(x=>x.remove());netEnd(s)}},finT(s.pl.length).w+6200);return}
+  if(N.tv&&!s.fd){tvFinale(s,()=>{s.fd=s.g;netEnd(s)});return}
   cancelAnimationFrame(N.raf);clearInterval(N.cdT);$('#cdn').classList.add('hide');
   if(N.pz)netPause(false);S.names=pnames(s);S.sc=s.sc.slice();S.teams=!!s.tm;if(N.role==='host')TH.cnt=s.pl.map(x=>(s.thn||{})[x.id]|0);finish('live',N.log);if(N.tv){tvEnd(s);return}
   if(N.role==='guest'&&HAS_DB&&Array.isArray(s.rt)&&s.rt.length)showRt(s.rt);
   if(s.tm)teamEnd(s);
-  const cap=N.role==='host'||s.tv&&N.me===0;$('#again').classList.toggle('hide',!cap);$('#endWait').classList.toggle('hide',cap);if(s.tv)$('#endWait').textContent='הסיבוב הבא מתחיל מהמסך הגדול.';
+  const cap=N.role==='host'||s.tv&&N.me===0;$('#again').classList.toggle('hide',!cap);$('#endWait').classList.toggle('hide',cap);if(s.tv)$('#endWait').textContent='הסיבוב הבא מתחיל מהמסך הגדול.';capUI();
 }
 function leaveNet(){
   if(N.role==='host'&&TRK.id&&N.st&&N.st.ph!=='end')trkEnd('aborted',(N.st.sc||[]).slice());else if(XR.has(N.role)&&TRK.id&&N.st&&N.st.ph!=='end')trkEnd('aborted',N.role==='ladder'?[N.st.i]:(N.st.sc||[0]).slice());clearTimeout(N.cpuT);N.tlx=0;N.frz=false;N.susp=0;XM.role='';{const o=$('#ladOv');if(o)o.remove()}if(N.pz)netPause(false);
   cancelAnimationFrame(N.raf);clearTimeout(N.rqT);clearTimeout(N.next);clearInterval(N.next);clearTimeout(N.rv);clearTimeout(N.hard);clearTimeout(N.pkT);clearTimeout(N.btT);N.lastBt=null;clearInterval(N.cdT);$('#cdn').classList.add('hide');
   if(N.unsub)N.unsub();if(N.r)N.r.leave().catch(()=>{});
-  if(N.tv){tvStop();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}clearTimeout(N.tvT);N.tv=false;$('#net').classList.remove('tvm','tvw');N.r=null;N.role='';S.net=false;ssSet(null);$('#oppIn').classList.add('hide');$('#again').classList.remove('hide');$('#endWait').classList.add('hide');$('#b2').classList.remove('hide');
+  if(N.tv){tvStop();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}clearTimeout(N.tvT);clearTimeout(N.fpT);clearTimeout(N.ptT);N.tvG='';hush();TFX.stop();N.tv=false;$('#net').classList.remove('tvm','tvw','tvp');$('#ptBox').classList.add('hide');$('#capMd2').classList.add('hide');document.querySelectorAll('.phW').forEach(x=>x.remove());N.r=null;N.role='';S.net=false;ssSet(null);$('#oppIn').classList.add('hide');$('#again').classList.remove('hide');$('#endWait').classList.add('hide');$('#b2').classList.remove('hide');
 }
 // חזרה למשחק אחרי רענון הדף
 async function resumeNet(){
@@ -4049,52 +4131,54 @@ async function tvCreate(){
 }
 // שורת ניקוד אחת. s.sc מתעדכן כבר בחשיפה, ולכן הסכום המוצג מגיע מבחוץ
 const tvCol=i=>'style="--pc:'+pcol(N.st,i)+'"';
-function tvSide(sc,gain){
-  const s=N.st,nm=pnames(s),el=$('#tvSide'),q=s.ph==='q'||s.ph==='bet',rk=rankOf(sc),idx=nm.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),old={};
+function tvSide(sc,gain,from){
+  const s=N.st,nm=pnames(s),el=$('#tvSide'),q=s.ph==='q'||s.ph==='bet'||s.ph==='pt'&&s.pt&&s.pt.st!=='r',rk=tvRank(s,sc),idx=nm.map((_,i)=>i).sort((a,b)=>rk[a]-rk[b]||a-b),old={};
   el.querySelectorAll('.tvr').forEach(r=>old[r.dataset.id]=r.getBoundingClientRect().top);
-  el.style.setProperty('--n',Math.max(5,nm.length));const mx=Math.max(1,...sc);
-  el.innerHTML='<h3>טבלת הניקוד</h3><div class="tvrs">'+idx.map(i=>{const a=(s.ans||[])[i]|0,off=!N.live.has(s.pl[i].id);
-    return '<div class="tvr'+(rk[i]===1&&sc[i]>0?' top':'')+(q&&a===1?' in':'')+(off?' off':'')+'" data-id="'+esc(s.pl[i].id)+'" '+tvCol(i)+'><i style="width:'+Math.max(0,100*sc[i]/mx)+'%"></i><u>'+rk[i]+'</u><span>'+esc(nm[i])+'</span>'+(gain?(gain[i]?'<em dir="ltr" class="'+(gain[i]>0?'p':'m')+'">'+(gain[i]>0?'+':'')+gain[i]+'</em>':''):q?'<em class="s">'+(off?'מנותק':a===1?'✓':a===2?'⌛':'')+'</em>':'')+'<b dir="ltr">'+sc[i]+'</b></div>'}).join('')+'</div>';
-  if(!RM())el.querySelectorAll('.tvr').forEach(r=>{const o=old[r.dataset.id];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(Math.abs(d)>2&&r.animate)r.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:800,easing:'cubic-bezier(.3,.9,.3,1)'})})}
+  el.style.setProperty('--n',Math.max(5,nm.length));const mx=Math.max(1,...sc),sk=TV.stk||[];
+  const tp=s.tm?tugPos(s,sc):0;
+  el.innerHTML='<h3>'+(s.lv?'מי עוד בחיים':'טבלת הניקוד')+'</h3>'+(s.tm?'<div class="rpG"><i style="left:'+(50-tp*46)+'%">🚩</i></div>':'')+'<div class="tvrs">'+idx.map(i=>{const a=(s.ans||[])[i]|0,off=!N.live.has(s.pl[i].id),dead=s.lv&&s.lv[i]<=0,g=gain&&gain[i];
+    return '<div class="tvr'+(rk[i]===1&&sc[i]>0?' top':'')+(q&&a===1?' in':'')+(off?' off':'')+(dead?' gh':'')+'" data-id="'+esc(s.pl[i].id)+'" '+tvCol(i)+'><i style="width:'+(s.lv?0:Math.max(0,100*sc[i]/mx))+'%"></i><u>'+rk[i]+'</u>'+avEl(s,i)+'<span>'+esc(nm[i])+'</span>'+(sk[i]>=3&&!s.lv?'<small class="fr">🔥'+sk[i]+'</small>':'')+(gain?(g&&!s.lv?'<em dir="ltr" class="'+(g>0?'p':'m')+'">'+(g>0?'+':'')+g+'</em>':''):q?'<em class="s">'+(off?'מנותק':a===1?'✓':a===2?'⌛':'')+'</em>':'')+(s.lv?'<b class="hp">'+(dead?'👻':'❤️'.repeat(s.lv[i])+'<s>'+'❤️'.repeat(Math.max(0,3-s.lv[i]))+'</s>')+'</b>':'<b class="n" dir="ltr">'+sc[i]+'</b>')+'</div>'}).join('')+'</div>';
+  if(from)el.querySelectorAll('.tvr').forEach(r=>{const i=s.pl.findIndex(x=>x.id===r.dataset.id),n=r.querySelector('.n');if(n&&from[i]!==sc[i])roll(n,from[i],sc[i],900)});
+  if(!RM())el.querySelectorAll('.tvr').forEach(r=>{const o=old[r.dataset.id];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(Math.abs(d)>2&&r.animate)r.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:950,easing:'cubic-bezier(.4,0,.2,1)'})})}
 function tvTop(t){const s=N.st;$('#tvNum').textContent=t;$('#tvDots').innerHTML=Array.from({length:s.n},(_,k)=>'<i class="'+(k<=s.i?'d':'')+'"></i>').join('');$('#tvCode').textContent=N.code}
-function tvMode(m){show('tv');const e=$('#tv');e.dataset.m=m;e.classList.remove('susp');$('#tvOver').className='hide'}
+function tvMode(m){show('tv');const e=$('#tv');e.dataset.m=m;e.classList.remove('susp','lst');$('#tvMain').classList.remove('bzz','pt');$('#tvOver').className='hide'}
 function tvLobby(){
   tvStop();tvMode('lobby');const s=N.st,u=inviteUrl(N.code);
-  $('#tvBig').innerHTML='<div class="tvJ"><h1><span class="r">אליפות</span> <span class="b">המוחות</span></h1><p>סורקים עם הטלפון ומצטרפים</p><div class="tvQr" id="tvQr"></div><p class="tvU">או נכנסים ל-<bdi dir="ltr">'+esc(u.replace(/^https?:\/\//,'').replace(/#.*$/,''))+'</bdi><br>ומקלידים את הקוד</p><div class="tvC">'+N.code+'</div></div><div class="tvP"><h2 id="tvCnt"></h2><div class="tvPl" id="tvPl"></div><p class="tvS" id="tvSt"></p><div class="tvB"><button class="go red" id="tvGo" type="button">מתחילים</button><button class="setBar" id="tvStk" type="button"></button></div><p class="hint">אפשר להתחיל גם מהטלפון של מי שנכנס ראשון</p></div>';
+  $('#tvBig').innerHTML='<div class="tvJ"><h1><span class="r">אליפות</span> <span class="b">המוחות</span></h1><p>סורקים עם הטלפון ומצטרפים</p><div class="tvQr" id="tvQr"></div><p class="tvU">או נכנסים ל-<bdi dir="ltr">'+esc(u.replace(/^https?:\/\//,'').replace(/#.*$/,''))+'</bdi><br>ומקלידים את הקוד</p><div class="tvC">'+N.code+'</div></div><div class="tvP"><h2 id="tvCnt"></h2><div class="tvPl" id="tvPl"></div><div id="tvMd"></div><p class="tvS" id="tvSt"></p><div class="tvB"><button class="go red" id="tvGo" type="button">מתחילים</button><button class="setBar" id="tvStk" type="button"></button></div><p class="hint">אפשר לבחור משחק ולהתחיל גם מהטלפון של מי שנכנס ראשון · <button class="link" id="tvNar" type="button"></button></p></div>';
   loadQR().then(lib=>{const q=$('#tvQr');if(!lib||!q)return;try{const qr=lib(0,'M');qr.addData(u);qr.make();q.innerHTML=qr.createSvgTag(8,2);q.classList.add('on')}catch(e){}});
-  TV.seen=new Set();tvPeers()}
+  TV.seen=new Set();s.md=TVMD;mdUI();tvPeers()}
 function tvPeers(){
-  const s=N.st;if(!s)return;
+  const s=N.st;if(!s)return;if(s.ph==='lobby'&&avSet(s))push();
   if(s.ph==='lobby'){if(!$('#tvPl'))return;const nm=pnames(s);
     $('#tvCnt').textContent=nm.length?nm.length===1?'שחקן אחד בחדר':nm.length+' שחקנים בחדר':'מחכים לשחקנים…';
-    setH($('#tvPl'),s.pl.map((x,i)=>'<span class="'+(TV.seen.has(x.id)?'':'nw')+'" '+tvCol(i)+'>'+esc(nm[i])+'</span>').join(''));
+    setH($('#tvPl'),s.pl.map((x,i)=>'<span class="'+(TV.seen.has(x.id)?'':'nw')+'" '+tvCol(i)+'>'+avEl(s,i)+esc(nm[i])+'</span>').join(''));
     s.pl.forEach(x=>{if(!TV.seen.has(x.id)){TV.seen.add(x.id);fx('lead')}});
     $('#tvGo').disabled=nm.length<2;$('#tvGo').textContent=nm.length<2?'צריך לפחות שני שחקנים':'מתחילים';
     $('#tvSt').textContent=s.n+' שאלות · '+DL(DIFF)+' · '+topicSum();$('#tvStk').textContent=s.stk?'על הפרק: '+s.stk:'על מה משחקים?';
-  }else if(s.ph==='q'||s.ph==='bet')tvLock(s)}
+  }else if(s.ph==='q'||s.ph==='bet')tvLock(s);else if(s.ph==='pt'&&s.pt.st!=='r'){tvSideTick(s);ptDone()}}
 // פקודות מהטלפון הראשון בחדר: התחלה וסיבוב נוסף
 function tvHear(pr){const s=N.st,o=pr&&pr.go;if(!s||!o||!Number.isFinite(o.n)||TV.go[pr.id]===o.n)return;TV.go[pr.id]=o.n;
-  if(o.g===s.g&&s.pl[0]&&s.pl[0].id===pr.id)tvBegin()}
-function tvBegin(){const s=N.st;if(!s||!N.tv||(s.ph!=='lobby'&&s.ph!=='end'))return;s.pl=s.pl.filter(x=>N.live.has(x.id));if(s.pl.length<2){if(s.ph==='end'){s.ph='lobby';push();tvLobby()}return}$('#stkSheet').classList.add('hide');hostNew()}
-function tvCd(done){tvStop();tvMode('play');const s=N.st;tvTop('מתחילים');$('#tvMain').innerHTML='';tvSide(s.pl.map(()=>0));const o=$('#tvOver');let c=3;
-  const put=t=>{o.className='cd';o.innerHTML='<div><b>'+t+'</b>'+(s.stk?'<p>על הפרק: '+esc(s.stk)+'</p>':'<p>עיניים למסך, אצבעות על הטלפון</p>')+'</div>'};put(c);fx('hit');
-  clearInterval(N.cdT);N.cdT=setInterval(()=>{c--;if(c>0){put(c);fx('hit')}else if(c===0){put('יאללה!');fx('go')}else{clearInterval(N.cdT);o.className='hide';done&&done()}},700)}
+  if(!s.pl[0]||s.pl[0].id!==pr.id)return;if(o.a==='md'){if((s.ph==='lobby'||s.ph==='end')&&MDS[o.md])mdSet(o.md);return}if(o.g===s.g){if(MDS[o.md])mdSet(o.md);tvBegin()}}
+function tvBegin(){const s=N.st;if(!s||!N.tv||(s.ph!=='lobby'&&s.ph!=='end'))return;s.pl=s.pl.filter(x=>N.live.has(x.id));if(s.pl.length<2){if(s.ph==='end'){s.ph='lobby';push();tvLobby()}return}$('#stkSheet').classList.add('hide');avSet(s);hostNew()}
+function tvCd(done){tvStop();tvMode('play');const s=N.st,m=MDS[mdOf(s)];tvTop('מתחילים');$('#tvMain').innerHTML='';tvSide(s.pl.map(()=>0));const o=$('#tvOver');let c=3;
+  const put=t=>{o.className='cd';o.innerHTML='<div><b>'+t+'</b>'+(s.stk?'<p>על הפרק: '+esc(s.stk)+'</p>':'<p>עיניים למסך, אצבעות על הטלפון</p>')+'</div>'},go=()=>{put(c);fx('hit');clearInterval(N.cdT);N.cdT=setInterval(()=>{c--;if(c>0){put(c);fx('hit')}else if(c===0){put('יאללה!');fx('go')}else{clearInterval(N.cdT);o.className='hide';done&&done()}},700)};
+  o.className='tkc';o.innerHTML='<div><i>'+m[0]+'</i><h2>'+m[1]+'</h2><p>'+m[3]+'</p>'+(s.tm?'<p>'+[0,1].map(t=>'<b style="color:'+(t?'#9db6ff':'#ffa3ab')+'">'+TMN[t]+':</b> '+s.pl.map((_,i)=>i).filter(i=>tmOf(s,i)===t).map(i=>avOf(s,i)+' '+esc(pnames(s)[i])).join(', ')).join('<br>')+'</p>':'')+'</div>';fx('card');say(m[1]+'. '+m[3]);tvHold(s.tm?7000:5200,go)}
 const tvPic=it=>it.t==='img'?'<div class="flag'+(it.k==='ph'?' ph':it.k==='pic'?' pic':'')+'">'+picSvg(it)+'</div>':'';
 function tvFit(){const m=$('#tvMain'),q=m&&m.querySelector('.tvQ');if(!q)return;let f=1;const set=()=>m.style.setProperty('--f',f);set();while(m.scrollHeight>m.clientHeight+2&&f>.45){f-=.05;set()}}
 addEventListener('resize',()=>{if(N.tv&&curScr()==='tv')tvFit()});
 // השאלה עולה על המסך מיד, והתשובות נפתחות כשהטלפונים נפתחים
 function tvQ(s){
   tvStop();const it=ALL[s.order[s.i]];N.it=it;N.lastSec=0;N.susp=0;TV.n=0;tvMode('play');
-  const x2=isX2(s.i,s.n,s.bt);tvTop('שאלה '+(s.i+1)+' מתוך '+s.n);tvSide(s.sc);preloadQs(s.order,s.i+1,3);
+  const x2=isX2(s.i,s.n,s.bt)&&!s.lv,bz=kdOf(s)==='blur';$('#tv').classList.toggle('lst',x2);tvTop(s.lv?'שאלה '+(s.i+1):'שאלה '+(s.i+1)+' מתוך '+s.n);tvSide(s.sc);preloadQs(s.order,s.i+1,3);
   const lb=it.t==='img'?(it.lb||IMGL[it.k]):TL[it.t];
-  $('#tvMain').innerHTML='<div class="tvCat">'+(x2?'<b>שווה כפול!</b> ':'')+esc((lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:''))+'</div>'+tvPic(it)+'<h2 class="tvQ">'+esc(it.q)+'</h2><div class="tvX" id="tvX"></div>'+
+  $('#tvMain').innerHTML='<div class="tvCat">'+(x2?'<b>שווה כפול!</b> ':'')+esc((lb&&lb!==it.c?lb+' · ':'')+it.c+(it.d?' · '+DN[it.d]:''))+'</div>'+(bz?'<div class="flag ph"><div class="bz">'+picSvg(it)+'</div></div>':tvPic(it))+'<h2 class="tvQ">'+esc(it.q)+'</h2><div class="tvX" id="tvX"></div>'+
     (it.t==='num'?'<div class="tvN" id="tvN">מקלידים את המספר בטלפון'+(it.u?' ('+esc(it.u)+')':'')+'</div>':'<div class="tvA'+(two(it)?' two':'')+(it.t==='ord'?' ord':'')+'" id="tvA">'+s.perm.map((k,j)=>'<div class="a'+j+'">'+tvShape(j)+'<span>'+esc(it.o[k])+'</span><small></small></div>').join('')+'</div>')+
-    '<div class="tvT"><div class="tvBar"><i></i></div><b id="tvSec">'+Math.round(tlim(it)/1000)+'</b><span id="tvAns"></span></div>';
-  const m=$('#tvMain');m.classList.add('rd');tvFit();const im=m.querySelector('.flag img');if(im)im.addEventListener('load',tvFit,{once:true});
+    '<div class="tvT"><div class="tvBar"><i></i></div><b id="tvSec">'+Math.round(tlim(it)/1000)+'</b>'+(bz?'<span class="tvPt" id="tvPt"></span>':'')+'<span id="tvAns"></span></div>';
+  const m=$('#tvMain');m.className='rd'+(bz?' bzz':'');if(bz)BZR.set(it,s.i);say(it.q);tvFit();const im=m.querySelector('.flag img');if(im)im.addEventListener('load',tvFit,{once:true});
   const d=qDelay(s)+READ;N.t0=performance.now()+d;fx(x2?'last':'qin');tvLater(()=>{if(s.ph==='q'){m.classList.remove('rd');fx('open')}},d);
   N.raf=requestAnimationFrame(tvTick);tvLock(s)}
 function tvTick(now){
-  const s=N.st;if(!s||s.ph!=='q'||N.pz)return;const T=tlim(N.it),rem=Math.min(T,T-(now-N.t0)),left=Math.max(0,rem/T),b=$('#tvMain .tvBar i');if(b)b.style.transform='scaleX('+left+')';
+  const s=N.st;if(!s||s.ph!=='q'||N.pz)return;const T=tlim(N.it),rem=Math.min(T,T-(now-N.t0)),left=Math.max(0,rem/T),b=$('#tvMain .tvBar i');if(b)b.style.transform='scaleX('+left+')';if(kdOf(s)==='blur'){BZR.up(Math.min(1,left));const e=$('#tvPt');if(e)e.textContent='עכשיו שווה '+Math.round((4+16*Math.min(1,left))*(isX2(s.i,s.n,s.bt)?2:1))}
   const sec=Math.max(0,Math.ceil(rem/1000)),e=$('#tvSec');if(e&&e.textContent!==String(sec))e.textContent=sec;$('#tvMain').classList.toggle('hurry',sec<=5);
   if(now>=N.t0&&left>0&&!N.susp)MUS.go(left);if(sec<=5&&sec>0&&sec!==N.lastSec&&!N.susp){N.lastSec=sec;fx('t'+sec)}
   // הטלפונים מדווחים בעצמם שנגמר הזמן. מי שלא דיווח נסגר כאן
@@ -4108,7 +4192,8 @@ function tvLock(s){
 const tvChip=i=>'<span '+tvCol(i)+'>'+esc(pnames(N.st)[i])+'</span>';
 function tvReveal(s){
   tvStop();MUS.stop();const it=ALL[s.order[s.i]],m=$('#tvMain'),nm=pnames(s),prev=s.sc.map((x,i)=>x-(s.gain[i]||0));$('#tv').classList.remove('susp');m.classList.remove('rd','hurry');m.classList.add('rv');
-  const any=s.gain.some(g=>g>0);fx(any?'ok':'bad');
+  hush();if(kdOf(s)==='blur')BZR.end();const any=s.picks.some((v,i)=>rightOf({i:s.order[s.i],perm:s.perm,picks:s.picks,gains:s.gain},i));fx(any?'ok':'bad');
+  if(!s.i||!TV.stk||TV.stk.length!==nm.length)TV.stk=nm.map(()=>0);TV.stk=s.gain.map((g,i)=>g>0?TV.stk[i]+1:0);
   if(it.t==='num'){
     // ציר מספרים: התשובה באמצע, וכל ניחוש לפי המרחק שלו ממנה
     const g=s.picks.map((v,i)=>({v,i})).filter(o=>!nil(o.v)),mx=Math.max(1e-9,...g.map(o=>Math.abs(o.v-it.n)));
@@ -4118,30 +4203,32 @@ function tvReveal(s){
     else{const c=corr(s.perm);A.forEach((e,j)=>{e.classList.add(j===c?'ok':'no');const w=s.picks.map((v,i)=>v===j?i:-1).filter(i=>i>=0);e.querySelector('small').innerHTML=w.map(tvChip).join('')})}}
   const x=s.vd?'השאלה בוטלה על ידי המנהל':tvSay(s,it,prev),xp=EXPL(it);
   $('#tvX').innerHTML=(x?'<p class="sy">'+esc(x)+'</p>':'')+(xp?'<p class="xp">'+esc(xp)+'</p>':'');tvFit();
-  tvSide(prev,s.gain);tvLater(()=>{tvSide(s.sc,s.gain);fx('chip')},1300)}
+  if(s.lv){const L=s.lv.slice();s.lv=L.map((x,i)=>x+(TV.lost.includes(i)?1:0)-(TV.back.includes(i)?1:0));tvSide(prev,s.gain);s.lv=L;tvLater(()=>{const row=i=>[...$('#tvSide').querySelectorAll('.tvr')].find(r=>r.dataset.id===s.pl[i].id);tvSide(s.sc,s.gain);TV.lost.forEach(i=>{const r=row(i);if(r){r.classList.add('hurt');const[x,y]=cen(r);TFX.burst(x,y,14,['#ff4052','#ffb3ba'],7)}});TV.back.forEach(i=>{const r=row(i);if(r)r.classList.add('fly')});if(TV.back.length)fx('crown');else if(TV.lost.some(i=>L[i]<=0))fx('ghost');else if(TV.lost.length)fx('hurt')},1300)}
+  else{tvSide(prev,s.gain);tvLater(()=>{tvSide(s.sc,s.gain,prev);tvPass(s,prev);fx('chip')},1300)}}
 // משפט אחד של המנחה, על מה שקרה לכל החדר
 function tvSay(s,it,prev){
   if(!QLV||sober(it))return '';const nm=pnames(s),lead=a=>{const m=Math.max(...a),w=a.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return m>0&&w.length===1?w[0]:-1},a=lead(s.sc),b=lead(prev),ok=s.gain.map(g=>g>0),w=ok.map((x,i)=>x?i:-1).filter(i=>i>=0),R=()=>Math.random();
-  if(!s.i)TV.stk=nm.map(()=>0);TV.stk=ok.map((x,i)=>x?((TV.stk||[])[i]|0)+1:0);
+  if(s.lv){const L=(TV.lost||[]).map(i=>nm[i]),D=(TV.lost||[]).filter(i=>s.lv[i]<=0).map(i=>nm[i]);if((TV.back||[]).length)return bagPick('svB',['{n} חוזר/ת מהמתים!','תחיית המתים: {n}!','{n}: רוח עם שאיפות']).replace('{n}',nm[TV.back[0]]);if(D.length)return bagPick('svD',['{n}, היה כיף להכיר','נפרדים מ{n}. נר נשמה וקדימה','{n} עבר/ה למחלקת הרוחות','{n}, האור כן, האור, לך אליו']).replace('{n}',D.join(' ו'));if(L.length)return bagPick('svL',['לב אחד פחות אצל {n}','{n}, הלב שלי איתך. שלך פחות','אאוץ׳, {n}']).replace('{n}',L.length>3?L.length+' שחקנים':L.join(' ו'));if(s.lv.some((x,i)=>x>0&&!(s.picks[i]!=null&&isRight(it,s.perm,s.picks[i]))))return 'כולם טעו יחד, אז אף אחד לא נופל. סולידריות';return pickQ('allOk',{})}
   const oth=i=>{const o=nm.map((_,j)=>j).filter(j=>j!==i).sort((x,y)=>s.sc[y]-s.sc[x]);return nm[o[0]]};
   if(a>=0&&b>=0&&a!==b)return pickQ('lead',{n:nm[a],r:nm[b]});
   const h=TV.stk.findIndex(x=>x===3||x===5||x===8);if(h>=0)return pickQ('s'+TV.stk[h],{n:nm[h],r:oth(h)});
   if(!w.length)return pickQ('allBad',{});if(w.length===nm.length)return R()<.7?pickQ('allOk',{}):'';
   if(w.length===1){const o=nm.map((_,j)=>j).filter(j=>j!==w[0]);return pickQ('only',{n:nm[w[0]],r:nm[o[R()*o.length|0]]})}
   const T=QT[it.c];return T&&R()<.7?fillQ(bagPick('t0'+it.c,T[1].filter(x=>!/\{/.test(x))),{}):''}
-const tvPause=it=>4600+xpPause(it);
+const tvPause=it=>5000+xpPause(it);
 // עצירת ביניים: הטבלה על כל המסך, במחצית ולפני השאלה האחרונה
 function tvInter(s,done){
-  const half=s.n>=8&&s.i===Math.floor(s.n/2),last=!s.bt&&s.n>4&&s.i===s.n-1,k=s.g+':'+s.i;if((!half&&!last)||TV.inter===k){done();return}TV.inter=k;
+  const half=s.n>=8&&s.i===Math.floor(s.n/2),last=!s.bt&&s.n>4&&s.i===s.n-1,k=s.g+':'+s.i;if((!half&&!last)||s.md==='surv'||s.md==='tug'||TV.inter===k){done();return}TV.inter=k;
   const nm=pnames(s),idx=nm.map((_,i)=>i).sort((a,b)=>s.sc[b]-s.sc[a]||a-b),rk=rankOf(s.sc),mx=Math.max(1,...s.sc),o=$('#tvOver'),w=idx[0],l=idx[idx.length-1];
-  o.className='bd';o.style.setProperty('--n',nm.length);o.innerHTML='<div><h2>'+(last?'רגע לפני השאלה האחרונה':'חצי משחק מאחורינו')+'</h2>'+idx.map((i,j)=>'<div class="bg" '+tvCol(i)+' data-j="'+j+'"><u>'+rk[i]+'</u><span>'+esc(nm[i])+'</span><p><i style="--w:'+Math.max(3,100*Math.max(0,s.sc[i])/mx)+'%;animation-delay:'+(.15*(idx.length-j))+'s"></i></p><b dir="ltr">'+s.sc[i]+'</b></div>').join('')+'<h3>'+esc(last?lastLine(s.sc,l):QLV&&s.sc[w]>s.sc[l]?'{n} מלמעלה. {r}, יש עוד חצי משחק'.replace('{n}',nm[w]).replace('{r}',nm[l]):'')+'</h3></div>';
-  fx('podium');N.next=setTimeout(()=>{o.className='hide';done()},5200)}
+  o.className='bd';o.style.setProperty('--n',nm.length);o.innerHTML='<div><h2>'+(last?'רגע לפני השאלה האחרונה':'חצי משחק מאחורינו')+'</h2>'+idx.map((i,j)=>'<div class="bg" '+tvCol(i)+' data-j="'+j+'" ><u>'+rk[i]+'</u>'+avEl(s,i)+'<span>'+esc(nm[i])+'</span><p><i style="--w:'+Math.max(3,100*Math.max(0,s.sc[i])/mx)+'%;animation-delay:'+(.15*(idx.length-j))+'s"></i></p><b dir="ltr">'+s.sc[i]+'</b></div>').join('')+'<h3>'+esc(last?lastLine(s.sc,l):QLV&&s.sc[w]>s.sc[l]?'{n} מלמעלה. {r}, יש עוד חצי משחק'.replace('{n}',nm[w]).replace('{r}',nm[l]):'')+'</h3></div>';
+  fx('podium');tvHold(5400,()=>{o.className='hide';done()})}
 function tvWait(s,t,sub){tvStop();tvMode('play');tvSide(s.sc);$('#tvMain').className='';$('#tvMain').innerHTML='<div class="tvW"><h2>'+esc(t)+'</h2><p>'+esc(sub)+'</p></div>'}
 function tvEnd(s){
-  tvStop();tvMode('end');const pl=pnames(s),idx=pl.map((_,i)=>i).sort((a,b)=>s.sc[b]-s.sc[a]||a-b),rk=rankOf(s.sc),aw=$('#awards'),st=$('#stkCard');
-  $('#tvBig').innerHTML='<div class="tvE1"><h1 class="wn">'+esc($('#winner').textContent)+'</h1>'+$('#podium').innerHTML+'<div class="tvB"><button class="go red" id="tvAgain" type="button">עוד סיבוב</button><button class="setBar" id="tvStk" type="button"></button></div></div><div class="tvE2">'+(st.classList.contains('hide')?'':'<div class="stkCard">'+st.innerHTML+'</div>')+(aw.classList.contains('hide')?'':'<div class="awards">'+aw.innerHTML+'</div>')+(pl.length>3?'<ol class="tvF">'+idx.slice(3).map(i=>'<li '+tvCol(i)+'><u>'+rk[i]+'</u><span>'+esc(pl[i])+'</span><b dir="ltr">'+s.sc[i]+'</b></li>').join('')+'</ol>':'')+'</div>';
+  tvStop();tvMode('end');const pl=pnames(s),idx=pl.map((_,i)=>i).sort((a,b)=>s.sc[b]-s.sc[a]||a-b),rk=rankOf(s.sc),aw=$('#awards'),st=$('#stkCard'),mine=tvAw(s),wt=s.tm?(p=>p>0?TMN[0]+' ניצחו!':p<0?TMN[1]+' ניצחו!':'תיקו!')(tugPos(s,s.sc)):$('#winner').textContent;
+  $('#tvBig').innerHTML='<div class="tvE1"><h1 class="wn">'+esc(wt)+'</h1>'+$('#podium').innerHTML+'<div class="tvB"><button class="go red" id="tvAgain" type="button">עוד סיבוב</button><button class="setBar" id="tvStk" type="button"></button></div></div><div class="tvE2">'+(st.classList.contains('hide')?'':'<div class="stkCard">'+st.innerHTML+'</div>')+'<div class="awards">'+mine.join('')+(aw.classList.contains('hide')?'':aw.innerHTML)+'</div><div id="tvMd"></div>'+(pl.length>3?'<ol class="tvF">'+idx.slice(3).map(i=>'<li '+tvCol(i)+'><u>'+rk[i]+'</u><span>'+esc(pl[i])+'</span><b dir="ltr">'+s.sc[i]+'</b></li>').join('')+'</ol>':'')+'</div>';
   $('#tvBig').querySelectorAll('.pc b').forEach((b,k)=>{const o=s.sc.slice().sort((a,b)=>b-a);b.textContent=o.length>2?o[[1,0,2][k]]:o[[1,0][k]]});
-  $('#tvStk').textContent=STK?'הסיבוב הבא: '+STK:'לשחק על משהו?'}
+  $('#tvBig').querySelectorAll('.pc').forEach(e=>{const i=pl.indexOf(e.querySelector('.pn').textContent),b=e.querySelector('i');if(i>=0&&b)b.style.background=pcol(s,i)});
+  $('#tvStk').textContent=STK?'הסיבוב הבא: '+STK:'לשחק על משהו?';mdUI()}
 // זריקה מהטלפון נוחתת על המסך: על השורה של מי שכיוונו אליו, או במקום אקראי
 function tvThrow(i,k,t){
   const s=N.st;if(!THON||(s.ph==='q'||s.ph==='r')&&sober(N.it))return;const j=t?s.pl.findIndex(x=>x.id===t):-1,row=j>=0?[...$('#tvSide').querySelectorAll('.tvr')].find(r=>r.dataset.id===t):null,r=row&&row.offsetParent?row.getBoundingClientRect():null;
@@ -4151,12 +4238,431 @@ function tvThrow(i,k,t){
 $('#tvOpen').addEventListener('click',tvCreate);
 $('#tvQuit').addEventListener('click',()=>askQuit('net'));
 $('#tvFull').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
-$('#tvBig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tvGo'||b.id==='tvAgain')tvBegin();else if(b.id==='tvStk'){stkUI();$('#stkSheet').classList.remove('hide')}});
+$('#tvBig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tvGo'||b.id==='tvAgain')tvBegin();else if(b.id==='tvNar'){if(narV()){NAR=NAR?0:1;try{localStorage.setItem('duel-nar',NAR)}catch(x){}mdUI();NAR?say('שלום, אני הקריין. בואו נתחיל'):hush()}}else if(b.id==='tvStk'){stkUI();$('#stkSheet').classList.remove('hide')}});
 $('#stkSheet').addEventListener('click',()=>setTimeout(()=>{if(!N.tv||!N.st)return;if(N.st.ph==='lobby')tvPeers();else if($('#tvAgain'))$('#tvStk').textContent=STK?'הסיבוב הבא: '+STK:'לשחק על משהו?'},0));
 // שלט או מקלדת: אנטר או רווח מתחילים, ואחרי החשיפה מדלגים לשאלה הבאה
-document.addEventListener('keydown',e=>{if(!N.tv||curScr()!=='tv'||!['Enter',' ','ArrowLeft'].includes(e.key)||openSheet()||$('#qconf')||e.target.closest&&e.target.closest('button,input'))return;e.preventDefault();const s=N.st;if(s.ph==='r'){if(N.skip)N.skip()}else tvBegin()});
+document.addEventListener('keydown',e=>{if(!N.tv||curScr()!=='tv'||!['Enter',' ','ArrowLeft'].includes(e.key)||openSheet()||$('#qconf')||e.target.closest&&e.target.closest('button,input'))return;e.preventDefault();const s=N.st;if(s.ph==='r'||s.ph==='pt'){if(N.skip)N.skip()}else if(N.skip)N.skip();else tvBegin()});
 // בטלפון: כפתור התחלה או סיבוב נוסף, רק אצל מי שנכנס ראשון
-function tvAsk(){if(!tvPhone()||N.me!==0)return;N.go={g:N.st.g,n:Date.now()};gsend();fx('tap',10)}
+function tvAsk(){if(!tvPhone()||N.me!==0)return;N.go={g:N.st.g,n:Date.now(),a:'go',md:mdOf(N.st)};gsend();fx('tap',10)}
+// ===== תוכן למסך הגדול: שאלות לבלוף ולמי מאיתנו =====
+// בלוף: [המשפט, האמת, שקרים מוכנים]
+const BL=`החיה הלאומית הרשמית של סקוטלנד היא ___|חד קרן|צבי אדום|המפלצת מלוך נס|כבשה שחורת פנים|שועל
+באנגלית, להקה של עורבים נקראת "___"|רצח|לוויה|ועד בית|סערה|חשדות
+באנגלית, קבוצה של ינשופים נקראת "___"|פרלמנט|משמרת לילה|אקדמיה|מועצת זקנים|ספרייה
+באנגלית, להקה של פלמינגואים נקראת "___"|ראוותנות|בלט|שקיעה|מסיבת רווקות|קוקטייל
+הקקי של הוומבט יוצא בצורת ___|קובייה|לב|ספירלה|פירמידה|כדור מושלם
+ב-1932 יצא צבא אוסטרליה למבצע צבאי נגד ___|עופות אמו|קנגורואים|ארנבות|יתושים|קואלות
+לפני שהמציאו את המחק, מחקו עיפרון בעזרת ___|לחם|גבינה|זנב של ארנבת|תפוח אדמה|שעווה
+בשנות ה-30 של המאה ה-19 נמכר קטשופ בארצות הברית בתור ___|תרופה|צבע לקירות|איפור|דשן לגינה|משחת נעליים
+שם המשפחה של אמא של באז אולדרין, האדם השני על הירח, לפני הנישואים היה ___|מון, כלומר ירח|סטאר, כלומר כוכב|רוקט|ארמסטרונג|פליי, כלומר לעוף
+לתמנון יש שלושה ___|לבבות|מקורים|קיבות|זנבות|אפים
+בשווייץ החוק אוסר להחזיק בבית רק אחד מהם, כי הוא יהיה בודד: ___|שרקן|צב|תרנגול|דג זהב|חתול פרסי
+המוצר הראשון שנסרק עם ברקוד בסופרמרקט היה ___|חפיסת מסטיקים|בקבוק חלב|קופסת טונה|נייר טואלט|שקית תפוצ'יפס
+אחד המוצרים הראשונים שנמכרו באתר איביי היה ___ מקולקל|מצביע לייזר|טוסטר|שעון קוקייה|גיטרה|מייבש שיער
+החומר שממנו עושים פליי-דו נוצר בהתחלה בשביל ___|לנקות טפטים|לסתום חורים בסירות|להדביק שיניים תותבות|לאטום חלונות|להאכיל דגים
+ניילון הבועות שכולם אוהבים לפוצץ הומצא במקור בתור ___|טפט לקיר|מזרן ים|וילון מקלחת|צעצוע לכלבים|תחפושת
+לוטרות ים ישנות לפעמים כשהן ___|מחזיקות ידיים|תלויות הפוך|שרות|מחבקות אבן|עומדות על הזנב
+ב-1923 ניצח הרוכב פרנק הייז במרוץ סוסים, למרות ש___|הוא מת באמצע המירוץ|הוא רכב הפוך|הסוס היה עיוור|הוא נרדם|זה היה הסוס הלא נכון
+בנורבגיה יש כפר שקופא כמעט כל חורף, ושמו באנגלית פירושו ___|גיהינום|סאונה|חוף|מדבר|אוגוסט
+עצלן יורד מהעץ בערך פעם בשבוע בשביל ___|ללכת לשירותים|להתאמן|לשתות|לבקר חברים|להחליף עץ
+מכונת המכירה האוטומטית הראשונה, לפני כאלפיים שנה, מכרה ___|מים קדושים|יין|לחם|נרות|קמעות
+בחג המולד נהוג אצל הרבה יפנים לאכול ___|עוף של קנטאקי|פיצה עם תירס|סושי בצורת עץ|נקניקיות|מרק בצל
+בימים חמים מאוד מגדל אייפל ___|נעשה גבוה יותר|משנה צבע|מצפצף|נסגר לשעתיים|מתחיל לטפטף
+ב-1919 הציף את רחובות בוסטון גל ענק של ___|מולסה|בירה|חלב|קפה|צבע אדום
+ב-1814 הציף שכונה בלונדון גל של ___|בירה|תה|מרק אפונה|חומץ|רוטב ווסטרשייר
+כשהיא בסכנה, לטאה קרנית יכולה לירות מהעיניים ___|דם|מים רותחים|חול|דבק|אור
+אצל סוסוני הים, מי שנכנס להיריון הוא ___|הזכר|הסבתא|שניהם יחד|השכן|אף אחד, הם מאמצים
+פרפרים טועמים את האוכל בעזרת ___|הרגליים|הכנפיים|הגב|העיניים|הזנב
+רוב הוואסאבי שמגישים מחוץ ליפן עשוי בעצם מ___|חזרת|אבוקדו חריף|צנונית|פלפל ירוק|חרדל ואפונה
+המילה "רובוט" מגיעה ממילה צ'כית שפירושה ___|עבודת כפייה|בן אדם מפח|עצלן|שכן שקט|כפיל
+בעיירה טלקיטנה שבאלסקה, ראש העיר הלא רשמי במשך כעשרים שנה היה ___|חתול|דוב מפוחלץ|כלב מזחלת|איש שלג|ילד בן 9
+לפינגווין מגן החיות של אדינבורו קוראים נילס אולאב, ויש לו ___|דרגה במשמר המלך של נורבגיה|תואר בביולוגיה|דרכון שווייצרי|חשבון בנק|קבוצת כדורגל
+בימים הראשונים של טניס השולחן השתמשו במקום כדור ב___|פקק של בקבוק|ביצה קשה|כפתור גדול|אגוז|קוביית סוכר
+הסל הראשון בכדורסל היה סלסלה של ___|אפרסקים|כביסה|ביצים|לחמניות|תפוחי אדמה
+הפריזבי קיבל את שמו מ___|מאפיית פאים|כלב מפורסם|טייס אמריקאי|עיירה בטקסס|מכסה של סיר
+לפי סיפור ידוע, הצ'יפס הדק נולד כששף רצה ___|להתנקם בלקוח שהתלונן|לחסוך בשמן|להאכיל יונים|להרשים את אשתו|להיפטר משאריות
+מתחת לפרווה הלבנה, העור של דוב הקוטב הוא ___|שחור|ורוד|כחול|מנומר|צהוב
+לסרטן פרסה יש דם בצבע ___|כחול|ירוק|סגול|שקוף|כתום
+הנוזל שהיפופוטם מפריש מהעור נראה ___|אדום|כחול|זהוב|ירוק|נוצץ
+כשפינגווין אדלי מחזר, הוא מביא לבת הזוג ___|אבן|דג|נוצה|פתית שלג|קליפת ביצה
+בגני חיות בארצות הברית, לברדלסים לחוצים מצמידים ___|כלב תמיכה|פסיכולוג|מוזיקה קלאסית|שמיכה כבדה|תוכי
+ב-1965 הבריח האסטרונאוט ג'ון יאנג לחללית ___|כריך|בקבוק ויסקי|גור חתולים|מפוחית|את הכלב של השכן
+על הירח, ב-1971, האסטרונאוט אלן שפרד ___|שיחק גולף|נרדם|איבד נעל|סיפר בדיחה|עשה גלגלון
+בטיסת אפולו 10 קראו לרכב הנחיתה בשם ___|סנופי|מיקי|באגס באני|סופרמן|גארפילד
+אסטרונאוטים מספרים שלחלל יש ריח של ___|סטייק חרוך|חנות נעליים|כביסה רטובה|פופקורן|גומי של בריכה
+פרס איג נובל לשנת 2006 ניתן למחקר ששאל למה לנקר אין ___|כאב ראש|חברים|שיניים|סבלנות|אף
+מחקר שזכה בפרס איג נובל מצא שפרות נותנות יותר חלב אם ___|קוראים להן בשם|משמיעים להן אופרה|צובעים את הרפת|מחבקים אותן|נותנים להן לישון עד מאוחר
+לפני שזכה בפרס נובל, הפיזיקאי אנדרה גיים הצליח לרחף באוויר ___|צפרדע|את עצמו|עוגת יום הולדת|אוגר של הבת שלו|כיסא משרדי
+באליפות העולם בנשיאת אישה, בפינלנד, הפרס נמדד לפי המשקל של האישה וניתן ב___|בירה|שוקולד|סלמון|תפוחי אדמה|זהב
+בגלוסטרשייר שבאנגליה נערך מרוץ שבו רצים במורד גבעה אחרי ___|גלגל גבינה|חזיר משומן|חבית תפוחים|כבשה|שוטר
+בעיר איבריאה שבאיטליה מקיימים פעם בשנה קרב המוני עם ___|תפוזים|ספגטי|כריות|נעליים ישנות|גבינות
+באי אאושימה שביפן חיים הרבה יותר ___ מבני אדם|חתולים|פסלים|פינגווינים|סבתות|צבים
+בדנמרק, מי שמגיע לגיל 25 בלי להתחתן עלול לחטוף מהחברים ___|קינמון על כל הגוף|דלי מים קרים|דג במיטה|תחפושת של ברווז|מכתב מראש העיר
+בעיר לופבורי שבתאילנד עורכים פעם בשנה סעודה חגיגית ל___|קופים|פילים|חתולי רחוב|תיירים|רוחות
+ממציא הקופסה של פרינגלס ביקש שאחרי מותו חלק מהאפר שלו ייקבר ב___|קופסת פרינגלס|מפעל הצ'יפס|שדה תפוחי אדמה|פח מיחזור|סופרמרקט
+מי שעזר להמציא את מכונת השערות סבתא היה במקצועו ___|רופא שיניים|ספר|כבאי|מאלף אריות|סבתא
+הארטיק על מקל הומצא במקרה בידי ___|ילד בן 11|שומר לילה|נזירה|שודד בנקים|וטרינר
+החתול היחיד שטס לחלל וחזר, ב-1963, היה חתולה צרפתייה בשם ___|פליסט|קרואסון|בריז'יט|לונה|מאדאם מיאו
+התרנגול מייק התפרסם בארצות הברית כי הוא חי שנה וחצי בלי ___|ראש|נוצות|לישון|רגליים|להשמיע קול
+ב-2013 נבחר דג הבלובפיש לחיה הכי ___ בעולם|מכוערת|עצלנית|נחמדה|משעממת|נעלבת
+לפני שקראו לו גוגל, מנוע החיפוש נקרא באנגלית ___|שפשוף גב|תשאל את לארי|המוח הגדול|אוגר סקרן|איפה זה
+ב-1947 מצאו מהנדסים תקלה במחשב, והאשם היה ___|עש אמיתי שנכנס פנימה|כוס קפה|סנדוויץ'|חתול שישן עליו|המנקה שניתקה אותו
+השם "פיירפוקס" הוא בעצם כינוי באנגלית ל___|פנדה אדומה|שועל המדבר|זיקוק|כבאי|ג'ירפה צעירה
+בצרפת של ימי הביניים העמידו לדין על רצח ___|חזירה|מגדל|תרנגול|ענן|כינור
+לפי היסטוריונים ברומא, הקיסר קליגולה תכנן למנות לתפקיד בכיר את ___|הסוס שלו|הספר שלו|הפסל של עצמו|הטווס של אמו|הצל שלו
+לפי הרודוטוס, כשמת חתול במצרים העתיקה בני הבית היו ___|מגלחים את הגבות|צובעים את הבית|אוכלים רק דגים|מייללים שבוע|ישנים בחוץ
+הרומאים כיבסו והלבינו בגדים בעזרת ___|שתן|חלב עיזים|יין לבן|מיץ לימון|אפר של זיתים
+ב-1966 נגנב גביע העולם בכדורגל באנגליה. מי שמצא אותו היה ___|כלב בשם פיקלס|גנב מתחרט|ילדה בדרך לבית הספר|השוער של ברזיל|נזיר
+במרתון האולימפי של 1904 הראשון שחצה את קו הסיום נפסל כי הוא ___|נסע חלק מהדרך במכונית|רץ לכיוון ההפוך|התחפש לאחיו|עצר לאכול|רכב על חמור
+עד 1948 חילקו באולימפיאדה מדליות גם על ___|אמנות|בישול|שינה|שחמט|ריקודים סלוניים
+בווינה יש תזמורת שמנגנת על ___|ירקות|קרח|סירים|אופניים|עצמות
+בפינלנד המציאו תחרות בינלאומית בזריקת ___|טלפונים ניידים|מגפיים מלאים מים|סאונות|לחמים|חמות
+בסיאול שבקוריאה הדרומית מתקיימת תחרות ב___|לא לעשות כלום|קילוף ביצים|עמידה בתור|פיהוקים|בכי
+במשך יותר מעשרים שנה שילמה עיריית קרייסטצ'רץ' שבניו זילנד משכורת ל___|קוסם|פיראט|סנטה קלאוס|מאלף כבשים|נביא זעם
+חיפושיות זבל מסוימות מנווטות בלילה בעזרת ___|שביל החלב|הריח של הים|רמזורים|השירה של הצרצרים|מפה בכנפיים
+משקל של ענן קומולוס רגיל דומה למשקל של כמאה ___|פילים|כדורי כדורגל|חתולים|אופניים|מזוודות
+העין של היען גדולה יותר מ___ שלו|המוח|הלב|הביצה|כף הרגל|הראש
+לחילזון גינה יש אלפי ___|שיניים|עיניים|רגליים|אוזניים|צאצאים בשנה
+דולפינים קוראים זה לזה בעזרת ___|שריקה שהיא כמו שם|מכה עם הזנב|בועות|קריצה|שיר משפחתי
+צפרדע היער שורדת את החורף כשהיא ___|קופאת ומפשירה|עוברת לגור במאורת דוב|מגדלת פרווה|נודדת דרומה|לא מפסיקה לקפוץ
+לקואלה יש ___ שקשה להבדיל מאלה של בני אדם|טביעות אצבעות|אוזניים|שיניים תותבות|חלומות|נחירות`.split('\n').map(l=>{const a=l.split('|');return[a[0],a[1],a.slice(2)]});
+// מי מאיתנו: בלי עלבונות, רק דברים שמצחיק לגלות
+const WHO=`מי מאיתנו הכי סביר שישכח איפה שם את המפתחות, כשהם ביד?
+מי מאיתנו ישרוד הכי פחות זמן על אי בודד?
+מי מאיתנו ינהל את האי הבודד תוך יומיים?
+מי מאיתנו יבכה בסרט מצויר?
+מי מאיתנו ידבר עם הכלב כאילו הוא מבין הכול?
+מי מאיתנו יגיד "אני כבר בדרך" מהמיטה?
+מי מאיתנו ילך לאיבוד עם ניווט פתוח?
+מי מאיתנו יהיה הראשון להירדם בערב סרט?
+מי מאיתנו יזמין קינוח אחרי שאמר שהוא מפוצץ?
+מי מאיתנו יספר את הסוף של הסרט בטעות?
+מי מאיתנו יצחק מהבדיחה של עצמו לפני שסיים אותה?
+מי מאיתנו ינצח בתחרות אכילת פלאפל?
+מי מאיתנו ישלח הודעה לאדם הלא נכון?
+מי מאיתנו יקרא את ההוראות רק אחרי שהכול נשבר?
+מי מאיתנו יתווכח עם המיקרוגל?
+מי מאיתנו יבוא לחתונה בשעה שכתובה בהזמנה?
+מי מאיתנו יארוז שלוש מזוודות לסוף שבוע?
+מי מאיתנו ישכח לארוז גרביים?
+מי מאיתנו יהפוך לכוכב רשת בטעות?
+מי מאיתנו ירקוד ראשון במסיבה?
+מי מאיתנו יזכה במיליון ויגלה שאיבד את הכרטיס?
+מי מאיתנו ישרוד במתקפת זומבים?
+מי מאיתנו יתחיל דיאטה ביום ראשון ויסיים אותה ביום ראשון?
+מי מאיתנו יברח מג'וק?
+מי מאיתנו ייתן לג'וק שם?
+מי מאיתנו ילחץ על הכפתור שכתוב עליו "לא ללחוץ"?
+מי מאיתנו יתחפש גם כשזה לא פורים?
+מי מאיתנו יגנוב צ'יפס מהצלחת של מישהו אחר?
+מי מאיתנו יתקן משהו עם סלוטייפ ויגיד שזה מקצועי?
+מי מאיתנו ינהל שיחה שלמה בלי להקשיב למילה?
+מי מאיתנו יגיד "זה לא אני" לפני ששאלו?
+מי מאיתנו יצליח לשרוף מים?
+מי מאיתנו יפתח מסעדה?
+מי מאיתנו יזכור יום הולדת של כולם?
+מי מאיתנו ישכח את יום ההולדת של עצמו?
+מי מאיתנו ידע את כל המילים של שיר משנות התשעים?
+מי מאיתנו ישיר בקול ויטעה בכל המילים?
+מי מאיתנו יתמקח גם בסופר?
+מי מאיתנו יקנה משהו רק כי הוא היה במבצע?
+מי מאיתנו יחזור עם שלושה חתולים אחרי טיול קצר?
+מי מאיתנו ישאיר 14 אזעקות לבוקר אחד?
+מי מאיתנו יקום לפני כל האזעקות?
+מי מאיתנו יהיה ראש ממשלה?
+מי מאיתנו היה עובר בדיקת פוליגרף בלי להזיע?
+מי מאיתנו יישבר ראשון במשחק "לא לצחוק"?
+מי מאיתנו ילך ברחוב וידבר לעצמו?
+מי מאיתנו יצלם את האוכל עד שיתקרר?
+מי מאיתנו יענה להודעה אחרי שבועיים כאילו כלום?
+מי מאיתנו יקריא הודעה קולית של שבע דקות?
+מי מאיתנו ינצח בכיסאות מוזיקליים בכל מחיר?
+מי מאיתנו יהפוך משחק קופסה לעניין של כבוד?
+מי מאיתנו ימציא חוק חדש באמצע המשחק?
+מי מאיתנו יעצור הכול כדי ללטף חתול?
+מי מאיתנו יצליח להצחיק שומר בארמון המלכה?
+מי מאיתנו יטוס לחלל אם יציעו לו מחר?
+מי מאיתנו ישאל בחלל איפה השירותים?
+מי מאיתנו יתאהב בדמות מסדרה?
+מי מאיתנו יראה עונה שלמה בלילה אחד?
+מי מאיתנו יגיד "רק עוד פרק אחד"?
+מי מאיתנו ידביק לכולם שיר מעצבן לכל היום?
+מי מאיתנו ייכנס לחדר וישכח למה?
+מי מאיתנו יחפש את הטלפון תוך כדי שיחה בטלפון?
+מי מאיתנו ישכנע שוטר לוותר על הדוח?
+מי מאיתנו יסתבך בגלל שניסה לעזור?
+מי מאיתנו יבנה ארון ויישארו לו שמונה ברגים?
+מי מאיתנו יתנדב ראשון כשהקוסם מחפש מישהו מהקהל?
+מי מאיתנו יגלה את הסוד של הקוסם ויספר לכולם?
+מי מאיתנו ימצא חניה בתל אביב בשישי בערב?
+מי מאיתנו יעשה מנגל גם בגשם?
+מי מאיתנו ישפוט אנשים לפי החומוס שהם אוכלים?`.split('\n');
+// ===== מצבי המסך הגדול =====
+const MDS={
+  mix:['🎉','מסיבה','קצת מהכול: שאלות, תמונות, בלוף והצבעות','סיבובים שונים, ניקוד אחד. שום דבר לא צפוי.'],
+  cl:['🧠','טריוויה','המשחק הקלאסי','עונים נכון, ומהר. השאלה האחרונה שווה כפול.'],
+  blur:['🔍','תמונה מתבהרת','מי שמזהה מוקדם מקבל יותר','התמונה מתבהרת לאט. ככל שעונים מוקדם יותר, מקבלים יותר.'],
+  bluff:['🤥','בלוף','ממציאים שקר ומפילים בו חברים','כל אחד כותב שקר. מי שמוצא את האמת מקבל 15, ועל כל חבר שנפל בשקר שלכם מקבלים 10.'],
+  tug:['🪢','משיכת חבל','שתי קבוצות, חבל אחד ובוץ באמצע','כל תשובה נכונה מושכת את החבל. מי שנופל לבוץ מפסיד.'],
+  surv:['❤️','הישרדות','שלושה לבבות. האחרון שנשאר מנצח','טעות עולה בלב. מי שנגמרו לו הלבבות הופך לרוח, ושלוש נכונות ברצף מחזירות אותו לחיים.'],
+  who:['👉','מי מאיתנו','מצביעים על החברים, בחשאי','מצביעים מי מכם הכי מתאים. מי שהצביע כמו הרוב מקבל 10. ההצבעה חשאית.']};
+const AV=['🦊','🐼','🦁','🐸','🐙','🦄','🐵','🐧','🐯','🐨','🐲','🐝'];
+const avOf=(s,i)=>AV[(s.pl[i]&&s.pl[i].av|0)%AV.length];
+const avEl=(s,i,c)=>'<span class="av'+(c?' '+c:'')+'" style="--pc:'+pcol(s,i)+'">'+avOf(s,i)+'</span>';
+const mdOf=s=>s&&MDS[s.md]?s.md:'cl';
+let TVMD='mix';try{const v=localStorage.getItem('duel-tvmd');if(MDS[v])TVMD=v}catch(e){}
+function mdSet(v){if(!MDS[v])return;TVMD=v;try{localStorage.setItem('duel-tvmd',v)}catch(e){}if(N.tv&&N.st){N.st.md=v;push();mdUI()}}
+const mdGrid=v=>Object.keys(MDS).map(k=>'<button type="button" data-md="'+k+'" class="'+(k===v?'sel':'')+'" aria-pressed="'+(k===v)+'"><i>'+MDS[k][0]+'</i><b>'+MDS[k][1]+'</b><small>'+MDS[k][2]+'</small></button>').join('');
+function mdUI(){const g=$('#tvMd');if(g)setH(g,mdGrid(TVMD));const n=$('#tvNar');if(n)n.textContent=!narV()?'קריין: אין קול עברי בדפדפן הזה':NAR?'קריין: פועל':'קריין: כבוי'}
+// חיה לכל שחקן, בלי כפילויות
+function avSet(s){let ch=false;const used=new Set(s.pl.filter(x=>Number.isInteger(x.av)).map(x=>x.av));s.pl.forEach(x=>{if(Number.isInteger(x.av))return;const f=AV.map((_,k)=>k).filter(k=>!used.has(k));x.av=f.length?f[Math.random()*f.length|0]:0;used.add(x.av);ch=true});return ch}
+
+// ---- קריין: הקול העברי של הדפדפן, אם יש ----
+let NAR=1;try{NAR=localStorage.getItem('duel-nar')==='0'?0:1}catch(e){}
+const narV=()=>{try{return speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang)).sort((a,b)=>/natural|online|enhanced/i.test(b.name)-/natural|online|enhanced/i.test(a.name))[0]||null}catch(e){return null}};
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{if(N.tv)mdUI()})}catch(e){}
+function say(t,add){
+  if(!N.tv||!NAR||!SND)return;const v=narV();if(!v||!t)return;
+  try{if(!add)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/_{2,}/g,', משהו, ').replace(/[\u{1F000}-\u{1FFFF}\u2190-\u27bf\ufe0f]/gu,''));u.voice=v;u.lang=v.lang;u.rate=1.03;
+    const duck=x=>{try{if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(x,AC.currentTime,.15)}catch(e){}};u.onstart=()=>duck(.06);u.onend=()=>duck(.2);speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+// ---- צלילים ----
+Object.assign(FX,{
+  roll:()=>{let at=0;while(at<3.1){const k=at/3.1;nz(at,.05,.05+k*.2,1300+k*900);at+=.1-k*.065}},
+  heart:()=>{beat(0,.9);beat(.2,.65)},
+  stamp:()=>{kick(0,.8);nz(0,.09,.3,900,'lowpass');nz(.02,.2,.08,3000)},
+  over:()=>{whoosh(0,.38,.16,true);[523,784,1047].forEach((f,i)=>pluck(f,.24+i*.07,.3,.12,5200))},
+  crown:()=>{whoosh(0,.4,.16,true);[523,659,784,1047,1319].forEach((f,i)=>pluck(f,.2+i*.07,.4,.13,6000));bell(2093,.6,1.4,.08);kick(.55,.6)},
+  cheer:()=>{const c=AC,t=c.currentTime;for(let i=0;i<26;i++)nz(Math.random()*2.2,.3+Math.random()*.35,.035+Math.random()*.03,700+Math.random()*1900);[0,.5,1.1].forEach(a=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(1500,t+a);o.frequency.linearRampToValueAtTime(2700,t+a+.22);o.frequency.linearRampToValueAtTime(1900,t+a+.45);g.gain.setValueAtTime(.0001,t+a);g.gain.linearRampToValueAtTime(.022,t+a+.06);g.gain.exponentialRampToValueAtTime(.0005,t+a+.48);o.connect(g);g.connect(bus());o.start(t+a);o.stop(t+a+.5)})},
+  boom:()=>{kick(0,1);kick(.03,.7);nz(0,.5,.3,500,'lowpass');nz(.12,.5,.06,6500,'highpass')},
+  fw:()=>{nz(.02,.4,.13,700,'lowpass');nz(.1,.4,.035,7000,'highpass')},
+  plop:()=>{tone(420,.09,0,'sine',.14);tone(760,.1,.06,'sine',.12)},
+  mud:()=>{kick(0,.7);nz(0,.35,.3,420,'lowpass');tone(150,.3,.05,'sine',.16);tone(90,.3,.16,'sine',.16)},
+  creak:()=>{for(let i=0;i<7;i++)nz(i*.1+Math.random()*.03,.06,.09,420+Math.random()*350);kick(.7,.35)},
+  hurt:()=>{tone(392,.12,0,'triangle',.14);tone(294,.14,.11,'triangle',.14);tone(208,.3,.23,'triangle',.14)},
+  ghost:()=>{const c=AC,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(300,t);o.frequency.linearRampToValueAtTime(720,t+.4);o.frequency.linearRampToValueAtTime(260,t+1.1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.1,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g);g.connect(bus());if(REV)g.connect(REV);o.start(t);o.stop(t+1.15)},
+  card:()=>{whoosh(0,.3,.14,true);kick(.26,.7);bell(784,.28,.9,.06);bell(1175,.32,.9,.05)}});
+
+// ---- חלקיקים: קנבס אחד לכל המסך ----
+const TFX={p:[],on:false,t:[],
+  cv(){let c=$('#tvFx');if(!c){c=document.createElement('canvas');c.id='tvFx';$('#tv').appendChild(c)}const w=innerWidth,h=innerHeight,k=w>2200?.5:1;if(c.width!==w*k|0||c.height!==h*k|0){c.width=w*k|0;c.height=h*k|0}this.k=k;return c},
+  add(o){if(this.p.length<420)this.p.push(o);if(!this.on){this.on=true;this.l=performance.now();requestAnimationFrame(t=>this.run(t))}},
+  // מתיזים ניצוצות מנקודה
+  burst(x,y,n,cols,v){if(RM())return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(v||9)*(.35+Math.random()*.65);this.add({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,g:.16,d:.965,r:innerHeight*(.003+Math.random()*.005),c:cols[Math.random()*cols.length|0],l:1,f:.011+Math.random()*.012,k:Math.random()<.45?1:0,a:Math.random()*6,w:Math.random()*.3-.15})}},
+  // תותח נייר מהפינה
+  gun(side){if(RM())return;const H=innerHeight,W=innerWidth;for(let i=0;i<60;i++){const a=(side?-2.2:-.94)+(Math.random()-.5)*.75,s=H*(.014+Math.random()*.017);this.add({x:side?W:0,y:H*.98,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:H*.00028,d:.985,r:H*(.006+Math.random()*.007),c:GLD[Math.random()*GLD.length|0],l:1.5,f:.007+Math.random()*.005,k:1,a:Math.random()*6,w:Math.random()*.4-.2})}},
+  rocket(){if(RM())return;const W=innerWidth,H=innerHeight,x=W*(.12+Math.random()*.76),y=H*(.12+Math.random()*.32),c=[['#ffd23f','#fff3b0','#ff9f1c'],['#ff4052','#ffb3ba','#fff'],['#4d7cff','#a8c0ff','#fff'],['#2fd27a','#c6ffe0','#fff'],['#c56bff','#f0d1ff','#fff']][Math.random()*5|0];this.burst(x,y,46,c,H*.0125);fx('fw')},
+  show(ms){const e=performance.now()+ms,f=()=>{if(!N.tv||performance.now()>e)return;this.rocket();this.t.push(setTimeout(f,260+Math.random()*420))};f()},
+  run(t){const c=this.cv(),x=c.getContext('2d'),dt=Math.min(3,(t-this.l)/16.7),k=this.k;this.l=t;x.clearRect(0,0,c.width,c.height);
+    this.p=this.p.filter(o=>{o.vx*=Math.pow(o.d,dt);o.vy=o.vy*Math.pow(o.d,dt)+o.g*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.w*dt;o.l-=o.f*dt;if(o.l<=0||o.y>innerHeight+40)return false;
+      x.globalAlpha=Math.min(1,o.l*1.6);x.fillStyle=o.c;if(o.k){x.save();x.translate(o.x*k,o.y*k);x.rotate(o.a);x.fillRect(-o.r*k,-o.r*k*.55*Math.abs(Math.cos(o.a*2)),o.r*2*k,o.r*1.1*k*Math.abs(Math.cos(o.a*2)));x.restore()}else{x.beginPath();x.arc(o.x*k,o.y*k,o.r*k*Math.min(1,o.l+.2),0,6.283);x.fill()}return true});
+    if(this.p.length)requestAnimationFrame(q=>this.run(q));else{this.on=false;x.clearRect(0,0,c.width,c.height)}},
+  stop(){this.t.forEach(clearTimeout);this.t=[];this.p=[]}};
+const GLD=['#ffd23f','#ffb703','#fff1b8','#ff4052','#4d7cff','#2fd27a','#ffffff'];
+const cen=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+// מספר שרץ מהישן לחדש
+function roll(el,a,b,ms){if(!el)return;if(a===b||RM()){el.textContent=b;return}const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(a+(b-a)*e);if(k<1&&el.isConnected)requestAnimationFrame(f)};el.textContent=a;requestAnimationFrame(f)}
+
+// ---- מהלך המשחק ----
+// ממתינים או מדלגים (אנטר), בלי שהצעד הבא ירוץ פעמיים. בהשהיה מחכים
+function tvHold(ms,done){let ok=true;const go=()=>{if(!ok||!N.tv)return;if(N.pz){N.next=setTimeout(go,300);return}ok=false;clearTimeout(N.next);N.skip=null;document.querySelectorAll('.tvPs').forEach(x=>x.remove());done()};clearTimeout(N.next);N.next=setTimeout(go,ms);N.skip=go}
+const tvN=(md,n)=>md==='bluff'?Math.max(5,Math.round(n/3)+1):md==='who'?Math.max(8,Math.round(n*.7)):md==='surv'?20:md==='mix'?Math.max(9,Math.min(16,n)):n;
+function tvPick(n,f,any){const used=new Set(store.get()),ok=ALL.map((_,i)=>i).filter(i=>f(ALL[i])),inT=ok.filter(i=>(!TOPICS||TOPICS.includes(ALL[i].c))&&dOk(ALL[i].d,DIFF));
+  const a=inT.length>=n||!any?inT:ok;let fr=shuffle(a.filter(i=>!used.has(i)));if(fr.length<n)fr=fr.concat(shuffle(a.filter(i=>used.has(i))));const o=[];for(const i of fr){if(o.length>=n)break;if(sameFact(i,o))continue;o.push(i)}store.set([...used,...o]);return o}
+const isPh=x=>x.t==='img'&&x.k==='ph'&&!sober(x);
+function tvPre(s){s.fd=0;s.md=TVMD;s.n=tvN(s.md,S.n2);s.tm=0}
+function tvPlan(s){
+  const md=s.md,P=s.pl.length;s.cu=md==='cl'?CU:0;s.bt=md==='cl'?BET:0;s.kd=s.order.map(()=>'q');s.lv=null;s.gh=null;s.pa={};s.pt=null;TV.stk=null;TV.first={};
+  if(md==='blur'){const o=tvPick(s.n,isPh,true);s.order=o;s.n=o.length;s.kd=o.map(()=>'blur')}
+  else if(md==='bluff'||md==='who')s.kd=s.kd.map(()=>md);
+  else if(md==='mix'){const sp=['blur','bluff','who'];let k=0;for(let i=2;i<s.n-1;i+=2)s.kd[i]=sp[k++%3];const ix=s.kd.map((x,i)=>x==='blur'?i:-1).filter(i=>i>=0),o=tvPick(ix.length,isPh,true);ix.forEach((i,j)=>{if(o[j]!=null)s.order[i]=o[j];else s.kd[i]='q'})}
+  else if(md==='surv'){const good=x=>x.t!=='num'&&x.t!=='ord',o=s.order.filter(i=>good(ALL[i]));tvPick(20,good,true).forEach(i=>{if(o.length<20&&!o.includes(i))o.push(i)});s.order=o.slice(0,20);s.n=s.order.length;s.kd=s.order.map(()=>'q');s.lv=s.pl.map(()=>3);s.gh=s.pl.map(()=>0);s.kl=s.pl.map(()=>0)}
+  else if(md==='tug'){s.tm=2;tmBalance(s,true)}
+}
+const kdOf=(s,i)=>(s.kd||[])[i==null?s.i:i]||'q';
+const tugPos=(s,sc)=>{const t=teamScores(s,sc),a=(t.find(x=>x.t===0)||{score:0}).score,b=(t.find(x=>x.t===1)||{score:0}).score;return Math.max(-1,Math.min(1,(a-b)/45))};
+function tvOver(s){if(s.md==='surv')return s.lv.filter(x=>x>0).length<=1;if(s.md==='tug')return Math.abs(tugPos(s,s.sc))>=1;return false}
+// הניקוד במצבים המיוחדים. נקרא מהחשיפה, אחרי החישוב הרגיל
+function tvGain(s,it,g){
+  TV.lost=[];TV.back=[];
+  if(kdOf(s)==='blur')return g.map((x,p)=>x>0?Math.round((4+16*Math.max(0,1-(N.dts[p]||0)/tlim(it)))*(isX2(s.i,s.n,s.bt)?2:1)):0);
+  if(s.md!=='surv')return g;
+  const live=s.lv.map(x=>x>0),out=s.pl.map((_,p)=>live[p]&&!(g[p]>0)),all=live.every((x,p)=>!x||out[p]&&s.lv[p]===1);
+  // אם כל מי שנשאר עומד ליפול יחד, אף אחד לא נופל
+  s.kl=s.kl.map((x,p)=>x+(g[p]>0?1:0));
+  s.lv=s.lv.map((x,p)=>{if(x>0){if(out[p]&&!all){TV.lost.push(p);return x-1}return x}
+    if(g[p]>0){s.gh[p]++;if(s.gh[p]>=3&&s.gh[p]<90){s.gh[p]=99;TV.back.push(p);return 1}}else if(s.gh[p]<90)s.gh[p]=0;return 0});
+  return s.lv.map(x=>x>0?10:0)}
+function tvEndScore(s){if(s.md==='surv'&&!s.bn){s.bn=s.g;s.sc=s.sc.map((x,i)=>x+(s.lv[i]>0?s.lv[i]*10:0)+Math.min(9,Math.round(9*s.kl[i]/Math.max(1,s.i))))}}
+function tvGo(s){
+  s.i++;const end=s.i>=s.n||tvOver(s),fin=()=>{tvEndScore(s);s.ph='end';push();netEnd(s)},nx=()=>{if(end)fin();else tvInter(s,()=>tvCard(s,()=>hostAsk()))};
+  if(s.md==='tug')tvRope(s,nx);else nx()}
+// כרטיס פתיחה לסיבוב מיוחד
+function tvCard(s,done){
+  const k=kdOf(s);if(k==='q'||s.md!=='mix'){done();return}const m=MDS[k],f=!TV.first[k];TV.first[k]=1;
+  const o=$('#tvOver');o.className='tkc';o.innerHTML='<div><i>'+m[0]+'</i><h2>'+m[1]+'</h2><p>'+(f?m[3]:m[2])+'</p></div>';fx('card');say(m[1]+'. '+(f?m[3]:''));tvHold(f?5200:2300,()=>{o.className='hide';done()})}
+// ---- עקיפות ----
+const tvRank=(s,sc)=>{const v=sc.map((x,i)=>s.lv?(s.lv[i]>0?1e6*s.lv[i]:0)+x:x);return rankOf(v)};
+function tvPass(s,prev){
+  if(s.lv||s.pl.length<2)return;const a=rankOf(prev),b=rankOf(s.sc),row=i=>[...$('#tvSide').querySelectorAll('.tvr')].find(r=>r.dataset.id===s.pl[i].id),nm=pnames(s);
+  const up=a.map((x,i)=>({i,d:x-b[i]})).filter(o=>o.d>0&&s.gain[o.i]>0);s.pa.ov=s.pa.ov||s.pl.map(()=>0);
+  const L=b.filter(x=>x===1).length===1?b.indexOf(1):-1,was=a.filter(x=>x===1).length===1?a.indexOf(1):-1,newL=L>=0&&was>=0&&L!==was;
+  up.forEach(({i})=>{const v=a.map((x,j)=>j).filter(j=>a[j]<a[i]&&b[j]>b[i]);if(!v.length)return;s.pa.ov[i]+=v.length;const r=row(i);if(r){r.classList.add('fly');setTimeout(()=>{const[x,y]=cen(r);TFX.burst(x,y,22,[getComputedStyle(r).getPropertyValue('--pc').trim()&&'#ffd23f','#fff','#ff9f1c'],7)},620)}v.forEach(j=>{const q=row(j);if(q)q.classList.add('shk')})});
+  const ev=newL?{i:L,j:was,L:1}:up.map(o=>({i:o.i,d:o.d,j:a.map((_,j)=>j).filter(j=>a[j]<a[o.i]&&b[j]>b[o.i]).sort((x,y)=>a[x]-a[y])[0]})).filter(o=>o.j!=null).sort((x,y)=>y.d-x.d)[0];
+  if(!ev)return;const e=document.createElement('div');e.className='tvPs'+(ev.L?' L':'');
+  const T=ev.L?bagPick('psL',['מקום ראשון חדש!','מהפך בצמרת!','הכתר החליף ראש!','יש מלך חדש!']):bagPick('psO',['עקיפה!','עקיפה מבחוץ!','ביפ ביפ, זוזו!','סליחה, עוברים!','וינקר? לא הכרנו!']);
+  e.innerHTML='<div class="a">'+avEl(s,ev.i)+'<b>'+esc(nm[ev.i])+'</b></div><strong>'+T+'</strong><div class="z">'+avEl(s,ev.j)+'<b>'+esc(nm[ev.j])+'</b></div>';
+  $('#tv').appendChild(e);setTimeout(()=>e.remove(),3000);fx(ev.L?'crown':'over');if(ev.L){$('#tv').classList.add('fls');setTimeout(()=>$('#tv').classList.remove('fls'),700)}}
+// ---- תמונה מתבהרת ----
+const BZR={fx:'',
+  set(it,i){this.fx=['px','ti','zo'][i%3];const b=$('#tvMain .bz');if(!b)return;b.dataset.f=this.fx;
+    if(this.fx==='ti'){this.ord=shuffle(Array.from({length:40},(_,k)=>k));const g=document.createElement('div');g.className='bzT';g.innerHTML='<i></i>'.repeat(40);b.appendChild(g);this.done=0}
+    if(this.fx==='zo'){this.o=[25+Math.random()*50,25+Math.random()*50];this.pic().style.transformOrigin=this.o[0]+'% '+this.o[1]+'%'}
+    if(this.fx==='px'){const c=document.createElement('canvas');c.className='bzC';b.appendChild(c);this.lw=0}this.up(1)},
+  pic(){return $('#tvMain .bz img')||$('#tvMain .bz svg')},
+  // left: 1 בתחילת הזמן, 0 בסופו. התמונה חדה לגמרי ב-85% מהדרך
+  up(left){const b=$('#tvMain .bz'),p=b&&this.pic();if(!p)return;const k=Math.max(0,Math.min(1,(left-.15)/.85));
+    if(this.fx==='zo')p.style.transform='scale('+(1+11*Math.pow(k,1.5)).toFixed(3)+')';
+    else if(this.fx==='ti'){const n=Math.floor((1-k)*40),t=b.querySelectorAll('.bzT i');for(;this.done<n;this.done++)if(t[this.ord[this.done]])t[this.ord[this.done]].className='x'}
+    else{const c=b.querySelector('.bzC');if(!c)return;if(!p.naturalWidth){c.style.background='#222';return}const w=k<=0?0:Math.round(5+Math.pow(1-k,2.2)*95);if(w===this.lw)return;this.lw=w;if(!w){c.style.opacity=0;return}
+      const r=p.clientWidth/Math.max(1,p.clientHeight);c.width=w;c.height=Math.max(3,Math.round(w/r));try{const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(p,0,0,c.width,c.height)}catch(e){}}},
+  end(){const b=$('#tvMain .bz');if(!b)return;b.classList.add('end');const p=this.pic();if(p)p.style.transform='';b.querySelectorAll('.bzT i').forEach(x=>x.className='x');const c=b.querySelector('.bzC');if(c)c.style.opacity=0}};
+// ---- משיכת חבל ----
+const RP={p:0};
+function ropeH(s,big){const T=teamScores(s),side=t=>{const m=s.pl.map((_,i)=>i).filter(i=>tmOf(s,i)===t);return '<div class="rpT t'+t+'">'+m.map((i,k)=>'<span style="animation-delay:'+(k*-.13).toFixed(2)+'s">'+avEl(s,i)+(big?'<b>'+esc(pnames(s)[i])+'</b>':'')+'</span>').join('')+'</div>'};
+  return '<div class="tvrp"><div class="rpM"></div><div class="rpR">'+side(0)+'<i class="rpF">🚩</i>'+side(1)+'</div></div>'}
+const ropeX=p=>'translateX('+(-p*30).toFixed(1)+'%)';
+function tvRope(s,done){
+  const o=$('#tvOver'),prev=tugPos(s,s.sc.map((x,i)=>x-(s.gain[i]||0))),p=tugPos(s,s.sc),d=p-prev,w=Math.abs(p)>=1,nm=t=>TMN[t],T=teamScores(s),gT=t=>{const x=T.find(q=>q.t===t);return x?x.score:0};
+  o.className='rpO';const line=w?bagPick('rpW',['ספלאש! הבוץ קיבל אורחים','מישהו יצטרך מקלחת','והקהל בוכה מצחוק']):Math.abs(d)<.02?bagPick('rpE',['החבל לא זז. כולם מזיעים','תיקו מוחלט. שני הצדדים עושים פרצוף מאומץ','החבל ביקש הפסקה']):bagPick('rpG',['{n} מושכים חזק!','{n} אכלו פסטה בצהריים','החבל זז לכיוון {n}','{r}, הנעליים שלכם מחליקות','{n} מריחים את הניצחון, {r} מריחים את הבוץ']).replace('{n}',nm(d>0?0:1)).replace('{r}',nm(d>0?1:0));
+  o.innerHTML='<div><div class="rpS"><b style="color:'+TMC[0]+'">'+nm(0)+' <bdi>'+gT(0)+'</bdi></b><b style="color:'+TMC[1]+'"><bdi>'+gT(1)+'</bdi> '+nm(1)+'</b></div>'+ropeH(s,1)+'<h3>'+line+'</h3></div>';
+  const r=o.querySelector('.rpR');r.style.transform=ropeX(prev);void r.offsetWidth;fx('creak');
+  if(!RM())r.animate([0,.35,-.15,.6,.4,1].map(k=>({transform:ropeX(prev+(p-prev)*k)})),{duration:2300,easing:'ease-in-out',fill:'forwards'});else r.style.transform=ropeX(p);
+  if(w)tvLater(()=>{const l=o.querySelector('.rpT.t'+(p>0?1:0));if(l)l.classList.add('fall');fx('mud');const[x,y]=cen(o.querySelector('.rpM'));TFX.burst(x,y,90,['#6b4423','#8a5a2b','#4a2e16','#a9743d'],innerHeight*.018)},2350);
+  tvHold(w?5600:3900,()=>{o.className='hide';done()})}
+
+// ---- בלוף ומי מאיתנו: שלב הכתיבה, ההצבעה והחשיפה ----
+const PTW=45000,PTV=25000;
+const ptN=t=>String(t||'').toLowerCase().replace(/[\u0591-\u05c7"'״׳.,!?:;()\-–_]/g,'').replace(/\s+/g,' ').trim().replace(/^(ה|את ה|את )(?=\S{3})/,'');
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+const ptSame=(a,b)=>{a=ptN(a);b=ptN(b);if(a===b)return true;if(a.replace(/\D/g,'')!==b.replace(/\D/g,''))return false;return a.length>4&&b.length>4&&lev(a,b)<=1};
+const ptClean=t=>String(t||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
+function ptStart(s){
+  tvStop();const k=kdOf(s),P=s.pl.length,z=()=>Array(P).fill(0);s.ph='pt';s.q=(s.q|0)+1;s.vd=0;s.pk=null;s.ans=z();s.gain=z();s.picks=Array(P).fill(null);
+  N.pt={tx:Array(P).fill(''),vt:Array(P).fill(null),c:[]};const w=k==='bluff';
+  if(w){const b=bagPick('bl',BL.map((_,i)=>i));s.pt={k,st:'w',b,bad:z(),o:[],e:Date.now()+PTW+800}}else s.pt={k,st:'v',b:bagPick('wh',WHO.map((_,i)=>i)),bad:z(),o:s.pl.map((_,i)=>pnames(s)[i]),e:Date.now()+PTV+800};
+  push();ptShow(s);ptClock(s,w?PTW:PTV)}
+function ptClock(s,T){let t0=performance.now()+800,l=t0;TV.ptK=s.q;N.lastSec=0;const q=s.q,f=now=>{if(!N.tv||N.st!==s||s.ph!=='pt'||s.q!==q||s.pt.st==='r')return;if(N.pz)t0+=now-l;l=now;const rem=Math.min(T,T-(now-t0)),left=Math.max(0,rem/T),b=$('#tvMain .tvBar i'),sec=Math.max(0,Math.ceil(rem/1000)),e=$('#tvSec');
+    if(b)b.style.transform='scaleX('+left+')';if(e&&e.textContent!==String(sec))e.textContent=sec;$('#tvMain').classList.toggle('hurry',sec<=5);if(!N.pz){MUS.go(Math.max(.25,left));if(sec<=5&&sec>0&&sec!==N.lastSec){N.lastSec=sec;fx('t'+sec)}}
+    if(rem<=-900){ptClose(s);return}N.raf=requestAnimationFrame(f)};N.raf=requestAnimationFrame(f)}
+const ptBar=(s,t)=>'<div class="tvT"><div class="tvBar"><i></i></div><b id="tvSec">'+Math.round(t/1000)+'</b><span id="tvAns">'+(s.pt.st==='w'?'כתבו ':'הצביעו ')+'0 מתוך '+s.pl.length+'</span></div>';
+const ptQ=s=>s.pt.k==='who'?esc(WHO[s.pt.b]):esc(BL[s.pt.b][0]).replace('___','<u class="gap">?</u>');
+function ptShow(s){
+  tvMode('play');tvTop('סיבוב '+(s.i+1)+' מתוך '+s.n);tvSide(s.sc);const m=$('#tvMain'),pt=s.pt,md=MDS[pt.k],x2=isX2(s.i,s.n,s.bt);TV.n=0;m.className='pt';
+  if(pt.st==='w'){m.innerHTML='<div class="tvCat">'+(x2?'<b>שווה כפול!</b> ':'')+md[0]+' '+md[1]+'</div><h2 class="tvQ">'+ptQ(s)+'</h2><div class="ptH"><p>כתבו בטלפון שקר שיישמע אמיתי</p><div class="ptW">'+s.pl.map((_,i)=>avEl(s,i,'w'+i)).join('')+'</div></div>'+ptBar(s,PTW);fx('qin');say(BL[pt.b][0])}
+  else if(pt.k==='bluff'){m.innerHTML='<div class="tvCat">איפה האמת?</div><h2 class="tvQ sm">'+ptQ(s)+'</h2><div class="ptO n'+(pt.o.length>8?3:2)+'">'+pt.o.map((t,j)=>'<div data-j="'+j+'" style="animation-delay:'+(.25+j*.14).toFixed(2)+'s"><span>'+esc(t)+'</span><small></small><em></em></div>').join('')+'</div>'+ptBar(s,PTV);fx('open');say('איפה האמת? '+pt.o.join('. '))}
+  else{m.innerHTML='<div class="tvCat">'+(x2?'<b>שווה כפול!</b> ':'')+md[0]+' '+md[1]+'</div><h2 class="tvQ">'+ptQ(s)+'</h2><div class="ptP">'+s.pl.map((_,i)=>'<div data-j="'+i+'" '+tvCol(i)+'><p></p>'+avEl(s,i)+'<b>'+esc(pnames(s)[i])+'</b></div>').join('')+'</div>'+ptBar(s,PTV);fx('qin');say(WHO[pt.b])}
+  tvFit()}
+function ptMark(s){const n=s.ans.filter(x=>x).length,e=$('#tvAns');if(n>TV.n)fx('plop');TV.n=n;if(e)e.textContent=(s.pt.st==='w'?'כתבו ':'הצביעו ')+n+' מתוך '+s.pl.length;s.ans.forEach((a,i)=>{const w=$('#tvMain .ptW .w'+i);if(w)w.classList.toggle('in',!!a)});tvSideTick(s)}
+function tvSideTick(s){$('#tvSide').querySelectorAll('.tvr').forEach(r=>{const i=s.pl.findIndex(x=>x.id===r.dataset.id),v=s.ans[i]|0,off=!N.live.has(r.dataset.id);r.classList.toggle('in',v===1);r.classList.toggle('off',off);const m=r.querySelector('em');if(m)m.textContent=off?'מנותק':v?'✓':''})}
+function ptHear(k,p){
+  const s=N.st,a=p.a,pt=s.pt;if(!a||!pt||pt.st==='r'||a.g!==s.g||a.i!==s.i||a.q!==s.q||s.ans[k])return;
+  if(pt.st==='w'){const c=a.c|0;if(!c||N.pt.c[k]===c)return;N.pt.c[k]=c;const t=ptClean(a.tx);if(!t)return;
+    if(ptSame(t,BL[pt.b][1])){pt.bad[k]=c;push();return}N.pt.tx[k]=t;s.ans[k]=1}
+  else{const v=a.k|0;if(v<0||v>=pt.o.length||N.pt.own&&(N.pt.own[v]||[]).includes(k))return;N.pt.vt[k]=v;s.ans[k]=1}
+  push();ptMark(s);ptDone()}
+function ptDone(){const s=N.st;if(!s||s.ph!=='pt'||s.pt.st==='r'||!N.live.size||!s.pl.every((x,i)=>s.ans[i]||!N.live.has(x.id)))return;const q=s.q;clearTimeout(N.rv);N.rv=setTimeout(()=>{if(N.st===s&&s.ph==='pt'&&s.q===q&&s.pt.st!=='r')ptClose(s)},700)}
+function ptClose(s){
+  if(N.pz){N.resume=()=>ptClose(s);return}clearTimeout(N.rv);cancelAnimationFrame(N.raf);hush();
+  if(s.pt.st==='w'){
+    const b=BL[s.pt.b],o=[{t:b[1],by:[],T:1}];N.pt.tx.forEach((t,i)=>{if(!t)return;const e=o.find(x=>!x.T&&ptSame(x.t,t));if(e)e.by.push(i);else o.push({t,by:[i]})});
+    for(const d of shuffle(b[2].slice())){if(o.length>=5)break;if(!o.some(x=>ptSame(x.t,d)))o.push({t:d,by:[]})}
+    shuffle(o);N.pt.own=o.map(x=>x.by);N.pt.tr=o.findIndex(x=>x.T);s.q++;s.ans=s.pl.map(()=>0);s.pt={k:'bluff',st:'v',b:s.pt.b,bad:s.pl.map(()=>0),o:o.map(x=>x.t),e:Date.now()+PTV+800};push();ptShow(s);ptClock(s,PTV);return}
+  ptReveal(s)}
+function ptReveal(s){
+  MUS.stop();const pt=s.pt,vt=N.pt.vt,P=s.pl.length,x2=isX2(s.i,s.n,s.bt)?2:1,g=Array(P).fill(0),nm=pnames(s),prev=s.sc.slice(),A=s.pa=s.pa||{},cnt=pt.o.map((_,j)=>vt.filter(v=>v===j).length);
+  const inc=(k,i,n)=>{A[k]=A[k]||Array(P).fill(0);A[k][i]+=n};let dl;const m=$('#tvMain');m.classList.add('rv');m.classList.remove('hurry');
+  if(pt.k==='bluff'){
+    const own=N.pt.own,tr=N.pt.tr;vt.forEach((v,i)=>{if(v===tr)g[i]+=15*x2;else if(v!=null){(own[v]||[]).forEach(o=>{g[o]+=10*x2;inc('ly',o,1)});inc('fo',i,1)}});
+    const hit=pt.o.map((_,j)=>j).filter(j=>j!==tr&&cnt[j]).sort((a,b)=>cnt[a]-cnt[b]);dl=1000+hit.length*2700+2600;pt.res={tr,vt:vt.slice(),own};
+    const el=j=>m.querySelector('.ptO [data-j="'+j+'"]');
+    pt.o.forEach((_,j)=>{if(j!==tr&&!cnt[j])tvLater(()=>el(j)&&el(j).classList.add('no'),500)});
+    const show=(j,at,T)=>{tvLater(()=>{const e=el(j);if(!e)return;m.querySelectorAll('.ptO .cur').forEach(x=>x.classList.remove('cur'));e.classList.add('cur');fx(T?'roll2':'heart');e.querySelector('small').innerHTML=vt.map((v,i)=>v===j?tvChip(i):'').join('')},at);
+      tvLater(()=>{const e=el(j);if(!e)return;e.classList.add(T?'tr':'ly');const by=own[j]||[];e.querySelector('em').textContent=T?'האמת!':by.length?'השקר של '+by.map(i=>nm[i]).join(' ו'):'שקר של המשחק';fx(T?'ok':'stamp');const[x,y]=cen(e);if(T){const u=m.querySelector('.gap');if(u){u.textContent=pt.o[j];u.style.animation='none'}TFX.burst(x,y,70,GLD,innerHeight*.013);fx('cheer')}else TFX.burst(x,y,16,['#ff4052','#fff'],8);say(T?'האמת: '+pt.o[j]:by.length?'שקר! של '+by.map(i=>nm[i]).join(' ו'):'שקר!')},at+(T?1100:1300))};
+    hit.forEach((j,k)=>show(j,1000+k*2700));show(tr,1000+hit.length*2700,1);
+    const fools=vt.filter((v,i)=>v!=null&&v!==tr).length,rt=vt.filter(v=>v===tr).length,top=own.map((o,j)=>({o,c:cnt[j]})).filter(x=>x.o.length&&x.c).sort((a,b)=>b.c-a.c)[0];
+    TV.line=!rt&&fools?bagPick('blA',['אף אחד לא מצא את האמת. האמת נעלבה','כולם נפלו. יום חג לשקרנים','האמת הייתה שם כל הזמן, לבד']):top&&top.c>1?bagPick('blT',['{n}, זה כבר מדאיג כמה זה קל לך','{n} עם פרצוף פוקר ברמה עולמית','מהיום אף אחד לא מאמין ל{n}','{n}, המשפחה מבקשת הסבר']).replace('{n}',nm[top.o[0]]):!fools&&rt?bagPick('blN',['אי אפשר לעבוד על החדר הזה','כולם מצאו את האמת. השקרנים ילכו להתאמן','גלאי שקר אנושי, כולכם']):''}
+  else{
+    const mx=Math.max(0,...cnt),win=cnt.map((c,j)=>c===mx&&mx?j:-1).filter(j=>j>=0);vt.forEach((v,i)=>{if(v!=null&&win.includes(v))g[i]+=10*x2});win.forEach(j=>{inc('st',j,1)});
+    const V=shuffle(vt.filter(v=>v!=null).slice()),step=Math.max(260,Math.min(620,4200/Math.max(1,V.length)));dl=900+V.length*step+1500;pt.res={tr:win.length===1?win[0]:-1,vt:vt.slice(),own:[]};
+    const col=j=>m.querySelector('.ptP [data-j="'+j+'"]');V.forEach((j,k)=>tvLater(()=>{const e=col(j);if(!e)return;const h=document.createElement('i');h.textContent='👉';e.querySelector('p').appendChild(h);e.classList.remove('bmp');void e.offsetWidth;e.classList.add('bmp');fx('plop')},900+k*step));
+    tvLater(()=>{m.querySelectorAll('.ptP>div').forEach(e=>e.classList.add(win.includes(+e.dataset.j)?'win':'no'));fx(mx?'crown':'bad');win.slice(0,3).forEach(j=>{const e=col(j);if(e){const[x,y]=cen(e);TFX.burst(x,y,40,GLD,innerHeight*.011)}});if(win.length===1)say(nm[win[0]]+'!')},dl-700);
+    TV.line=!mx?'אף אחד לא הצביע. איזה חברים טובים':win.length>1?bagPick('whT',['תיקו! יש פה יותר מאחד','החדר התפצל. שניהם יודעים שזה נכון','הקולות נחלקו, האשמה משותפת']):cnt[win[0]]===V.length&&V.length>2?bagPick('whA',['פה אחד. {n}, אין טעם לערער','{n}, גם לא קול אחד בעדך. כלומר, כולם','הוחלט פה אחד: {n}. התיק נסגר']):vt[win[0]]===win[0]?bagPick('whS',['{n} הצביע/ה על עצמו/ה. מודעות עצמית, כבוד','גם {n} מסכים/ה']):bagPick('whW',['{n}, החברים מכירים אותך טוב מדי','{n}, זה בא ממקום של אהבה','{n}, יש לך זכות תגובה. קצרה','הציבור אמר את דברו: {n}']);TV.line=TV.line.replace('{n}',nm[win[0]]||'')}
+  s.gain=g;g.forEach((x,i)=>{s.sc[i]+=x});pt.st='r';pt.dl=dl;s.q++;push();tvSide(prev);
+  tvLater(()=>{const f=m.querySelector('.tvT');if(f)f.outerHTML='<div class="tvX"><p class="sy">'+esc(TV.line||'')+'</p></div>';tvSide(s.sc,s.gain,prev);tvPass(s,prev);fx('chip');saveNet()},dl);
+  tvHold(dl+4600,()=>tvGo(s))}
+FX.roll2=()=>{let at=0;while(at<1){const k=at;nz(at,.05,.05+k*.16,1300+k*900);at+=.085-k*.045}};
+
+// ---- הטלפון בסיבובים המיוחדים ----
+function ptPhone(s){
+  cancelAnimationFrame(N.raf);clearTimeout(N.rqT);clearTimeout(N.ptT);unsuspense([NE]);const pt=s.pt,b=$('#ptBox'),m=me(),r=pt.st==='r';$('#nqnum').textContent='סיבוב '+(s.i+1)+' מתוך '+s.n;$('#ndots').innerHTML=Array.from({length:s.n},(_,k)=>'<i class="'+(k<=s.i?'d':'')+'"></i>').join('');
+  $('#net').classList.toggle('tvp',!r);b.classList.toggle('hide',r);
+  if(r){$('#net').classList.add('tvw');blankHalf();NE.qt.removeAttribute('data-r');NE.qt.textContent='עיניים למסך…';thSync(NE);
+    N.ptT=setTimeout(()=>{if(N.st!==s)return;const g=s.gain[m]||0,R=pt.res,nm=pnames(s);let t;
+      if(pt.k==='bluff'){const v=R.vt[m],f=R.vt.filter((x,i)=>i!==m&&x!=null&&(R.own[x]||[]).includes(m)).length,by=v!=null&&v!==R.tr?(R.own[v]||[])[0]:null;t=[v===R.tr?'מצאתם את האמת!':v==null?'לא הצבעתם הפעם':by!=null?'נפלתם בשקר של '+nm[by]:'נפלתם בשקר של המשחק',f?'השקר שלכם הפיל '+(f===1?'חבר אחד':f+' חברים'):''].filter(Boolean).join('\n')}
+      else t=R.tr===m?'זה יצא עליכם 😅':g?'הצבעתם כמו הרוב':'המיעוט צודק לפעמים';
+      NE.qt.innerHTML=esc(t).replace(/\n/g,'<br>')+(g?'<br><b class="big" dir="ltr">+'+g+'</b>':'');if(g)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}},Math.min(40000,pt.dl||0));return}
+  if(pt.st==='w'){N.ptC=0;N.ptMine='';b.innerHTML='<div class="ptF"><h2>כתבו שקר משכנע</h2><p id="ptMsg">המשפט על המסך הגדול. השלימו אותו בשקר שחברים יאמינו לו.</p><input id="ptIn" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="השקר שלכם" aria-label="השקר שלכם"><button class="go red" id="ptGo" type="button">שולחים</button><button class="setBar" id="ptIdea" type="button">אין רעיון? קחו שקר מוכן</button></div>';
+    const send=()=>{const t=ptClean($('#ptIn').value);if(!t||N.pz)return;N.ptC=(N.ptC||0)+1;N.ptMine=t;gsend({g:s.g,i:s.i,q:s.q,tx:t,c:N.ptC});b.classList.add('sent');$('#ptIn').blur();$('#ptMsg').textContent='השקר בפנים: "'+t+'". עכשיו פרצוף תמים.';fx('buzz0',20)};
+    $('#ptGo').onclick=send;$('#ptIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};$('#ptIdea').onclick=()=>{const d=BL[pt.b][2];$('#ptIn').value=d[Math.random()*d.length|0];fx('tap',10)};b.classList.remove('sent');if(s.ans[m]){b.classList.add('sent');$('#ptMsg').textContent='השקר שלכם כבר בפנים.'}
+    // מי שהתחיל לכתוב ולא שלח: נשלח לבד ברגע האחרון
+    const h=hostNow();if(h!=null&&pt.e)N.ptT=setTimeout(()=>{if(N.st===s&&!b.classList.contains('sent')&&$('#ptIn')&&$('#ptIn').value.trim())send()},Math.max(500,pt.e-h-900))}
+  else{const who=pt.k==='who';b.innerHTML='<div class="ptF"><h2>'+(who?'על מי מצביעים?':'איפה האמת?')+'</h2><div class="ptV'+(who?' wh':'')+(pt.o.length>6?' c2':'')+'">'+pt.o.map((t,j)=>{const own=!who&&N.ptMine&&ptSame(t,N.ptMine);return '<button type="button" data-j="'+j+'"'+(own?' disabled':'')+(who?' style="--pc:'+pcol(s,j)+'"':'')+'>'+(who?avEl(s,j):'')+'<span>'+esc(t)+'</span>'+(own?'<small>השקר שלכם</small>':'')+'</button>'}).join('')+'</div></div>';b.classList.toggle('sent',!!s.ans[m])}}
+$('#ptBox').addEventListener('click',e=>{const x=e.target.closest('.ptV button'),s=N.st;if(!x||x.disabled||!s||!s.pt||s.pt.st!=='v'||N.pz||$('#ptBox').classList.contains('sent'))return;x.classList.add('pick');$('#ptBox').classList.add('sent');gsend({g:s.g,i:s.i,q:s.q,k:+x.dataset.j});fx('buzz0',20)});
+// עדכון באותו שלב: רק בדיקה אם השקר נפסל כי הוא האמת
+function ptUpd(s){const m=me(),pt=N.st.pt;if(pt&&pt.st==='w'&&N.ptC&&pt.bad[m]===N.ptC&&$('#ptBox').classList.contains('sent')){N.ptC++;N.ptMine='';$('#ptBox').classList.remove('sent');$('#ptMsg').textContent='וואו, כתבתם את התשובה האמיתית! אל תגלו לאף אחד, ותמציאו משהו אחר.';$('#ptIn').value='';$('#ptIn').focus();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}
+function ptParse(p,P){const x=p.pt;if(!x||typeof x!=='object'||!['bluff','who'].includes(x.k)||!['w','v','r'].includes(x.st))return null;const b=x.b|0;if(b<0||b>=(x.k==='who'?WHO:BL).length)return null;
+  const o=(Array.isArray(x.o)?x.o:[]).slice(0,16).map(t=>String(t).slice(0,60)),bad=(Array.isArray(x.bad)?x.bad:[]).slice(0,P).map(v=>v|0);let res=null;
+  if(x.st==='r'){const r=x.res;if(!r||typeof r!=='object')return null;res={tr:r.tr|0,vt:Array.from({length:P},(_,i)=>{const v=(r.vt||[])[i];return nil(v)?null:v|0}),own:(Array.isArray(r.own)?r.own:[]).slice(0,16).map(a=>(Array.isArray(a)?a:[]).map(v=>v|0).filter(v=>v>=0&&v<P))}}
+  return{k:x.k,st:x.st,b,o,bad,e:Number.isFinite(x.e)?x.e:0,dl:Number.isFinite(x.dl)?x.dl:0,res}}
+// הישרדות: מה הטלפון אומר אחרי כל שאלה
+function svText(s,m,ok){const l=s.lv[m]|0;return l>0?(ok?'נכון!':'אאוץ׳, איבדתם לב')+' '+'❤️'.repeat(l):ok?'רוח צודקת! 3 ברצף ואתם חוזרים 👻':'אתם רוח רפאים 👻'}
+
+// ---- הכתרה ----
+const finT=P=>({c:900,b:P>3?3600:1400,a:P>2?(P>3?6400:4200):(P>3?3600:1400),w:(P>2?(P>3?6400:4200):1400)+6200});
+function tvFinale(s,done){
+  tvStop();hush();MUS.stop();tvMode('fin');const nm=pnames(s),idx=nm.map((_,i)=>i).sort((a,b)=>s.sc[b]-s.sc[a]||a-b),rk=rankOf(s.sc),P=nm.length,T=finT(P),o=$('#tvOver'),X=(t,f)=>tvLater(f,t);o.className='fin';
+  const rays='<div class="fnR"></div><div class="fnL l"></div><div class="fnL r"></div>';
+  if(s.tm){
+    const p=tugPos(s,s.sc),w=p>0?0:p<0?1:-1,side=t=>'<div class="fnT t'+t+'" style="--tc:'+TMC[t]+'"><div>'+s.pl.map((_,i)=>i).filter(i=>tmOf(s,i)===t).map((i,k)=>'<span style="animation-delay:'+(k*-.17).toFixed(2)+'s">'+avEl(s,i)+'<b>'+esc(nm[i])+'</b></span>').join('')+'</div><h2>'+TMN[t]+'</h2></div>';
+    o.innerHTML=rays+'<h1 class="fnH">והניצחון הולך ל…</h1><div class="fn2">'+side(0)+side(1)+'</div>';fx('hit');X(T.a-600,()=>{fx('roll')});for(let k=0;k<5;k++)X(T.a+k*900,()=>fx('heart'));X(T.w-3200,()=>fx('roll'));
+    X(T.w,()=>{o.classList.add('won');o.querySelector('.fnH').textContent=w<0?'תיקו! אף אחד לא נרטב':TMN[w]+' ניצחו!';o.querySelectorAll('.fnT').forEach((e,t)=>e.classList.add(w<0||t===w?'win':'los'));finBoom(w<0?'תיקו!':TMN[w]+' ניצחו!')})}
+  else{
+    // מקום משותף ראשון נחשף יחד, ברגע השיא
+    const W=idx.filter(i=>rk[i]===1),top=idx.slice(0,3),seat=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top,mx=Math.max(1,s.sc[idx[0]]);
+    o.innerHTML=rays+'<h1 class="fnH">טקס ההכתרה</h1><div class="fnC"></div><div class="fnP">'+seat.map(i=>{const n=top.indexOf(i);return '<div class="fp p'+(rk[i]===1?0:n)+'" data-i="'+i+'" '+tvCol(i)+'><div class="fpA"><svg class="fpC" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.5l4.6 3.9L12 5.2l4.4 7.2L21 8.5l-1.9 10H4.9z"/><rect x="4.9" y="19.6" width="14.2" height="2" rx="1"/></svg>'+avEl(s,i)+'<b>'+esc(nm[i])+'</b><bdi>0</bdi></div><i>'+rk[i]+'</i></div>'}).join('')+'</div>';
+    const H=o.querySelector('.fnH'),up=(i,snd)=>{const e=o.querySelector('.fp[data-i="'+i+'"]');if(!e)return;e.classList.add('rz');fx(snd);tvLater(()=>{roll(e.querySelector('bdi'),0,s.sc[i],900);fx('stamp');const[x,y]=cen(e.querySelector('.av'));TFX.burst(x,y,26,['#fff','#ffd23f'],8)},650)};
+    fx('hit');say('הגענו לטקס ההכתרה!');
+    if(P>3)X(T.c,()=>{const C=o.querySelector('.fnC');C.innerHTML=idx.slice(3).map((i,k)=>'<span style="animation-delay:'+(k*.12)+'s">'+avEl(s,i)+'<b>'+esc(nm[i])+'</b><bdi>'+s.sc[i]+'</bdi></span>').join('');H.textContent='תודה שבאתם, היה נחמד';fx('chip')});
+    if(P>2&&rk[idx[2]]!==1)X(T.b,()=>{H.textContent='מקום שלישי';say('מקום שלישי: '+nm[idx[2]]);up(idx[2],'over')});
+    if(rk[idx[1]]!==1)X(T.a,()=>{H.textContent='מקום '+(rk[idx[1]]===2?'שני':'שלישי');say('מקום שני: '+nm[idx[1]]);up(idx[1],'over')});
+    X(T.a+2300,()=>{o.classList.add('dark');H.textContent='והמקום הראשון…';say('והמקום הראשון');fx('sus')});[2600,3500,4300,5000,5600].forEach(t=>X(T.a+t,()=>fx('heart')));X(T.a+3000,()=>fx('roll'));
+    X(T.w,()=>{o.classList.remove('dark');o.classList.add('won');H.textContent=W.length>1?winTxt(nm,s.sc):nm[W[0]]+'!';W.forEach(i=>{const e=o.querySelector('.fp[data-i="'+i+'"]');if(e){e.classList.add('rz','king');roll(e.querySelector('bdi'),0,s.sc[i],1200)}});finBoom(W.length>1?'תיקו!':'והניצחון של '+nm[W[0]]+'!')})}
+  X(T.w+7600,done);N.skip=()=>{N.skip=null;if(N.st===s&&$('#tv').dataset.m==='fin'){tvStop();done()}}}
+function finBoom(t){fx('boom');tvLater(()=>fx('win2'),150);tvLater(()=>fx('cheer'),500);say(t);const e=$('#tvOver');e.classList.add('wht');setTimeout(()=>e.classList.remove('wht'),600);TFX.gun(0);TFX.gun(1);tvLater(()=>{TFX.gun(0);TFX.gun(1);fx('cheer')},1700);TFX.show(5600)}
+FX.win2=()=>{[[523,0],[523,.14],[523,.28],[784,.42],[698,.72],[784,.9],[1047,1.08]].forEach(([f,a])=>{pluck(f,a,.42,.15,5600);pluck(f/2,a,.4,.08,2400)});[1047,1319,1568,2093].forEach((f,i)=>bell(f,1.1+i*.03,2,.06))};
+// הטלפון ברגע ההכתרה: זהב למנצח, מקום לשאר
+function finPhone(s){const m=me(),t=s.tm?tugPos(s,s.sc):0,rk=rankOf(s.sc)[m],w=s.tm?(t===0||(t>0?0:1)===tmOf(s,m)):rk===1,P=s.pl.length,d=document.createElement('div');d.className='phW'+(w?' w':'');
+  d.innerHTML='<div>'+(w?'<i>👑</i><h1>ניצחתם!</h1><p>'+bagPick('fpW',['תרימו את הטלפון, שיראו','עכשיו אפשר להיות בלתי נסבלים','נאום תודה, עכשיו'])+'</p>':'<i>'+(s.tm?'🫠':rk===2?'🥈':rk===3?'🥉':rk===P?'🐢':avOf(s,m))+'</i><h1>'+(s.tm?'נפלתם לבוץ':'מקום '+rk)+'</h1><p>'+(s.tm?'מגבת, מישהו?':rk===P?bagPick('fpL',['מישהו צריך להחזיק את הטבלה מלמטה','העיקר ההשתתפות, אומרים אלה שהפסידו','הסיבוב הבא שלכם']):bagPick('fpM',['כמעט. ממש כמעט','לא רע בכלל','הסיבוב הבא שלכם']))+'</p>')+'</div>';
+  $('#net').appendChild(d);try{navigator.vibrate&&navigator.vibrate(w?[80,50,80,50,80,50,300]:60)}catch(e){}return d}
+// פרסים של המסך הגדול
+function tvAw(s){const A=s.pa||{},nm=pnames(s),o=[],b=(k,mn,ic,t,f)=>{const a=A[k];if(!a)return;const x=Math.max(...a);if(x<mn)return;const w=a.map((v,i)=>v===x?i:-1).filter(i=>i>=0);if(w.length>2)return;o.push('<div class="aw"><i class="awE">'+ic+'</i><span><b>'+t+'</b><small>'+w.map(i=>esc(nm[i])).join(' ו')+' · '+f(x)+'</small></span></div>')};
+  b('ly',2,'🤥','השקר המצטיין',x=>x+' נפלו ברשת');b('fo',2,'🎣','מאמין לכול',x=>'נפל/ה '+x+' פעמים');b('st',2,'🌟','הכוכב של החברים',x=>x+' בחירות');b('ov',2,'🏎️','מלך העקיפות',x=>x+' עקיפות');return o}
+
+// בחירת משחק: על המסך הגדול, או בטלפון של מי שנכנס ראשון
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-md]');if(!b)return;const v=b.dataset.md;if(N.tv)mdSet(v);else if(tvPhone()&&N.me===0){N.st.md=v;N.go={g:N.st.g,n:Date.now(),a:'md',md:v};gsend();capUI()}else return;fx('chip',10)});
+function capUI(){const c=tvPhone()&&N.me===0,v=mdOf(N.st);['#capMd','#capMd2'].forEach(q=>{const e=$(q);e.classList.toggle('hide',!c);if(c)setH(e,'<p>מה משחקים?</p><div class="mdG">'+mdGrid(v)+'</div>')});const t=$('#lobbyMd');t.classList.toggle('hide',!tvPhone()||c);if(tvPhone())t.textContent='משחקים: '+MDS[v][0]+' '+MDS[v][1]}
 const AWI={fast:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',streak:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>',aim:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',brave:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'};
 function awards(log,names,ps){
   const el=$('#awards');if(!log||!log.length||ps.length<1){el.classList.add('hide');return}
