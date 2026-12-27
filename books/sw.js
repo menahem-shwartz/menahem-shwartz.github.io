@@ -1,8 +1,8 @@
 // המדף שלי: עבודה בלי רשת + קבלת שיתופים מאפליקציות אחרות
 // בכל גרסה חדשה מעלים את המספר כאן. זה מה שגורם לטלפון להביא את הקבצים החדשים
-const V = 'books-v18', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
+const V = 'books-v19', COVERS = 'books-covers', INBOX = 'books-inbox', OCR = 'books-ocr';
 const CORE = ['./', './app.js', './native.js', './cloud.js', './jobs.js', './demo.js', './insights.js', './shelf.js', './goals.js', './share.js', './ocr.js', './camera.js', './story.js', './plan.js', './style.css', './config.js', './manifest.webmanifest', './lib/xlsx.core.min.js', './icons/icon-192.png',
-  './fonts/rubik-hebrew-wght-normal.woff2', './fonts/rubik-latin-wght-normal.woff2', './fonts/frank-ruhl-libre-hebrew-wght-normal.woff2', './fonts/frank-ruhl-libre-latin-wght-normal.woff2'];
+  './fonts/plex-he-400.woff2', './fonts/plex-la-400.woff2', './fonts/plex-he-500.woff2', './fonts/plex-la-500.woff2', './fonts/plex-he-600.woff2', './fonts/plex-la-600.woff2', './fonts/plex-he-700.woff2', './fonts/plex-la-700.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('books-') && ![V, COVERS, INBOX, OCR].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));

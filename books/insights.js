@@ -14,18 +14,20 @@ function pace(y, n, goal) {
   return d > 0 ? `${count(d, 'ספר אחד', 'ספרים')} לפני הקצב` : d === 0 ? 'בדיוק בקצב' : `${count(-d, 'ספר אחד', 'ספרים')} להשלמת הקצב`;
 }
 const ring = (n, g, r = 29, w = 9) => { const c = 2 * Math.PI * r, p = g ? Math.min(1, n / g) : 0; return `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" class="tr" style="stroke-width:${w}"/><circle cx="34" cy="34" r="${r}" class="fg" style="stroke-width:${w}" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 34 34)" ${p ? '' : 'opacity="0"'}/></svg>`; };
+// מסך הבית: רק החודש הנוכחי, ומתחתיו היום. חודש שעוד לא נבחר לו יעד מחכה לבחירה
 function goalCards() {
-  const n = daySum(today()), g = S.set.goalDay || 1, st = streak(), ym = today().slice(0, 7), m = doneMonth(ym).length, mg = goalM(ym);
-  const card = (r, a, b, v = '') => `<button class="gc" data-act="goals" data-v="${v}">${r}<span><b>${a}</b><span class="sub">${b}</span></span></button>`;
-  return `<div class="gcs">${card(ring(n, g), `${nf(n)}/${nf(g)} ${unit()}`, n >= g ? 'היעד היומי הושג' : st > 1 ? `${nf(st)} ימים ברצף` : 'היעד היומי')}${mg ? card(ring(m, mg), `${nf(m)}/${nf(mg)} ספרים`, m >= mg ? `היעד של ${mName(ym)} הושג` : `ב${mName(ym)}`, ym) : card(ring(0, 0), 'יעד חודשי', `לקבוע יעד ל${mName(ym)}`, ym)}</div>`;
+  const n = daySum(today()), g = S.set.goalDay || 1, st = streak(), ym = today().slice(0, 7), l = doneMonth(ym).sort((a, b) => b.finish.localeCompare(a.finish)), m = l.length, mg = goalM(ym), hit = mg && m >= mg;
+  return `<div class="mc"><button class="mcb" data-act="goals" data-v="${ym}"><span class="mct"><b>הקריאה של ${mName(ym)}</b><span class="num">${mg ? `${nf(m)} מתוך ${nf(mg)} ספרים${hit ? m > mg ? ', מעבר ליעד' : ', היעד הושג' : ''}` : m ? `${count(m, 'ספר אחד', 'ספרים')} עד עכשיו` : 'עוד לא הסתיים ספר החודש'}</span></span>${m ? `<span class="mcf" aria-hidden="true">${l.slice(0, 3).map(b => cover(b)).join('')}</span>` : ''}
+    <span class="bar${mg ? '' : ' none'}"><i style="width:${mg ? Math.min(100, m / mg * 100) : 0}%"></i></span></button>${mg ? '' : `<button class="btn s p" data-act="gpick" data-v="${ym}">לבחור יעד ל${mName(ym)}</button>`}</div>
+   <button class="dc" data-act="daily">${ring(n, g)}<span><b class="num">${nf(n)}/${nf(g)} ${unit()} היום</b><span class="sub">${n >= g ? 'היעד היומי הושג' : 'היעד היומי'}${st > 1 ? ` · ${nf(st)} ימים ברצף` : ''}</span></span></button>`;
 }
 async function toggleNotify() {
-  if (S.set.notify && window.Notification?.permission === 'granted') { await saveSet({ notify: 0 }); try { (await navigator.serviceWorker.ready).periodicSync?.unregister('goals'); } catch { /* לא נרשם */ } goalsSheet(); return toast('התזכורות כובו'); }
+  if (S.set.notify && window.Notification?.permission === 'granted') { await saveSet({ notify: 0 }); try { (await navigator.serviceWorker.ready).periodicSync?.unregister('goals'); } catch { /* לא נרשם */ } dailySheet(); return toast('התזכורות כובו'); }
   const reg = 'serviceWorker' in navigator && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 3000))]);
   if (!reg?.periodicSync || !installed()) return toast(installed() ? 'הדפדפן הזה לא תומך בתזכורות ברקע' : 'תזכורות ברקע עובדות רק אחרי שמתקינים את האפליקציה מ-Chrome');
   if (await Notification.requestPermission() !== 'granted') return toast('אין הרשאה להתראות. אפשר לאשר אותה בהגדרות הטלפון');
   try { await reg.periodicSync.register('goals', { minInterval: 20 * 36e5 }); } catch { return toast('הטלפון לא אישר תזכורות ברקע. אפשר לנסות שוב אחרי כמה ימי שימוש'); }
-  await saveSet({ notify: 1 }); await saveAlerts(); goalsSheet(); toast('התזכורות פעילות');
+  await saveSet({ notify: 1 }); await saveAlerts(); dailySheet(); toast('התזכורות פעילות');
 }
 // תמונת מצב קטנה, שממנה ה-service worker מחליט אם יש על מה להזכיר
 const saveAlerts = () => { const t = today(), ym = t.slice(0, 7), last = S.sessions.reduce((a, s) => s.date > a ? s.date : a, ''); return tx('kv', 'readwrite', x => { x.objectStore('kv').put({ on: !!S.set.notify, day: t, n: daySum(t), g: S.set.goalDay, unit: unit(), streak: streak(), last, ym, m: doneMonth(ym).length, mg: goalM(ym), month: mName(ym) }, 'alerts'); }); };

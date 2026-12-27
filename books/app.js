@@ -127,7 +127,7 @@ function leaveAnim(el) {
 const mix = (h, k) => '#' + [1, 3, 5].map((i, j) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + [18, 8, 48][j] * k).toString(16).padStart(2, '0')).join('');
 function statusBar() {
   const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), sh = $('#sheet').firstChild, open = !$('#sheet').hidden, base = tab === 'home' ? v('--brand') : v('--bg');
-  $('meta[name=theme-color]').content = open ? sh?.classList.contains('full') ? v('--bg') : mix(base, .55) : base;
+  $('meta[name=theme-color]').content = open ? sh?.classList.contains('per') ? '#251659' : sh?.classList.contains('full') ? v('--bg') : mix(base, .55) : base;
   const c6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c; NA?.bars(c6($('meta[name=theme-color]').content), c6(open ? v('--bg') : v('--card')));
 }
 // כפתור "חזרה": סוגר גיליון, אחר כך חוזר למסך הבית, ורק משם יוצא
@@ -416,7 +416,7 @@ function progressSheet(id, minutes = 0) {
    <div class="row wrap" style="justify-content:center">${[5, 10, 20, 50].map(n => `<button type="button" class="btn s" data-act="bump" data-n="${n}">${n}+</button>`).join('')}</div>
    <div class="two">${fld('minutes', 'דקות קריאה (לא חובה)', minutes || '', 'type="number" inputmode="numeric" min="0"')}${fld('date', 'תאריך', today(), `type="date" max="${today()}" required`)}</div>
    <div class="row" style="margin-top:18px"><button class="btn p g">שמירה</button><button type="button" class="btn" data-act="finish" data-id="${id}" data-min="${minutes}">סיימתי את הספר</button></div></form>`);
-  const i = $('[name=page]', $('#sheet')); i.focus(); i.select(); // מוכן להקלדה מיד
+  const i = $('[name=page]', $('#sheet')); i.addEventListener('focus', () => i.select()); // המקלדת נפתחת רק בלחיצה על המספר
 }
 function finishSheet(id, minutes = 0, date = '') {
   const b = book(id), fin = date || (b.status === 'reading' ? atEnd(b) && lastDay(b) || today() : '');
@@ -714,7 +714,7 @@ function exportCsv() {
 }
 function settings() {
   const s = S.set;
-  sheet('הגדרות', `${installed() ? '' : installCard()}<div class="card list" style="margin-top:14px"><button class="li" data-act="goals">${ic('stats')}<span>יעדים והתראות<br><span class="sub">${nf(s.goalYear)} ספרים בשנה${goalM(today().slice(0, 7)) ? `, ${nf(goalM(today().slice(0, 7)))} ב${mName(today().slice(0, 7))}` : ''}, ${nf(s.goalDay)} ${unit()} ביום</span></span></button></div><h3 style="margin-top:22px">מראה</h3><div class="seg" style="margin-top:8px" role="group" aria-label="מראה">${[['auto', 'כמו בטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>
+  sheet('הגדרות', `${installed() ? '' : installCard()}<div class="card list" style="margin-top:14px"><button class="li" data-act="daily">${ic('stats')}<span>היעד היומי ותזכורות<br><span class="sub">${nf(s.goalDay)} ${unit()} ביום</span></span></button></div><h3 style="margin-top:22px">מראה</h3><div class="seg" style="margin-top:8px" role="group" aria-label="מראה">${[['auto', 'כמו בטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>
    ${DEMO ? '<h2>מצב דוגמה</h2><p class="sub">הספרים כאן הם להמחשה בלבד. השינויים שתעשה יימחקו ביציאה.</p><button class="btn" style="width:100%;margin-top:14px" data-act="demoexit">יציאה מהדוגמה</button>' : `<h2>הנתונים שלי</h2><div class="card list"><button class="li" data-act="cloud">${ic('cloud')}<span>גיבוי אוטומטי לענן<br><span class="sub" id="cst">${cloudLine()}</span></span></button><button class="li" data-act="health">${ic('phone')}<span>בדיקת אחסון<br><span class="sub">האם הדפדפן שומר על הספרים</span></span></button><button class="li" data-act="import">${ic('down')}ייבוא מקובץ או מגיבוי</button><button class="li" data-act="fill">${ic('img')}השלמת כריכות ועמודים חסרים</button><button class="li" data-act="pages">${ic('stats')}<span>בדיקת מספרי עמודים<br><span class="sub">${unchecked().length ? count(unchecked().length, 'ספר אחד עוד לא נבדק', 'ספרים עוד לא נבדקו') : 'הכול נבדק'}</span></span></button><button class="li" data-act="backup">${ic('up')}<span>גיבוי לקובץ<br><span class="sub">${s.lastBackup ? 'האחרון: ' + fmt(s.lastBackup) : 'עוד לא בוצע'}</span></span></button><button class="li" data-act="csv">${ic('stats')}ייצוא לאקסל (CSV)</button></div>`}
    <details><summary>חיבור ל-Google Books</summary><form data-form="settings"><label class="l" style="margin-top:0">מפתח Google Books (לא חובה)<input class="f" name="gkey" dir="ltr" autocomplete="off" value="${esc(s.gkey)}"></label><p class="sub" style="margin-top:6px">מפתח חינמי מ-Google Cloud משפר את הסריקה ומוסיף ספרים באנגלית. הוא נשמר רק בטלפון הזה.</p><button class="btn" style="width:100%;margin-top:12px">שמירת המפתח</button></form></details>`, { full: true, key: 'set', again: settings });
 }
@@ -846,6 +846,8 @@ function offerPages() {
 async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = await all(s); Object.assign(S.set, await tx('kv', 'readonly', t => t.objectStore('kv').get('settings')) || {}); }
 (async () => {
   try { db = await openDB(); await load(); await loadTones().catch(() => {}); await loadC(); await loadJ(); if (DEMO) { await script('demo.js'); await demoSeed(); } else await nativeLoad(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
+  // השמות על השדרות נמדדים לפי הגופן, ולכן מחכים לו רגע
+  await Promise.race([document.fonts.load('700 20px Plex', 'אב'), new Promise(r => setTimeout(r, 600))]).catch(() => {});
   theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); render();
   // הנתונים קיימים רק כאן: מבקשים מהטלפון לא לפנות אותם כשנגמר המקום
   if (!DEMO) navigator.storage?.persist?.().catch(() => {});
