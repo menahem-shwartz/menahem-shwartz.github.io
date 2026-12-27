@@ -322,11 +322,12 @@ body:has(#demo) #view{padding-bottom:calc(170px + env(safe-area-inset-bottom))}b
 }
 /* מסך נמוך: הכפתור הראשי נשאר מעל סרגל הניווט */
 @media(max-width:959px){
-@media(max-height:900px){.hero .spines{--k:.9}.stc{padding-block:8px!important;margin-top:10px!important}.gcs{margin-top:10px!important}.car{padding-block:2px 8px;margin-top:8px!important}.car .slide{width:112px}.car{padding-inline:calc(50vw - 56px)}.now .bar{margin-top:9px}}
-@media(max-height:800px){.hero .spines{--k:.76}.hero .top{margin-bottom:4px}.car .slide{width:104px}.car{padding-inline:calc(50vw - 52px)}.stc .sub{display:none}.now .t{font-size:21px}}
-@media(max-height:760px){.car .slide{width:84px}.car{padding-inline:calc(50vw - 42px)}.car .ph{font-size:10px}}
-@media(max-height:715px){.hero .spines{--k:.62}.gc{padding-block:5px}.car .slide{width:74px}.car{padding-inline:calc(50vw - 37px);padding-block:0 4px}.car .ph{font-size:0}.now .row{margin-top:6px!important}}
-@media(max-height:650px){.hero .spines{--k:.52}.car .slide{width:54px}.car{padding-inline:calc(50vw - 27px)}}
+.car{margin-top:8px}.now+.gcs{margin-top:20px}.empty+.gcs{margin-top:0}
+@media(max-height:760px){.hero .spines{--k:.84}.car .slide{width:112px}.car{padding-inline:calc(50vw - 56px)}}
+@media(max-height:690px){.hero .spines{--k:.76}.hero .top{margin-bottom:4px}.car{padding-block:2px 8px;padding-inline:calc(50vw - 46px)}.car .slide{width:92px}.car .ph{font-size:11px}}
+@media(max-height:620px){.hero .spines{--k:.62}.car .slide{width:70px}.car{padding-inline:calc(50vw - 35px)}.car .ph{font-size:0}}
 }
 @media(max-width:370px){.gc{gap:8px;padding-inline:9px}.gc .ring{width:34px;height:34px}.gc b{font-size:13.5px}}
 .fin :focus-visible,.gst :focus-visible{outline-color:#E9CF94}.fbtn .btn:focus-visible{outline-width:2px}
+@media(max-width:340px){.now .btn{padding-inline:12px;font-size:14px}.now .num{font-size:12.5px}}
+@media(min-width:960px){.hero+.car{margin-top:20px}.now+.gcs{margin-top:20px}}

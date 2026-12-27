@@ -211,13 +211,14 @@ function home() {
   if (!S.books.length) return shelfHero() + `<div class="empty"><h1>המדף עוד ריק</h1><p class="sub">יומן קריאה אישי: מה קוראים עכשיו, כמה נשאר ומה כבר נקרא. הכול נשמר במכשיר שלך, בלי הרשמה.</p>
     <button class="btn p" data-act="add">${ic('plus')}הוספת הספר הראשון</button>${DEMO ? '' : `<button class="btn" data-act="demo">${ic('shelf')}הצצה למדף לדוגמה</button><h2>כבר יש לך רשימת ספרים?</h2><div class="row"><button class="btn s g" data-act="import">ייבוא מקובץ</button>${BK() ? '<button class="btn s g" data-act="cloudask">שחזור מהענן</button>' : ''}</div>`}</div>`;
   if (!now.some(b => b.id === cur)) cur = now[0]?.id || null;
-  return shelfHero() + installCard() + storyCard() +
-    goalCards() +
+  // הספר הנוכחי מיד אחרי המדף, ואחריו היעדים, הבא בתור וסיכום השנה
+  return shelfHero() +
     (S.set.timer ? `<button class="btn p" style="width:100%;margin-top:14px" data-act="timer" data-id="${S.set.timer.bookId}">${ic('clock')}הטיימר פועל. חזרה לטיימר</button>` : '') +
     (now.length ? `<div class="car" id="car">${now.map(b => `<button class="slide" data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div><div class="now" id="now"></div>`
       : `<div class="empty"><p class="sub">אין ספר בקריאה כרגע.</p><button class="btn p" data-act="add">${ic('plus')}מה קוראים עכשיו?</button>${later.length ? '<button class="btn" data-act="pick">לבחור מהרשימה שלי</button>' : ''}</div>`) +
+    goalCards() + installCard() +
     (later.length ? `<div class="row between" style="margin-top:28px"><h2 style="margin:0">הבא בתור</h2>${later.length > 1 ? '<button class="btn s" data-act="pick">מה לקרוא עכשיו?</button>' : ''}</div><div class="strip">${later.slice(0, 20).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '') +
-    cloudNote();
+    storyCard() + cloudNote();
 }
 // ספר בקריאה שהגיע לעמוד האחרון ועוד לא סומן כגמור
 const atEnd = b => b.status === 'reading' && b.pages > 0 && b.page >= b.pages;
