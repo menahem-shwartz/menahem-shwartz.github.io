@@ -7,7 +7,8 @@ let naT = 0, naBusy = false, naAgain = false, naOn = false; const naIds = new We
 const naHash = async b => { let h = naIds.get(b); if (!h) { h = hex(await sha(await b.arrayBuffer())); naIds.set(b, h); } return h; };
 if (NA) {
   navigator.share = async d => { if (d.files?.length) { const f = d.files[0]; if (!NA.shareFile(f.name, f.type || 'text/plain', await naB64(f))) throw Error('share'); } else NA.shareText([d.text, d.url].filter(Boolean).join('\n')); };
-  navigator.canShare = () => true; navigator.vibrate = n => { NA.buzz(Array.isArray(n) ? n[0] : n); return true; };
+  navigator.canShare = d => !(d?.files?.length > 1); // כמה קבצים יחד: נשמרים להורדות
+  navigator.vibrate = n => { NA.buzz(Array.isArray(n) ? n[0] : n); return true; };
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => NA.copy(String(t)) } });
 }
 // נקרא אחרי כל שמירה. עד שהטעינה הראשונה הסתיימה אסור לכתוב, כדי לא לדרוס עותק טוב בריק
