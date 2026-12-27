@@ -1191,6 +1191,9 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
       <label class="f">הימור לפני השאלה האחרונה</label>
       <div class="seg" id="betSeg"><button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
       <p class="hint">כשפעיל, השאלה האחרונה לא שווה כפול. לפניה כל שחקן רואה את הנושא שלה ומהמר על חלק מהנקודות שלו: תשובה נכונה מוסיפה את ההימור, טעות מורידה אותו. בראש בראש ובחדר משותף.</p>
+      <label class="f">הערות מצחיקות במשחק</label>
+      <div class="seg" id="qlvSeg"><button data-v="2" class="sel">הרבה</button><button data-v="1">קצת</button><button data-v="0">בלי</button></div>
+      <p class="hint">עקיצות קטנות אחרי כל תשובה. בשאלות על השואה, מלחמות ואסונות המשחק לא מתבדח.</p>
       <label class="f">צליל ורטט</label>
       <div class="seg" id="snd"><button data-v="1" class="sel">פועל</button><button data-v="0">כבוי</button></div>
       <label class="f">מוזיקת רקע בזמן שאלה</label>
@@ -1353,7 +1356,7 @@ html[data-theme=minimal] #end.crowned .pc.r1 i{background:linear-gradient(180deg
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="data.js?v=68"></script>
+<script src="data.js?v=69"></script>
 <script>
 {
 // Q: [שאלה, תשובה נכונה, שגויה, שגויה, שגויה, קטגוריה] · TF: [טענה, נכון?, קטגוריה] · NUM: [שאלה, מספר, יחידה, קטגוריה] · FL: [מדינה, סוג, צבעים]
@@ -1766,33 +1769,93 @@ const FX={
   streak:()=>{[659,784,988,1319].forEach((f,i)=>pluck(f,i*.075,.35,.12,5200));bell(2637,.3,1,.05)},
   win:()=>{}};
 function fx(k,vib){if(!SND)return;try{if(ac()&&FX[k])FX[k]()}catch(e){}if(vib)try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}}
-const LN={ok:['בול!','יש!','נכון!','יפה!','מדויק','בדיוק ככה','קלאסה','נקי','ידעת או ניחשת? לא משנה','זה היה קל מדי?'],
-  fast:['ברק!','לא היה צריך את השעון','עוד לפני שסיימנו לשאול','שיא מהירות','רפלקסים של חתול'],
-  bad:['אאוץ\'','לא הפעם','כמעט…','פספוס','קרוב, אבל לא','נשאיר את זה בינינו','הוויקיפדיה בוכה בשקט','השאלה הזאת הייתה מכשילה'],
-  late:['השעון ניצח','נגמר הזמן','חשבת עמוק מדי','הזמן לא מחכה לאף אחד']};
-// הערות מצב: מופיעות מעל השאלה אחרי חשיפת התשובה. {n} מוחלף בשם
+const LN={ok:['בול!','יש!','נכון!','יפה!','מדויק','בדיוק ככה','קלאסה','נקי','ידעת או ניחשת? לא משנה','זה היה קל מדי?','חד וחלק','כמו שצריך','תשובה של אלופים','המורה מוחה דמעה','אמא שלך הייתה גאה','נכון, ובלי לגגל','וי ירוק ויפה','על זה למדנו','שלוף מהשרוול','הראש עובד'],
+  fast:['ברק!','לא היה צריך את השעון','עוד לפני שסיימנו לשאול','שיא מהירות','רפלקסים של חתול','האצבע הקדימה את המוח','מהיר יותר מהאינטרנט בבית','השעון עוד לא התחמם','מישהו שתה קפה','טיל'],
+  bad:['אאוץ\'','לא הפעם','כמעט…','פספוס','קרוב, אבל לא','נשאיר את זה בינינו','הוויקיפדיה בוכה בשקט','השאלה הזאת הייתה מכשילה','יצירתי. לא נכון, אבל יצירתי','ביקום מקביל זו התשובה','הביטחון היה שם. התשובה לא','אומץ יש','זה לא מה שכתוב אצלנו','גם זו תשובה. רק לא הנכונה','היה שווה לנסות'],
+  late:['השעון ניצח','נגמר הזמן','חשבת עמוק מדי','הזמן לא מחכה לאף אחד','התשובה עדיין בדרך','נרדמת?','שתיקה היא לא תשובה','הרמזור כבר התחלף','טעינה… טעינה… נגמר']};
+// הערות מצב, אחרי חשיפת התשובה. {n} = השחקן, {r} = היריב, {c} = הנושא
 const QP={
-  s3:['{n} בשוונג','שלוש ברצף. מישהו פה התכונן','{n} בטעינה מלאה'],
-  s5:['אין מי שיעצור את {n}','חמש ברצף. מישהו בודק אם יש עזרה מבחוץ?','{n} על הגל'],
-  s8:['שמונה ברצף. זה כבר לא הוגן','{n}, ההרשמה ל"מי רוצה להיות מיליונר" פתוחה'],
-  broke:['והרצף נגמר. היה יפה כל עוד זה נמשך','סוף הרצף. גם לטובים זה קורה','הרצף נשבר. נשים פרחים'],
-  lead:['עקיפה של {n}!','מהפך! {n} בראש','ההובלה עוברת ל{n}','חילופי משמרות בצמרת: {n} בראש'],
-  lost:['איבדת את ההובלה. זמני, כמובן','מישהו עקף. קורה גם למובילים'],
-  allBad:['אף אחד לא ידע. נעמיד פנים שהשאלה לא הייתה','כולם טעו. לפחות אתם מסכימים על משהו','הנקודה הזאת הלכה לאיבוד בדרך'],
-  allOk:['כולם צדקו. משעמם, אבל מרשים','תיקו בידע. נמשיך לשאלה הבאה'],
-  clutch:['ברגע האחרון!','{n} עם עצבים של פלדה','חצי שנייה לפני הסוף. דרמה'],
-  closed:['הפער נסגר. מתחיל להיות מעניין','{n} בחזרה במשחק','מי אמר שזה נגמר?'],
-  big:['הפער של {n} רק גדל','הפער מתחיל להיות מביך','{n} בליגה אחרת היום'],
-  behind:['עוד יש זמן. כנראה','זה הרגע לשאלה כפולה','לא נורא, השאלה האחרונה שווה כפול'],
-  instant:['התשובה הגיעה לפני השאלה','{n} בלי לחכות לשעון','תשובה לפני שהספקנו לקרוא']};
+  s3:['{n} בשוונג','שלוש ברצף. מישהו פה התכונן','{n} בטעינה מלאה','שלוש מתוך שלוש. {r}, כדאי לדאוג','מתחיל להריח פה שריפה','האטריק!','{n} על טייס אוטומטי','{r}, זה הזמן להפיל לך משהו על הרצפה'],
+  s5:['אין מי שיעצור את {n}','חמש ברצף. מישהו בודק אם יש עזרה מבחוץ?','{n} על הגל','חמש ברצף. נא להציג שרוולים','{r}, אולי ננסה משחק אחר?','יש פה מישהו עם מנוי לאנציקלופדיה','חמש ברצף. המאגר מתחיל לדאוג'],
+  s8:['שמונה ברצף. זה כבר לא הוגן','{n}, ההרשמה ל"מי רוצה להיות מיליונר" פתוחה','שמונה ברצף. {r}, אפשר להביא חברים','{n}, מי כתב לך את השאלות?','שמונה ברצף. מזמינים בדיקת דופינג למוח','בשלב הזה השאלות מפחדות מ{n}'],
+  broke:['והרצף נגמר. היה יפה כל עוד זה נמשך','סוף הרצף. גם לטובים זה קורה','הרצף נשבר. נשים פרחים','וחזרנו לכדור הארץ','הרצף הלך לעולמו. בלי הספדים','אצל {r} נשמעת אנחת רווחה','הבלון התפוצץ. היה בלון יפה','כל רצף טוב מגיע לסופו. זה הגיע עכשיו'],
+  lead:['עקיפה של {n}!','מהפך! {n} בראש','ההובלה עוברת ל{n}','חילופי משמרות בצמרת: {n} בראש','{r}, הסתכלת במראה? {n} כבר לא שם','עקיפה בסיבוב! {n} בראש','הכיסא של {r} עוד חם, ו{n} כבר עליו','{n} בראש. נא לא להתרגל'],
+  lost:['איבדת את ההובלה. זמני, כמובן','מישהו עקף. קורה גם למובילים','דרישת שלום מלמעלה, מ{r}','הכתר בהשאלה אצל {r}','המקום הראשון היה נחמד. נתגעגע','עקיפה של {r}, ואפילו בלי לאותת','ההובלה יצאה להפסקה'],
+  clutch:['ברגע האחרון!','{n} עם עצבים של פלדה','חצי שנייה לפני הסוף. דרמה','השעון כמעט קיבל התקף לב','תשובה עם הדבקה של הרגע האחרון','מי צריך זמן כשיש מזל','כמו להגיש עבודה ב-23:59'],
+  closed:['הפער נסגר. מתחיל להיות מעניין','{n} בחזרה במשחק','מי אמר שזה נגמר?','{r}, שומעים צעדים מאחור?','הפער הולך ומתכווץ, כמו סוודר במכונה','{r}, לא לישון שם למעלה','קאמבק בהתהוות'],
+  big:['הפער של {n} רק גדל','הפער מתחיל להיות מביך','{n} בליגה אחרת היום','{r}, אפשר להעלות דגל לבן. יש כמה במאגר','מפה כבר לא רואים את {r}','{n}, אפשר לענות עם יד אחת קשורה','הפער הזה צריך ויזה'],
+  behind:['עוד יש זמן. כנראה','זה הרגע לשאלה כפולה','לא נורא, השאלה האחרונה שווה כפול','קאמבק טוב מתחיל בדיוק ככה','אצל {r} כבר עובדים על נאום הניצחון','כולם אוהבים אנדרדוג','הנוף מלמטה דווקא יפה','יש עוד משחקים. דמקה, למשל'],
+  instant:['התשובה הגיעה לפני השאלה','{n} בלי לחכות לשעון','תשובה לפני שהספקנו לקרוא','{r}, הספקת לקרוא?','או גאונות או לחיצה בטעות','מהירות האור, בערך'],
+  // ראש בראש: מי ידע ומי לא
+  only:['נקודה ל{n}. {r}, נרשם בפרוטוקול','רק אצל {n} ידעו את זה','{r}, רוצה שנסביר?','{n} עם הידע. {r} עם ההבעה','{n} 1, {r} עם תירוץ','{r}, הדף פתוח לרישום הערות','ככה נראה יתרון ביתי','{r}, זה הזמן להגיד "בדיוק עמדתי לענות"'],
+  onlyBad:['אצל {r} דווקא ידעו','יש חיוך אצל {r}. לא להסתכל','הנקודות אצל {r}. גם הכבוד','לא נעים מול {r}','אפשר תמיד להגיד שהמסך לא הגיב','אצל {r} זה נכון. נשמע על זה כל הערב','תירוץ מומלץ: "קראתי את זה הפוך"','{r}, בלי ריקודי ניצחון בבקשה'],
+  same:['אותה טעות בדיוק. מי מעתיק ממי?','טעות משותפת. ככה בונים צוות','שני מוחות, טעות אחת','לפחות אתם מתואמים','טעיתם ביחד. מרגש'],
+  fastBad:['מהיר, נחוש ושגוי','האצבע רצה, המוח נשאר מאחור','שיא מהירות בטעויות','מהר מדי. גם השעון הופתע','הביטחון הגיע לפני הידע'],
+  slowBad:['כל המחשבה הזאת, בשביל זה','חשבת הרבה. חבל שלא על התשובה','המתח היה שווה. התשובה פחות','15 שניות של תקווה'],
+  easyBad:['זו הייתה ברמת קל. לא נספר','ילדים בכיתה ד\' צוחקים עכשיו','השאלה הזאת הייתה מתנה. החזרת אותה','רמת קל, רמת כאב גבוהה','נעמיד פנים שזה היה באג'],
+  hardOk:['ברמת מומחה! מי אתם, אנשים?','{n} עם ידע שלא מלמדים בשום מקום','תשובה כזאת מצדיקה תעודה על הקיר','{r}, גם אותנו זה הפתיע','זה ידע או ניחוש? לא לגלות'],
+  bad3:['שלוש טעויות ברצף. גם זה סוג של עקביות','{n}, אפשר לנסות את התשובה השנייה שחשבת עליה','רצף, רק בכיוון ההפוך','כדאי לבדוק שהטלפון לא הפוך','סטטיסטית, ניחוש אמור היה לעבוד עד עכשיו'],
+  bad5:['חמש ברצף בלי נכונה. זה כבר כישרון','אפילו שעון עומד צודק פעמיים ביום','{r}, תן יד. זה כבר לא מצחיק. טוב, קצת','מכאן אפשר רק להפתיע'],
+  tieS:['תיקו! אף אחד לא זז','שוויון מוחלט. מישהו פה צריך להתאמץ','תיקו. המתח עולה, גם הדופק','אותו ניקוד בדיוק. חשוד'],
+  bull:['בול! {r}, זה לא חוקי','מדויק עד הספרה. מפחיד','בול פגיעה. נא להתרחק מהמחשבון','מי זוכר מספר כזה?!'],
+  numFar:['רק קצת בכיוון ההפוך','המספר הזה שייך לשאלה אחרת','באותו כדור הארץ, פחות או יותר','נגיד שהתבלבלת באפס'],
+  half1:['חצי משחק מאחורינו, ו{n} מלמעלה','מחצית! הפסקת מים ל{n}, אימונים ל{r}'],
+  half2:['נשאר עוד חצי משחק. {r}, לא לחגוג מוקדם','מחצית. נאום מוטיבציה: קדימה!'],
+  prel:['עוד שאלה אחת, והיא שווה הכול','מכאן זה רק עצבים','אחרונה עולה. לנשום'],
+  first:['התחלה טובה. עכשיו רק להמשיך ככה עוד קצת','נקודה ראשונה, ביטחון מופרז'],
+  firstBad:['קורה. זו הייתה שאלת חימום','התחלה צנועה, נשארים אנושיים'],
+  // פטפוט כללי
+  ok:['{r}, לרשום','{n} בעניינים','ככה עושים את זה','{r}, ראית?','עוד אחת כזאת ונבקש חתימה','הידע הזה שווה משהו. לא כסף, אבל משהו','יש פה פוטנציאל','{r}, הכדור אצלך','מישהו פה קורא ספרים','היה שם רגע של גאונות'],
+  bad:['ננגב דמעה ונמשיך','גם איינשטיין טעה. פחות, אבל טעה','{r}, לא לצחוק בקול','את זה לא יספרו בנאום הניצחון','אפשר להאשים את הטלפון','התשובה הנכונה עמדה שם כל הזמן','טעות קטנה לאדם, נקודות גדולות ל{r}','למחוק מהזיכרון ולהמשיך','מחר זה יהיה סיפור מצחיק','הכול חלק מהתוכנית. נכון?','לא נורא, אף אחד לא ראה. חוץ מכולם'],
+  allBad:['אף אחד לא ידע. נעמיד פנים שהשאלה לא הייתה','כולם טעו. לפחות אתם מסכימים על משהו','הנקודה הזאת הלכה לאיבוד בדרך','אפס נכונות. השאלה מנצחת','רגע של שקט לזכר הנקודות','כולם טעו. ניפגש בספרייה','המאגר 1, אתם 0','מי שיודע שירים יד. טוב, לא משנה','ידע קולקטיבי: בהפסקה'],
+  allOk:['כולם צדקו. משעמם, אבל מרשים','תיקו בידע. נמשיך לשאלה הבאה','כולם ידעו. מישהו פה הדליף?','שולחן של פרופסורים','קל מדי? נרשם. נתנקם בשאלה הבאה','כולם גאונים היום','אף אחד לא התבלבל. חשוד']};
+// הערות לפי נושא: [אחרי תשובה נכונה, אחרי טעות]. נושאים רגישים לא נמצאים כאן בכוונה
+const QT={
+  'גאוגרפיה וכדור הארץ':[['ה-GPS יכול ללכת הביתה','מישהו פה הקשיב בשיעור גאוגרפיה'],['הווייז מחשב מסלול מחדש','לא ניתן לך לנווט בטיול','קצת צפונה מזה. או דרומה']],
+  'מפות ודגלים':[['מפה? מי צריך מפה','קולומבוס היה גאה'],['המפה הייתה ישר, כן?','קולומבוס גם חשב שהוא בהודו']],
+  'מקומות ועתיקות':[['הדרכון שלך עייף','תעודת מורה דרך בדרך אליך'],['הטיסה נחתה במדינה הלא נכונה','המזוודות הגיעו. התשובה לא']],
+  'אוכל':[['תשובה טעימה','שף!','מישהו פה מכיר את המקרר'],['התבשיל נשרף','קצת חסר מלח בתשובה הזאת','מחזירים את המנה למטבח']],
+  'העולם העתיק':[['יוליוס קיסר היה ממנה אותך ליועץ','היית שם?'],['גם אתה, ברוטוס?','הפירמידה התמוטטה']],
+  'ימי הביניים והעת החדשה':[['אביר השולחן העגול','סיכוי סביר לשרוד בימי הביניים'],['לצינוק!','המלך לא מרוצה']],
+  'ספרות':[['מישהו פה סיים את הספר','תולעת ספרים מזוהה'],['ראית רק את הסרט, נכון?','דילגת על הפרק הזה']],
+  'מוזיקה':[['אוזן מוחלטת','צליל נקי'],['זיוף קל','יצאת מהקצב','מורידים את הווליום']],
+  'אמנות ואדריכלות':[['אוצר מוזיאון בהתהוות','עין של אמן'],['ואן גוך היה מוותר על האוזן השנייה','גם המונה ליזה הפסיקה לחייך']],
+  'קולנוע וטלוויזיה בעולם':[['והאוסקר הולך ל{n}','קאט! מושלם'],['קאט! שוב מההתחלה','נרדמת באמצע הסרט?','ספוילר: זו לא התשובה']],
+  'תרבות ופופ ישראלי':[['תעודת זהות כחולה, בלי ספק','יש דברים שיודעים רק פה'],['היית בחו"ל באותה שנה?','סבתא הייתה יודעת']],
+  'ספורט ומשחקים':[['גול!','ישר לחיבורים'],['החטאה מול שער ריק','כרטיס צהוב','הקהל שורק בוז']],
+  'בעלי חיים וטבע':[['דוקטור דוליטל, זה אתה?','נשיונל ג\'אוגרפיק מחפשים אותך'],['החיה נעלבה','גם החתול ידע את זה']],
+  'מדע וחלל':[['אייזק ניוטון מהנהן','יוסטון, אין בעיה'],['יוסטון, יש לנו בעיה','הניסוי נכשל. המעבדה בסדר','התפוח נפל רחוק מהעץ']],
+  'ביולוגיה, גוף ורפואה':[['דוקטור, המרפאה שלך','מוח מתפקד. מאושר'],['לא ניתן לך לנתח אף אחד','טוב שלא למדת רפואה. או שכן?']],
+  'מתמטיקה וחידות':[['המחשבון הגיש התפטרות','פיתגורס מוחא כפיים'],['המורה למתמטיקה צדקה עליך','אפס נעלם אחד: הנקודות שלך','הכלב אכל את החישוב']],
+  'טכנולוגיה, תקשורת ואינטרנט':[['המחשב מתחיל לפחד','הנתב מצדיע'],['שגיאה 404: התשובה לא נמצאה','ניסית לכבות ולהדליק?','עדכון גרסה נדרש']],
+  'שפה ולשון':[['בן-יהודה מחייך','האקדמיה מאשרת'],['האקדמיה ללשון מבקשת לדבר איתך','אליעזר בן-יהודה נאנח']],
+  'תחבורה':[['רישיון נהיגה בתוקף','פול גז!'],['נתקעת בפקק','הרכבת הזאת כבר יצאה','תאונה עצמית קלה']],
+  'כלכלה ומותגים':[['המניה שלך עולה','וורן באפט שולח קורות חיים'],['המניה שלך צונחת','ההשקעה הזאת לא החזירה את עצמה']],
+  'פילוסופיה, פסיכולוגיה ומדעי הרוח':[['עניתי, משמע אני כאן','סוקרטס מאשר'],['אני יודע שאיני יודע. גם זה משהו','פרויד היה שואל מה זה אומר עליך']],
+  'מיתולוגיה ודתות':[['זאוס מוריד בפניך את הברק','האלים מרוצים'],['האלים מאוכזבים','סיזיפוס, מתחילים שוב','עקב אכילס התגלה']],
+  'פוליטיקה, משפט וממשל':[['התקבל פה אחד','בית המשפט פוסק לטובתך'],['ההצעה נפלה בקריאה ראשונה','הערעור נדחה']],
+  'ארץ ישראל':[['תוצרת הארץ','כל שביל מוכר'],['נתקעת בצומת גולני','סימון השבילים מתנצל']],
+  'תנ"ך':[['חידון התנ"ך מחכה לך','החכם מכל אדם'],['ויהי ערב ויהי פספוס','אפילו האתון של בלעם ידעה']],
+  'חז"ל, הלכה ומנהג':[['הגמרא נפתחה בעמוד הנכון','יפה דרשת'],['תיקו. יעמוד עד שיבוא אליהו','נשארת בקושיה']]};
 const EQ={
-  crush:['זה לא היה קרב, זו הייתה הרצאה','ניצחון של {w} בפער שמחייב בדיקה','{l}, יש סיבוב נוסף. רק אומרים'],
-  close:['הוכרע על חוט השערה','{l}, עוד שאלה אחת וזה היה שלך','צמוד עד השנייה האחרונה'],
-  win:['ניצחון נקי','הניצחון הולך ל{w}, בכבוד','מוח אחד היה חד יותר היום'],
-  tie:['שוויון מושלם. אין ברירה, צריך סיבוב הכרעה','אותו מספר נקודות. גם זה סוג של אהבה'],
-  zero:['{s} נקודות ל{l}. גם זה הישג, בדרכו'],
+  crush:['זה לא היה קרב, זו הייתה הרצאה','ניצחון של {w} בפער שמחייב בדיקה','{l}, יש סיבוב נוסף. רק אומרים','ניצחון של {w} בלי טיפת זיעה','{l}, לפחות היית אירוח מצוין','ניצחון בנוק-אאוט. נא לתת ל{l} כוס מים','הפער הזה נראה מהחלל','{l}, תמיד אפשר לומר שנתת לנצח'],
+  close:['הוכרע על חוט השערה','{l}, עוד שאלה אחת וזה היה שלך','צמוד עד השנייה האחרונה','{w}, זה היה קרוב מדי בשביל לחגוג בקול','בפוטו-פיניש: {w}','{l}, ההפסד הזה מגיע עם זכות לנקמה','ניצחון בכמה נקודות, השוויץ לכל השבוע'],
+  win:['ניצחון נקי','הניצחון הולך ל{w}, בכבוד','מוח אחד היה חד יותר היום','הניצחון של {w}. הכלים של {l}','{l}, לא הפסדת. למדת. הרבה','{w}, מותר לך להשוויץ עד מחר בבוקר','{l}, הסיבוב הבא על חשבון הכבוד','ניצחון יפה של {w}. אצל {l} מבקשים ספירה חוזרת'],
+  tie:['שוויון מושלם. אין ברירה, צריך סיבוב הכרעה','אותו מספר נקודות. גם זה סוג של אהבה','תיקו. אף אחד לא ישוויץ היום','תיקו! שניכם ניצחתם. או הפסדתם','מוחות תאומים. מפחיד קצת'],
+  zero:['{s} נקודות ל{l}. גם זה הישג, בדרכו','{l}, המאגר מתנצל','{l} עם {s} נקודות. העיקר ההשתתפות, אומרים'],
   solo:[[.9,'כמעט מושלם. מרשים'],[.6,'יפה מאוד. רוב הידע במקום'],[.3,'יש על מה לעבוד, ויש עוד הרבה שאלות'],[0,'הצד הטוב: מכאן אפשר רק לעלות']]};
-const LAST={};function pickQ(k,v){const a=QP[k]||EQ[k];let t=pickLine(a);if(a.length>1&&t===LAST[k])t=pickLine(a);LAST[k]=t;return t.replace(/\{(\w)\}/g,(_,c)=>v&&v[c]!==undefined?v[c]:'')}
+// בשואה, ובשאלות על מוות, פיגועים ואסונות, המשחק לא מתבדח
+const SADRX=/שואה|השמד|גטו|נרצח|רצח|טבח|פיגוע|פוגרום|נספ[וה]|נהרג|חלל[יי] |אסון|חטופ|נחטפ|מחבל|התאבד|מגפ|סרטן|קורבנ|הוצא(?:ה|ו)? להורג|7 באוקטובר|יום הזיכרון|נפל[וה]? בקרב|מלחמת|מבצע |קבר|נפטר|מותו|מותה|קדוש/;
+const sober=it=>!!it&&(it.c==='השואה'||SADRX.test(it.q+' '+String((it.o||[]).join(' '))+' '+(it.x||'')));
+const lnFor=(it,k)=>sober(it)?({ok:'נכון',fast:'נכון',bad:'לא נכון',late:'נגמר הזמן'})[k]:pickLine(LN[k]);
+// כמות ההערות: 2 הרבה, 1 קצת, 0 בלי
+let QLV=(()=>{try{const v=localStorage.getItem('duel-quips');return v===null?2:+v}catch(e){return 2}})();
+// שקית הגרלה לכל רשימה: הערה לא חוזרת עד שכל האחרות הופיעו, גם בין משחקים
+const QBAG=(()=>{try{return JSON.parse(localStorage.getItem('duel-qbag'))||{}}catch(e){return {}}})();
+function bagPick(k,a){let b=(QBAG[k]||[]).filter(i=>i<a.length);if(!b.length){b=a.map((_,i)=>i).sort(()=>Math.random()-.5);if(b.length>1&&b[b.length-1]===LAST[k])b.reverse()}
+  const i=b.pop();QBAG[k]=b;LAST[k]=i;try{localStorage.setItem('duel-qbag',JSON.stringify(QBAG))}catch(e){}return a[i]}
+const fillQ=(t,v)=>t.replace(/\{(\w)\}/g,(_,c)=>v&&v[c]!==undefined&&v[c]!==null?v[c]:'');
+const LAST={};function pickQ(k,v){let a=QP[k]||EQ[k];if(!v||!v.r){const u=a.filter(t=>!t.includes('{r}'));if(u.length<a.length)return fillQ(bagPick(k+'-',u),v)}return fillQ(bagPick(k,a),v)}
 function relPos(h,el){const r=el.getBoundingClientRect(),B=h.el.getBoundingClientRect(),rot=/matrix\(-1/.test(getComputedStyle(h.el).transform),cx=r.left+r.width/2,cy=r.top+r.height/2;return rot?{x:B.right-cx,y:B.bottom-cy}:{x:cx-B.left,y:cy-B.top}}
 function flyPts(h,g){if(!g||!h.el.animate)return;const src=h.ans.querySelector(g>0?'.right':'.wrong')||h.ans,a=relPos(h,src),b=relPos(h,h.sc);
   const e=document.createElement('span');e.className='fly'+(g<0?' neg':'');e.textContent=(g>0?'+':'')+g;e.dir='ltr';e.style.left=a.x+'px';e.style.top=a.y+'px';h.el.appendChild(e);
@@ -1803,25 +1866,48 @@ function quip(h,txt){if(!h||!txt)return;
   if(h.fb&&h.fbt&&h.fb.classList.contains('on')){let q=h.fbt.querySelector('.fq');if(!q){q=document.createElement('small');q.className='fq';h.fbt.appendChild(q)}q.textContent=txt;fx('quip');return}
   let e=h.el.querySelector('.quip');if(!e){e=document.createElement('div');e.className='quip';h.el.appendChild(e)}
   e.textContent=txt;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);fx('quip')}
-// בוחר הערה אחת לכל שחקן לפי מה שקרה בשאלה: רצף, עקיפה, או שכולם טעו
-function quipFor(p,names,prev,now,stk,oks,dts,tl){
+// בוחר הערה אחת לכל שחקן לפי מה שקרה בשאלה. X: השאלה, התשובות, מספר השאלה ורצף הטעויות
+function quipFor(p,names,prev,now,stk,oks,dts,tl,X){
+  X=X||{};const it=X.it;if(!QLV||sober(it))return '';
   const lead=a=>{const m=Math.max(...a);const w=a.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return w.length===1&&m>0?w[0]:-1};
-  const b=lead(prev),a=lead(now),v={n:names[p]},R=Math.random();
-  if(stk[p]===8)return pickQ('s8',v);if(stk[p]===5)return pickQ('s5',v);if(stk[p]===3)return pickQ('s3',v);
-  if(a===p&&b!==p&&b>=0)return pickQ('lead',v);if(b===p&&a!==p&&a>=0)return pickQ('lost',v);
-  if(oks[p]&&dts&&dts[p]!=null&&tl&&dts[p]>tl-1500)return pickQ('clutch',v);
+  // היריב: בראש בראש האחר, ובקבוצה גדולה מי שהצליח בשאלה או מי שמוביל
+  const oth=names.map((_,i)=>i).filter(i=>i!==p);let rv=oth[0];if(oth.length>1){const good=oth.filter(i=>oks[i]!==oks[p]);const c=good.length?good:oth;rv=c.slice().sort((a,b)=>now[b]-now[a])[0]}
+  const two=oth.length===1,b=lead(prev),a=lead(now),v={n:names[p],r:rv==null?'':names[rv]},R=()=>Math.random(),ok=oks[p],dt=dts&&dts[p]!=null?dts[p]:null,last=X.n&&X.i>=X.n-1,bad=X.bad||0,pk=X.picks||[];
+  if(stk[p]===8||stk[p]===5||stk[p]===3)return pickQ('s'+stk[p],v);
+  if(a===p&&b!==p&&b>=0)return pickQ('lead',{n:v.n,r:names[b]});if(b===p&&a!==p&&a>=0)return pickQ('lost',{n:v.n,r:names[a]});
+  if(X.was>=3&&!ok)return pickQ('broke',v);
+  if(ok&&dt!=null&&tl&&dt>tl-1500)return pickQ('clutch',v);
+  if(it&&it.t==='num'&&ok&&pk[p]===it.n)return pickQ('bull',v);
   if(now.length>1){const top=Math.max(...now.filter((_,i)=>i!==p)),pt=Math.max(...prev.filter((_,i)=>i!==p));
     if(prev[p]<=pt-8&&now[p]>=top-3&&now[p]<top+1)return pickQ('closed',v);
     if(now[p]>=top+25&&prev[p]<pt+25)return pickQ('big',v);
-    if(now[p]<=top-25&&prev[p]>pt-25&&R<.6)return pickQ('behind',v)}
-  if(oks[p]&&dts&&dts[p]!=null&&tl&&dts[p]<1500&&R<.5)return pickQ('instant',v);
-  return '';
+    if(!last&&now[p]<=top-25&&prev[p]>pt-25&&R()<.6)return pickQ('behind',v)}
+  if(ok&&dt!=null&&dt<1500&&R()<.5)return pickQ('instant',v);
+  if(QLV<2)return '';
+  // מכאן: הערות נוספות, רק במצב "הרבה"
+  if(bad===5)return pickQ('bad5',v);if(bad===3)return pickQ('bad3',v);
+  const mc=it&&it.t!=='num'&&it.t!=='ord'&&it.t!=='bf'&&it.t!=='tf';
+  if(two&&!ok&&!oks[rv]&&mc&&!nil(pk[p])&&pk[p]===pk[rv])return QP.same[((X.i|0)*7+(now[0]|0)+(now[1]|0))%QP.same.length];
+  if(two&&X.i>=3&&!last&&now[0]===now[1]&&now[0]>0&&R()<.8)return pickQ('tieS',v);
+  if(X.i===0&&R()<.6)return pickQ(ok?'first':'firstBad',v);
+  if(X.n>=8&&X.i===Math.floor(X.n/2)-1&&a>=0&&two)return pickQ(a===p?'half1':'half2',v);
+  if(X.n&&X.i===X.n-2&&!X.bet&&R()<.7)return pickQ('prel',v);
+  if(ok&&it&&it.d===4&&R()<.8)return pickQ('hardOk',v);
+  if(!ok&&it&&it.d===1&&!nil(pk[p])&&R()<.55)return pickQ('easyBad',v);
+  if(!ok&&it&&it.t==='num'&&!nil(pk[p])&&R()<.5)return pickQ('numFar',v);
+  if(!ok&&dt!=null&&!nil(pk[p])&&dt<2500&&R()<.6)return pickQ('fastBad',v);
+  if(!ok&&dt!=null&&!nil(pk[p])&&tl&&dt>tl*.8&&R()<.6)return pickQ('slowBad',v);
+  const all=oks.length>1&&(oks.every(x=>x)||oks.every(x=>!x));
+  if(all&&X.gq)return X.gq;
+  const T=it&&QT[it.c];if(T&&R()<.45)return fillQ(bagPick('t'+(ok?1:0)+it.c,T[ok?0:1]),v);
+  if(!all&&oks.length>1&&R()<.6)return pickQ(ok?'only':'onlyBad',v);
+  return R()<.55?pickQ(ok?'ok':'bad',v):'';
 }
 // הערה משותפת לכל השחקנים, כשכולם טעו או כולם צדקו. אותה הערה בכל המסכים של אותה שאלה
-function groupQuip(oks,seed){if(oks.length<2)return '';const r=((seed*9301+49297)%233280)/233280;
-  if(oks.every(x=>!x)&&r<.45)return QP.allBad[seed%QP.allBad.length];if(oks.every(x=>x)&&r<.2)return QP.allOk[seed%QP.allOk.length];return ''}
+function groupQuip(oks,seed,it){if(oks.length<2||!QLV||sober(it))return '';const r=((seed*9301+49297)%233280)/233280,m=QLV>1;
+  if(oks.every(x=>!x)&&r<(m?.6:.45))return QP.allBad[(seed*7919+13)%9973%QP.allBad.length];if(oks.every(x=>x)&&r<(m?.4:.2))return QP.allOk[(seed*7919+13)%9973%QP.allOk.length];return ''}
 function endQuip(names,sc,correct,total){
-  const e=$('#endQuip');if(!e)return;let t='';
+  const e=$('#endQuip');if(!e)return;if(!QLV){e.textContent='';return}let t='';
   if(names.length<2){const r=total?correct/total:0;t=EQ.solo.find(x=>r>=x[0])[1]}
   else{const o=sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a]),w=o[0],l=o[o.length-1],gap=sc[w]-sc[o[1]],v={w:names[w],l:names[l],s:sc[l]};
     if(gap===0)t=pickQ('tie',v);else if(sc[l]<=0&&Math.random()<.5)t=pickQ('zero',v);
@@ -1832,9 +1918,9 @@ function fbDuel(it,perm,picks,p,g,names){
   const k=picks[p],many=names.length>3,okN=g.filter(x=>x>0).length;
   const og=many?' · '+okN+' מתוך '+names.length+' צדקו':picks.map((v,q)=>q===p?'':' · '+names[q]+': '+(it.t==='num'?(nil(v)?'—':fmt(v)+' ('+sgn(g[q])+')'):sgn(g[q]))).join('');
   if(it.t==='num'){const mine=nil(k)?'לא נשלח':g[p]>0?sgn(g[p])+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי';return mine+og}
-  if(nil(k))return pickLine(LN.late)+og;
+  if(nil(k))return lnFor(it,'late')+og;
   if(it.t==='ord'&&!isRight(it,perm,k)&&g[p]>0)return sgn(g[p])+' חצי מהסדר נכון'+og;
-  return(isRight(it,perm,k)?sgn(g[p])+' '+(g[p]>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g[p]<0?' '+sgn(g[p]):''))+og;
+  return(isRight(it,perm,k)?sgn(g[p])+' '+(g[p]>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?lnFor(it,'fast'):lnFor(it,'ok')):lnFor(it,'bad')+(g[p]<0?' '+sgn(g[p]):''))+og;
 }
 
 // ---- טלפון אחד ----
@@ -1908,7 +1994,7 @@ function revealSoon(){if(S.locked||S.susp)return;S.susp=true;cancelAnimationFram
 function reveal(){
   if(S.locked)return;
   S.locked=true;cancelAnimationFrame(S.raf);
-  let g=gains2(S.it,S.perm,S.picks,S.dts);if(isX2(S.i,S.order.length,S.bet))g=g.map(x=>x*2);const lastBet=S.bet&&isLastQ(S.i,S.order.length)&&S.bets;if(lastBet)g=applyBet(g,S.bets);const vd=S.voidNext;S.voidNext=false;if(vd)g=g.map(()=>0);S.sc[0]+=g[0];S.sc[1]+=g[1];fx(g.some(x=>x>0)?'ok':'bad',25);
+  let g=gains2(S.it,S.perm,S.picks,S.dts);if(isX2(S.i,S.order.length,S.bet))g=g.map(x=>x*2);const lastBet=S.bet&&isLastQ(S.i,S.order.length)&&S.bets;if(lastBet)g=applyBet(g,S.bets);const vd=S.voidNext;S.voidNext=false;S.vd=!!vd;if(vd)g=g.map(()=>0);S.sc[0]+=g[0];S.sc[1]+=g[1];fx(g.some(x=>x>0)?'ok':'bad',25);
   H.forEach((h,p)=>revealHalf(h,S.it,S.perm,S.picks[p],vd?'השאלה בוטלה על ידי המנהל':fbDuel(S.it,S.perm,S.picks,p,g,S.names)+(lastBet?betNote(g[p]>0?S.bets[p]:-S.bets[p]):'')));
   S.log.push({i:S.order[S.i],perm:S.perm,picks:S.picks.slice(),gains:g,dts:S.dts.slice(),v:vd?1:0});
   trkTick({phase:'r',scores:S.sc,entry:entryOf(S.it,S.perm,S.picks,g,S.i,vd)});
@@ -2108,7 +2194,7 @@ function xReveal(){
   else if(role==='ladder'){ok=vd||isRight(it,s.perm,s.picks[0]);g=[0];if(ok){g=[LADDER[s.i]-(s.sc[0]||0)];s.sc[0]=LADDER[s.i]}
     txt=vd?'השאלה בוטלה על ידי המנהל. עולים שלב':ok?(s.i===14?'מיליון!!!':'נכון! עכשיו יש לך '+money(LADDER[s.i])):nil(s.picks[0])?'נגמר הזמן. יורדים עם '+money(safeAt(s.i)):'טעות. יורדים עם '+money(safeAt(s.i))}
   else{let x=gainSolo(it,s.perm,s.picks[0],s.dts[0]);if(vd)x=0;g=[x];s.sc[0]+=x;ok=x>0;
-    txt=vd?'השאלה בוטלה על ידי המנהל':it.t==='num'?(nil(s.picks[0])?'לא נשלח':x>0?sgn(x)+(s.picks[0]===it.n?' בול!':' קרוב'):'רחוק מדי'):nil(s.picks[0])?pickLine(LN.late):x>0?sgn(x)+' '+pickLine(LN.ok):pickLine(LN.bad)}
+    txt=vd?'השאלה בוטלה על ידי המנהל':it.t==='num'?(nil(s.picks[0])?'לא נשלח':x>0?sgn(x)+(s.picks[0]===it.n?' בול!':' קרוב'):'רחוק מדי'):nil(s.picks[0])?lnFor(it,'late'):x>0?sgn(x)+' '+lnFor(it,'ok'):lnFor(it,'bad')}
   revealHalf(NE,it,s.perm,s.picks[0],txt);netScores(s);fx(ok?'ok':'bad',ok?30:[60,40,60]);netFx(ok,g[0]);
   {const was=N.stk||0;N.stk=ok?was+1:0;stkShow(NE,N.stk)}
   N.log.push({i:s.order[s.i],perm:s.perm,picks:role==='cpu'?s.picks.slice():[s.picks[0],null],gains:role==='cpu'?g.slice():[g[0],0],dts:s.dts.slice(),v:vd?1:0});
@@ -3152,10 +3238,10 @@ function soloReveal(){
   const it=ALL[s.order[s.i]],k=s.picks[0];let g=gainSolo(it,s.perm,k,s.dt);if(isX2(s.i,s.n))g*=2;const vd=!!N.voidQ;N.voidQ=false;s.vd=vd?1:0;if(vd)g=0;s.sc[0]+=g;
   let t;
   if(it.t==='num')t=nil(k)?'לא נשלח':g>0?sgn(g)+(k===it.n?' בול!':numTier(it,k)>=8?' קרוב מאוד':' קרוב'):'רחוק מדי ('+fmt(k)+')';
-  else t=nil(k)?pickLine(LN.late):it.t==='ord'&&g>0&&!isRight(it,s.perm,k)?sgn(g)+' חצי מהסדר נכון':isRight(it,s.perm,k)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?pickLine(LN.fast):pickLine(LN.ok)):pickLine(LN.bad)+(g<0?' '+sgn(g):'');
+  else t=nil(k)?lnFor(it,'late'):it.t==='ord'&&g>0&&!isRight(it,s.perm,k)?sgn(g)+' חצי מהסדר נכון':isRight(it,s.perm,k)?sgn(g)+' '+(g>=Math.round(9*DMUL[it.d||2]*(two(it)?.5:1))?lnFor(it,'fast'):lnFor(it,'ok')):lnFor(it,'bad')+(g<0?' '+sgn(g):'');
   if(vd)t='השאלה בוטלה על ידי המנהל';revealHalf(NE,it,s.perm,k,t);netScores(s);
   setTimeout(()=>flyPts(NE,g),120);
-  {const was=N.stk||0,ok=g>0;N.stk=ok?was+1:0;stkShow(NE,N.stk);const q=[3,5,8].includes(N.stk)?pickQ('s'+N.stk,{n:N.name}):was>=3&&!ok?pickQ('broke'):'';if(q)setTimeout(()=>quip(NE,q),650)}
+  {const was=N.stk||0,ok=g>0;N.stk=ok?was+1:0;stkShow(NE,N.stk);N.bad=ok?0:(N.bad||0)+1;const q=vd?'':quipFor(0,[N.name],[s.sc[0]-g],[s.sc[0]],[N.stk],[ok],[s.dt],tlim(it),{it,picks:[k],i:s.i,n:s.n,bad:N.bad,was});if(q)setTimeout(()=>quip(NE,q),650)}
   N.log.push({i:s.order[s.i],perm:s.perm,picks:[k,null],gains:[g,0],dts:[s.dt,null],v:vd?1:0});trkTick({phase:'r',scores:[s.sc[0]],entry:entryOf(it,s.perm,[k],[g],s.i,vd)});
   N.next=setTimeout(()=>{s.i++;if(s.i<s.n)soloAsk();else soloEnd()},(it.t==='num'?PAUSE+400:PAUSE-500)+xpPause(it));
 }
@@ -3201,7 +3287,8 @@ function revealFx(g){
   if(!S.stk)S.stk=[0,0];const was=S.stk.slice(),prev=S.sc.map((x,i)=>x-g[i]);
   H.forEach((h,p)=>{flashHalf(h,ok[p]);S.stk[p]=ok[p]?S.stk[p]+1:0;stkShow(h,S.stk[p]);countUp(h,S.sc[p]-g[p],S.sc[p])});
   H.forEach((h,p)=>setTimeout(()=>flyPts(h,g[p]),120));
-  const gq=groupQuip(ok,(S.i|0)*7+(S.sc[0]|0)),qs=H.map((h,p)=>quipFor(p,S.names,prev,S.sc,S.stk,ok,S.dts,tlim(S.it))||(was[p]>=3&&!ok[p]?pickQ('broke'):'')||gq);
+  if(!S.bad||!S.i)S.bad=[0,0];S.bad=ok.map((x,p)=>x?0:S.bad[p]+1);
+  const gq=groupQuip(ok,(S.i|0)*7+(S.sc[0]|0),S.it),qs=S.vd?[]:H.map((h,p)=>quipFor(p,S.names,prev,S.sc,S.stk,ok,S.dts,tlim(S.it),{it:S.it,picks:S.picks,i:S.i,n:S.order.length,bad:S.bad[p],was:was[p],bet:S.bet,gq})||gq);
   if(qs.some(Boolean))setTimeout(()=>H.forEach((h,p)=>quip(h,qs[p])),650);
   const d=$('#dots').children[S.i];if(d)d.classList.add(g[0]>g[1]?'w0':g[1]>g[0]?'w1':'wt');
   {const ld=a=>a[0]>a[1]?0:a[1]>a[0]?1:-1,b=ld(prev),a=ld(S.sc);if(a>=0&&a!==b&&S.i>0)setTimeout(()=>fx('lead'),520)}
@@ -3215,7 +3302,8 @@ function netFx(ok,gain){
   const m=me(),to=(N.st&&N.st.sc&&N.st.sc[m])||0;countUp(NE,to-(gain||0),to);setTimeout(()=>flyPts(NE,gain|0),120);
   const s=N.st;if(s&&s.sc&&s.gain&&s.sc.length>1){const prev=s.sc.map((x,i)=>x-(s.gain[i]||0)),stk=s.sc.map((_,i)=>i===m?N.stk:0),oks=s.gain.map(x=>(x|0)>0);
     const dt=s.sc.map((_,i)=>i===m&&N.dts?N.dts[m]:null);
-    const t=quipFor(m,pnames(s),prev,s.sc,stk,oks,dt,tlim(N.it))||(was>=3&&!ok?pickQ('broke'):'')||groupQuip(oks,(s.g|0)*31+(s.i|0)*7+(s.sc[0]|0));if(t)setTimeout(()=>quip(NE,t),650)}
+    if(!s.i)N.bad=0;N.bad=ok?0:(N.bad||0)+1;const gq=groupQuip(oks,(s.g|0)*31+(s.i|0)*7+(s.sc[0]|0),N.it);
+    const t=s.vd?'':quipFor(m,pnames(s),prev,s.sc,stk,oks,dt,tlim(N.it),{it:N.it,picks:s.picks,i:s.i,n:s.n,bad:N.bad,was,bet:s.bet,gq})||gq;if(t)setTimeout(()=>quip(NE,t),650)}
   if([3,5,8].includes(N.stk))setTimeout(()=>fx('streak',[30,40,30]),260);
 }
 // מקלדת במחשב: האדום 1-4, הכחול 7-0, ובמשחק בכמה טלפונים 1-4
@@ -3592,6 +3680,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)MUS.stop()}
 function musUI(){document.querySelectorAll('.mus').forEach(b=>{b.classList.toggle('off',!MUSON);b.setAttribute('aria-pressed',String(!!MUSON))});document.querySelectorAll('#musSeg button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===MUSON))}
 function setMus(v){MUSON=v?1:0;try{localStorage.setItem('duel-mus',MUSON)}catch(e){}musUI();if(!MUSON)MUS.stop()}
 document.querySelectorAll('.mus').forEach(b=>b.addEventListener('click',()=>setMus(!MUSON)));
+{const ui=()=>document.querySelectorAll('#qlvSeg button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===QLV));ui();
+  $('#qlvSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;QLV=+b.dataset.v;try{localStorage.setItem('duel-quips',QLV)}catch(e){}ui()})}
 $('#musSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMus(+b.dataset.v)});
 musUI();
 // הודעות גדולות על המסך: 3-2-1, שאלה אחרונה
