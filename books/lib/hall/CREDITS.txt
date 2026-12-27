@@ -1,3 +1,5 @@
 piano.bin: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (creativecommons.org/licenses/by/3.0). Trimmed, mixed to mono and re-encoded.
 three.js: three.js, MIT License.
 The library images and the music are original to this app.
+
+mp4.js: mp4-muxer 5.2.2, Vanilagy, MIT License, https://github.com/Vanilagy/mp4-muxer

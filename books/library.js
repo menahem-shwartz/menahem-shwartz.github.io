@@ -3,7 +3,7 @@
    בלי WebGL, או כשהקבצים לא ירדו, ההצגה חוזרת למסדרון הפשוט שב-cheer.js. */
 'use strict';
 // מצב צילום: סרטון נוצר פריים אחר פריים בשעון משלו (film.js)
-const FILM = { on: false, pr: 2, shot() {} };
+const FILM = { on: false, pr: 2, calls: [], shot() {}, mark() {} };
 const HALL = 'books-hall-1', HALL_IMG = ['bay_a', 'bay_b', 'bay_full', 'pil', 'floor', 'vault', 'end', 'cell', 'cell0', 'side', 'cornice', 'base', 'plaque', 'door', 'front'];
 const hallP = {};
 const hallGet = async u => { const c = await caches.open(HALL).catch(() => null), h = await c?.match(u); if (h) return h.blob(); const r = await fetch(u); if (!r.ok) throw Error('hall ' + r.status); c?.put(u, r.clone()).catch(() => {}); return r.blob(); };

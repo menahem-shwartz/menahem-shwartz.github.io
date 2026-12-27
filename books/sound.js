@@ -66,6 +66,7 @@ const sndScore = B => ({
 
 // מפעיל את הצליל על במה פתוחה. נקרא מתוך הנגיעה עצמה, אחרת הדפדפן לא ירשה להשמיע
 function sndStart(T) {
+  if (FILM.on) return { ready: Promise.resolve(), ...Object.fromEntries(['door', 'corridor', 'topic', 'pages', 'wall'].map(k => [k, (...a) => FILM.mark(k, a)])) }; // בסרטון הקול נוצר בסוף, לפי הרגעים שנרשמו
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !fx()) return null; let ctx, B = null, score = null, dead = false; const el = T.el, btn = document.createElement('button'), D = { ready: null };
   const draw = () => { const on = sndOn(); btn.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>${on ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="m16 9.500 5 5m0-5-5 5"/>'}</svg>`; btn.setAttribute('aria-label', on ? 'השתקת הצליל' : 'הפעלת הצליל'); }, vol = (v, s = .25) => { if (B) { B.out.gain.cancelScheduledValues(ctx.currentTime); B.out.gain.setTargetAtTime(v, ctx.currentTime, s / 3); } };
   btn.className = 'sndb'; draw(); el.append(btn); btn.addEventListener('click', e => { e.stopPropagation(); saveSet({ sound: sndOn() ? 'off' : 'on' }); draw(); vol(sndOn() ? .85 : 0); });
