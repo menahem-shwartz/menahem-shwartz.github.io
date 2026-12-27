@@ -38,6 +38,7 @@ function perStep(k, d) {
 }
 function periodSheet(k = today().slice(0, 7), back) {
   perKey = k; const mon = k.length === 7, l = (mon ? doneMonth(k) : doneIn(k)).sort((a, b) => a.finish.localeCompare(b.finish)), n = l.length, pg = l.reduce((q, b) => q + (b.pages || 0), 0), g = perGoal(k), T = today(), now = T.startsWith(k), future = k > T.slice(0, k.length), left = g - n, nm = mon ? mName(k) : k, P = perStep(k, -1), N = perStep(k, 1);
+  if (!mon && n > 7 && fx()) setTimeout(() => hallWarm().catch(() => {}), 1200); // הספרייה של הצגת השנה יורדת מראש
   const last = mon ? `${k}-${p2(new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate())}` : k + '-12-31', days = dayGap(T, last) + 1;
   const say = !g ? '' : left < 0 ? `${count(-left, 'ספר אחד', 'ספרים')} מעבר ליעד` : !left ? 'היעד הושג' : now ? `${left === 1 ? 'נשאר ספר אחד' : `נשארו ${nf(left)} ספרים`}, ${count(days, 'יום אחד', 'ימים')} עד הסוף` : future ? 'עוד לא התחיל' : `חסרו ${count(left, 'ספר אחד', 'ספרים')}`;
   const nav = (v, t, s) => `<button class="icon" data-act="goals" data-v="${v}" aria-label="${t}" ${v ? '' : 'disabled'}>${s}</button>`;

@@ -1,9 +1,10 @@
 /* הארון של סוף ההצגה, על קנבס אחד. במקום עשרות שכבות שהטלפון צריך להזיז יחד, הכול מצויר פעם אחת בכל תמונה.
    אותו קנבס משמש גם להתקרבות בצביטה: בזמן התנועה הוא רק זז, וכשהאצבעות נעצרות מצויר מעליו האזור שרואים, מהכריכות המקוריות. */
 'use strict';
-function wallView(T, { l, cv, at, w, planks, box }) {
+// snap: תמונה מוכנה של הסצנה כולה (הספרייה), ואז כאן רק מתקרבים בתוכה. k0 הוא הפירוט שלה
+function wallView(T, { l, cv, at, w, planks, box, snap = null, k0: sk = 0 }) {
   const el = T.el, D = Math.min(3, devicePixelRatio || 1), VW = innerWidth, VH = innerHeight, n = l.length, h = w * 1.5, M = 14, mk = cls => { const c = document.createElement('canvas'); c.className = cls; c.width = Math.round(VW * D); c.height = Math.round(VH * D); c.setAttribute('aria-hidden', 'true'); return c; };
-  const base = mk('wcv'), x = base.getContext('2d'); $('.cam', el).after(base); x.imageSmoothingQuality = 'high';
+  const base = snap || mk('wcv'), x = base.getContext('2d'); if (!snap) $('.cam', el).after(base); x.imageSmoothingQuality = 'high';
   const shade = (c, px, py, k) => { c.save(); c.shadowColor = 'rgba(5,2,18,.75)'; c.shadowBlur = 11 * k; c.shadowOffsetY = 6 * k; c.fillStyle = '#160C38'; c.beginPath(); c.roundRect(px + 2 * k, py + 2 * k, w * k - 4 * k, h * k - 4 * k, 2 * k); c.fill(); c.restore(); };
   // כל כריכה בגודל הסופי שלה, עם הצל, מוכנה מראש
   const small = l.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.ceil((w + 2 * M) * D); c.height = Math.ceil((h + 2 * M) * D); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; shade(q, M * D, M * D, D); q.drawImage(cv[i], M * D, M * D, w * D, h * D); return c; });
@@ -29,13 +30,13 @@ function wallView(T, { l, cv, at, w, planks, box }) {
   // הציור החד קורה רק כשהמסך נח, בפרוסות קצרות, ונעצר מיד כשנוגעים שוב
   const zoom = () => {
     for (const a of T.an) if (a.effect?.target?.closest?.('.sweep,.beam,.fog,.cam,.rint,.rmid,.rpg')) a.cancel(); for (const e of $$('.sweep,.fog,.cam,.rint,.rmid,.rpg,.rcap', el)) e.remove();
-    let s = 1, tx = 0, ty = 0, S0 = null, tm = 0, tok = 0, raf = 0, run = 0, soft = base, top = null, k0 = D; const P = new Map(), MAX = Math.max(4, Math.min(9, VW * .8 / w)); el.classList.add('zm'); base.style.willChange = 'transform';
+    let s = 1, tx = 0, ty = 0, S0 = null, tm = 0, tok = 0, raf = 0, run = 0, soft = base, top = null, k0 = sk || D; const P = new Map(), MAX = Math.max(4, Math.min(9, VW * .8 / w)); el.classList.add('zm'); base.style.willChange = 'transform';
     const later = f => 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 90 }) : setTimeout(f, 12);
     // מצייר ספר אחר ספר, עד 5 מילישניות בכל פעם. מחזיר false אם נגעו במסך באמצע
     const slices = (list, my, f) => new Promise(ok => { let i = 0; const go = () => { if (my !== tok || !el.isConnected) return ok(false); const t0 = performance.now(); while (i < list.length && performance.now() - t0 < 5) f(list[i], i++); i < list.length ? later(go) : ok(true); }; later(go); });
     const shadow = (q, px, py, k) => { const m = M * k; q.drawImage(sh0, px - m, py - m, (w + 2 * M) * k, (h + 2 * M) * k); }, sh0 = document.createElement('canvas'); sh0.width = Math.ceil((w + 2 * M) * D); sh0.height = Math.ceil((h + 2 * M) * D); shade(sh0.getContext('2d'), M * D, M * D, D);
     // עותק מפורט של כל הארון, כדי שגם בתוך התנועה עצמה התמונה תהיה חדה
-    (async () => {
+    if (!snap) (async () => {
       const k = Math.min(D * 2.2, 4000 / VW, 4000 / VH, Math.sqrt(1.15e7 / (VW * VH))); if (k < D * 1.25) return; const c = document.createElement('canvas'); c.className = 'wcv'; c.width = Math.round(VW * k); c.height = Math.round(VH * k); const q = c.getContext('2d'); q.scale(k, k); q.imageSmoothingQuality = 'high'; for (const p of planks) plank(q, p); let i = 0;
       const go = () => { if (!el.isConnected) return; if (!P.size) { const t0 = performance.now(); while (i < n && performance.now() - t0 < 5) { const [px, py] = at[i]; shadow(q, px, py, 1); q.drawImage(cv[i], px, py, w, h); i++; } } if (i < n) return later(go); const swap = () => { if (P.size) return setTimeout(swap, 200); c.style.willChange = 'transform'; c.style.transform = soft.style.transform; soft.replaceWith(c); soft = c; k0 = k; base.width = 0; }; swap(); }; later(go);
     })();
