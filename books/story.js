@@ -11,7 +11,13 @@ async function storySlides(y) {
   const prev = doneIn(String(y - 1)).length, ims = new Map(); for (const b of best) if (b.cover) { const im = await createImageBitmap(b.cover).catch(() => null); if (im) ims.set(b.id, im); }
   const T = (x, s, py, size, { col = ST.ivory, w = 700, f = 'Frank', a = 1, max = 900, px = C, al = 'center' } = {}) => { x.globalAlpha = a; x.fillStyle = col; x.textAlign = al; let z = size; do { x.font = `${w} ${z}px ${f}`; } while (x.measureText(String(s)).width > max && (z -= 4) > 28); let t = String(s); while (x.measureText(t).width > max && t.length > 2) t = t.replace(/…$/, '').slice(0, -1) + '…'; x.fillText(t, px, py); x.globalAlpha = 1; };
   const up = (p, a = 0, b = .3) => { const e = part(p, a, b); return { a: e, dy: (1 - e) * 50 }; };
-  const shelf = (x, base, p, h = 330) => { const k = Math.min(l.length, 60), sp = l.slice(-k), sw = Math.min(64, 880 / Math.max(k, 10) - 5), tot = k * (sw + 5) - 5; let px = C + tot / 2, last = -1; sp.forEach((b, i) => { let c = [...b.title].reduce((a, z) => a + z.codePointAt(0), 0) % 5; if (c === last) c = (c + 1) % 5; last = c; const e = part(p, i / k * .6, i / k * .6 + .25), hh = h * (.5 + Math.min(1, (b.pages || 200) / 650) * .5); px -= sw; if (e > 0) { x.globalAlpha = e; x.fillStyle = SPINE[c]; x.beginPath(); x.roundRect(px, base - hh - (1 - e) * 240, sw, hh, [6, 6, 0, 0]); x.fill(); } px -= 5; }); x.globalAlpha = 1; x.fillStyle = ST.gold; x.beginPath(); x.roundRect(70, base, ST.W - 140, 16, 5); x.fill(); };
+  await tones(l).catch(() => {});
+  // הרבה ספרים נפרסים על שניים או שלושה מדפים, כדי שהשדרות יישארו קריאות
+  const shelf = (x, base, p, h = 330) => {
+    const n = l.length, tot = l.reduce((a, b) => a + spineOf(b).w, 0); let R = 1, k = 0; for (let r = 1; r < 4; r++) { const q = Math.min((h + (r > 1 ? 130 : 0)) / r / 112 - (r > 1 ? .3 : 0), 880 * r / (tot + 60 * (r - 1))); if (q > k * 1.1) { k = q; R = r; } }
+    const rows = [[]]; let w = 0; for (const b of l) { const q = spineOf(b).w * k; if (w + q > 900 && rows.length < R) { rows.push([]); w = 0; } rows.at(-1).push(b); w += q; } let i = 0;
+    rows.forEach((row, r) => { const y = base - (rows.length - 1 - r) * (112 * k + 34), tw = row.reduce((a, b) => a + spineOf(b).w * k, 0); let px = rows.length > 1 ? 990 : C + tw / 2; for (const b of row) { const e = part(p, i / n * .6, i / n * .6 + .25), q = spineOf(b).w * k; i++; px -= q; if (e > 0) paintSpine(x, b, px, y - (1 - e) * 240, k, e); } paintPlank(x, 70, y, ST.W - 140, 18); });
+  };
   out.push({ d: 4200, say: `${y} שלך בספרים`, draw(x, p) { let u = up(p); T(x, y, 640 + u.dy, 300, { col: ST.gold, w: 800, a: u.a }); u = up(p, .12, .4); T(x, 'השנה שלך בספרים', 770 + u.dy, 84, { a: u.a }); shelf(x, 1400, p * 1.15); } });
   out.push({ d: 4200, say: `${count(n, 'ספר אחד', 'ספרים')}, ${nf(pg)} עמודים`, draw(x, p) { const e = part(p, .05, .55); let u = up(p); T(x, 'סיימת לקרוא', 560 + u.dy, 72, { a: u.a, col: ST.soft }); T(x, nf(Math.round(n * e)), 960, 440, { col: ST.gold, w: 800, a: u.a }); T(x, n === 1 ? 'ספר' : 'ספרים', 1090, 100, { a: u.a }); u = up(p, .45, .7); if (pg) T(x, `${nf(pg)} עמודים`, 1270 + u.dy, 70, { a: u.a }); u = up(p, .6, .85); const s = goal && n >= goal ? `היעד של ${nf(goal)} הושג` : prev && n !== prev ? `${nf(Math.abs(n - prev))} ${n > prev ? 'יותר' : 'פחות'} מאשר ב-${y - 1}` : ''; if (s) T(x, s, 1390 + u.dy, 54, { a: u.a, col: ST.soft, f: 'Rubik', w: 400 }); } });
   const solo = months.filter(v => v === months[mb]).length === 1, act = months.filter(Boolean).length, mt = solo ? ['החודש הפורה ביותר', MONF[mb], `${nf(months[mb])} ספרים`] : ['סיימת ספרים לאורך', count(act, 'חודש אחד', 'חודשים'), act === 12 ? 'שנה שלמה בלי הפסקה' : 'של קריאה'];
@@ -24,7 +30,7 @@ async function storySlides(y) {
 }
 function storyFrame(x, slides, t, bars) {
   let i = 0, a = t; while (i < slides.length - 1 && a >= slides[i].d) a -= slides[i++].d; const s = slides[i], g = x.createLinearGradient(0, 0, ST.W, ST.H); g.addColorStop(0, '#3E2A8C'); g.addColorStop(.5, '#251659'); g.addColorStop(1, '#150C33');
-  x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, 0, ST.W, ST.H); x.strokeStyle = 'rgba(207,165,80,.5)'; x.lineWidth = 3; x.strokeRect(38, 38, ST.W - 76, ST.H - 76); x.direction = 'rtl'; x.textBaseline = 'alphabetic';
+  x.globalAlpha = 1; x.textBaseline = 'alphabetic'; x.fillStyle = g; x.fillRect(0, 0, ST.W, ST.H); x.strokeStyle = 'rgba(207,165,80,.5)'; x.lineWidth = 3; x.strokeRect(38, 38, ST.W - 76, ST.H - 76); x.direction = 'rtl'; x.textBaseline = 'alphabetic';
   s.draw(x, calm() ? 1 : Math.min(1, a / (s.d * .72)));
   if (bars) { const w = (ST.W - 160 - (slides.length - 1) * 12) / slides.length; slides.forEach((q, k) => { const px = ST.W - 80 - (k + 1) * w - k * 12, f = k < i ? 1 : k > i ? 0 : Math.min(1, a / q.d); x.fillStyle = 'rgba(245,239,226,.25)'; x.fillRect(px, 76, w, 8); x.fillStyle = ST.ivory; x.fillRect(px + w * (1 - f), 76, w * f, 8); }); }
   return i;
@@ -46,7 +52,7 @@ async function story(y) {
     raf = requestAnimationFrame(tick);
   };
   const video = () => {
-    const type = ['video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); let m; try { m = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 5e6 }); } catch { msg = 'הטלפון הזה לא יודע להכין סרטון. אפשר לשתף תמונה.'; return bar(); }
+    const type = ['video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); let m; try { m = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 12e6 }); } catch { msg = 'הטלפון הזה לא יודע להכין סרטון. אפשר לשתף תמונה.'; return bar(); }
     const parts = [], r = rec = { m }; msg = ''; m.ondataavailable = e => e.data.size && parts.push(e.data);
     m.onstop = () => { if (r.dead) return; rec = null; const mt = type.split(';')[0]; file = new File([new Blob(parts, { type: mt })], `my-shelf-${y}.${mt.endsWith('mp4') ? 'mp4' : 'webm'}`, { type: mt }); msg = 'הסרטון מוכן'; bar(); };
     t = 0; run = true; pauseUi(); last = performance.now(); m.start(1000); bar();

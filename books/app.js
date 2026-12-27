@@ -73,6 +73,7 @@ const I = {
   shelf: '<path d="M4 4h4v14H4zM10 7h4v11h-4zM16.500 5.500l3.500 1-3 12-3-.8M3 21h18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   stats: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>', quote: '<path d="M10 7H5v6h5zm0 6c0 2.500-1.500 4-4 4M19 7h-5v6h5zm0 6c0 2.500-1.500 4-4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .330 1.820l.060.060a2 2 0 1 1-2.830 2.830l-.060-.060a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.090a1.650 1.650 0 0 0-2.900-1.090l-.060.060a2 2 0 1 1-2.830-2.830l.060-.060a1.650 1.650 0 0 0-1.170-2.800H3a2 2 0 0 1 0-4h.090a1.650 1.650 0 0 0 1.090-2.900l-.060-.060a2 2 0 1 1 2.830-2.830l.060.060a1.650 1.650 0 0 0 2.800-1.170V3a2 2 0 0 1 4 0v.090a1.650 1.650 0 0 0 2.800 1.170l.060-.060a2 2 0 1 1 2.830 2.830l-.060.060a1.650 1.650 0 0 0 1.170 2.800H21a2 2 0 0 1 0 4h-.090a1.650 1.650 0 0 0-1.510 1z"/>',
+  chev: '<path d="M7 10l5 5 5-5"/>',
   back: '<path d="M5 12h14M13 6l6 6-6 6"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', tune: '<path d="M4 7h16M7 12h10M10 17h4"/>', phone: '<path d="M7 3h10v18H7zM11 18h2"/>',
   cloud: '<path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', cam: '<path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>', bolt: '<path d="M13 3L6 13.500h5L10 21l7-10.500h-5z"/>', lens: '<path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',
   clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', img: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.200"/>',
@@ -195,19 +196,10 @@ function render() {
   if (tab !== 'lib') endDrill(); winSoon();
   $('#nav').innerHTML = TABS.map(([k, l, i]) => k === 'add' ? `<button class="plus" data-act="add" aria-label="הוספת ספר"><span>${ic(i)}</span></button>` : `<button data-act="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><span class="ni">${ic(i)}</span>${l}</button>`).join('');
   $('#view').innerHTML = { home, lib: library, stats, quotes }[tab]();
-  if (tab === 'home') carousel(); if (tab === 'lib') { showChips(); $('#flt').classList.toggle('on', lib.sort !== 'date' || !!lib.g); }
+  if (tab === 'home') { shelfReady(); carousel(); } if (tab === 'lib') { showChips(); $('#flt').classList.toggle('on', lib.sort !== 'date' || !!lib.g || !!lib.m); }
 }
 const topbar = (h, extra = '') => `<div class="top"><h1>${h}</h1><div class="row">${extra}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div></div>`;
 
-// המדף: כל ספר שהסתיים השנה הוא שדרה. הגובה לפי מספר העמודים, והמקום הריק הוא מה שנשאר עד היעד
-const SPINE = ['#F2EADA', '#CFA550', '#7FA3B8', '#A8505A', '#A799D6'];
-function shelfHero() {
-  const y = today().slice(0, 4), d = doneIn(y).sort((a, b) => a.finish.localeCompare(b.finish)), goal = S.set.goalYear, left = Math.max(0, goal - d.length); let p = -1;
-  const sp = d.map(b => { let c = [...b.title].reduce((a, x) => a + x.codePointAt(0), 0) % 5; if (c === p) c = (c + 1) % 5; p = c; return `<i style="height:${Math.round(50 + Math.min(1, (b.pages || 200) / 650) * 50)}%;background:${SPINE[c]}"></i>`; }).join('') + '<i class="gap"></i>'.repeat(Math.min(left, 120));
-  return `<header class="hero"><div class="top"><h1>המדף שלי</h1>${allDone().length ? `<button class="lvc" data-act="allbadges">${level().name}</button>` : ''}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>
-   <button class="yshelf" data-act="thisyear" ${d.length ? '' : 'disabled'}><span class="spines${d.length + left > 70 ? ' thin' : ''}" aria-hidden="true">${sp}</span><span class="plank"></span>
-   <span class="cap"><b>${count(d.length, 'ספר אחד', 'ספרים')} ב-${y}</b><span>${left ? `עוד ${nf(left)} ליעד של ${nf(goal)}` : `עברת את היעד של ${nf(goal)}`}</span></span></button></header>`.replace('עברת את', d.length === goal ? 'הגעת אל' : 'עברת את').replace('אל היעד', 'ליעד');
-}
 // התקנה: בלי זה האפליקציה נשארת לשונית בדפדפן
 let installEv = null;
 const installed = () => !!NA || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode:${m})`).matches) || navigator.standalone;
@@ -234,8 +226,7 @@ function nowPanel() {
   const b = book(cur), el = $('#now'); if (!b || !el) return;
   const pc = b.pages ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0, end = atEnd(b);
   el.innerHTML = `<div class="t">${esc(b.title)}</div><div class="sub">${esc(b.author)}</div>
-   ${b.pages ? `<div class="bar"><i style="width:${pc}%"></i></div><div class="row between sub num"><span>עמוד ${nf(b.page)} מתוך ${nf(b.pages)}</span><span>${pc}%</span></div>
-   <div class="sub" style="min-height:21px">${end ? 'הגעת לעמוד האחרון. נשאר רק לסמן שסיימת.' : eta(b)}</div>`
+   ${b.pages ? `<div class="bar"><i style="width:${pc}%"></i></div><div class="row between sub num"><span>עמוד ${nf(b.page)} מתוך ${nf(b.pages)}, ${pc}%</span><span>${end ? 'הגעת לסוף' : eta(b).replace('בקצב הזה תסיים ב-', 'סיום צפוי ')}</span></div>`
     : `<div class="sub num" style="margin-top:12px">${b.page ? `עמוד ${nf(b.page)}` : 'עוד לא נרשמה התקדמות'}</div><button class="btn s" style="margin-top:8px" data-act="field" data-id="${b.id}" data-f="pages">${ic('plus')}הוספת מספר העמודים בספר</button>`}
    <div class="row" style="margin-top:10px">${end ? `<button class="btn p g" data-act="finish" data-id="${b.id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${b.id}">תיקון עמוד</button>` : `<button class="btn p g" data-act="progress" data-id="${b.id}">עדכון התקדמות</button><button class="btn" data-act="timer" data-id="${b.id}">${ic('clock')}טיימר</button>`}<button class="btn" style="padding:10px 14px" data-act="quote" data-book="${b.id}" aria-label="ציטוט חדש">${ic('quote')}</button></div>`;
 }
@@ -293,23 +284,21 @@ function libBody() {
   const ys = Object.keys(by).filter(y => y !== NOY).sort().reverse(); if (by[NOY]) ys.push(NOY);
   const y = lib.y === 'all' || by[lib.y] ? lib.y : ys[0], bar = `<div class="chips" id="ych" role="group" aria-label="שנה">${chip('ly', 'all', y === 'all', 'כל השנים', l.length)}${ys.map(k => chip('ly', k, y === k, k, by[k].length)).join('')}</div>`;
   if (y === 'all') return bar + (lib.sort !== 'date' ? `<h2>${dn(l.length)}</h2>${grid(l)}` : ys.map(k => `<button class="card yr" data-act="ly" data-v="${k}"><span class="row between"><b>${k}</b><span class="sub">${dn(by[k].length)}</span></span><span class="yc">${by[k].slice(0, 5).map(b => cover(b)).join('')}</span></button>`).join(''));
-  const bs = by[y], mo = {}; bs.forEach(b => (mo[b.finish.slice(5, 7)] ||= []).push(b));
-  const ms = y === NOY ? [] : Object.keys(mo).sort().reverse(), m = mo[lib.m] && ms.length ? lib.m : '', show = m ? mo[m] : bs, nm = k => MONF[+k - 1];
-  const mbar = ms.length > 1 ? `<div class="chips m" id="mch" role="group" aria-label="חודש">${chip('lm', '', !m, 'כל השנה')}${ms.map(k => chip('lm', k, m === k, nm(k), mo[k].length)).join('')}</div>` : '';
-  const body = lib.sort !== 'date' || !ms.length ? `<h2>${m ? nm(m) + ' ' : ''}${y} <span class="sub">${dn(show.length)}</span></h2>${grid(show)}`
-    : (m ? [m] : ms).map(k => `<h2>${nm(k)} ${y} <span class="sub">${dn(mo[k].length)}</span></h2><div class="grid">${mo[k].map(libCell).join('')}</div>`).join('');
-  // מעבר לתקופה הסמוכה מתחתית הרשימה
-  const seq = m ? ms : ys, at = seq.indexOf(m || y), act = m ? 'lm' : 'ly', lab = k => m ? nm(k) : k, older = seq[at + 1], newer = seq[at - 1];
-  return bar + mbar + body + (older || newer ? `<div class="row" style="margin-top:26px">${newer ? `<button class="btn g" data-act="${act}" data-v="${newer}" data-top="1">› ${lab(newer)}</button>` : ''}${older ? `<button class="btn g" data-act="${act}" data-v="${older}" data-top="1">${lab(older)} ‹</button>` : ''}</div>` : '');
+  const bs = by[y], ms = y === NOY ? [] : [...new Set(bs.map(b => b.finish.slice(5, 7)))].sort().reverse(), m = ms.includes(lib.m) ? lib.m : '', show = m ? bs.filter(b => b.finish.slice(5, 7) === m) : bs, nm = k => MONF[+k - 1];
+  // רצף אחד: שם החודש מופיע רק מעל הספר הראשון שלו
+  let was = ''; const flow = lib.sort === 'date' && ms.length > 0, body = flow ? `<div class="grid flow">${show.map(b => { const k = b.finish.slice(5, 7), first = k !== was; was = k; return libCell(b).replace('>', `><span class="mo${first ? ' on' : ''}">${first ? nm(k) : ''}</span>`); }).join('')}</div>` : `<div style="height:16px"></div>${grid(show)}`;
+  const tag = m ? `<button class="btn s" style="margin-top:12px" data-act="lm" data-v="">${nm(m)}, ${dn(show.length)}${ic('x')}</button>` : '';
+  const at = ys.indexOf(y), older = ys[at + 1], newer = ys[at - 1];
+  return bar + tag + body + (older || newer ? `<div class="row" style="margin-top:26px">${newer ? `<button class="btn g" data-act="ly" data-v="${newer}" data-top="1">› ${newer}</button>` : ''}${older ? `<button class="btn g" data-act="ly" data-v="${older}" data-top="1">${older} ‹</button>` : ''}</div>` : '');
 }
 const MONF = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 // מצייר את הרשימה מחדש, ושומר על השבב הנבחר גלוי
 function filterSheet() {
-  const y = $('#sheet').hidden ? 0 : $('.sh').scrollTop, gs = [...new Set(S.books.flatMap(genresOf))].sort((a, b) => a.localeCompare(b, 'he')), c = (a, v, on, l) => `<button data-act="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
-  sheet('מיון וסינון', `<h3>מיון</h3><div class="chips wrap">${[['date', 'תאריך'], ['title', 'שם הספר'], ['author', 'סופר'], ['rating', 'דירוג'], ['pages', 'אורך']].map(([v, l]) => c('lsort', v, lib.sort === v, l)).join('')}</div><h3>ז'אנר</h3><div class="chips wrap">${c('lgen', '', !lib.g, 'הכול')}${gs.map(g => c('lgen', g, lib.g === g, g)).join('')}</div><div class="row" style="margin-top:22px"><button class="btn p g" data-act="close">הצגה</button><button class="btn" data-act="freset">איפוס</button></div>`); $('.sh').scrollTop = y;
+  const y = $('#sheet').hidden ? 0 : $('.sh').scrollTop, dn1 = allDone(), yy = lib.y || yearOf(dn1.reduce((a, b) => (b.finish || '') > (a.finish || '') ? b : a, {})), ms = lib.st === 'done' && /^\d{4}$/.test(yy) ? [...new Set(doneIn(yy).map(b => b.finish.slice(5, 7)))].sort() : [], gs = [...new Set(S.books.flatMap(genresOf))].sort((a, b) => a.localeCompare(b, 'he')), c = (a, v, on, l) => `<button data-act="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+  sheet('מיון וסינון', `<h3>מיון</h3><div class="chips wrap">${[['date', 'תאריך'], ['title', 'שם הספר'], ['author', 'סופר'], ['rating', 'דירוג'], ['pages', 'אורך']].map(([v, l]) => c('lsort', v, lib.sort === v, l)).join('')}</div>${ms.length > 1 ? `<h3>חודש ב-${yy}</h3><div class="chips wrap">${c('lmf', '', !lib.m, 'כל השנה')}${ms.map(k => c('lmf', k, lib.m === k, MONF[+k - 1])).join('')}</div>` : ''}<h3>ז'אנר</h3><div class="chips wrap">${c('lgen', '', !lib.g, 'הכול')}${gs.map(g => c('lgen', g, lib.g === g, g)).join('')}</div><div class="row" style="margin-top:22px"><button class="btn p g" data-act="close">הצגה</button><button class="btn" data-act="freset">איפוס</button></div>`); $('.sh').scrollTop = y;
 }
 function drawLib(top) {
-  $('#flt')?.classList.toggle('on', lib.sort !== 'date' || !!lib.g);
+  $('#flt')?.classList.toggle('on', lib.sort !== 'date' || !!lib.g || !!lib.m);
   $('#libl').innerHTML = libList(); showChips();
   if (top) scrollTo(0, 0);
 }
@@ -323,7 +312,7 @@ function calendar() {
   if (!S.sessions.length) return ''; if (!calM) { const sy = statYear(), l = S.sessions.filter(s => sy === 'all' || s.date.startsWith(sy)); if (!l.length) return ''; calM = l.reduce((a, s) => s.date > a ? s.date : a, '').slice(0, 7); }
   const [y, m] = calM.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate(), cells = Array(first).fill('<span></span>');
   for (let d = 1; d <= n; d++) { const k = calM + '-' + p2(d), bs = [...new Set(S.sessions.filter(s => s.date === k).map(s => s.bookId))].map(book).filter(Boolean); cells.push(bs.length ? `<button data-act="day" data-v="${k}" aria-label="${fmt(k)}, ${count(bs.length, 'ספר אחד', 'ספרים')}">${cover(bs[0])}<em>${d}${bs.length > 1 ? ` <u>+${bs.length - 1}</u>` : ''}</em></button>` : `<span class="nd">${d}</span>`); }
-  return `<div class="row between" style="margin-top:24px"><h2 style="margin:0">לוח קריאה</h2><div class="row" style="gap:0"><button class="btn s" data-act="cal" data-n="-1" aria-label="החודש הקודם">›</button><b style="min-width:92px;text-align:center">${MON[m - 1]} ${y}</b><button class="btn s" data-act="cal" data-n="1" aria-label="החודש הבא">‹</button></div></div><div class="card cal" style="margin-top:10px">${[...'אבגדהוש'].map(x => `<b>${x}</b>`).join('')}${cells.join('')}</div>`;
+  return `<div class="row" style="gap:0;justify-content:center"><button class="btn s" data-act="cal" data-n="-1" aria-label="החודש הקודם">›</button><b style="min-width:92px;text-align:center">${MON[m - 1]} ${y}</b><button class="btn s" data-act="cal" data-n="1" aria-label="החודש הבא">‹</button></div><div class="cal" style="margin-top:6px">${[...'אבגדהוש'].map(x => `<b>${x}</b>`).join('')}${cells.join('')}</div>`;
 }
 function daySheet(k) {
   const l = S.sessions.filter(s => s.date === k);
@@ -333,9 +322,12 @@ function genreSheet(id) {
   const b = book(id);
   sheet("ז'אנרים", `<form data-form="field" data-id="${id}" data-f="genre"><p><b>${esc(b.title)}</b><br><span class="sub">${b.genre ? "אלה הז'אנרים שמצאתי. אפשר לאשר או לשנות." : "לא זיהיתי ז'אנר. אפשר לבחור, או לאשר בלי."}</span></p>${genreForm(b)}<button class="btn p" style="width:100%;margin-top:18px">אישור</button></form>`);
 }
+// ציטוט היום: מתחלף פעם ביום
+const quoteDay = l => l[hash(today()) % l.length];
 function quotes() {
-  const l = [...S.quotes].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  return topbar('ציטוטים', `<button class="icon" data-act="quote" aria-label="ציטוט חדש">${ic('plus')}</button>`) + (S.books.length ? `<button class="btn" style="width:100%;margin-bottom:14px" data-act="ideas">${ic('find')}הצעות לציטוטים מהספרים שלי</button>` : '') + (l.map(quoteCard).join('') || `<div class="empty"><p class="sub">משפט שתרצה לזכור? שומרים אותו כאן.</p><button class="btn p" data-act="quote">ציטוט חדש</button></div>`);
+  const l = [...S.quotes].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), q = l.length && quoteDay(l), b = q && book(q.bookId), of = q && quoteOf(q);
+  return topbar('ציטוטים', `<button class="icon" data-act="quote" aria-label="ציטוט חדש">${ic('plus')}</button>`) + (q ? `<section class="qd"><span class="qm" aria-hidden="true">”</span><p class="${q.text.length > 170 ? 'long' : ''}">${esc(q.text)}</p><div class="row between"><div class="row" style="gap:12px;min-width:0">${b ? `<button data-act="book" data-id="${b.id}" class="qc1" aria-label="${esc(b.title)}">${cover(b)}</button>` : ''}<span style="min-width:0"><b>${esc(of.title || of.author)}</b>${of.title && of.author ? `<span>${esc(of.author)}</span>` : ''}</span></div><button class="icon" data-act="qshare" data-id="${q.id}" aria-label="שיתוף">${ic('share')}</button><button class="icon" data-act="quote" data-id="${q.id}" aria-label="עריכה">${ic('edit')}</button></div></section>` : '') +
+    (S.books.length ? `<button class="btn" style="width:100%;margin-bottom:14px" data-act="ideas">${ic('find')}הצעות לציטוטים מהספרים שלי</button>` : '') + (l.length ? `<div class="qs">${l.filter(x => x !== q).map(quoteCard).join('')}</div>` : `<div class="empty"><h1>משפט ששווה לזכור</h1><p class="sub">מצלמים או מקלידים אותו, והוא יחכה לך כאן.</p><button class="btn p" data-act="quote">ציטוט חדש</button></div>`);
 }
 // ציטוט שהספר שלו נמחק שומר את השם והסופר אצלו
 const quoteOf = q => { const b = book(q.bookId); return b || { title: q.bookTitle || (q.bookId ? 'ספר שנמחק' : ''), author: q.bookAuthor || '' }; };
@@ -355,16 +347,17 @@ function bookSheet(id) {
   const b = book(id); if (!b) return;
   const ss = S.sessions.filter(s => s.bookId === id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), qs = S.quotes.filter(q => q.bookId === id);
   const rd = readsOf(b), min = ss.reduce((a, s) => a + s.minutes, 0);
-  sheet('פרטי הספר', `<div class="row" style="align-items:flex-start;gap:16px"><button data-act="coverpick" data-id="${id}" style="width:124px;flex:none;padding:0" aria-label="החלפת כריכה">${cover(b)}<span class="sub">החלפת כריכה</span></button>
-    <div style="min-width:0"><b class="bt">${esc(b.title)}</b><div>${esc(b.author)}</div><div class="sub" style="margin-top:8px">${[STB[b.status] + (rd.length && b.status === 'reading' ? ', קריאה חוזרת' : ''), b.pages && (b.status === 'reading' ? `עמוד ${nf(b.page)} מתוך ${nf(b.pages)}` : nf(b.pages) + ' עמודים'), min && nf(min) + ' דקות קריאה'].filter(Boolean).map(esc).join('<br>')}</div>${b.rating ? `<div style="color:var(--star);font-size:20px" role="img" aria-label="דירוג ${b.rating} מתוך 5">${'★'.repeat(b.rating)}${b.rating % 1 ? '½' : ''}</div>` : ''}</div></div>
-   <div class="row wrap" style="margin:16px 0">${atEnd(b) ? `<button class="btn p g" data-act="finish" data-id="${id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${id}">תיקון עמוד</button>` : b.status === 'reading' ? `<button class="btn p g" data-act="progress" data-id="${id}">עדכון התקדמות</button><button class="btn" data-act="finish" data-id="${id}">סיימתי</button>` : `<button class="btn p g" data-act="startread" data-id="${id}">${b.status === 'done' ? 'קריאה חוזרת' : 'מתחיל לקרוא'}</button>${b.status === 'later' ? `<button class="btn" data-act="finish" data-id="${id}">קראתי</button>` : ''}`}${b.status === 'reading' && b.reads?.length ? `<button class="btn" data-act="unread" data-id="${id}">ביטול הקריאה החוזרת</button>` : ''}</div>
-   <div class="row between"><h2 style="margin:0">פרטים</h2><button class="btn s" data-act="edit" data-id="${id}">${ic('edit')}עריכת הכול</button></div>
-   <p class="sub" style="margin-top:4px">לחיצה על שורה פותחת אותה לתיקון.</p>
-   <div class="card list" style="margin:10px 0 22px">${Object.entries(BF).filter(([, f]) => !f[2] || f[2](b)).map(([k, [l, show]]) => { const v = show(b); return `<button class="li fr" data-act="field" data-id="${id}" data-f="${k}"><span class="sub">${l}</span><span class="fv${v ? '' : ' no'}">${v ? esc(v) : 'הוספה'}</span></button>`; }).join('')}</div>
+  const pc = b.pages ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0, tn = spineOf(b), q0 = qs[0];
+  sheet('פרטי הספר', `<div class="bkh" style="--c:${tn.c}"><button class="bkc" data-act="coverpick" data-id="${id}" aria-label="החלפת כריכה">${cover(b)}</button><h1>${esc(b.title)}</h1><p>${esc(b.author)}</p><p class="sub">${[STB[b.status] + (rd.length && b.status === 'reading' ? ', קריאה חוזרת' : ''), b.pages && nf(b.pages) + ' עמודים', min && nf(min) + ' דקות קריאה'].filter(Boolean).map(esc).join(' · ')}</p>
+     ${b.status === 'reading' && b.pages ? `<div class="bar"><i style="width:${pc}%"></i></div><div class="row between sub num"><span>עמוד ${nf(b.page)} מתוך ${nf(b.pages)}</span><span>${pc}%</span></div>` : ''}${b.status === 'done' || b.rating ? `<button class="bkr" data-act="field" data-id="${id}" data-f="rating" aria-label="${b.rating ? `דירוג ${b.rating} מתוך 5. שינוי` : 'הוספת דירוג'}">${[1, 2, 3, 4, 5].map(n => `<i class="${b.rating >= n ? 'on' : b.rating > n - 1 ? 'half' : ''}">★</i>`).join('')}</button>` : ''}</div>
+   <div class="row wrap" style="margin:18px 0 26px">${atEnd(b) ? `<button class="btn p g" data-act="finish" data-id="${id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${id}">תיקון עמוד</button>` : b.status === 'reading' ? `<button class="btn p g" data-act="progress" data-id="${id}">עדכון התקדמות</button><button class="btn" data-act="finish" data-id="${id}">סיימתי</button>` : `<button class="btn p g" data-act="startread" data-id="${id}">${b.status === 'done' ? 'קריאה חוזרת' : 'מתחיל לקרוא'}</button>${b.status === 'later' ? `<button class="btn" data-act="finish" data-id="${id}">קראתי</button>` : ''}`}${b.status === 'reading' && b.reads?.length ? `<button class="btn" data-act="unread" data-id="${id}">ביטול הקריאה החוזרת</button>` : ''}</div>
+   ${b.review ? `<button class="rvw" data-act="field" data-id="${id}" data-f="review" aria-label="עריכת הדעה שלי"><span class="sub">דעתי על הספר</span>${esc(b.review)}</button>` : ''}
+   <div class="row between"><h2 style="margin:0">ציטוטים</h2><span class="row"><button class="btn s" data-act="ideas" data-book="${id}">הצעות</button><button class="btn s" data-act="quote" data-book="${id}">הוספה</button></span></div><div style="margin:12px 0 26px">${qs.map(quoteCard).join('') || '<p class="sub">אין ציטוטים מהספר הזה.</p>'}</div>
    <div class="row between"><h2 style="margin:0">הקריאות שלי</h2><button class="btn s" data-act="read" data-id="${id}" data-i="new">הוספת קריאה</button></div><div class="${rd.length ? 'card ' : ''}list" style="margin:12px 0 22px">${rd.map(x => `<button class="li" data-act="read" data-id="${id}" data-i="${x.ri}" aria-label="עריכת קריאה ${x.nth}"><span style="flex:1"><b>קריאה ${x.nth}</b><br><span class="sub">${x.finish ? 'הסתיימה ' + fmt(x.finish) : 'בלי תאריך סיום'}</span></span>${x.rating ? `<span style="color:var(--star)">★ ${x.rating}</span>` : ''}${ic('edit')}</button>`).join('') || '<p class="sub">עוד לא סיימת את הספר. קראת אותו פעם? אפשר להוסיף.</p>'}</div>
    <div class="row between"><h2 style="margin:0">יומן קריאה</h2><button class="btn s" data-act="sess" data-book="${id}" data-id="">הוספת רישום</button></div><div class="${ss.length ? 'card ' : ''}list" style="margin:12px 0 22px">${ss.map(s => `<button class="li between" data-act="sess" data-id="${s.id}" data-book="${id}"><span>${fmt(s.date)}</span><span class="sub" style="flex:1;text-align:end">${[s.pages && nf(s.pages) + " עמ'", s.minutes && nf(s.minutes) + " דק'"].filter(Boolean).join(' · ')}</span>${ic('edit')}</button>`).join('') || '<p class="sub">עדכוני ההתקדמות של הספר יופיעו כאן.</p>'}</div>
-   <div class="row between"><h2 style="margin:0">ציטוטים</h2><span class="row"><button class="btn s" data-act="ideas" data-book="${id}">הצעות</button><button class="btn s" data-act="quote" data-book="${id}">הוספה</button></span></div><div style="margin-top:12px">${qs.map(quoteCard).join('') || '<p class="sub">אין ציטוטים מהספר הזה.</p>'}</div>
+   <details class="fold solo" data-k="bk"${folds.has('bk') ? ' open' : ''}><summary><span><b>כל הפרטים</b><span class="sub">${[b.genre, b.publisher, b.year].filter(Boolean).map(esc).join(' · ') || "ז'אנר, הוצאה, סדרה ותגיות"}</span></span>${ic('chev')}</summary><div class="fb"><div class="row between"><span class="sub">לחיצה על שורה פותחת אותה לתיקון.</span><button class="btn s" data-act="edit" data-id="${id}">${ic('edit')}עריכת הכול</button></div><div class="list">${Object.entries(BF).filter(([, f]) => !f[2] || f[2](b)).map(([k, [l, show]]) => { const v = show(b); return `<button class="li fr" data-act="field" data-id="${id}" data-f="${k}"><span class="sub">${l}</span><span class="fv${v ? '' : ' no'}">${v ? esc(v) : 'הוספה'}</span></button>`; }).join('')}</div></div></details>
    <button class="btn bad" style="width:100%;margin-top:18px" data-act="delbook" data-id="${id}">מחיקת הספר</button>`, { full: true, key: 'book:' + id, again: () => bookSheet(id) });
+  if (b.cover && TN[b.id]?.k !== toneKey(b)) tones([b]).then(() => { if (here?.key === 'book:' + id) $('.bkh')?.style.setProperty('--c', spineOf(b).c); }).catch(() => {});
 }
 // תיקון של פרט אחד מדף הספר
 function fieldSheet(id, k) {
@@ -473,14 +466,17 @@ async function srcOpen(q) {
   const d = await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,subject,editions,editions.title,editions.cover_i`);
   return (d.docs || []).map(x => { const e = x.editions?.docs?.[0] || {}, c = e.cover_i || x.cover_i; return { title: e.title || x.title, author: (x.author_name || []).slice(0, 2).join(', '), pages: x.number_of_pages_median || 0, year: x.first_publish_year || 0, category: (x.subject || []).slice(0, 12).join(', '), cover: c > 0 ? `https://covers.openlibrary.org/b/id/${c}-L.jpg` : '', source: 'Open Library' }; });
 }
-async function lookup(q) {
-  const r = await Promise.allSettled([srcEvrit(q), srcGoogle(q), srcOpen(q)]);
-  const seen = new Set(), out = r.flatMap(x => x.status === 'fulfilled' ? x.value : []).filter(b => { if (!b.title) return false; const k = norm(b.title) + '|' + b.source; if (seen.has(k)) return false; seen.add(k); return true; });
+// part נקראת בכל פעם שמקור עונה, כדי שלא יחכו לאיטי ביותר
+async function lookup(q, part) {
   const nq = norm(q), sc = b => { const t = norm(b.title); return (t === nq ? 5 : t && (t.includes(nq) || nq.includes(t)) ? 3 : 0) + (b.cover ? 1.5 : 0) + (b.pages ? 1 : 0) + (b.source === 'עברית' ? .5 : 0); };
-  out.sort((a, b) => sc(b) - sc(a));
+  const got = [], pack = () => { const seen = new Set(), out = got.flat().filter(b => { if (!b.title) return false; const k = norm(b.title) + '|' + b.source; if (seen.has(k)) return false; seen.add(k); return true; }); return out.sort((a, b) => sc(b) - sc(a)); };
+  const r = await Promise.allSettled([srcEvrit(q), srcGoogle(q), srcOpen(q)].map((p, i) => p.then(l => { got[i] = l; if (part && l.length) part(pack().filter(b => sc(b) >= 3)); return l; }))), out = pack();
   // down: שרת החיפוש בעברית לא ענה, גם אם המקורות האחרים החזירו משהו
   return { list: out, down: r[0].status === 'rejected', failed: !out.length && r.some(x => x.status === 'rejected') };
 }
+// השרת טוען את רשימות החנויות בפנייה הראשונה. מעירים אותו כשמסך ההוספה נפתח, לפני שהקלידו
+let warmAt = 0;
+const warm = () => { if (!LOOK() || DEMO || Date.now() - warmAt < 6e5) return; warmAt = Date.now(); fetch(LOOK() + '?covers=' + encodeURIComponent('warm|'), { cache: 'no-store' }).catch(() => {}); };
 async function shrink(blob) { // כריכה עד 600 פיקסלים, כדי שהגיבוי יישאר קטן
   const im = await createImageBitmap(blob, { imageOrientation: 'from-image' }), k = Math.min(1, 600 / im.width, 900 / im.height), c = document.createElement('canvas');
   c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
@@ -499,7 +495,7 @@ let results = [], seq = 0, deb, addSt = '', addQ = '';
 function addSheet(q = '', st = '') {
   addSt = st; addQ = q;
   sheet('הוספת ספר', `<div class="row"><input class="f" id="addq" type="search" placeholder="שם הספר, סופר, ISBN או קישור" aria-label="חיפוש ספר" value="${esc(q)}" enterkeyhint="search"><button class="btn p" style="padding:10px 14px" data-act="scan" aria-label="סריקת ברקוד">${ic('scan')}</button></div><div id="addr" aria-live="polite">${addHelp()}</div>`, { full: true, key: 'add', again: () => addSheet(addQ, addSt) });
-  if (q) runSearch(q); else $('#addq').focus();
+  warm(); if (q) runSearch(q); else $('#addq').focus();
 }
 const manualBtn = `<button class="btn" style="width:100%;margin-top:16px" data-act="manual">הוספה ידנית</button>`;
 const retryBtn = `<button class="btn p" style="width:100%" data-act="retry">ניסיון חוזר</button>`;
@@ -507,13 +503,16 @@ const addHelp = () => `<p class="note">מתחילים להקליד, והכריכ
 async function runSearch(q) {
   q = addQ = q.trim(); const my = ++seq, el = () => $('#addr'); if (!el()) return;
   if (q.length < 2) { el().innerHTML = addHelp(); return; }
-  el().innerHTML = '<p class="sub" style="padding:22px 0;text-align:center">מחפש…</p>';
+  const row = (b, i) => { const have = dup(b); return `<div class="res"><div class="rcv">${cover(b, safeUrl(b.cover))}</div><div class="in"><div class="t">${esc(b.title)}</div><div class="sub">${[b.author, b.pages && nf(b.pages) + ' עמודים', b.source].filter(Boolean).map(esc).join(' · ')}</div>
+     ${have ? `<button class="btn s" style="margin-top:10px" data-act="book" data-id="${have.id}">כבר במדף</button>` : `<div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn s p" data-act="addr" data-i="${i}" data-st="reading">קורא עכשיו</button><button class="btn s" data-act="addr" data-i="${i}" data-st="later">לקרוא</button><button class="btn s" data-act="addr" data-i="${i}" data-st="done">קראתי</button></div>`}</div></div>`; };
+  const bone = '<div class="res bone" aria-hidden="true"><div class="rcv"><span class="cover"></span></div><div class="in"><i style="width:62%"></i><i style="width:40%"></i><i class="bt2"></i></div></div>', wait = n => `<div id="adw"><p class="vh">מחפש</p>${bone.repeat(n)}</div>`;
+  results = []; el().innerHTML = `<div id="adl"></div>${wait(4)}`;
+  // תוצאה שכבר מוצגת לא זזה ממקומה, כדי שלא ילחצו בטעות על ספר אחר
+  const same = b => norm(b.title) + '|' + b.source, show = l => { if (my !== seq || !$('#adl')) return; const have = new Set(results.map(same)), add = l.filter(b => !have.has(same(b))), at = results.length; if (!add.length) return; results.push(...add); $('#adl').insertAdjacentHTML('beforeend', add.map((b, i) => row(b, at + i)).join('')); if ($('#adw')) $('#adw').outerHTML = wait(1); };
   const link = (q.match(/https?:\/\/\S+/) || [])[0]; let r;
-  try { r = link ? { list: (await getJSON(LOOK() + '?url=' + encodeURIComponent(link))).books || [] } : await lookup(q); } catch (e) { r = { list: [], failed: e.message !== '400', link: e.message === '400' }; }
-  if (my !== seq || !el()) return; results = r.list;
-  el().innerHTML = results.map((b, i) => { const have = dup(b); return `<div class="res"><div class="cv">${cover(b, safeUrl(b.cover))}</div><div class="in"><div class="t">${esc(b.title)}</div><div class="sub">${[b.author, b.pages && nf(b.pages) + ' עמודים', b.source].filter(Boolean).map(esc).join(' · ')}</div>
-     ${have ? `<button class="btn s" style="margin-top:10px" data-act="book" data-id="${have.id}">כבר במדף</button>` : `<div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn s p" data-act="addr" data-i="${i}" data-st="reading">קורא עכשיו</button><button class="btn s" data-act="addr" data-i="${i}" data-st="later">לקרוא</button><button class="btn s" data-act="addr" data-i="${i}" data-st="done">קראתי</button></div>`}</div></div>`; }).join('') +
-    (results.length ? r.down ? `<p class="note">החיפוש בחנויות הספרים בעברית לא עובד כרגע, ולכן התוצאות חלקיות.</p>${retryBtn}` : '' : `<p class="note" id="addmsg">${r.link ? 'לא הצלחתי לקרוא את הקישור. נתמכים דפי ספר מ"עברית" ומ"אינדיבוק". אפשר לחפש לפי שם.' : r.failed ? navigator.onLine === false ? 'אין חיבור לרשת. אפשר לנסות שוב כשיחזור, או להוסיף את הספר ידנית.' : 'יש תקלה בשרת החיפוש, ולכן אי אפשר לדעת אם הספר נמצא במאגרים. אפשר לנסות שוב בעוד רגע, או להוסיף ידנית.' : isbnOf(q) ? 'הברקוד הזה לא נמצא במאגרים. חיפוש לפי שם הספר בדרך כלל עובד.' : 'לא נמצא ספר כזה. אפשר לנסות רק את שם הספר, בלי הסופר.'}</p>${r.failed ? retryBtn : ''}`) + manualBtn;
+  try { r = link ? { list: (await getJSON(LOOK() + '?url=' + encodeURIComponent(link))).books || [] } : await lookup(q, show); } catch (e) { r = { list: [], failed: e.message !== '400', link: e.message === '400' }; }
+  if (my !== seq || !el()) return; show(r.list); $('#adw')?.remove();
+  el().insertAdjacentHTML('beforeend', (results.length ? r.down ? `<p class="note">החיפוש בחנויות הספרים בעברית לא עובד כרגע, ולכן התוצאות חלקיות.</p>${retryBtn}` : '' : `<p class="note" id="addmsg">${r.link ? 'לא הצלחתי לקרוא את הקישור. נתמכים דפי ספר מ"עברית" ומ"אינדיבוק". אפשר לחפש לפי שם.' : r.failed ? navigator.onLine === false ? 'אין חיבור לרשת. אפשר לנסות שוב כשיחזור, או להוסיף את הספר ידנית.' : 'יש תקלה בשרת החיפוש, ולכן אי אפשר לדעת אם הספר נמצא במאגרים. אפשר לנסות שוב בעוד רגע, או להוסיף ידנית.' : isbnOf(q) ? 'הברקוד הזה לא נמצא במאגרים. חיפוש לפי שם הספר בדרך כלל עובד.' : 'לא נמצא ספר כזה. אפשר לנסות רק את שם הספר, בלי הסופר.'}</p>${r.failed ? retryBtn : ''}`) + manualBtn);
 }
 async function addResult(i, st) {
   const r = results[i], b = newBook({ ...fromResult(r), status: st, start: st === 'reading' ? today() : '', touched: new Date().toISOString() });
@@ -714,10 +713,9 @@ function exportCsv() {
 }
 function settings() {
   const s = S.set;
-  sheet('הגדרות', `${installed() ? '' : installCard()}<div class="card list" style="margin-top:14px"><button class="li" data-act="goals">${ic('stats')}<span>יעדים והתראות<br><span class="sub">${nf(s.goalYear)} ספרים בשנה${goalM(today().slice(0, 7)) ? `, ${nf(goalM(today().slice(0, 7)))} ב${mName(today().slice(0, 7))}` : ''}, ${nf(s.goalDay)} ${unit()} ביום</span></span></button></div><form data-form="settings"><div><label class="l">מראה<select class="f" name="theme">${[['auto', 'כמו בטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-   <details><summary>חיבור ל-Google Books</summary><label class="l">מפתח Google Books (לא חובה)<input class="f" name="gkey" dir="ltr" autocomplete="off" value="${esc(s.gkey)}"></label><p class="sub">מפתח חינמי מ-Google Cloud משפר את הסריקה ומוסיף ספרים באנגלית. הוא נשמר רק בטלפון הזה.</p></details>
-   <button class="btn p" style="width:100%;margin-top:16px">שמירה</button></form>
-   ${DEMO ? '<h2>מצב דוגמה</h2><p class="sub">הספרים כאן הם להמחשה בלבד. השינויים שתעשה יימחקו ביציאה.</p><button class="btn" style="width:100%;margin-top:14px" data-act="demoexit">יציאה מהדוגמה</button>' : `<h2>הנתונים שלי</h2><div class="card list"><button class="li" data-act="cloud">${ic('cloud')}<span>גיבוי אוטומטי לענן<br><span class="sub" id="cst">${cloudLine()}</span></span></button><button class="li" data-act="health">${ic('phone')}<span>בדיקת אחסון<br><span class="sub">האם הדפדפן שומר על הספרים</span></span></button><button class="li" data-act="import">${ic('down')}ייבוא מקובץ או מגיבוי</button><button class="li" data-act="fill">${ic('img')}השלמת כריכות ועמודים חסרים</button><button class="li" data-act="pages">${ic('stats')}<span>בדיקת מספרי עמודים<br><span class="sub">${unchecked().length ? count(unchecked().length, 'ספר אחד עוד לא נבדק', 'ספרים עוד לא נבדקו') : 'הכול נבדק'}</span></span></button><button class="li" data-act="backup">${ic('up')}<span>גיבוי לקובץ<br><span class="sub">${s.lastBackup ? 'האחרון: ' + fmt(s.lastBackup) : 'עוד לא בוצע'}</span></span></button><button class="li" data-act="csv">${ic('stats')}ייצוא לאקסל (CSV)</button></div>`}`, { full: true, key: 'set', again: settings });
+  sheet('הגדרות', `${installed() ? '' : installCard()}<div class="card list" style="margin-top:14px"><button class="li" data-act="goals">${ic('stats')}<span>יעדים והתראות<br><span class="sub">${nf(s.goalYear)} ספרים בשנה${goalM(today().slice(0, 7)) ? `, ${nf(goalM(today().slice(0, 7)))} ב${mName(today().slice(0, 7))}` : ''}, ${nf(s.goalDay)} ${unit()} ביום</span></span></button></div><h3 style="margin-top:22px">מראה</h3><div class="seg" style="margin-top:8px" role="group" aria-label="מראה">${[['auto', 'כמו בטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${s.theme === v}">${l}</button>`).join('')}</div>
+   ${DEMO ? '<h2>מצב דוגמה</h2><p class="sub">הספרים כאן הם להמחשה בלבד. השינויים שתעשה יימחקו ביציאה.</p><button class="btn" style="width:100%;margin-top:14px" data-act="demoexit">יציאה מהדוגמה</button>' : `<h2>הנתונים שלי</h2><div class="card list"><button class="li" data-act="cloud">${ic('cloud')}<span>גיבוי אוטומטי לענן<br><span class="sub" id="cst">${cloudLine()}</span></span></button><button class="li" data-act="health">${ic('phone')}<span>בדיקת אחסון<br><span class="sub">האם הדפדפן שומר על הספרים</span></span></button><button class="li" data-act="import">${ic('down')}ייבוא מקובץ או מגיבוי</button><button class="li" data-act="fill">${ic('img')}השלמת כריכות ועמודים חסרים</button><button class="li" data-act="pages">${ic('stats')}<span>בדיקת מספרי עמודים<br><span class="sub">${unchecked().length ? count(unchecked().length, 'ספר אחד עוד לא נבדק', 'ספרים עוד לא נבדקו') : 'הכול נבדק'}</span></span></button><button class="li" data-act="backup">${ic('up')}<span>גיבוי לקובץ<br><span class="sub">${s.lastBackup ? 'האחרון: ' + fmt(s.lastBackup) : 'עוד לא בוצע'}</span></span></button><button class="li" data-act="csv">${ic('stats')}ייצוא לאקסל (CSV)</button></div>`}
+   <details><summary>חיבור ל-Google Books</summary><form data-form="settings"><label class="l" style="margin-top:0">מפתח Google Books (לא חובה)<input class="f" name="gkey" dir="ltr" autocomplete="off" value="${esc(s.gkey)}"></label><p class="sub" style="margin-top:6px">מפתח חינמי מ-Google Cloud משפר את הסריקה ומוסיף ספרים באנגלית. הוא נשמר רק בטלפון הזה.</p><button class="btn" style="width:100%;margin-top:12px">שמירת המפתח</button></form></details>`, { full: true, key: 'set', again: settings });
 }
 const theme = () => { const t = S.set.theme; setTimeout(statusBar); document.documentElement.dataset.theme = t === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : t; };
 
@@ -726,9 +724,10 @@ const A = {
   demo: () => location.replace('./?demo=1'), demoexit: () => { db.close(); const q = indexedDB.deleteDatabase(DB), go = () => location.replace('./'); q.onsuccess = q.onerror = q.onblocked = go; },
   qcam: () => quoteCam(t => { const a = $('#sheet textarea[name=text]'); if (!a) return; a.value = (a.value.trim() ? a.value.trim() + '\n' : '') + t; dirty = true; toast('הטקסט נוסף. כדאי לעבור עליו לפני השמירה'); }),
   scanphoto: () => photoIn(scanFile),
-  close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
+  close: leave, shut: closeSheet, tab: d => go(d.v), add: d => addSheet('', d.st), settings, scan, fill: fillSheet, spine: spineTap, thisyear: () => openDrill(false, { y: today().slice(0, 4) }), drillback: () => go('stats'), drilloff: () => { Object.assign(lib, { q: '', g: '', gm: false, n: PAGE }); render(); },
   install: async () => { if (installEv) { const e = installEv; installEv = null; e.prompt(); await e.userChoice.catch(() => {}); return render(); } sheet('התקנה בטלפון', '<ol class="steps"><li>פותחים את הדף הזה ב-Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "הוספה למסך הבית", ואז "התקנה".</li></ol><p class="note">אם יש אפשרות גם ל"קיצור דרך", חשוב לבחור "התקנה". קיצור דרך נפתח כמו דף רגיל בדפדפן.</p>'); },
-  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, ...jobActions, ...insightActions, ...planActions, pages: pagesSheet, pagesgo: pagesSave,
+  theme: async (d, el) => { await saveSet({ theme: d.v }); theme(); $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  filter: () => filterSheet(), lsort: d => { lib.sort = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lmf: d => { lib.m = d.v; lib.n = PAGE; drawLib(); filterSheet(); }, lgen: d => { lib.g = d.v; lib.gm = false; lib.n = PAGE; drawLib(); filterSheet(); }, freset: () => { lib.sort = 'date'; lib.g = ''; lib.m = ''; drawLib(); closeSheet(); }, backup, csv: exportCsv, ...cloudActions, ...jobActions, ...insightActions, ...planActions, ...shareActions, ...goalActions, pages: pagesSheet, pagesgo: pagesSave,
   retry: () => runSearch($('#addq').value), lib: d => { lib.st = d.v; lib.n = PAGE; render(); }, ly: d => { lib.y = d.v; lib.m = ''; lib.n = PAGE; drawLib(d.top); }, lm: d => { lib.m = d.v; lib.n = PAGE; drawLib(d.top); }, more: () => { lib.n += PAGE; $('#libl').innerHTML = libList(); showChips(); }, range: d => { range = d.v; render(); }, gmode: d => { gmode = d.v; render(); }, sttab: d => { stTab = d.v; render(); scrollTo(0, 0); }, author: d => openDrill(true, { q: d.v }),
   genre: d => openDrill(true, { g: d.v, gm: !d.m && (d.n || gmode === 'main'), y: d.y || $('#ysel')?.value || '' }), gby: d => { gby = d.v; render(); }, day: d => daySheet(d.v),
   cal: d => { const [y, m] = calM.split('-').map(Number); calM = iso(new Date(y, m - 1 + +d.n, 1)).slice(0, 7); render(); },
@@ -771,7 +770,7 @@ document.addEventListener('click', e => { if (e.target.id === 'sheet') return le
 document.addEventListener('input', e => { const t = e.target; if (t.closest('#sheet form')) dirty = true; if (t.id === 'libq') { lib.q = t.value; lib.n = PAGE; drawLib(); } if (t.id === 'addq') { clearTimeout(deb); seq++; deb = setTimeout(() => runSearch(t.value), 650); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'addq' && e.key === 'Enter') { clearTimeout(deb); runSearch(e.target.value); e.target.blur(); } });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.pg != null) { pagesRun.dif[+t.dataset.pg].on = t.checked; $('#pn').textContent = pagesRun.dif.filter(x => x.on).length; } if (t.id === 'ysel') { year = t.value; calM = ''; render(); } if (t.id === 'gmsel') gmPick(t); if (t.id === 'idsel') ideasSheet(t.value); if (t.id === 'pkg') { pk.g = t.value; pk.seen = []; pickSheet(); } if (t.id === 'chty') $$('[data-for]', t.form).forEach(l => { l.hidden = l.dataset.for !== t.value; }); if (t.id === 'impdef') { imp.def = t.value; importReview(); }
+  const t = e.target; if (t.dataset.pg != null) { pagesRun.dif[+t.dataset.pg].on = t.checked; $('#pn').textContent = pagesRun.dif.filter(x => x.on).length; } if (t.id === 'ysel') { year = t.value; calM = ''; render(); } if (t.id === 'idsel') ideasSheet(t.value); if (t.id === 'pkg') { pk.g = t.value; pk.seen = []; pickSheet(); } if (t.id === 'chty') $$('[data-for]', t.form).forEach(l => { l.hidden = l.dataset.for !== t.value; }); if (t.id === 'impdef') { imp.def = t.value; importReview(); }
   if (t.dataset.map != null) { const s = imp.sheets[+t.dataset.map]; s.open = true; if (t.dataset.f === 'kind') s.kind = t.value; else if (t.value === '') delete s.maps[s.kind][t.dataset.f]; else s.maps[s.kind][t.dataset.f] = +t.value; const y = $('.sh').scrollTop; importReview(); $('.sh').scrollTop = y; }
 });
 // שמירת ספר, מהטופס המלא או מתיקון של פרט אחד. מחזיר null כשהשמירה בוטלה
@@ -806,7 +805,8 @@ const F = {
   async finish(v, d) {
     const b = book(d.id), err = dateErr(b.start, v.finish); if (err) { toast(err); return false; }
     if (S.set.timer?.bookId === b.id) await saveSet({ timer: null }); if (b.status === 'reading') await logRead(b, b.pages || b.page, int(d.min), v.finish || today());
-    await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre, genres: (v.genres || []).filter(g => g !== v.genre) }); settle(); toast('כל הכבוד! הספר עבר למדף');
+    await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre, genres: (v.genres || []).filter(g => g !== v.genre) }); shelfN = 0;
+    if (v.finish && v.finish.slice(0, 4) === today().slice(0, 4)) { tab = 'home'; closeSheet(); if (await finishShow(b.id)) return; } else settle(); toast('הספר עבר למדף');
   },
   async read(v, d) {
     const b = book(d.id), i = d.i, r = { start: v.start, finish: v.finish, rating: +d.r };
@@ -816,7 +816,7 @@ const F = {
     bookSheet(b.id); toast('נשמר');
   },
   async quote(v, d) { const o = S.quotes.find(q => q.id === d.id); await put('quotes', { id: d.id || uid(), text: v.text.trim(), bookId: v.bookId, page: int(v.page) || '', date: o?.date || today(), ...(o?.src ? { src: o.src } : {}), ...(!v.bookId && o?.bookTitle ? { bookTitle: o.bookTitle, bookAuthor: o.bookAuthor } : {}) }); settle(); toast('הציטוט נשמר'); },
-  async settings(v) { await saveSet({ theme: v.theme, gkey: v.gkey.trim() }); theme(); closeSheet(); toast('נשמר'); }
+  async settings(v) { await saveSet({ gkey: v.gkey.trim() }); toast('המפתח נשמר'); return false; }
 };
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; f.dataset.busy = 1; const was = dirty; dirty = false; const fd = new FormData(f), v = Object.fromEntries(fd); if (v.gx) v.genres = fd.getAll('genres'); F[f.dataset.form](v, f.dataset).then(x => { if (x === false) { delete f.dataset.busy; dirty = was; } }).catch(x => { console.error(x); delete f.dataset.busy; dirty = was; toast('השמירה נכשלה. אפשר לנסות שוב'); }); });
 
@@ -844,7 +844,7 @@ function offerPages() {
 }
 async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = await all(s); Object.assign(S.set, await tx('kv', 'readonly', t => t.objectStore('kv').get('settings')) || {}); }
 (async () => {
-  try { db = await openDB(); await load(); await loadC(); await loadJ(); if (DEMO) { await script('demo.js'); await demoSeed(); } else await nativeLoad(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
+  try { db = await openDB(); await load(); await loadTones().catch(() => {}); await loadC(); await loadJ(); if (DEMO) { await script('demo.js'); await demoSeed(); } else await nativeLoad(); } catch (e) { $('#view').innerHTML = '<div class="empty"><h1>אין גישה לאחסון</h1><p>הדפדפן חוסם שמירה במכשיר. בחלון גלישה בסתר האפליקציה לא תעבוד.</p></div>'; return; }
   theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); render();
   // הנתונים קיימים רק כאן: מבקשים מהטלפון לא לפנות אותם כשנגמר המקום
   if (!DEMO) navigator.storage?.persist?.().catch(() => {});
@@ -854,7 +854,7 @@ async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = 
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   const p = new URLSearchParams(location.search), hash = /^#restore=(.+)/.exec(location.hash); if (C.dirty) setTimeout(() => cloudRun(), 4000); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : ''));
-  paintJob(); runJob(); markAlive(); NA?.ready(); { const y = today().slice(0, 4); if (!S.set.goalsBy?.[y]) saveSet({ goalsBy: { ...(S.set.goalsBy || {}), [y]: S.set.goalYear } }); }
+  paintJob(); runJob(); markAlive(); NA?.ready(); { const y = today().slice(0, 4); const g = int(S.set.goalsBy?.[y]); if (g && g !== S.set.goalYear) saveSet({ goalYear: g }).then(render); else if (!g) saveSet({ goalsBy: { ...(S.set.goalsBy || {}), [y]: S.set.goalYear } }); }
   // עד גרסה 15 היה יעד חודשי אחד לכל החודשים. הוא הופך ליעד של החודש הנוכחי
   if (!S.set.goalsM) { const ym = today().slice(0, 7), a = int(S.set.goalMonth), b = int(S.set.goalMonthP); saveSet({ goalsM: a ? { [ym]: a } : {}, goalsMP: b ? { [ym]: b } : {} }); render(); }
   if (!DEMO && !S.books.length && !C.code && !hash && !p.has('shared')) { if (await autoRecover()) return; }

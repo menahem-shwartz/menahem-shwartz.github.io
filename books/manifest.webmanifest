@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#38208F",
-  "theme_color": "#38208F",
+  "background_color": "#251659",
+  "theme_color": "#251659",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -114,7 +114,7 @@
       "sizes": "780x1560",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "כל הספרים לפי שנים וחודשים"
+      "label": "סיכום השנה: ספרים, עמודים ויעדים"
     }
   ]
 }

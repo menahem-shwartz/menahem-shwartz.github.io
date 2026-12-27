@@ -1,0 +1,80 @@
+/* היעדים: בוחרים אתגר לשנה, מחלקים אותו לחודשים, ורואים מה הוא אומר ביום-יום. */
+'use strict';
+let gy = ''; // השנה שמוצגת במסך היעדים
+const nextOpen = () => today().slice(5) >= '11-15';
+const goalY = y => y === today().slice(0, 4) ? S.set.goalYear : int(S.set.goalsBy?.[y]);
+// מה היה עד היום: ממוצע השנים המלאות, השיא, ואורך ספר ממוצע
+function goalPast(mon) {
+  const Y = today().slice(0, 4), d = allDone().filter(b => b.finish), m = {}; for (const b of d) { const k = mon ? b.finish.slice(0, 7) : yearOf(b); m[k] = (m[k] || 0) + 1; }
+  const cur1 = mon ? today().slice(0, 7) : Y, full = Object.entries(m).filter(([k]) => k !== cur1), all = Object.values(m), months = full.length && mon ? Math.max(1, (new Date(today()) - new Date(d.map(b => b.finish).sort()[0])) / 2629.8e6) : full.length;
+  return { avg: full.length ? full.reduce((a, x) => a + x[1], 0) / months : all[0] || 0, best: Math.max(0, ...all), len: d.length ? d.reduce((a, b) => a + (b.pages || 0), 0) / Math.max(1, d.filter(b => b.pages).length) : 300 };
+}
+function goalTier(v, p) {
+  if (!p.best) return v >= 24 ? ['מסע גדול', 3] : v >= 12 ? ['ספר בחודש ויותר', 2] : ['התחלה טובה', 1];
+  return v > p.best * 1.4 ? ['מסע גדול', 4] : v > p.best ? ['שיא אישי חדש', 3] : v > p.avg * 1.12 ? ['מתיחה', 2] : v >= p.avg * .85 ? ['בקצב שלי', 1] : ['בנחת', 1];
+}
+const tierMedal = (k, t) => medal(k === 4 ? { t: 1, top: true, tiers: [t] } : { t: k, top: false, tiers: [t, t, t, t] });
+// גלגל בחירה אופקי: הבחירה היא במרכז, והמספר הגדול מעליו מתעדכן תוך כדי גלילה
+const TK = 14;
+const wheel = (max, marks) => `<div class="whl"><div class="whs" id="whs" tabindex="-1" aria-hidden="true"><div class="wht">${Array.from({ length: max + 1 }, (_, i) => `<i class="${i % 10 ? i % 5 ? '' : 'm' : 'l'}">${i % 10 ? '' : `<u>${i}</u>`}</i>`).join('')}${marks.filter(m => m[0] > 0 && m[0] <= max).map(([v, t]) => `<em style="inset-inline-start:${v * TK}px">${t}</em>`).join('')}</div></div><b class="whn"></b></div>`;
+function wheelOn(v, max, on) {
+  const el = $('#whs'), inp = $('#gv'); let cur1 = -1, lock = 0; const at = () => Math.min(max, Math.max(0, Math.round(Math.abs(el.scrollLeft) / TK)));
+  const set = (n, move, smooth) => { n = Math.min(max, Math.max(0, n)); if (move) { lock = Date.now() + (smooth ? 700 : 60); el.scrollTo({ left: -n * TK, behavior: smooth && !calm() ? 'smooth' : 'auto' }); } if (n === cur1) return; cur1 = n; if (document.activeElement !== inp) inp.value = n; on(n); };
+  el.addEventListener('scroll', () => { if (Date.now() < lock) return; const n = at(); if (n !== cur1) { set(n); buzz(4); } }, { passive: true });
+  inp.addEventListener('input', () => set(int(inp.value), true)); inp.addEventListener('focus', () => inp.select()); inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); }); inp.addEventListener('blur', () => { inp.value = cur1; });
+  set(v, true); return { set, get: () => cur1 };
+}
+let whl = null, gsave = null;
+const stage = (eyebrow, max, marks, extra = '') => `<section class="gst"><div class="gmd" id="gmd" aria-hidden="true"></div><p class="gey">${eyebrow}</p><div class="gnum"><button class="icon" data-act="gstep" data-n="-1" aria-label="פחות">−</button><label><span class="vh">מספר ספרים</span><input id="gv" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"></label><button class="icon" data-act="gstep" data-n="1" aria-label="יותר">+</button></div><p class="gun">ספרים</p>${wheel(max, marks)}<p class="gti" id="gti"></p><p class="gwh" id="gwh" aria-live="polite"></p>${extra}<button class="btn gold" id="gok" data-act="gok">לקבל את האתגר</button></section>`;
+function goalsSheet(y) {
+  const Y = today().slice(0, 4), N = String(+Y + 1); gy = /^\d{4}$/.test(y || '') ? y : gy || Y; if (gy !== Y && !(gy === N && nextOpen())) gy = Y;
+  const p = goalPast(), now = gy === Y, n = doneIn(gy).length, was = goalY(gy), max = Math.max(150, Math.ceil(p.best * 2 / 10) * 10, was), s = S.set, avg = Math.round(p.avg);
+  const pre = p.best >= 3 ? [['בקצב שלי', Math.max(1, avg)], ['מתיחה', Math.max(avg + 1, Math.round((avg * 1.2 + p.best) / 2))], ['שיא חדש', p.best + 1]] : [['ספר בחודש', 12], ['שניים בחודש', 24], ['ספר בשבוע', 52]], uniq = pre.filter((x, i) => pre.findIndex(z => z[1] === x[1]) === i);
+  const can = 'Notification' in window && 'serviceWorker' in navigator && !NA, on = s.notify && can && Notification.permission === 'granted';
+  sheet('היעדים שלי', `${nextOpen() ? `<div class="seg gys" role="group" aria-label="שנה">${[Y, N].map(k => `<button data-act="gyear" data-v="${k}" aria-pressed="${k === gy}">${k}</button>`).join('')}</div>` : ''}
+   ${stage(`האתגר שלי ל-${gy}`, max, p.best >= 3 ? [[avg, 'הממוצע'], ...(p.best - avg > 5 ? [[p.best, 'השיא']] : [])] : [])}
+   <div class="gpr" role="group" aria-label="הצעות ליעד">${uniq.map(([t, v], i) => `<button data-act="gpre" data-v="${v}">${medal({ t: i + 1, top: false, tiers: [v, v, v, v] })}<b>${t}</b></button>`).join('')}</div>
+   <div class="row between" style="margin-top:28px"><h2 style="margin:0">החודשים של ${gy}</h2><button class="btn s" data-act="gspread">חלוקת היעד</button></div><p class="sub" style="margin-top:4px">לחיצה על חודש קובעת לו יעד משלו.</p><div class="gms" id="gms">${goalMonths(gy)}</div>
+   <h2>היעד היומי</h2><div class="card"><div class="row between"><button class="icon rnd" data-act="gday" data-n="-5" aria-label="פחות">−</button><span style="text-align:center"><b class="gdn num" id="gdn">${nf(s.goalDay)}</b><span class="sub" id="gdu">${unit()} ביום</span></span><button class="icon rnd" data-act="gday" data-n="5" aria-label="יותר">+</button></div><div class="seg" style="margin:14px 0 0">${[['pages', 'עמודים'], ['minutes', 'דקות']].map(([k, t]) => `<button data-act="gtype" data-v="${k}" aria-pressed="${s.goalType === k}">${t}</button>`).join('')}</div></div>
+   <h2>תזכורות</h2><p class="sub" style="margin:4px 0 10px">${on ? 'פעילות. תקבל תזכורת כשהיעד היומי, הרצף או היעד החודשי בסכנה.' : 'כשתגיע ליעד, האפליקציה תחגוג איתך ברגע שזה קורה. אפשר לקבל גם תזכורות כשהיא סגורה.'}</p>
+   ${DEMO ? '' : NA ? '<p class="note">תזכורות כשהאפליקציה סגורה עוד לא נתמכות בגרסת האנדרואיד המותקנת.</p>' : `<button class="btn" style="width:100%" data-act="notify">${on ? 'כיבוי התזכורות' : 'הפעלת תזכורות'}</button>`}`, { full: true, key: 'goals', again: () => goalsSheet(gy) });
+  const day = Math.round((new Date(gy + '-12-31') - new Date(now ? today() : gy + '-01-01')) / 864e5) + 1;
+  whl = wheelOn(was || uniq[1]?.[1] || uniq[0][1], max, v => {
+    const [t, k] = goalTier(v, p), left = v - n, ok = v > 0 && v === was; $('#gti').textContent = v ? t : ''; $('#gmd').innerHTML = v ? tierMedal(k, v) : '';
+    $('#gwh').textContent = !v ? 'גוללים לצדדים כדי לבחור' : now ? left <= 0 ? `כבר סיימת ${nf(n)}. היעד הזה מאחוריך` : `סיימת ${nf(n)}. ${left === 1 ? 'נשאר ספר אחד' : `נשארו ${nf(left)} ספרים`}, ${count(day, 'יום אחד', 'ימים')} עד סוף השנה` : `ספר כל ${count(Math.max(1, Math.round(day / v)), 'יום', 'ימים')}, בערך ${nf(Math.round(v * p.len / day))} עמודים ביום`;
+    okState(ok, v);
+  });
+  gsave = async v => { await saveSet({ goalYear: now ? v : S.set.goalYear, goalsBy: { ...(S.set.goalsBy || {}), [gy]: v } }); return `האתגר ל-${gy}: ${count(v, 'ספר אחד', 'ספרים')}`; };
+}
+const okState = (ok, v) => { const b = $('#gok'); b.disabled = !v && !$('#gmp') || ok; b.textContent = ok ? 'זה היעד שלך' : 'לקבל את האתגר'; };
+function goalMonths(y) {
+  const now = today().slice(0, 7); return MON.map((m, i) => { const k = y + '-' + p2(i + 1), g = goalM(k), n = doneMonth(k).length, hit = g && n >= g; return `<button data-act="gmonth" data-v="${k}" class="${hit ? 'hit' : ''}${k === now ? ' now' : ''}" aria-label="${MONF[i]}: ${nf(n)}${g ? ` מתוך ${nf(g)}` : ', בלי יעד'}"><span class="gmr">${ring(n, g, 29, 5)}<span class="num">${hit ? '✓' : g ? nf(g) : k <= now && n ? nf(n) : '+'}</span></span><b>${m}</b></button>`; }).join('');
+}
+function goalMonth(ym) {
+  const p = goalPast(true), g = goalM(ym), gp = goalM(ym, 'goalsMP'), n = doneMonth(ym).length, now = today().slice(0, 7), max = Math.max(30, p.best * 2, g), last = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), left = ym === now ? last - +today().slice(8) + 1 : last;
+  sheet(`${mName(ym)} ${ym.slice(0, 4)}`, stage(`היעד שלי ל${mName(ym)}`, max, p.best > 1 ? [[p.best, 'השיא']] : [], `<label class="gpg">עמודים ביומן, לא חובה<input id="gmp" type="number" inputmode="numeric" min="0" value="${gp || ''}" placeholder="בלי יעד"></label>`) + (g || gp ? `<button class="btn bad" style="width:100%;margin-top:8px" data-act="gmclear" data-v="${ym}">ביטול היעד של ${mName(ym)}</button>` : ''), { key: 'gm' + ym, again: () => goalMonth(ym) });
+  const draw = v => { const [t, k] = goalTier(v, p); $('#gti').textContent = v ? t : ''; $('#gmd').innerHTML = v ? tierMedal(k, v) : ''; $('#gwh').textContent = ym < now ? `בחודש הזה סיימת ${count(n, 'ספר אחד', 'ספרים')}` : !v ? 'גוללים לצדדים כדי לבחור' : v <= n ? `כבר סיימת ${nf(n)}. היעד הזה מאחוריך` : ym === now ? `סיימת ${nf(n)}, ${left === 1 ? 'נשאר יום אחד' : `נשארו ${nf(left)} ימים`}` : `ספר כל ${count(Math.max(1, Math.round(last / v)), 'יום', 'ימים')}`; okState(v === g && int($('#gmp').value) === gp && v + gp > 0, v); };
+  whl = wheelOn(g || Math.max(1, Math.round(p.avg)), max, draw); $('#gmp').addEventListener('input', () => draw(whl.get()));
+  gsave = async v => { await saveSet({ goalYear: S.set.goalYear, goalsM: { ...(S.set.goalsM || {}), [ym]: v }, goalsMP: { ...(S.set.goalsMP || {}), [ym]: int($('#gmp')?.value) } }); return `היעד ל${mName(ym)}: ${count(v, 'ספר אחד', 'ספרים')}`; };
+}
+// הרגע שבו היעד מתקבל: העיטור נחתם במרכז הבמה
+async function goalAccept() {
+  const st = $('.gst'), v = whl.get(), msg = await gsave(v), md = $('#gmd'), month = !!$('#gmp'); dirty = false; okState(true, v); buzz([14, 60, 30]); $('#gwh').textContent = msg;
+  if (!calm()) {
+    const r = document.createElement('i'); r.className = 'gbr'; md.append(r); r.animate([{ transform: 'scale(.6)', opacity: .9 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 1100, delay: 260, fill: 'both', easing: 'cubic-bezier(.16,.84,.3,1)' }).finished.then(() => r.remove());
+    md.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.75) rotate(-9deg)', offset: .32, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: 'scale(.93) rotate(0)', offset: .52 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' }); st.animate([{ boxShadow: 'inset 0 0 0 1px rgba(207,165,80,.4)' }, { boxShadow: 'inset 0 0 0 2px rgba(207,165,80,1), 0 0 44px rgba(207,165,80,.35)', offset: .45 }, { boxShadow: 'inset 0 0 0 1px rgba(207,165,80,.4)' }], { duration: 1500 });
+  }
+  if (month) setTimeout(() => { if ($('#gmp')) settleGoal(); }, calm() ? 400 : 1300); else if ($('#gms')) $('#gms').innerHTML = goalMonths(gy);
+}
+const settleGoal = () => trail.at(-1)?.key === 'goals' || trail.at(-1)?.key === 'month' ? up() : closeSheet();
+async function goalSpread() {
+  const Y = today().slice(0, 4), now = today().slice(0, 7), g = goalY(gy); if (!g || g !== whl.get()) return toast('קודם מקבלים את היעד השנתי, ואז מחלקים אותו'); const ms = MON.map((_, i) => gy + '-' + p2(i + 1)).filter(k => k >= now), done = gy === Y ? doneIn(gy).length - doneMonth(now).length : 0, left = Math.max(0, g - done);
+  if (!left) return toast('היעד השנתי כבר הושג'); if (ms.some(k => goalM(k)) && !await ask(`${count(left, 'ספר אחד יחולק', 'ספרים יחולקו')} על ${count(ms.length, 'החודש שנשאר', 'חודשים')}, במקום היעדים שקבעת להם.`, { title: 'לחלק את היעד מחדש?', ok: 'חלוקה' })) return;
+  const o = { ...(S.set.goalsM || {}) }; ms.forEach((k, i) => { o[k] = Math.floor(left * (i + 1) / ms.length) - Math.floor(left * i / ms.length); }); await saveSet({ goalYear: S.set.goalYear, goalsM: o }); $('#gms').innerHTML = goalMonths(gy); toast('היעד חולק לחודשים');
+}
+const goalActions = {
+  goals: d => /^\d{4}-\d\d$/.test(d.v || '') ? goalMonth(d.v) : goalsSheet(d.v), gyear: d => { gy = d.v; goalsSheet(d.v); }, gstep: d => { whl.set(whl.get() + +d.n, true); buzz(6); }, gpre: d => { whl.set(+d.v, true, true); buzz(8); }, gok: goalAccept, gmonth: d => goalMonth(d.v), gspread: goalSpread,
+  gmclear: async d => { await saveSet({ goalYear: S.set.goalYear, goalsM: { ...S.set.goalsM, [d.v]: 0 }, goalsMP: { ...S.set.goalsMP, [d.v]: 0 } }); settleGoal(); toast('היעד בוטל'); },
+  gday: async d => { const v = Math.max(5, S.set.goalDay + +d.n); await saveSet({ goalYear: S.set.goalYear, goalDay: v }); $('#gdn').textContent = nf(v); buzz(5); },
+  gtype: async (d, el) => { await saveSet({ goalYear: S.set.goalYear, goalType: d.v }); $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', b === el)); $('#gdu').textContent = unit() + ' ביום'; }
+};
