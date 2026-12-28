@@ -1,0 +1,106 @@
+/* אוסף הציטוטים: לפי ספר, חיפוש, סדר, חיבור ועריכה. קריאה ועריכה מופרדות: לחיצה על ציטוט פותחת אותו לקריאה,
+   והטקסט משתנה רק אחרי "עריכה".
+   שדות של ציטוט: text, bookId, page, to (עמוד אחרון), date, note, tags, fav, o (מקום בסדר האישי), parts (המקור של ציטוט שחובר) */
+'use strict';
+let ql = { v: 'book', q: '', sort: 'new', n: 30, sel: null }, qPar = false;
+const QORD = { page: 'עמוד', date: 'תאריך', mine: 'הסדר שלי' };
+const qPg = q => q.page ? q.to && q.to > q.page ? `עמודים ${q.page}–${q.to}` : `עמוד ${q.page}` : '', qGrp = q => q.bookId && book(q.bookId) ? q.bookId : 'x:' + (q.bookTitle || ''), qHay = q => { const b = quoteOf(q); return norm([q.text, q.note, q.tags, b.title, b.author].join(' ')); };
+const qOrdOf = g => S.set.qsort?.[g] || 'page';
+function qOfBook(g) {
+  const l = S.quotes.filter(q => qGrp(q) === g), k = qOrdOf(g), pg = (a, b) => (+a.page || 1e6) - (+b.page || 1e6) || a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+  return l.sort(k === 'date' ? (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id) : k === 'mine' ? (a, b) => (a.o ?? 1e6) - (b.o ?? 1e6) || pg(a, b) : pg);
+}
+// קטע מהטקסט סביב מילת החיפוש, עם סימון
+const qMarkUp = (t, s) => { t = String(t); if (!s) return esc(t); const w = s.trim().split(/\s+/)[0], i = t.indexOf(w); if (i < 0) return esc(t); const a = i > 70 ? '…' + t.slice(i - 50, i) : t.slice(0, i); return esc(a) + `<mark>${esc(w)}</mark>` + esc(t.slice(i + w.length)); };
+const quoteCard = (q, { bk = true, s = '' } = {}) => `<article class="card q"><button class="qtx" data-act="qopen" data-id="${q.id}"><p>${qMarkUp(q.text, s)}</p></button><div class="row between"><span class="sub">${esc([bk && quoteOf(q).title, qPg(q), q.src && 'מתוך ' + q.src].filter(Boolean).join(' · '))}</span><span class="row" style="gap:0"><button class="icon qfv" data-act="qfav" data-id="${q.id}" aria-pressed="${!!q.fav}" aria-label="מועדף">${ic('star')}</button><button class="icon" data-act="qshare" data-id="${q.id}" aria-label="שיתוף">${ic('share')}</button></span></div></article>`;
+
+/* ---------- המסך הראשי ---------- */
+function quotes() {
+  const l = S.quotes, q = l.length && quoteDay([...l].sort((a, b) => a.id.localeCompare(b.id))), b = q && book(q.bookId), of = q && quoteOf(q);
+  if (!l.length) return topbar('ציטוטים', `<button class="icon" data-act="quote" aria-label="ציטוט חדש">${ic('plus')}</button>`) + `<div class="empty"><h1>משפט ששווה לזכור</h1><p class="sub">מצלמים או מקלידים אותו, והוא יחכה לך כאן.</p><button class="btn p" data-act="quote">ציטוט חדש</button><button class="btn" data-act="qpics">${ic('img')}מתמונות בגלריה</button>${S.books.length ? `<button class="btn" data-act="ideas">${ic('find')}הצעות מהספרים שלי</button>` : ''}</div>`;
+  return topbar('ציטוטים', `<button class="icon" data-act="quote" aria-label="ציטוט חדש">${ic('plus')}</button>`) + `<section class="qd"><span class="qm" aria-hidden="true">”</span><button class="qtx" data-act="qopen" data-id="${q.id}"><p class="${q.text.length > 170 ? 'long' : ''}">${esc(q.text)}</p></button><div class="row between"><div class="row" style="gap:12px;min-width:0">${b ? `<button data-act="book" data-id="${b.id}" class="qc1" aria-label="${esc(b.title)}">${cover(b)}</button>` : ''}<span style="min-width:0"><b>${esc(of.title || of.author)}</b>${of.title && of.author ? `<span>${esc(of.author)}</span>` : ''}</span></div><button class="icon" data-act="qshare" data-id="${q.id}" aria-label="שיתוף">${ic('share')}</button></div></section>
+   <div class="row" style="margin-bottom:14px"><button class="btn s g" data-act="qpics">${ic('img')}מהגלריה</button>${S.books.length ? `<button class="btn s g" data-act="ideas">${ic('find')}הצעות</button>` : ''}</div>
+   <label class="srch">${ic('find')}<input id="qlq" type="search" placeholder="חיפוש בציטוטים, בספרים ובהערות" aria-label="חיפוש בציטוטים" enterkeyhint="search" value="${esc(ql.q)}"></label>
+   <div class="seg" style="margin:12px 0 0" role="group" aria-label="תצוגה">${[['book', 'לפי ספר'], ['all', 'הכול'], ['fav', 'מועדפים']].map(([k, t]) => `<button data-act="qview" data-v="${k}" aria-pressed="${ql.v === k}">${t}</button>`).join('')}</div><div id="ql">${qList()}</div>`;
+}
+const qMore = n => n > ql.n ? `<button class="btn" style="width:100%;margin-top:14px" data-act="qmore">עוד (${nf(n - ql.n)})</button>` : '';
+function qList() {
+  const s = norm(ql.q), t = s.split(' ').filter(Boolean), hit = q => t.every(w => qHay(q).includes(w)), newer = (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+  if (s || ql.v !== 'book') { const l = S.quotes.filter(q => (ql.v !== 'fav' || q.fav) && hit(q)).sort(newer); return `<p class="sub" style="margin:14px 2px 10px">${l.length ? count(l.length, 'ציטוט אחד', 'ציטוטים') : s ? 'לא נמצא ציטוט כזה' : 'עוד אין מועדפים. כוכב על ציטוט מוסיף אותו לכאן.'}</p>${l.slice(0, ql.n).map(q => quoteCard(q, { s: ql.q.trim() })).join('')}${qMore(l.length)}`; }
+  const m = new Map(); for (const q of S.quotes) { const g = qGrp(q), o = m.get(g) || m.set(g, { g, l: [], d: '' }).get(g); o.l.push(q); if (q.date > o.d) o.d = q.date; } const ti = o => quoteOf(o.l[0]).title || 'ללא ספר';
+  const L = [...m.values()].sort(ql.sort === 'name' ? (a, b) => (a.g === 'x:') - (b.g === 'x:') || ti(a).localeCompare(ti(b), 'he') : ql.sort === 'most' ? (a, b) => b.l.length - a.l.length || b.d.localeCompare(a.d) : (a, b) => b.d.localeCompare(a.d) || ti(a).localeCompare(ti(b), 'he'));
+  return `<div class="row between" style="margin:14px 2px 8px"><span class="sub">${count(L.length, 'ספר אחד', 'ספרים')}, ${count(S.quotes.length, 'ציטוט אחד', 'ציטוטים')}</span>${L.length > 1 ? `<button class="btn s" data-act="qsortby">${ic('tune')}${{ new: 'האחרונים', name: 'לפי שם', most: 'הכי הרבה' }[ql.sort]}</button>` : ''}</div><div class="card list qbl">${L.slice(0, ql.n).map(o => { const f = quoteOf(o.l[0]), b = book(o.l[0].bookId), top = o.l.find(q => q.fav) || o.l.reduce((a, q) => q.date > a.date ? q : a); return `<button class="li" data-act="qbook" data-id="${esc(o.g)}"><span class="mc0">${b ? cover(b) : `<span class="qno">”</span>`}</span><span class="qbt"><b>${esc(f.title || 'ללא ספר')}</b>${f.author ? `<span class="sub">${esc(f.author)}</span>` : ''}<span class="qsn">${esc(top.text)}</span></span><span class="num qct">${nf(o.l.length)}</span></button>`; }).join('')}</div>${qMore(L.length)}`;
+}
+const qDrawL = () => { const e = $('#ql'); if (e) e.innerHTML = qList(); };
+
+/* ---------- כל הציטוטים של ספר ---------- */
+function qBookSheet(g) {
+  const l = qOfBook(g); if (!l.length) return closeSheet(); const f = quoteOf(l[0]), b = book(l[0].bookId), k = qOrdOf(g), sel = ql.sel?.g === g ? ql.sel : (ql.sel = null);
+  sheet(f.title || 'ללא ספר', `${b ? `<button class="row qhd" data-act="book" data-id="${b.id}"><span class="mc0">${cover(b)}</span><span><b>${esc(b.author || b.title)}</b><span class="sub">${count(l.length, 'ציטוט אחד', 'ציטוטים')}</span></span></button>` : ''}
+   ${l.length > 1 ? `<div class="seg" role="group" aria-label="סדר">${Object.entries(QORD).map(([v, t]) => `<button data-act="qord" data-v="${v}" data-g="${esc(g)}" aria-pressed="${k === v}">${t}</button>`).join('')}</div><button class="btn s" style="width:100%;margin-bottom:14px" data-act="qselm" data-g="${esc(g)}">${sel ? 'סיום' : 'סידור, חיבור והעברה'}</button>` : ''}
+   ${sel ? `<p class="sub" style="margin-bottom:10px">גוררים בידית כדי לשנות סדר. מסמנים כדי לחבר, להעביר או למחוק.</p><div class="qso" id="qso">${l.map(q => `<div class="card qsr" data-id="${q.id}"><button data-act="qpick" data-id="${q.id}" aria-pressed="${sel.on.has(q.id)}"><i></i><span><span class="qsn">${esc(q.text)}</span><span class="sub">${qPg(q) || q.date.split('-').reverse().join('.')}</span></span></button><button class="icon qgr" aria-label="גרירה לשינוי הסדר">${ic('grip')}</button></div>`).join('')}</div><div class="qbar" id="qbar">${qBar()}</div>` : l.map(q => quoteCard(q, { bk: false })).join('')}
+   ${sel ? '' : `<button class="btn" style="width:100%;margin-top:4px" data-act="quote" data-book="${b ? b.id : ''}">${ic('plus')}ציטוט נוסף</button>`}`, { full: true, key: 'qb:' + g, again: () => qBookSheet(g), close: () => { if (!$('#qso')) return; } }); if (sel) qDrag(g);
+}
+const qBar = () => { const n = ql.sel?.on.size || 0; return `<button class="btn p g" data-act="qmerge" ${n > 1 ? '' : 'disabled'}>${ic('link')}חיבור${n > 1 ? ` (${n})` : ''}</button><button class="btn g" data-act="qmove" ${n ? '' : 'disabled'}>העברה</button><button class="btn bad" data-act="qdelm" ${n ? '' : 'disabled'}>מחיקה</button>`; };
+// גרירה: השורה זזה עם האצבע, והאחרות מפנות מקום. בסוף נשמר "הסדר שלי"
+function qDrag(g) {
+  const box = $('#qso'); if (!box) return; $$('.qgr', box).forEach(h => h.addEventListener('pointerdown', e => {
+    e.preventDefault(); const row = h.closest('.qsr'), y0 = e.clientY, rows = $$('.qsr', box), i0 = rows.indexOf(row), gap = 10, hh = row.offsetHeight + gap, mid = rows.map(r => r.offsetTop + r.offsetHeight / 2), sc = $('#sheet').firstChild, s0 = sc.scrollTop; let i1 = i0, on = true, cy = y0; h.setPointerCapture(e.pointerId); row.classList.add('drg'); buzz(8);
+    const place = () => { const dy = cy - y0 + sc.scrollTop - s0, c = mid[i0] + dy; row.style.transform = `translateY(${dy}px) scale(1.02)`; let k = i0; rows.forEach((r, i) => { if (i < i0 && c < mid[i]) k = Math.min(k, i); if (i > i0 && c > mid[i]) k = Math.max(k, i); }); if (k !== i1) { i1 = k; buzz(4); } rows.forEach((r, i) => { if (i !== i0) r.style.transform = i > i0 && i <= i1 ? `translateY(${-hh}px)` : i < i0 && i >= i1 ? `translateY(${hh}px)` : ''; }); }, auto = () => { if (!on) return; const r = sc.getBoundingClientRect(), v = cy > r.bottom - 150 ? 7 : cy < r.top + 110 ? -7 : 0; if (v) { sc.scrollTop += v; place(); } requestAnimationFrame(auto); }; auto();
+    const mv = ev => { cy = ev.clientY; place(); }, end = async () => { on = false; h.removeEventListener('pointermove', mv); const a = rows.map(r => r.dataset.id); a.splice(i1, 0, a.splice(i0, 1)[0]); if (i1 !== i0) await qSaveOrder(g, a); qBookSheet(g); }; h.addEventListener('pointermove', mv); h.addEventListener('pointerup', end, { once: true }); h.addEventListener('pointercancel', end, { once: true });
+  }));
+}
+async function qSaveOrder(g, ids) { for (const [i, id] of ids.entries()) { const q = S.quotes.find(x => x.id === id); if (q && q.o !== i) await put('quotes', { ...q, o: i }); } if (qOrdOf(g) !== 'mine') await saveSet({ qsort: { ...(S.set.qsort || {}), [g]: 'mine' } }); }
+
+/* ---------- ציטוט אחד, לקריאה ---------- */
+function qOpen(id) {
+  const q = S.quotes.find(x => x.id === id); if (!q) return trail.length ? up() : closeSheet(); const b = book(q.bookId), f = quoteOf(q), l = qOfBook(qGrp(q)), i = l.findIndex(x => x.id === id), dt = q.date.split('-').reverse().map(Number).join('.'), arrow = (k, d, t) => `<button class="icon" data-act="qstep" data-id="${l[i + k]?.id || ''}" aria-label="${t}" ${l[i + k] ? '' : 'disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  sheet('ציטוט', `<div class="qrd${q.text.length > 420 ? ' long' : ''}">${String(q.text).split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>${f.title || f.author ? `<button class="row qhd" ${b ? `data-act="book" data-id="${b.id}"` : 'disabled'}>${b ? `<span class="mc0">${cover(b)}</span>` : ''}<span><b>${esc(f.title)}</b><span class="sub">${esc([f.author, qPg(q)].filter(Boolean).join(' · '))}</span></span></button>` : ''}
+   ${q.note ? `<div class="qnt"><span class="sub">ההערה שלי</span><p>${esc(q.note)}</p></div>` : ''}<p class="sub" style="margin:4px 2px 18px">${[`נשמר ב-${dt}`, ...String(q.tags || '').split(/[,،]/).map(v => v.trim()).filter(Boolean).map(v => '#' + v)].map(esc).join(' · ')}</p>
+   <div class="row"><button class="btn p g" data-act="qshare" data-id="${id}">${ic('share')}שיתוף</button><button class="btn g" data-act="quote" data-id="${id}">${ic('edit')}עריכה</button><button class="icon qfv" data-act="qfav" data-id="${id}" aria-pressed="${!!q.fav}" aria-label="מועדף">${ic('star')}</button></div>
+   ${q.parts ? `<button class="btn" style="width:100%;margin-top:10px" data-act="qsplit" data-id="${id}">פירוק בחזרה ל-${q.parts.length} ציטוטים</button>` : ''}${l.length > 1 ? `<div class="row qpg" style="margin-top:16px">${arrow(-1, 'm9 5 7 7-7 7', 'הציטוט הקודם')}<span class="num sub">${i + 1} מתוך ${l.length} מהספר</span>${arrow(1, 'm15 5-7 7 7 7', 'הציטוט הבא')}</div>` : ''}`, { full: true, key: 'qv', again: () => qOpen(id) });
+}
+
+/* ---------- עריכה ---------- */
+function quoteSheet(id, bookId) {
+  const q = S.quotes.find(x => x.id === id) || { id: '', text: '', page: '', date: today(), bookId: bookId || cur || '' }; qPar = false;
+  const bs = [...S.books].sort((a, b) => (a.status !== 'reading') - (b.status !== 'reading') || a.title.localeCompare(b.title, 'he'));
+  sheet(id ? 'עריכת ציטוט' : 'ציטוט חדש', `<form data-form="quote" data-id="${q.id}">${id ? '' : `<div class="row"><button type="button" class="btn g" data-act="qcam">${ic('cam')}צילום</button><button type="button" class="btn g" data-act="qpics">${ic('img')}מהגלריה</button></div>`}<label class="l">הציטוט<textarea class="f qta" name="text" required rows="${Math.min(16, Math.max(6, Math.ceil(q.text.length / 32) + 1))}">${esc(q.text)}</textarea></label><div id="qpar" class="qsen par" hidden></div><button type="button" class="btn s" style="margin-top:8px" data-act="qparm">חלוקה לפסקאות</button>
+   <label class="l">ספר<select class="f" name="bookId"><option value="">${esc(!book(q.bookId) && q.bookTitle || 'ללא ספר')}</option>${bs.map(b => `<option value="${b.id}" ${b.id === q.bookId ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>
+   <div class="row qf2">${fld('page', 'מעמוד', q.page, 'type="number" inputmode="numeric" min="0"')}${fld('to', 'עד עמוד', q.to || '', 'type="number" inputmode="numeric" min="0"')}${fld('date', 'תאריך', q.date, `type="date" max="${today()}"`)}</div>
+   <label class="l">הערה שלי<textarea class="f" name="note" rows="2">${esc(q.note || '')}</textarea></label>${fld('tags', 'תגיות, מופרדות בפסיק', q.tags || '', 'autocomplete="off"')}
+   <button class="btn p" style="width:100%;margin-top:18px">שמירה</button>${id ? `<button type="button" class="btn bad" style="width:100%" data-act="delquote" data-id="${id}">מחיקת הציטוט</button>` : ''}</form>`, { full: true });
+}
+// פסקאות בלחיצה: כל משפט הוא כפתור, ולחיצה עליו פותחת לפניו פסקה או מבטלת אותה
+const qParDraw = () => { const { U } = qUnits({ text: $('#sheet textarea[name=text]').value }), P = [[]]; U.forEach(u => { P.at(-1).push(u); if (u.br) P.push([]); }); $('#qpar').innerHTML = '<p class="sub">לחיצה על משפט פותחת לפניו פסקה. לחיצה על תחילת פסקה מחברת אותה לקודמת.</p>' + P.filter(p => p.length).map(p => `<div>${p.map(u => `<button type="button" data-act="qpart" data-i="${u.i}">${esc(u.t)}</button>`).join(' ')}</div>`).join(''); };
+
+/* ---------- חיבור ---------- */
+let qMg = null;
+const QJ = { par: ['פסקה חדשה', '\n'], run: ['ברצף', ' '], gap: ['עם […]', ' […] '] };
+function qMergeSheet() {
+  const L = qMg.ids.map(id => S.quotes.find(q => q.id === id)).filter(Boolean);
+  sheet('חיבור ציטוטים', `<div class="seg" role="group" aria-label="איך לחבר">${Object.entries(QJ).map(([k, [t]]) => `<button data-act="qmj" data-v="${k}" aria-pressed="${qMg.j === k}">${t}</button>`).join('')}</div><div class="card list">${L.map((q, i) => `<div class="li qml2"><span class="num sub">${i + 1}</span><span style="flex:1"><span class="qsn">${esc(q.text)}</span><span class="sub">${qPg(q)}</span></span><button class="icon" data-act="qmup" data-i="${i}" aria-label="להקדים" ${i ? '' : 'disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button></div>`).join('')}</div>
+   <h3 style="margin:20px 0 8px">כך זה ייראה</h3><div class="qrd long card">${qMg.join(L).split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div><button class="btn p" style="width:100%;margin-top:18px" data-act="qmok">חיבור לציטוט אחד</button><p class="sub" style="margin-top:10px">המקור נשמר, ואפשר לפרק בחזרה בכל רגע.</p>`, { full: true, key: 'qm', again: () => qMergeSheet() });
+}
+const qSelIds = () => $$('#qso .qsr').map(r => r.dataset.id).filter(id => ql.sel.on.has(id));
+const qbookActions = {
+  qview: d => { ql.v = d.v; ql.n = 30; render(); }, qmore: () => { ql.n += 40; qDrawL(); }, qsortby: () => { ql.sort = { new: 'name', name: 'most', most: 'new' }[ql.sort]; qDrawL(); }, qbook: d => { ql.sel = null; qBookSheet(d.id); }, qopen: d => qOpen(d.id), qstep: d => qOpen(d.id),
+  qfav: async (d, el) => { const q = S.quotes.find(x => x.id === d.id); await put('quotes', { ...q, fav: q.fav ? 0 : 1 }); el.setAttribute('aria-pressed', !q.fav); buzz(8); if ($('#sheet').hidden && ql.v === 'fav') qDrawL(); },
+  qord: async d => { const l = qOfBook(d.g); if (d.v === 'mine' && l.some(q => q.o == null)) return qSaveOrder(d.g, l.map(q => q.id)).then(() => qBookSheet(d.g)); await saveSet({ qsort: { ...(S.set.qsort || {}), [d.g]: d.v } }); qBookSheet(d.g); },
+  qselm: d => { ql.sel = ql.sel ? null : { g: d.g, on: new Set() }; qBookSheet(d.g); }, qpick: (d, el) => { const o = ql.sel.on; o.has(d.id) ? o.delete(d.id) : o.add(d.id); el.setAttribute('aria-pressed', o.has(d.id)); $('#qbar').innerHTML = qBar(); },
+  qmerge: () => { qMg = { ids: qSelIds(), j: 'par', g: ql.sel.g, join: L => L.map(q => qText(q)).join(QJ[qMg.j][1]) }; qMergeSheet(); }, qmj: d => { qMg.j = d.v; qMergeSheet(); }, qmup: d => { const i = +d.i; [qMg.ids[i - 1], qMg.ids[i]] = [qMg.ids[i], qMg.ids[i - 1]]; qMergeSheet(); },
+  qmok: async (d, el) => {
+    el.disabled = true; const L = qMg.ids.map(id => S.quotes.find(q => q.id === id)), pg = L.flatMap(q => [+q.page, +q.to]).filter(Boolean), uniq = a => [...new Set(a.filter(Boolean))], raw = L.flatMap(q => q.parts || [q]).map(({ parts, ...q }) => q);
+    const n = { id: uid(), text: qMg.join(L), bookId: L[0].bookId, ...(L[0].bookTitle ? { bookTitle: L[0].bookTitle, bookAuthor: L[0].bookAuthor } : {}), page: pg.length ? Math.min(...pg) : '', to: pg.length && Math.max(...pg) > Math.min(...pg) ? Math.max(...pg) : '', date: L.map(q => q.date).sort()[0], note: uniq(L.map(q => q.note)).join('\n'), tags: uniq(L.flatMap(q => String(q.tags || '').split(',').map(v => v.trim()))).join(', '), fav: L.some(q => q.fav) ? 1 : 0, o: L[0].o, parts: raw };
+    await put('quotes', n); for (const q of L) await del('quotes', q.id); ql.sel = null; if (trail.length) { up(); } else closeSheet(); toast('הציטוטים חוברו לאחד');
+  },
+  qsplit: async d => { const q = S.quotes.find(x => x.id === d.id); if (!await ask('הציטוטים המקוריים יחזרו כמו שהיו. שינויים שעשית בטקסט המחובר לא יישמרו.', { title: 'לפרק את החיבור?', ok: 'פירוק' })) return; for (const p of q.parts) await put('quotes', { ...p, bookId: q.bookId }); await del('quotes', q.id); trail.length ? up() : closeSheet(); toast(`${q.parts.length} ציטוטים הוחזרו`); },
+  qmove: () => { const n = ql.sel.on.size; sheet('העברה לספר אחר', `<form data-form="qmove"><p class="sub">${count(n, 'ציטוט אחד יעבור', 'ציטוטים יעברו')} לספר שבוחרים.</p><label class="l">ספר<select class="f" name="bookId" required><option value="">בחירת ספר</option>${[...S.books].sort((a, b) => a.title.localeCompare(b.title, 'he')).map(b => `<option value="${b.id}">${esc(b.title)}</option>`).join('')}</select></label><button class="btn p" style="width:100%;margin-top:18px">העברה</button></form>`); },
+  qdelm: async () => { const ids = [...ql.sel.on]; if (!await ask('אי אפשר לשחזר אחר כך.', { title: ids.length === 1 ? 'למחוק את הציטוט?' : `למחוק ${ids.length} ציטוטים?`, ok: 'מחיקה', bad: true })) return; for (const id of ids) await del('quotes', id); const g = ql.sel.g; ql.sel = null; if (S.quotes.some(q => qGrp(q) === g)) qBookSheet(g); else trail.length ? up() : closeSheet(); toast('נמחק'); },
+  qparm: (d, el) => { qPar = !qPar; $('#sheet .qta').hidden = qPar; $('#qpar').hidden = !qPar; el.textContent = qPar ? 'חזרה לטקסט' : 'חלוקה לפסקאות'; if (qPar) qParDraw(); }, qpart: d => { const i = +d.i, a = $('#sheet textarea[name=text]'), { U } = qUnits({ text: a.value }), k = U.findIndex(u => u.i === i); if (k < 1) return; U[k - 1].br = !U[k - 1].br; a.value = U.map((u, j) => u.t + (j === U.length - 1 ? '' : u.br ? '\n' : ' ')).join(''); dirty = true; qParDraw(); }
+};
+const quoteForms = {
+  async quote(v, d) { const o = S.quotes.find(q => q.id === d.id), page = int(v.page) || '', to = int(v.to); await put('quotes', { ...(o || {}), id: d.id || uid(), text: v.text.trim(), bookId: v.bookId, page, to: page && to > page ? to : '', date: v.date || o?.date || today(), note: (v.note || '').trim(), tags: (v.tags || '').trim(), ...(v.bookId ? { bookTitle: undefined, bookAuthor: undefined } : {}) }); settle(); toast('הציטוט נשמר'); },
+  async qmove(v) { if (!v.bookId) return false; for (const id of ql.sel.on) { const { bookTitle, bookAuthor, ...q } = S.quotes.find(x => x.id === id); await put('quotes', { ...q, bookId: v.bookId, o: undefined }); } const g = ql.sel.g; ql.sel = null; if (S.quotes.some(q => qGrp(q) === g)) up(); else closeSheet(); toast('הציטוטים הועברו'); }
+};
+document.addEventListener('input', e => { if (e.target.id === 'qlq') { ql.q = e.target.value; ql.n = 30; qDrawL(); } });

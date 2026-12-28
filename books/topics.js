@@ -21,6 +21,23 @@ const abKey = b => norm(b.title) + '|' + norm(b.author), hebFix = t => String(t 
 const TRX = TOPICS.map(([n, h, e, g]) => ({ n, g, he: new RegExp(`(?<![א-ת״׳])(?:ו?[בלהמכש]?ה?)(?:${h})(?![א-ת]|[״׳][א-ת])`, 'g'), en: new RegExp(`(?<![a-z])(?:${e.replace(/\\b/g, '')})`, 'gi') }));
 const hits = (re, t) => t ? (t.match(re) || []).length : 0;
 let tpC = new Map();
+/* נושאים שאף אחד לא הגדיר מראש. עוברים על כותרות הקטלוג של כל מה שנקרא, ומחפשים כותרת שחוזרת בכמה ספרים ואינה ברשימה
+   שלמעלה. השם בעברית בא מהקטלוג עצמו, מהמילון הקטן, או מהמילה שמופיעה כמעט בכל הספרים האלה וכמעט לא באחרים.
+   כשאין שם ברור, הנושא לא מוצג. הכול רץ במכשיר */
+const HEB = Object.fromEntries('friendship:חברות|families:משפחה|family:משפחה|marriage:נישואים|married people:נישואים|sisters:אחיות|brothers:אחים|brothers and sisters:אחים ואחיות|twins:תאומים|fathers and sons:אבות ובנים|fathers and daughters:אבות ובנות|mothers and daughters:אימהות ובנות|mothers and sons:אימהות ובנים|orphans:יתומים|old age:זקנה|older people:זקנה|aging:זקנה|teenagers:נעורים|adolescence:נעורים|coming of age:התבגרות|childhood:ילדות|adultery:בגידה|divorce:גירושים|secrets:סודות|family secrets:סודות משפחה|memory:זיכרון|loneliness:בדידות|revenge:נקמה|missing persons:נעדרים|detectives:בלשים|private investigators:בלשים|police:משטרה|terrorism:טרור|journalists:עיתונות|journalism:עיתונות|diplomacy:דיפלומטיה|diplomats:דיפלומטיה|nuclear weapons:נשק גרעיני|atomic bomb:פצצת האטום|strategy:אסטרטגיה|military art and science:אסטרטגיה צבאית|generals:גנרלים|soldiers:חיילים|teachers:מורים|education:חינוך|schools:בית הספר|villages:הכפר|country life:החיים בכפר|farm life:החיים בכפר|poverty:עוני|rich people:עושר|social classes:מעמדות|magic:קסם|wizards:קוסמים|vampires:ערפדים|ghosts:רוחות רפאים|time travel:מסע בזמן|robots:רובוטים|dogs:כלבים|cats:חתולים|horses:סוסים|ocean:הים|sea stories:הים|railroads:רכבות|islands:איים|habad:חב״ד|mormons:מורמונים|democracy:דמוקרטיה|revolutions:מהפכות|propaganda:תעמולה|colonies:קולוניאליזם|imperialism:אימפריאליזם|globalization:גלובליזציה|decision making:קבלת החלטות|language and languages:שפה|mathematics:מתמטיקה|death:מוות|depressions:השפל הגדול'.split('|').map(v => v.split(':')));
+let auC = { k: '' };
+function autoTopics(id) {
+  const k = S.books.length + '/' + Object.keys(AB).length + '/' + (auC.t && Date.now() - auC.t < 4000 ? auC.v : Object.values(AB).reduce((a, x) => a + (x.at || 0) % 1e6, 0)); if (auC.k !== k) auC = { k, t: Date.now(), v: k.split('/')[2], m: autoFind() }; else auC.t = Date.now(); return auC.m.get(id) || [];
+}
+function autoFind() {
+  const out = new Map(), done = [...new Map(allDone().map(b => [b.id, b])).values()], G = new Map(), txt = new Map(), known = x => TRX.some(t => { t.en.lastIndex = 0; return t.en.test(x) || hits(t.he, hebFix(x)); });
+  for (const b of done) { const a = AB[b.id]; if (!a || a.k !== abKey(b)) continue; txt.set(b.id, hebFix(b.title + ' ' + a.n)); const seen = new Set(), au = norm(b.author).split(' ').at(-1); for (const x of a.s) { const h = x.split(' -- ')[0].replace(/\s*\([^)]*\)/g, '').trim(), key = h.toLowerCase(); if (h.length < 3 || h.length > 44 || seen.has(key) || /fiction|literature|stories|novel|biograph|memoir|diaries|histor|poetry|drama|essays|translations|texts|personal narratives|authors|jews$|women$|men$|man-woman|interpersonal|life change|manners|social life|popular works|\d{3}/i.test(h) || /ספרות|סיפור|פרוזה|עיון|רומן|מתח|ביוגרפ|היסטוריה|תרגום|מקור/.test(h) || au && norm(h).includes(au) || known(x)) continue; seen.add(key); (G.get(key) || G.set(key, { h, l: [] }).get(key)).l.push(b.id); } }
+  const names = new Map(); for (const [key, { h, l }] of G) {
+    if (l.length < 3) continue; const set = new Set(l); let nm = HEB[key] || (/^[א-ת]/.test(h) ? h.includes(',') ? h.split(',').map(v => v.trim()).reverse().join(' ') : h : '');
+    if (!nm) { const c = new Map(), all = txt.size, grams = t => { const w = t.split(/[^א-ת׳״-]+/).filter(v => v.length > 2); return new Set([...w, ...w.slice(1).map((v, i) => w[i] + ' ' + v)]); }; for (const i of l) for (const g of grams(txt.get(i))) c.set(g, (c.get(g) || 0) + 1); let best = null; for (const [g, v] of c) { if (v < Math.max(3, l.length * .75)) continue; let o = 0; for (const [i, t] of txt) if (!set.has(i) && t.includes(g)) o++; const rate = o / Math.max(1, all - l.length); if (rate > .04) continue; const q = v / l.length - rate * 6 + (g.includes(' ') ? .05 : 0); if (!best || q > best.q) best = { g, q }; } if (best && all > 30) nm = best.g; }
+    if (!nm) continue; const o = names.get(nm); if (o) l.forEach(i => o.add(i)); else names.set(nm, set); }
+  for (const [nm, set] of names) if (!TOPICS.some(t => t[0] === nm)) for (const i of set) (out.get(i) || out.set(i, []).get(i)).push(nm); return out;
+}
 // may: נושאים שיש להם רק רמז חלש, ולכן מוצעים לבדיקה ולא נספרים.
 // הנושאים של ספר אחד. כל מקור תורם לפי כמה שהוא אמין, והסף דורש ראיה אחת חזקה או כמה חלשות
 function topicsOf(b, may = false) {
@@ -36,7 +53,7 @@ function topicsOf(b, may = false) {
     }).filter(x => x[1] > .5).sort((p, q) => q[1] - p[1]); l = { on: l.filter(x => x[1] >= x[2]).map(x => x[0]), may: l.filter(x => x[1] < x[2]).map(x => x[0]) };
     tpC.set(ck, l); if (tpC.size > 3000) tpC = new Map();
   }
-  if (may) return l.may.filter(n => !my[n]?.del?.includes(b.id) && !my[n]?.add?.includes(b.id)); let out = l.on.filter(n => !my[n]?.del?.includes(b.id)); for (const n in my) if (my[n].add?.includes(b.id) && !out.includes(n)) out = [n, ...out]; return out;
+  const au = autoTopics(b.id); if (may) return l.may.filter(n => !my[n]?.del?.includes(b.id) && !my[n]?.add?.includes(b.id)); let out = [...l.on, ...au.filter(n => !l.on.includes(n))].filter(n => !my[n]?.del?.includes(b.id)); for (const n in my) if (my[n].add?.includes(b.id) && !out.includes(n)) out = [n, ...out]; return out;
 }
 /* הנושאים הגדולים של רשימת ספרים. נושא שמופיע בתקופה הזאת הרבה יותר מהרגיל עולה למעלה, כי הוא מספר עליה משהו,
    ושני נושאים שמכסים כמעט אותם ספרים מתאחדים לגדול מביניהם */
@@ -52,8 +69,15 @@ function topicRun(n, list) { const L = [...list].sort((a, b) => (a.finish || '')
 /* מה נכנס להצגה: רק נושא שאפשר לעמוד מאחוריו. או שאישרת אותו, או שהקטלוג נבדק לכל ספרי השנה, יש בו לפחות חמישה ספרים,
    ואין הרבה ספרים שנשארו בספק */
 function sureTopics(list) {
-  const own = S.set.topics || {}, miss = DEMO ? 0 : abNeed(list).length, ok = bigTopics(list, { min: 3, max: 8 }).filter(t => { if (own[t.name]?.ok) return true; const may = list.filter(b => topicsOf(b, true).includes(t.name)).length; return miss <= list.length * .08 && t.n >= 5 && may <= t.n * .5; });
+  const own = S.set.topics || {}, miss = DEMO ? 0 : abNeed(list).length, ok = bigTopics(list, { min: 3, max: 8 }).filter(t => { if (own[t.name]?.ok) return true; const may = list.filter(b => topicsOf(b, true).includes(t.name)).length; return miss <= list.length * .2 && t.n >= 4 && may <= t.n * .7; });
   return ok.sort((a, b) => !!own[b.name]?.ok - !!own[a.name]?.ok || b.score - a.score);
+}
+/* מה מופיע במסדרון: קודם נושאים ודאיים, ואחריהם הז'אנרים הבולטים. ז'אנר שהוא בעצם אותם ספרים של נושא שכבר הופיע לא חוזר */
+function corridorThemes(l) {
+  const out = sureTopics(l).slice(0, 2).map(t => { const [rn, ro] = topicRun(t.name, l); return { name: t.name, l: t.l, n: t.n, pages: t.pages, grave: GRAVE.test(t.name), say: rn >= 4 && rn >= t.n * .5 ? rn === ro ? rn === t.n ? 'כולם ברצף' : `${nf(rn)} מהם ברצף` : `${nf(rn)} מתוך ${nf(ro)} ספרים ברצף` : topicSpan(t) }; });
+  const G = {}; for (const b of l) for (const g of genresOf(b).slice(0, 2)) if (!/^(אחר|ספרות מתורגמת|ספרות|פרוזה|עיון|סיפורת)$/.test(g)) (G[g] ||= []).push(b);
+  for (const [name, L] of Object.entries(G).sort((a, b) => b[1].length - a[1].length)) { if (out.length > 2) break; if (L.length < Math.max(4, l.length * .1) || L.length > l.length * .5 || out.some(t => t.name === name || L.filter(b => t.l.includes(b)).length > Math.min(L.length, t.n) * .6)) continue; const p = L.reduce((a, b) => a + (b.pages || 0), 0); out.push({ name, l: L, n: L.length, pages: p, grave: GRAVE.test(name), say: `${Math.round(L.length / l.length * 100)}% מהספרים` }); }
+  return out;
 }
 const topicYear = y => bigTopics(doneIn(y), { min: 3 })[0] || null;
 // ינואר עד אוגוסט, או חודש אחד
@@ -82,14 +106,14 @@ function aboutYear(y) { if (DEMO || !/^\d{4}$/.test(y)) return Promise.resolve(0
 function topicCards(y, dy) {
   const L = bigTopics(dy, { min: y === 'all' ? 4 : 3, max: 7 }), miss = abNeed(dy).length, prev = /^\d{4}$/.test(y) ? topicYear(String(+y - 1)) : null; if (miss && !DEMO) setTimeout(() => /^\d{4}$/.test(y) ? aboutYear(y).then(n => n || aboutGo()) : aboutGo(), 300);
   const row = (t, i) => `<button class="tpc${i ? '' : ' big'}" data-act="topic" data-v="${esc(t.name)}" data-y="${y}"><span class="tpf" aria-hidden="true">${t.l.slice(-(i ? 3 : 5)).reverse().map(b => `<span>${cover(b)}</span>`).join('')}</span><span class="tpt"><b>${esc(t.name)}</b><span class="sub"><span class="num">${nf(t.n)}</span> ספרים${t.pages ? ` · ${nf(t.pages)} עמודים` : ''}</span>${i ? '' : `<span class="sub">${[topicSpan(t), t.share >= .15 ? `${Math.round(t.share * 100)}% מהספרים` : ''].filter(Boolean).join(' · ')}</span>`}</span></button>`;
-  return `<h2>${y === 'all' ? 'על מה קראת הכי הרבה' : `על מה קראת ב-${y}`}</h2>${L.length && y !== 'all' ? '<p class="sub" style="margin-bottom:10px">בהצגת השנה מופיעים רק נושאים ודאיים, או כאלה שאישרת.</p>' : ''}${L.length ? `<div class="card tps">${L.map(row).join('')}</div>${prev && prev.name !== L[0].name ? `<p class="sub" style="margin-top:10px">ב-${+y - 1} הנושא הגדול היה ${esc(prev.name)}, ${nf(prev.n)} ספרים.</p>` : ''}` : `<div class="note"><p>${miss ? 'הנושאים נאספים עכשיו מהקטלוג של הספרייה הלאומית. זה לוקח דקה או שתיים.' : 'עוד אין נושא שחזר בשלושה ספרים. אפשר להוסיף נושא משלך.'}</p></div>`}
+  return `<h2>${y === 'all' ? 'על מה קראת הכי הרבה' : `על מה קראת ב-${y}`}</h2>${L.length && y !== 'all' ? '<p class="sub" style="margin-bottom:10px">הזיהוי נעשה בטלפון, לפי השם, התקציר והקטלוג של הספרייה הלאומית.</p>' : ''}${L.length ? `<div class="card tps">${L.map(row).join('')}</div>${prev && prev.name !== L[0].name ? `<p class="sub" style="margin-top:10px">ב-${+y - 1} הנושא הגדול היה ${esc(prev.name)}, ${nf(prev.n)} ספרים.</p>` : ''}` : `<div class="note"><p>${miss ? 'הנושאים נאספים עכשיו מהקטלוג של הספרייה הלאומית. זה לוקח דקה או שתיים.' : 'עוד אין נושא שחזר בשלושה ספרים. אפשר להוסיף נושא משלך.'}</p></div>`}
    ${L.length && miss && !DEMO ? `<p class="sub" style="margin-top:8px">עוד ${count(miss, 'ספר אחד נבדק', 'ספרים נבדקים')} ברקע, והרשימה תתעדכן.</p>` : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="topicnew" data-y="${y}">${ic('plus')}נושא משלי</button>`;
 }
 const tpList = (n, y) => { const l = [...new Map((y === 'all' ? allDone() : doneIn(y)).map(b => [b.id, b])).values()]; return l.filter(b => topicsOf(b).includes(n)).sort((a, b) => (b.finish || '').localeCompare(a.finish || '')); };
 function topicSheet(n, y) {
   const l = tpList(n, y), pg = l.reduce((a, b) => a + (b.pages || 0), 0), all = tpList(n, 'all').length;
   sheet(n, `<p class="sub">${count(l.length, 'ספר אחד', 'ספרים')}${pg ? ` · ${nf(pg)} עמודים` : ''}${y !== 'all' && all > l.length ? ` · ${nf(all)} בכל השנים` : ''}</p><div class="card list" style="margin-top:12px">${l.map(b => `<div class="li tpr"><button data-act="book" data-id="${b.id}"><span class="mc0">${cover(b)}</span><span><b>${esc(b.title)}</b><br><span class="sub">${esc(b.author || '')}</span></span></button><button class="icon" data-act="topicdel" data-id="${b.id}" data-v="${esc(n)}" data-y="${y}" aria-label="הספר לא קשור לנושא">${ic('x')}</button></div>`).join('')}</div>
-   ${S.set.topics?.[n]?.ok ? '<p class="note" style="margin-top:14px">אישרת את הנושא, והוא יופיע בהצגה.</p>' : `<button class="btn p" style="width:100%;margin-top:14px" data-act="topicok" data-v="${esc(n)}" data-y="${y}">הרשימה נכונה, להראות בהצגה</button>`}<button class="btn" style="width:100%;margin-top:10px" data-act="topicadd" data-v="${esc(n)}" data-y="${y}">${ic('plus')}הוספת ספרים לנושא</button><button class="btn" style="width:100%;margin-top:10px" data-act="topicoff" data-v="${esc(n)}">הסתרת הנושא</button>`, { full: true, key: 'tp', again: () => topicSheet(n, y) });
+   ${S.set.topics?.[n]?.ok ? '<p class="note" style="margin-top:14px">אישרת את הנושא, והוא יופיע בהצגה.</p>' : `<button class="btn" style="width:100%;margin-top:14px" data-act="topicok" data-v="${esc(n)}" data-y="${y}">להראות תמיד בהצגה</button>`}<button class="btn" style="width:100%;margin-top:10px" data-act="topicadd" data-v="${esc(n)}" data-y="${y}">${ic('plus')}הוספת ספרים לנושא</button><button class="btn" style="width:100%;margin-top:10px" data-act="topicoff" data-v="${esc(n)}">הסתרת הנושא</button>`, { full: true, key: 'tp', again: () => topicSheet(n, y) });
 }
 let tpNew = null;
 function topicPick(n, y) {
