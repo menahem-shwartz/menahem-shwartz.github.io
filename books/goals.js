@@ -1,5 +1,8 @@
 /* היעדים: דף לכל חודש ולכל שנה, בחירת יעד, והיעד היומי. */
 'use strict';
+// גובה הערימה וסך העמודים תלויים במספרי העמודים של הספרים. אם חסרים או שלא נבדקו, אומרים את זה ומציעים להשלים
+const pgGap = k => { const l = shList(k), a = l.filter(b => !b.pages).length, u = l.filter(b => b.pages && !b.pagesOk).length, row = (act, t, s, e) => `<button class="hpk" data-act="${act}"><span><span>${s}</span><b>${t}</b></span><em>${e}</em></button>`; return l.length < 4 ? '' : a ? row('fill', `ל${a === 1 ? 'ספר אחד' : `-${nf(a)} ספרים`} חסר מספר עמודים`, 'סך העמודים וגובה הערימה יוצאים נמוכים', 'השלמה') : u ? row('pages', u === 1 ? 'ספר אחד עוד לא נבדק' : `${nf(u)} ספרים עוד לא נבדקו`, 'מספרי העמודים מול הקטלוג', 'בדיקה') : ''; };
+
 let gy = ''; // השנה שבוחרים לה יעד
 const goalY = y => y === today().slice(0, 4) ? S.set.goalYear : int(S.set.goalsBy?.[y]);
 // מה היה עד היום: ממוצע השנים המלאות, השיא, ואורך ספר ממוצע
@@ -49,6 +52,7 @@ function periodSheet(k = today().slice(0, 7), back) {
    ${g ? `<div class="pgo"><p><b class="num">${nf(n)}</b><span>מתוך ${count(g, 'ספר אחד', 'ספרים')}</span></p><button class="btn s" data-act="gpick" data-v="${k}">עדכון היעד</button></div><div class="bar"><i style="width:${Math.min(100, n / g * 100)}%"></i></div><p class="psay"><span>${say}</span>${pg ? `<span class="num" id="ppg">${nf(pg)} עמודים</span>` : ''}</p>`
     : `<div class="pask"><p><b>${n ? `${count(n, 'ספר אחד', 'ספרים')} ${now ? 'עד עכשיו' : 'בלי יעד'}` : `היעד של ${nm} עוד לא נבחר`}</b><span>${future || now ? 'כמה ספרים תרצה לסיים?' : 'לא נקבע יעד לתקופה הזאת.'}</span></p><button class="btn gold" data-act="gpick" data-v="${k}">לבחור יעד</button></div>`}
    <div class="prs">${rows.join('')}</div>
+   ${mon ? '' : pgGap(k)}
    ${n > 7 && !mon && fx() ? `<button class="hpk" data-act="hallpick"><img src="lib/hall/${hallKey()}/thumb.webp" alt="" width="54" height="72"><span><span>הספרייה של ההצגה</span><b>${HALLS[hallKey()].n}</b></span><em>החלפה</em></button>` : ''}
    ${n ? `<div class="pfoot"><button class="btn gold" data-act="reel" data-v="${k}">${ic('play')}הצגה</button><button class="btn" data-act="sharecard" data-v="${k}">${ic('share')}תמונה</button>${filmCan() && fx() ? `<button class="btn" data-act="film" data-v="${k}">${ic('share')}סרטון</button>` : ''}</div>` : ''}`, { full: true, key: 'per', again: () => periodSheet(perKey, true) });
   el.classList.add('per'); el.scrollTop = 0; statusBar(); if (back || !fx()) return;
