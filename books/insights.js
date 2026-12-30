@@ -31,9 +31,6 @@ async function toggleNotify() {
 const saveAlerts = () => { const t = today(), ym = t.slice(0, 7), last = S.sessions.reduce((a, s) => s.date > a ? s.date : a, ''); return tx('kv', 'readwrite', x => { x.objectStore('kv').put({ on: !!S.set.notify, day: t, n: daySum(t), g: S.set.goalDay, unit: unit(), streak: streak(), last, ym, m: doneMonth(ym).length, mg: goalM(ym), month: mName(ym) }, 'alerts'); }); };
 
 /* ---------- דרגות והישגים ---------- */
-const LEVELS = [[0, 'בראשית הדרך'], [1000, 'קורא'], [5000, 'קורא קבוע'], [15000, 'קורא מסור'], [30000, 'אוהב ספר'], [60000, 'בן בית בספרייה'], [100000, 'ביבליופיל'], [150000, 'איש ספר'], [250000, 'אוצר הספרייה'], [400000, 'שומר הספרייה']];
-const donePages = () => allDone().reduce((a, b) => a + (b.pages || 0), 0);
-function level(p = donePages()) { let i = 0; while (i + 1 < LEVELS.length && p >= LEVELS[i + 1][0]) i++; const next = LEVELS[i + 1]; return { i, name: LEVELS[i][1], p, next, part: next ? (p - LEVELS[i][0]) / (next[0] - LEVELS[i][0]) : 1 }; }
 const topOf = (l, f) => { const o = {}; for (const x of l) { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; } return Object.entries(o).sort((a, b) => b[1] - a[1])[0] || ['', 0]; };
 const runs = () => { const days = [...new Set(S.sessions.filter(s => s.pages || s.minutes).map(s => s.date))].sort(); let run = 0, best = 0, prev = ''; for (const d of days) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; } return best; };
 const topDay = () => { const o = {}; S.sessions.forEach(s => { o[s.date] = (o[s.date] || 0) + s.pages; }); return Object.entries(o).sort((a, b) => b[1] - a[1])[0] || ['', 0]; };
@@ -84,21 +81,16 @@ function badgeSheet(id) {
   const b = badgeState().find(x => x.id === id);
   sheet(b.name, `<div class="win">${medal(b)}<p><b class="num">${nf(b.v)}</b> ${b.what}</p></div><div class="card list">${b.tiers.map(t => { const d = b.v >= t ? tierDate(b, t) : ''; return `<div class="row between" style="min-height:48px;border-bottom:1px solid var(--line)"><span class="num">${tierName(b, t)}</span><span class="sub num">${b.v >= t ? d ? fmt(d) : 'הושג' : 'עוד ' + nf(t - b.v)}</span></div>`; }).join('')}</div>`);
 }
-function levelCard() {
-  const l = level();
-  return `<div class="lv"><div class="row between"><span>דרגה ${l.i + 1}</span><span class="num">${nf(l.p)} עמודים</span></div><b>${l.name}</b><div class="bar"><i style="width:${l.part * 100}%"></i></div><span>${l.next ? `עוד ${nf(l.next[0] - l.p)} עמודים לדרגת "${l.next[1]}"` : 'הגעת לדרגה הגבוהה ביותר'}</span></div>`;
-}
 /* חגיגה: מה חדש מאז הפעם האחרונה. בפעם הראשונה, ואחרי ייבוא גדול, רק רושמים בשקט */
 let winT = 0;
 const winSoon = () => { clearTimeout(winT); winT = setTimeout(() => checkWins().catch(console.error), 500); };
 async function checkWins() {
   if (!db || !$('#sheet').hidden || $('dialog[open]') || J && !J.done) return; if (S.set.notify) saveAlerts();
-  const d = allDone(), w = S.set.wins, bs = badgeState(), lv = level().i, t = today(), ym = t.slice(0, 7), y = t.slice(0, 4), hit = [];
+  const d = allDone(), w = S.set.wins, bs = badgeState(), t = today(), ym = t.slice(0, 7), y = t.slice(0, 4), hit = [];
   const goals = [[S.set.goalYear, d.filter(b => yearOf(b) === y).length, y, `היעד של ${y} הושג`, `${nf(S.set.goalYear)} ספרים בשנה`, y], [goalM(ym), d.filter(b => (b.finish || '').startsWith(ym)).length, ym, `היעד של ${mName(ym)} הושג`, count(goalM(ym), 'ספר אחד בחודש', 'ספרים בחודש'), ym], [goalM(ym, 'goalsMP'), logSum(ym), ym + 'p', `יעד העמודים של ${mName(ym)} הושג`, `${nf(goalM(ym, 'goalsMP'))} עמודים בחודש`, ym, 1], ...(S.set.chal || []).filter(c => t >= c.from).map(c => [c.n, chalN(c), 'c' + c.id, 'האתגר הושלם', chalName(c), ''])].filter(g => g[0] > 0 && g[1] >= g[0]);
-  const next = { n: d.length, level: Math.max(lv, w?.level || 0), badges: { ...(w?.badges || {}) }, goals: [...(w?.goals || [])], day: w?.day || '' };
+  const next = { n: d.length, badges: { ...(w?.badges || {}) }, goals: [...(w?.goals || [])], day: w?.day || '' };
   for (const g of goals) if (!next.goals.includes(g[2])) { next.goals.push(g[2]); hit.push({ t: g[3], s: g[4], share: g[5], pg: g[6], goal: 1 }); }
   for (const b of bs) if (b.id !== 'goals' && b.t > (next.badges[b.id] || 0)) { next.badges[b.id] = b.t; hit.push({ t: b.name, s: tierName(b, b.tiers[b.t - 1]), b }); }
-  if (lv > (w?.level || 0)) hit.push({ t: `דרגה חדשה: ${LEVELS[lv][1]}`, s: `${nf(LEVELS[lv][0])} עמודים`, lv: 1 });
   const dayHit = daySum(t) >= S.set.goalDay && next.day !== t; if (dayHit) next.day = t;
   if (w && JSON.stringify(w) === JSON.stringify(next)) return; await saveSet({ wins: next });
   if (!w || d.length - w.n > 5) return; if (hit.length) return celebrate(hit); if (dayHit) dayPop();
@@ -119,7 +111,7 @@ const genreTop = (of, list) => { const cnt = l => { const m = {}; l.forEach(b =>
 /* ---------- מסך הנתונים ---------- */
 const MON = ['ינו', 'פבר', 'מרץ', 'אפר', 'מאי', 'יוני', 'יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ'];
 const barsHtml = (r, line = 0, act = '') => { const m = Math.max(1, line, ...r.map(x => Math.max(x[1], x[3] || 0))); return `<div class="bars${act ? ' tap' : ''}" ${act ? 'role="group"' : 'role="img"'} aria-label="${esc(r.map(x => x[0] + ': ' + x[1]).join(', '))}">${line ? `<em style="bottom:calc(17px + ${line / m * .78} * (100% - 17px))"><span>יעד ${nf(line)}</span></em>` : ''}${r.map(([l, v, k, g]) => { const t = act && k ? 'button' : 'div'; return `<${t} class="b${v ? '' : ' z'}" ${act && k ? `data-act="${act}" data-v="${k}" aria-label="${esc(l)}: ${nf(v)}${g ? `, יעד ${nf(g)}` : ''}"` : ''}>${g ? `<s style="bottom:calc(17px + ${g / m * .78} * (100% - 17px))"></s>` : ''}<span class="num">${v ? nf(v) : ''}</span><i style="height:calc(${v / m * .78} * (100% - 17px))"></i><u>${l}</u></${t}>`; }).join('')}</div>`; };
-const STABS = [['act', 'סקירה'], ['genres', 'מה קראתי'], ['recs', 'הישגים'], ['world', 'מול העולם']];
+const STABS = [['act', 'סקירה'], ['genres', 'מה קראתי'], ['recs', 'הישגים']];
 let stTab = 'act';
 const statYears = () => [...new Set([today().slice(0, 4), ...allDone().map(yearOf), ...S.sessions.map(s => s.date.slice(0, 4))].filter(y => /^\d{4}$/.test(y)))].sort();
 const statYear = () => { const l = statYears(), Y = today().slice(0, 4); if (year === 'all' || year && l.includes(year)) return year; return doneIn(Y).length || S.sessions.some(s => s.date.startsWith(Y)) ? Y : allDone().map(yearOf).filter(Boolean).sort().at(-1) || Y; };
@@ -137,8 +129,7 @@ function stats() {
   return topbar('נתונים') + `<div class="tabs" role="group" aria-label="סוג הנתונים">${STABS.map(([k, l]) => `<button data-act="sttab" data-v="${k}" aria-pressed="${stTab === k}">${l}</button>`).join('')}</div>` + {
     act: () => any || S.sessions.length ? overview(y) : none('כשתתחיל לקרוא, הנתונים יופיעו כאן.'),
     genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + "<h2>ז'אנרים</h2>" : '') + (doneIn(y).length ? vzGenres(doneIn(y)) + vzAuthors(doneIn(y)) + vzGenreYears(statYears()) : `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
-    recs: () => levelCard() + chalCards() + badgeGrid() + records(allDone(), statYears()),
-    world: () => world(y === 'all' ? today().slice(0, 4) : y)
+    recs: () => chalCards() + badgeGrid() + records(allDone(), statYears())
   }[stTab]();
 }
 function overview(y) {
@@ -152,6 +143,7 @@ function overview(y) {
    ${n ? all ? `<h2>שנה אחרי שנה</h2><div class="card vpk"><p class="sub">לחיצה על שנה פותחת אותה.</p>${vzYears()}</div>` : `<div class="row between" style="margin-top:28px"><h2 style="margin:0">חודש אחרי חודש</h2>${n > 1 ? `<button class="lnk" data-act="yearbooks" data-v="${y}">כל ה-${nf(n)}</button>` : ''}</div><div class="card vpk"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.${MON.some((_, i) => goalM(y + '-' + p2(i + 1))) ? ' מספר בזהב: היעד של החודש הושג.' : ''}</p>${vzMonths(y, dy)}</div>` : ''}
    ${vzMoments(y, dy)}
    <h2>במספרים</h2><div class="tiles">${tile(nf(pg), 'עמודים בספרים שסיימתי')}${tile(n ? nf(Math.round(pg / n)) : '–', 'עמודים בספר בממוצע')}${tile(rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–', 'דירוג ממוצע')}${tile(nf(days), 'ימי קריאה ביומן')}</div>
+   ${all || !n ? '' : vzWorld(y, n)}
    ${cal ? `<div class="row between" style="margin:28px 0 10px"><h2 style="margin:0">לוח קריאה</h2>${st > 1 && (all || y === Y) ? `<span class="sub">${nf(st)} ימים ברצף</span>` : ''}</div><div class="card">${cal}</div>` : ''}
    <div class="folds">${y === Y && S.sessions.length ? flap('pace', 'קצב הקריאה', `${nf([...Array(7)].reduce((a, _, i) => a + daySum(addDays(T, -i)), 0))} ${unit()} בשבוע האחרון`, activity()) : ''}
    ${rt ? flap('rates', 'הדירוגים שלי', count(rated.length, 'ספר אחד', 'ספרים') + ' עם דירוג', rt) : ''}
@@ -180,28 +172,13 @@ function records(done, years) {
   return `<h2>השיאים שלי</h2><div class="tiles">${cell(nf(m[1]), 'ספרים בחודש', m[0] && MON[+m[0].slice(5) - 1] + ' ' + m[0].slice(0, 4))}${cell(nf(by[1]), 'ספרים בשנה', by[0])}${cell(nf(p[1]), 'עמודים ביום', fmt(p[0]))}${cell(nf(runs()), 'ימים ברצף', '')}</div>`;
 }
 
-/* ---------- מול העולם ----------
+/* ---------- הסקר, ודירוגי הקוראים ----------
    סקר: YouGov, דצמבר 2025, 2,203 אזרחים בוגרים בארה"ב. ספרים וסופרים: Open Library, בזיהוי דרך ויקינתונים. */
-const SURVEY = { url: 'https://yougov.com/en-us/articles/53804-most-americans-didnt-read-many-books-in-2025', avg: 8, median: 2, bins: [[0, 0, 40, 'אף ספר'], [1, 4, 27, '1 עד 4'], [5, 9, 13, '5 עד 9'], [10, 19, 9, '10 עד 19'], [20, 49, 6, '20 עד 49'], [50, 1e9, 4, '50 ומעלה']], genres: [['מתח ובלש', 35], ['היסטוריה', 30], ['ביוגרפיה וזיכרונות', 27], ['מדע בדיוני ופנטזיה', 23]] };
-let W = null, wRun = null;
+const SURVEY = { url: 'https://yougov.com/en-us/articles/53804-most-americans-didnt-read-many-books-in-2025', avg: 8, median: 2, bins: [[0, 0, 40, 'אף ספר'], [1, 4, 27, '1 עד 4'], [5, 9, 13, '5 עד 9'], [10, 19, 9, '10 עד 19'], [20, 49, 6, '20 עד 49'], [50, 1e9, 4, '50 ומעלה']] };
+let W = null;
 const saveW = () => tx('kv', 'readwrite', t => { t.objectStore('kv').put(W, 'world'); });
 const loadW = async () => { W = await tx('kv', 'readonly', t => t.objectStore('kv').get('world')) || { books: {}, authors: {} }; };
-const wAuthors = () => { const o = {}; allDone().forEach(b => { if (b.author) o[b.author] = (o[b.author] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5); };
-const stale = x => !x || Date.now() - x.at > 60 * 864e5; const staleA = x => stale(x) || x.v !== 2;
-const wLine = (x, mine) => [x.n ? count(x.n, 'קורא אחד', 'קוראים') : '', x.rc >= 5 ? `★ ${x.r.toFixed(1)}` : '', mine ? `שלי ★ ${mine}` : '', x.langs ? count(x.langs, 'ויקיפדיה בשפה אחת', 'שפות בוויקיפדיה') : ''].filter(Boolean).join(' · ');
-function world(y) {
-  if (!W) { loadW().then(() => tab === 'stats' && render()); return stepper(y, false); }
-  const dy = doneIn(y), n = dy.length, B = SURVEY.bins, at = B.findIndex(b => n >= b[0] && n <= b[1]), top = B.slice(at).reduce((a, b) => a + b[2], 0), src = `<a class="src" href="${SURVEY.url}" target="_blank" rel="noopener">מקור: סקר YouGov, דצמבר 2025, 2,203 מבוגרים בארה"ב</a>`;
-  const uniq = [...new Map(dy.map(b => [b.id, b])).values()], got = uniq.filter(b => W.books[b.id]?.n || W.books[b.id]?.langs).map(b => ({ b, x: W.books[b.id] })).sort((p, q) => (q.x.n || 0) - (p.x.n || 0)), miss = uniq.filter(b => stale(W.books[b.id])), rate = got.filter(g => g.x.rc >= 5 && g.b.rating).map(g => ({ ...g, d: g.b.rating - g.x.r })).sort((p, q) => Math.abs(q.d) - Math.abs(p.d))[0], rare = got.filter(g => g.x.n).at(-1), au = wAuthors(), checked = uniq.length - miss.length;
-  const row = (g, note) => `<button class="li" data-act="book" data-id="${g.b.id}"><span style="width:40px;flex:none">${cover(g.b)}</span><span style="flex:1;min-width:0">${note ? `<span class="sub">${note}</span><br>` : ''}<b>${esc(g.b.title)}</b><br><span class="sub">${wLine(g.x, g.b.rating)}</span></span></button>`;
-  return stepper(y, false) + `<div class="yh"><div><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'} ב-${y}</span></div><p>${!n ? '40% מהמבוגרים בסקר לא קראו אף ספר בשנה. ספר אחד כבר שם אותך בצד השני.' : `${top < 30 ? 'רק ' : ''}${top}% מהמבוגרים בסקר קראו ${n >= 50 ? '50 ספרים או יותר' : count(B[at][0], 'ספר אחד או יותר', 'ספרים או יותר')} בשנה.`}</p>${n > SURVEY.avg ? `<p>פי ${(n / SURVEY.avg).toFixed(1)} מהממוצע, ${nf(SURVEY.avg)} ספרים. החציון הוא ${nf(SURVEY.median)}.</p>` : `<p>הממוצע הוא ${nf(SURVEY.avg)} ספרים, והחציון ${nf(SURVEY.median)}.</p>`}${n ? vzHundred(top) + `<p class="v1k">כל נקודה היא אדם אחד מתוך מאה. בזהב: מי שקרא ${n >= 50 ? '50 ספרים או יותר' : count(B[at][0], 'ספר אחד או יותר', 'ספרים או יותר')}.</p>` : ''}</div>
-   <div class="folds" style="margin-top:12px">${flap('bins', 'החלוקה המלאה של הסקר', 'כמה ספרים קראו המבוגרים בסקר', `${B.map((b, i) => `<div class="gr${i === at ? ' me' : ''}"><span class="row between"><span>${b[3]}${i === at ? ' <em>כאן אני</em>' : ''}</span><span class="sub num">${b[2]}%</span></span><span class="gb"><i style="width:${b[2] / 40 * 100}%"></i></span></div>`).join('')}<p class="sub" style="margin-top:8px">אין סקר אמין שמכסה את כל העולם, ולכן ההשוואה היא לסקר ארצי בארה"ב.</p>${src}`)}</div>
-   <h2>ז'אנרים</h2><div class="card list">${SURVEY.genres.map(([g, p]) => { const c = dy.filter(b => genresOf(b).includes(g)).length; return `<button class="li between" data-act="genre" data-v="${g}" data-y="${y}" data-m="all"><span><b>${g}</b><br><span class="sub">${p}% מהקוראים בסקר קראו לפחות אחד</span></span><span class="num" style="font-weight:600;flex:none">${c ? 'אצלי ' + nf(c) : 'עוד לא'}</span></button>`; }).join('')}</div>
-   <h2>הספרים והסופרים שלי בעולם</h2>${wRun ? `<div class="card"><p id="wt">${wRun.t}</p><div class="bar"><i id="wb" style="width:${wRun.p}%"></i></div></div>` : miss.length || au.some(([a]) => staleA(W.authors[a])) ? `<div class="note"><p>כמה אנשים סימנו כל ספר ב-Open Library, ומה הדירוג שנתנו לו.${checked ? ` נבדקו ${checked} מתוך ${uniq.length} ספרים.` : ''}</p><button class="btn p" style="width:100%;margin-top:12px" data-act="world" data-v="${y}">בדיקת הספרים של ${y}</button></div>` : ''}
-   ${got.length ? `<div class="card list" style="margin-top:12px">${got[0].x.n ? row(got[0], 'הכי נפוץ') : ''}${rare && rare !== got[0] ? row(rare, 'הכי נדיר') : ''}${rate && Math.abs(rate.d) >= .5 ? row(rate, rate.d > 0 ? 'אהבת יותר מכולם' : 'אהבת פחות מכולם') : ''}</div><details class="gd"><summary>כל הספרים שנמצאו (${got.length})</summary><div class="card list">${got.map(g => row(g)).join('')}</div></details>` : checked && !wRun ? '<p class="sub" style="margin-top:12px">הספרים שנבדקו לא נמצאו במאגר. הוא חלש בספרות עברית חדשה.</p>' : ''}
-   ${au.some(([a]) => W.authors[a]?.n) ? `<h2>הסופרים שקראתי הכי הרבה</h2><div class="card list">${au.filter(([a]) => W.authors[a]?.n).map(([a, c]) => `<button class="li" data-act="author" data-v="${esc(a)}"><span style="flex:1"><b>${esc(a)}</b><br><span class="sub">${wLine(W.authors[a])}</span></span><span class="sub">${count(c, 'ספר אחד', 'ספרים')} אצלי</span></button>`).join('')}</div>` : ''}
-   ${got.length ? '<p class="sub" style="margin-top:12px">"קוראים" הם משתמשי Open Library שסימנו את הספר, לא כל מי שקרא אותו. הנתונים מ-Open Library ומוויקינתונים.</p>' : ''}`;
-}
+const stale = x => !x || Date.now() - x.at > 60 * 864e5;
 const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&', OLB = 'https://openlibrary.org';
 const wdFind = async q => ((await getJSON(WD + 'action=wbsearchentities&language=he&uselang=he&type=item&limit=7&search=' + encodeURIComponent(q))).search || []).map(x => x.id);
 const wdGet = async (ids, props) => ids.length ? Object.values((await getJSON(WD + `action=wbgetentities&languages=he|en&props=${props}&ids=${ids.join('|')}`)).entities || {}) : [];
@@ -220,27 +197,6 @@ async function worldBook(b) {
   const [s, r] = await Promise.all([getJSON(`${OLB}/works/${id}/bookshelves.json`), getJSON(`${OLB}/works/${id}/ratings.json`)]);
   return Object.assign(out, { n: Object.values(s.counts || {}).reduce((a, v) => a + int(v), 0), r: Number(r.summary?.average) || 0, rc: int(r.summary?.count) });
 }
-// המאגר מכיר סופרים זרים רק בשמם הלועזי, ולכן קודם מזהים את הסופר בוויקינתונים ומשם לוקחים את המזהה שלו
-async function worldAuthor(a) {
-  const one = a.split(',')[0].trim(), n1 = norm(one), out = { at: Date.now(), v: 2, n: 0, r: 0, rc: 0, langs: 0 }, ol = async q => (await getJSON(`${OLB}/search/authors.json?limit=20&q=${encodeURIComponent(q)}`)).docs || [];
-  const exact = e => names(e).some(n => norm(n) === n1), id = e => vals(e, 'P648').find(x => /^OL\d+A$/.test(x));
-  const e = (await wdGet(await wdFind(one), 'claims|sitelinks|labels|aliases')).filter(e => id(e) && (exact(e) || names(e).some(n => n1.split(' ').every(w => norm(n).split(' ').includes(w))))).sort((p, q) => wikis(q) - wikis(p))[0]; let x;
-  if (e) { out.langs = wikis(e); for (const q of [...new Set([e.labels?.en?.value, ...(e.aliases?.en || []).slice(0, 2).map(z => z.value)].filter(Boolean))]) { x = (await ol(q)).find(d => d.key === id(e)); if (x) break; } }
-  x ||= (await ol(one)).filter(d => [d.name, ...(d.alternate_names || [])].some(n => norm(n) === n1)).sort((p, q) => (q.readinglog_count || 0) - (p.readinglog_count || 0))[0];
-  return x ? Object.assign(out, { n: x.readinglog_count || 0, r: Number(x.ratings_average) || 0, rc: int(x.ratings_count) }) : out;
-}
-async function worldGo(y) {
-  if (wRun) return; const bs = [...new Map(doneIn(y).map(b => [b.id, b])).values()].filter(b => stale(W.books[b.id])), as = wAuthors().map(x => x[0]).filter(a => staleA(W.authors[a])), jobs = [...as.map(a => ['authors', a, a, () => worldAuthor(a)]), ...bs.map(b => ['books', b.id, b.title, () => worldBook(b)])]; let bad = 0, row = 0;
-  wRun = { t: 'מתחילים…', p: 0 }; render();
-  try {
-    for (const [i, [k, id, name, f]] of jobs.entries()) {
-      Object.assign(wRun, { t: `${i + 1} מתוך ${jobs.length}: ${name}`, p: (i + 1) / jobs.length * 100 }); if ($('#wt')) { $('#wt').textContent = wRun.t; $('#wb').style.width = wRun.p + '%'; }
-      try { W[k][id] = await f(); row = 0; if (i % 5 === 4) await saveW(); } catch { bad++; if (++row >= 3) break; } await napJ(350);
-    }
-  } finally { wRun = null; await saveW(); if (tab === 'stats' && $('#sheet').hidden) render(); }
-  if (bad) toast(row >= 3 ? 'המאגר לא עונה כרגע. מה שנמצא נשמר' : 'חלק מהספרים לא נבדקו. אפשר לנסות שוב');
-}
-
 /* ---------- הצעות לציטוטים מוויקיציטוט ---------- */
 const wikiClean = s => s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<[^>]+>/g, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:קובץ|תמונה|File|Image):[^\]]*\]\]/gi, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[https?:\S+\s*([^\]]*)\]/g, '$1').replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 function wikiQuotes(text) {
@@ -271,7 +227,7 @@ async function ideasSheet(id) {
 }
 
 const insightActions = {
-  yearbooks: d => openDrill(true, d.v === 'all' ? { y: 'all' } : { y: d.v }), notify: toggleNotify, badge: d => badgeSheet(d.v), month: d => monthSheet(d.v), sharecard: d => cardSheet(d.v), world: d => worldGo(d.v), ideas: d => ideasSheet(d.book),
+  yearbooks: d => openDrill(true, d.v === 'all' ? { y: 'all' } : { y: d.v }), notify: toggleNotify, badge: d => badgeSheet(d.v), month: d => monthSheet(d.v), sharecard: d => cardSheet(d.v), ideas: d => ideasSheet(d.book),
   allbadges: () => { closeSheet(); stTab = 'recs'; if (tab === 'stats') { render(); scrollTo(0, 0); } else { scrolls.stats = 0; go('stats'); } },
   styear: d => { if (!d.v) return; year = d.v; calM = ''; render(); },
   slice: (d, el) => { const w = el.closest('.donut'); $('.mid b', w).textContent = d.n; $('.mid span', w).textContent = d.l; $$('circle', w).forEach(c => c.classList.toggle('off', c !== el)); },

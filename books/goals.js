@@ -22,7 +22,7 @@ const wheel = (max, marks) => `<div class="whl"><div class="whs" id="whs" tabind
 function wheelOn(v, max, on) {
   const el = $('#whs'), inp = $('#gv'); let cur1 = -1, lock = 0; const at = () => Math.min(max, Math.max(0, Math.round(Math.abs(el.scrollLeft) / TK)));
   const set = (n, move, smooth) => { n = Math.min(max, Math.max(0, n)); if (move) { lock = Date.now() + (smooth ? 700 : 60); el.scrollTo({ left: -n * TK, behavior: smooth && !calm() ? 'smooth' : 'auto' }); } if (n === cur1) return; cur1 = n; if (document.activeElement !== inp) inp.value = n; on(n); };
-  el.addEventListener('scroll', () => { if (Date.now() < lock) return; const n = at(); if (n !== cur1) { set(n); buzz(4); } }, { passive: true });
+  el.addEventListener('scroll', () => { if (Date.now() < lock || !el.isConnected) return; const n = at(); if (n !== cur1) { set(n); buzz(4); } }, { passive: true });
   inp.addEventListener('input', () => set(int(inp.value), true)); inp.addEventListener('focus', () => inp.select()); inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); }); inp.addEventListener('blur', () => { inp.value = cur1; });
   set(v, true); return { set, get: () => cur1 };
 }
@@ -76,7 +76,7 @@ function goalYearPick(y) {
     $('#gwh').textContent = !v ? 'גוללים לצדדים כדי לבחור' : now ? left <= 0 ? `כבר סיימת ${nf(n)}. היעד הזה מאחוריך` : `סיימת ${nf(n)}. ${left === 1 ? 'נשאר ספר אחד' : `נשארו ${nf(left)} ספרים`}, ${count(day, 'יום אחד', 'ימים')} עד סוף השנה` : `ספר כל ${count(Math.max(1, Math.round(day / v)), 'יום', 'ימים')}, בערך ${nf(Math.round(v * p.len / day))} עמודים ביום`;
     okState(ok, v);
   });
-  gsave = async v => { await saveSet({ goalYear: now ? v : S.set.goalYear, goalsBy: { ...(S.set.goalsBy || {}), [gy]: v } }); return `האתגר ל-${gy}: ${count(v, 'ספר אחד', 'ספרים')}`; };
+  gsave = async v => { await saveSet({ gyOk: gy, goalYear: now ? v : S.set.goalYear, goalsBy: { ...(S.set.goalsBy || {}), [gy]: v } }); return `האתגר ל-${gy}: ${count(v, 'ספר אחד', 'ספרים')}`; };
 }
 // היעד היומי והתזכורות
 function dailySheet() {

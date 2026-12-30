@@ -57,7 +57,8 @@ const blurbOf = b => { const a = blurbTidy(abOf(b)?.n), w = blurbTidy(W?.books[b
 const siteLinks = b => { const t = mainTitle(b.title), en = W?.books[b.id]?.en || '', a = (n, u) => `<a class="btn s" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`; return a('סימניה', 'https://simania.co.il/searchBooks.php?query=' + encodeURIComponent(t)) + a('Goodreads', 'https://www.goodreads.com/search?q=' + encodeURIComponent(en || t)); };
 function aboutIn(b, wait) {
   const [t, src] = blurbOf(b), w = W?.books[b.id], rate = w && w.rc >= 3 ? `<p class="abr"><b class="num">★ ${w.r.toFixed(1)}</b><span>${nf(w.rc)} דירוגים ב-Open Library${b.rating ? ` · שלך ${b.rating}` : ''}</span></p>` : '';
-  return `<h2>על הספר</h2>${rate}${t ? `<div class="abt${t.length > 260 ? ' cl' : ''}"><p>${esc(t)}</p></div>${t.length > 260 ? '<button class="btn s abm" data-act="abmore">להמשך התקציר</button>' : ''}<p class="sub abs">${src}</p>` : wait ? '<p class="sub">מחפש תקציר ודירוג…</p>' : `<p class="sub">לא נמצא תקציר במקורות הפתוחים.${rate ? '' : ' אפשר לבדוק באתרים:'}</p>`}<div class="row abl"><span class="sub">${rate || t ? 'מה אומרים קוראים' : ''}</span>${siteLinks(b)}</div>`;
+  const more = `<div class="row abl"><span class="sub">מה אומרים קוראים</span>${siteLinks(b)}</div>`; if (!rate && !t) return `${wait ? '<p class="sub">מחפש תקציר ודירוג…</p>' : ''}${more}`;
+  return `<h2>על הספר</h2>${rate}${t ? `<div class="abt${t.length > 260 ? ' cl' : ''}"><p>${esc(t)}</p></div>${t.length > 260 ? '<button class="btn s abm" data-act="abmore">להמשך התקציר</button>' : ''}<p class="sub abs">${src}</p>` : ''}${more}`;
 }
 const aboutBox = b => `<section class="abx" id="abx" data-id="${b.id}">${aboutIn(b, true)}</section>`;
 async function aboutLoad(id) {

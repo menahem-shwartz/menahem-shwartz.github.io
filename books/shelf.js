@@ -66,8 +66,8 @@ function yearCap(n, y) {
 const yearShelf = y => doneIn(y).sort((a, b) => a.finish.localeCompare(b.finish));
 // בלשונית "המדף" הכריכות עצמן מופיעות מתחת, ולכן כאן רק המספר והיעד
 function shelfBox(y) {
-  const n = yearShelf(y).length, now = y === today().slice(0, 4);
-  return `<section class="sbox">${now ? yearCap(n, y) : `<div class="cap"><button class="cn" data-act="goals" data-v="${y}"><b>${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'}<br>ב-${y}</span></button></div>`}${n ? `<button class="btn" data-act="reel" data-v="${y}">${ic('play')}להציג את ${y}</button>` : ''}</section>`;
+  const n = yearShelf(y).length, now = y === today().slice(0, 4), g = goalY(y), over = n - g, p = now && over < 0 ? pace(y, n, g).replace('להשלמת הקצב', 'מתחת לקצב') : '';
+  return `<section class="sbox"><button class="cn" data-act="goals" data-v="${y}"><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר' : 'ספרים'} ב-${y}${g ? `<br><em>${over > 0 ? `${nf(over)} מעבר ליעד` : over ? now ? `עוד ${nf(-over)} ליעד${p ? ', ' + p : ''}` : `היעד היה ${nf(g)}` : 'היעד הושג'}</em>` : ''}</span></button>${n ? `<button class="btn" data-act="reel" data-v="${y}">${ic('play')}להציג</button>` : ''}</section>`;
 }
 // המדף של מסך הבית: האחרון שהסתיים ראשון, ולפניו המקום שמחכה לספר הבא
 function homeShelf(y) {

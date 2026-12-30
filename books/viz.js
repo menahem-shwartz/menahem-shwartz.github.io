@@ -55,3 +55,7 @@ function vzRates(dy) {
 }
 // מאה קוראים: כמה מתוך מאה קראו לפחות כמוך
 const vzHundred = top => `<div class="v100" role="img" aria-label="${top} מתוך 100 מבוגרים בסקר">${Array.from({ length: 100 }, (_, i) => `<i${i < top ? ' class="on"' : ''}></i>`).join('')}</div>`;
+function vzWorld(y, n) {
+  const B = SURVEY.bins, at = B.findIndex(b => n >= b[0] && n <= b[1]), top = B.slice(at).reduce((a, b) => a + b[2], 0);
+  return `<h2>מתוך מאה אנשים</h2><div class="card"><p>${top < 30 ? 'רק ' : ''}<b>${top}</b> קראו ${n >= 50 ? '50 ספרים או יותר' : count(B[at][0], 'ספר אחד או יותר', 'ספרים או יותר')} בשנה, כמוך.</p>${vzHundred(top)}<a class="src" href="${SURVEY.url}" target="_blank" rel="noopener">סקר YouGov בארה"ב, דצמבר 2025. הממוצע שם: ${nf(SURVEY.avg)} ספרים</a></div>`;
+}
