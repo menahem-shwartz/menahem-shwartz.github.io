@@ -17,7 +17,7 @@ const qNice = t => t.replace(/["“”„]/g, '״').replace(/(?<=[א-ת])['’�
 const mixC = (a, b, k) => { const x = rgbC(a), y = rgbC(b); return hexC(x.map((v, i) => v + (y[i] - v) * k)); };
 function qPal(p, b) {
   if (p !== 'book') return QP[p]; const s = spineOf(b), c = s.c, L = lum(rgbC(c)), lite = L > .42, bg = lite ? mixC(c, '#FFFFFF', .08) : L < .02 ? mixC(c, '#4A3A78', .35) : c, ink = lite ? '#1E1433' : '#FBF4E6', sat = q => { const v = rgbC(q), m = Math.max(...v); return m ? (m - Math.min(...v)) / m : 0; }, far = s.a && sat(s.a) > .34 && contrast(rgbC(s.a), rgbC(bg)) > 4.2 && contrast(rgbC(s.a), rgbC(ink)) > 1.3 ? s.a : lite ? '#8E2A2F' : '#F0C766';
-  return { bg, ink, ac: far, mk: sat(c) < .4 ? '#FFE36E' : mixC(lite ? c : mixC(c, '#FFFFFF', .55), '#FFE36E', .3), desk: mixC(bg, '#1A1030', .28) };
+  return { bg, ink, ac: far, mk: sat(c) < .4 ? '#FFE36E' : mixC(lite ? c : mixC(c, '#FFFFFF', .55), '#FFE36E', .72), desk: mixC(bg, '#1A1030', .28) };
 }
 /* ---------- הבנת הטקסט: משפטים, פסקאות, שיר או דו-שיח, והמשפט שכדאי להבליט ---------- */
 const qSeg = 'Segmenter' in Intl ? new Intl.Segmenter('he', { granularity: 'sentence' }) : null;
@@ -68,11 +68,12 @@ function qPut(x, o, px, y, al, W, { ink, key = ink, just = false, each = null })
 const QCAP = { long: {}, story: { desk: 560, poster: 420, print: 330, cut: 420, card: 560, cover: 560, torn: 620, page: 760 }, post: { desk: 300, poster: 280, print: 220, cut: 280, card: 350, cover: 330, torn: 330, page: 480 }, sq: { desk: 220, poster: 190, print: 150, cut: 190, card: 230, cover: 250, torn: 220, page: 330 } };
 // ציטוט שלם בתמונה אחת: הגובה נקבע לפי הטקסט, באותיות נוחות לקריאה, והפסקאות נשארות כמו בספר
 const QLONG = { desk: [1150, 740], poster: [1180, 900], print: [1340, 896], cut: [1180, 900], card: [900, 720], cover: [1090, 888], torn: [1130, 888], page: [420, 830] }, qFace = st => QT[qTok(st.t, st.d) ? st.t : QTD[st.d]][1];
-function qLongH(st) { const c = document.createElement('canvas').getContext('2d'), D = qBlocks(st), [ch, W] = QLONG[st.d] || QLONG.page, z = 48, ff = /QPoster|QSuez/.test(qFace(st)) ? 'QSans' : qFace(st); c.font = `400 ${z}px ${ff}`; const h = D.full.reduce((a, b, i) => a + qWrap(c, b.t, W).length * z * 1.52 + (i ? z * .62 : 0), 0); return Math.round(Math.min(9600, Math.max(1500, ch + h * 1.05)) / 2) * 2; }
-const qOneOk = st => st.f === 'long' || qBlocks(st).n <= QCAP[st.f][st.d] * 2.2;
+function qLongH(st) { if (RD[st.d]) return qlHeight(st); const c = document.createElement('canvas').getContext('2d'), D = qBlocks(st), [ch, W] = QLONG[st.d] || QLONG.page, z = 48, ff = /QPoster|QSuez/.test(qFace(st)) ? 'QSans' : qFace(st); c.font = `400 ${z}px ${ff}`; const h = D.full.reduce((a, b, i) => a + qWrap(c, b.t, W).length * z * 1.52 + (i ? z * .62 : 0), 0); return Math.round(Math.min(9600, Math.max(1500, ch + h * 1.05)) / 2) * 2; }
+const qOneOk = st => st.f === 'long' || !RD[st.d] && qBlocks(st).n <= QCAP[st.f][st.d] * 2.2;
 /* חלוקה לכמה תמונות. עוברים תמונה בסוף פסקה אם היא קרובה, אחרת בסוף משפט, ובמשפט ענק בלי נקודה בפסיק או במילה.
    בעיצוב המגזין התמונה הראשונה היא שער עם המשפט המודגש, ואחריה עמודי קריאה */
 function qPages(st) {
+  if (RD[st.d]) return qlPages(st);
   const D = qBlocks(st), cap = QCAP[st.f][st.d]; if (st.f === 'long' || (st.one && qOneOk(st)) || D.n <= cap * 1.15) return [D]; const { U: all, mode, par } = qUnits({ ...st.q, text: qNice(String(st.q.text)) }), U = [];
   for (const u of all) { if ((st.off || []).includes(u.i)) continue; if (u.t.length < cap * .55) { U.push(u); continue; } const w = u.t.split(/\s+/); let l = []; w.forEach((v, k) => { l.push(v); const c = l.join(' ').length; if (k < w.length - 1 && (c > cap * .3 && /[,;:–—]$/.test(v) || c > cap * .45)) { U.push({ t: l.join(' '), i: u.i, br: false }); l = []; } }); U.push({ t: l.join(' '), i: u.i, br: u.br }); }
   const N = Math.min(30, Math.ceil(D.n / cap)), part = D.n / N, out = [[]]; let c = 0;
@@ -89,7 +90,7 @@ function qGray(im, w, h, cx = .5, cy = .5) {
 }
 async function qDraw(st, scale = 2, pg = 0) {
   const { q, d, p, f } = st;
-  await loadQFonts(); const b = quoteOf(q), text = qText(q), W = 1080, H = QF[f][1] || qLongH(st), C = W / 2, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W * scale; c.height = H * scale; x.scale(scale, scale); x.imageSmoothingQuality = 'high'; x.direction = 'rtl'; x.textBaseline = 'alphabetic';
+  await loadQFonts(); if (RD[d]) { if (quoteOf(q).id) await tones([quoteOf(q)]).catch(() => {}); return qlDraw(st, scale, pg); } const b = quoteOf(q), text = qText(q), W = 1080, H = QF[f][1] || qLongH(st), C = W / 2, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W * scale; c.height = H * scale; x.scale(scale, scale); x.imageSmoothingQuality = 'high'; x.direction = 'rtl'; x.textBaseline = 'alphabetic';
   await Promise.all([loadQFonts(), ...['700 50px Plex', '600 50px Plex', '500 40px Plex', '400 40px Plex'].map(k => document.fonts.load(k, 'אב12'))]).catch(() => {}); if (b.id) await tones([b]).catch(() => {});
   const PG = qPages(st), D = PG[Math.min(pg, PG.length - 1)], many = PG.length > 1, real = !!b.id, im = real ? await shImage(b) : null; let P = qPal(p, real ? b : { title: b.title || text }); const title = b.title ? mainTitle(b.title) : '', by = b.author || '', rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(hash(text) % 2147483646 + 1), tall = f === 'story' || f === 'long', flow = (o, pick = v => v) => { if (!many) return qFlow(x, pick(D), o); const L = PG.filter(v => !v.opener), z = Math.min(...L.map(v => qFlow(x, pick(v), { ...o, flat: true }).z)); return qFlow(x, pick(D), { ...o, flat: true, mid: z, max: z, min: Math.min(z, o.min || 26) }); };
   const T = (s, px, py, z, { w = 600, ff = 'QSans', col = P.ink, max = 700, al = 'right', a = 1 } = {}) => { s = String(s); x.save(); x.globalAlpha = a; x.textAlign = al; x.fillStyle = col; let k = z; x.font = `${w} ${k}px ${ff}`; while (x.measureText(s).width > max && k > z * .62) { k -= 1; x.font = `${w} ${k}px ${ff}`; } while (x.measureText(s).width > max && s.length > 2) s = s.replace(/…$/, '').slice(0, -1) + '…'; x.fillText(s, px, py); const m = x.measureText(s).width; x.restore(); return m; };
@@ -181,7 +182,7 @@ async function qDraw(st, scale = 2, pg = 0) {
 
 /* ---------- הגיליון ---------- */
 // העיצובים שמתאימים לאורך ולסוג של הטקסט, המתאים ביותר ראשון
-const qOpts = () => { const D = qBlocks(qs1), has = !!quoteOf(qs1.q).id, short = D.n <= 130 && D.B.length === 1; return (D.mode === 'text' && D.n <= 150 ? ['desk', 'cover', 'print', 'torn', 'cut', 'poster', 'card', 'page'] : ['desk', 'torn', 'cover', 'print', 'card', 'page', 'poster']).filter(k => has || !['cover', 'cut', 'torn'].includes(k)).filter(k => k !== 'cut' || short); };
+const qOpts = () => { const D = qBlocks(qs1), has = !!quoteOf(qs1.q).id, short = D.n <= 130 && D.B.length === 1; if (D.n > QLONGN) return has ? ['essay', 'leaf', 'night'] : ['leaf', 'night']; return (D.mode === 'text' && D.n <= 150 ? ['desk', 'cover', 'print', 'torn', 'cut', 'poster', 'card', 'page'] : ['desk', 'torn', 'cover', 'print', 'card', 'page', 'poster']).filter(k => has || !['cover', 'cut', 'torn'].includes(k)).filter(k => k !== 'cut' || short); };
 // המשפטים, ללחיצה: הדגשה של אחד מהם, או השמטה של מה שמיותר
 const QMODE = [['', 'הדגשה'], ['off', 'השמטה']];
 const qPick = () => {
@@ -195,7 +196,7 @@ const qRow = () => qOpts().map(k => `<button data-act="qsd" data-v="${k}" aria-p
 // הטקסט השתנה: ייתכן שגם רשימת העיצובים המתאימים השתנתה
 async function qText2() { const o = qOpts(); if (!o.includes(qs1.d)) qs1.d = o[0]; if ($$('#qsp button').map(b => b.dataset.v).join() !== o.join()) { $('#qsp').innerHTML = qRow(); qCenter('auto'); } qSide(); await qPaint(); }
 async function qShareSheet(id) {
-  const q = S.quotes.find(x => x.id === id); if (!q) return; const b = quoteOf(q); qs1 = { ...qs1, q, files: null, fk: '', key: null, off: [], cut: '', one: false, pg: 0 }; qs1.f = qBlocks(qs1).n > 620 ? 'long' : qs1.f === 'long' ? 'story' : qs1.f; if (!b.id && qs1.p === 'book') qs1.p = 'night'; qs1.d = qOpts()[0]; if (b.id) await tones([b]).catch(() => {});
+  const q = S.quotes.find(x => x.id === id); if (!q) return; await loadQFonts().catch(() => {}); await Promise.all(['QSans', 'QSerif'].map(k => document.fonts.load(`400 40px ${k}`, 'אב12'))).catch(() => {}); qlReady = true; const b = quoteOf(q); qs1 = { ...qs1, q, files: null, fk: '', key: null, off: [], cut: '', one: false, pg: 0 }; if (qs1.f === 'long' && qBlocks(qs1).n <= QLONGN) qs1.f = 'story'; if (!b.id && qs1.p === 'book') qs1.p = 'night'; qs1.d = qOpts()[0]; if (b.id) await tones([b]).catch(() => {});
   const sw = Object.keys(QP).filter(k => k !== 'book' || b.id).map(k => { const P = qPal(k, b); return `<button data-act="qsc" data-v="${k}" aria-pressed="${k === qs1.p}" aria-label="${QP[k].n}" style="--a:${P.bg};--b:${P.ac}"></button>`; }).join('');
   sheet('שיתוף ציטוט', `<div class="shp qsp" id="qsp" role="group" aria-label="עיצוב">${qRow()}</div>
    <div class="sws qsw" role="group" aria-label="צבע">${sw}</div><div class="seg" style="margin:12px 0 0">${Object.entries(QF).map(([k, [t]]) => `<button data-act="qsf" data-v="${k}" aria-pressed="${k === qs1.f}">${t}</button>`).join('')}</div><div class="seg" id="qst" style="margin:10px 0 0" role="group" aria-label="אות"></div><div id="qspg"></div>
