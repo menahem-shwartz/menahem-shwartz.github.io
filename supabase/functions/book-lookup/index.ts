@@ -188,18 +188,19 @@ export function libPick(recs: ReturnType<typeof parseMarc>, q: string, max = 12)
   for (const r of recs) {
     if (!r.book || !r.main || !/[\u05d0-\u05ea]/.test(r.main) && /[\u05d0-\u05ea]/.test(q)) continue;
     const t = bones(r.main + " " + r.rest).split(" "), p = bones(r.people).split(" "), it = qs.filter((x) => t.some((y) => y === x || x.length > 2 && y.startsWith(x))).length, hit = qs.filter((x) => t.some((y) => y === x || x.length > 2 && y.startsWith(x)) || p.includes(x)).length;
-    if (hit < qs.length || !it && qs.length > 2) continue;
-    const e = { title: r.rest && r.rest.length < 60 ? r.main + ": " + r.rest : r.main, author: r.by.replace(/^(?:מאת|כתב[הו]?)\s+/, ""), pages: pagesOf(r.extent), year: r.year, publisher: r.publisher, isbn: r.isbn, s: (bones(r.main) === bones(q) ? 10 : 0) + it / Math.max(1, t.length) * 4 + (r.year > 1900 ? (r.year - 1900) / 200 : 0) };
+    if (hit < qs.length - (qs.length > 2 ? 1 : 0) || !it && qs.length > 2) continue;
+    const e = { title: r.rest && r.rest.length < 60 ? r.main + ": " + r.rest : r.main, author: r.by.replace(/^(?:מאת|כתב[הו]?)\s+/, ""), pages: pagesOf(r.extent), year: r.year, publisher: r.publisher, isbn: r.isbn, s: (bones(r.main) === bones(q) ? 10 : 0) + (hit - qs.length) * 5 + it / Math.max(1, t.length) * 4 + (r.year > 1900 ? (r.year - 1900) / 200 : 0) };
     const same = out.find((x) => bones(mainPart(x.title)) === bones(mainPart(e.title)) && samePerson(e.author || x.author, x.author));
     if (!same) out.push(e); else { same.s = Math.max(same.s, e.s); if (!same.pages || e.pages && e.year > same.year) Object.assign(same, { pages: e.pages || same.pages, year: e.year, publisher: e.publisher, isbn: e.isbn || same.isbn }); }
   }
   return out.sort((a, b) => b.s - a.s).slice(0, max).map(({ s: _s, ...b }) => ({ ...b, category: "", cover: "", url: "", source: "הספרייה הלאומית" }));
 }
+// שלושה חיפושים יחד: הביטוי המדויק בכותרת, כל המילים בכותרת בכל סדר, וכל המילים בכל הרשומה (שם הספר ושם הסופר)
 async function library(q: string) {
-  const t = clean(q), a = await sru(`alma.title="${t}"`, 40).catch(() => null), l = a ? libPick(a, q) : [];
-  if (l.length > 3 || !t.includes(" ")) { if (!a) throw new Error("library"); return l; }
-  const b = await sru(`alma.all_for_ui="${t}"`, 40).catch(() => null); if (!a && !b) throw new Error("library");
-  return libPick([...(a || []), ...(b || [])], q);
+  const t = clean(q), heb = /[\u05d0-\u05ea]/.test(t) ? " and alma.language=heb" : "", bk = " and alma.mms_material_type=BK" + heb;
+  const r = await Promise.allSettled([sru(`alma.title="${t}"${bk}`, 20), sru(`alma.title all "${t}"${bk}`, 50), sru(`alma.all_for_ui all "${t}"${bk}`, 50)]);
+  if (r.every((x) => x.status === "rejected")) throw new Error("library");
+  return libPick(r.flatMap((x) => x.status === "fulfilled" ? x.value : []), q);
 }
 async function byIsbn(isbn: string) {
   const r = (await sru(`alma.isbn="${isbn}"`, 3)).find((x) => x.main); if (!r) return null;
