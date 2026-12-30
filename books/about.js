@@ -51,16 +51,18 @@ async function genresSave() {
 document.addEventListener('change', e => { const i = e.target?.dataset?.gn; if (i != null && gRun?.[i]) { gRun[i].on = e.target.checked; const n = $('#gn'); if (n) n.textContent = gRun.filter(x => x.on).length; } const f = e.target?.closest?.('form[data-f="genre"]'); if (f) f.dataset.t = 1; });
 
 /* ---------- תקציר ודירוג בדף הספר ---------- */
-const blurbOf = b => { const t = String(abOf(b)?.n || '').replace(/\s+/g, ' ').trim(); return t.length < 40 ? '' : t; };
+// הטקסט של גב הספר מהספרייה הלאומית, ואם אין, הפתיחה של הערך בוויקיפדיה. טקסט שנקטע באמצע נגמר בשלוש נקודות
+const blurbTidy = t => { t = String(t || '').replace(/\s*-{1,2}\s*(?:מ?(?:ה)?מעטפת|מ?עטיפת|גב) ?(?:ה)?(?:אחורית|ספר|כריכה)?[^.]{0,30}\.?\s*$/, '').replace(/^["״“”'\s]+/, '').replace(/["״“”]+\s*\.?\s*$/, '').replace(/\s+/g, ' ').trim(); return t && !/[.!?…]["״”)]?$/.test(t) ? (t.length > 700 ? t.replace(/[\s,;:–-]+\S*$/, '') + '…' : t + '.') : t; };
+const blurbOf = b => { const a = blurbTidy(abOf(b)?.n), w = blurbTidy(W?.books[b.id]?.w); return a.length >= 60 ? [a, 'מהקטלוג של הספרייה הלאומית'] : w.length >= 60 ? [w, 'מוויקיפדיה'] : ['', '']; };
 const siteLinks = b => { const t = mainTitle(b.title), en = W?.books[b.id]?.en || '', a = (n, u) => `<a class="btn s" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`; return a('סימניה', 'https://simania.co.il/searchBooks.php?query=' + encodeURIComponent(t)) + a('Goodreads', 'https://www.goodreads.com/search?q=' + encodeURIComponent(en || t)); };
 function aboutIn(b, wait) {
-  const t = blurbOf(b), w = W?.books[b.id], cut = t.length >= 1390 ? t.replace(/\s+\S*$/, '') + '…' : t, rate = w && w.rc >= 3 ? `<p class="abr"><b class="num">★ ${w.r.toFixed(1)}</b><span>${nf(w.rc)} דירוגים ב-Open Library${b.rating ? ` · שלך ${b.rating}` : ''}</span></p>` : '';
-  return `<h2>על הספר</h2>${rate}${t ? `<div class="abt${t.length > 260 ? ' cl' : ''}"><p>${esc(cut)}</p></div>${t.length > 260 ? '<button class="btn s abm" data-act="abmore">להמשך התקציר</button>' : ''}` : wait ? '<p class="sub">מחפש תקציר ודירוג…</p>' : `<p class="sub">לא נמצא תקציר במקורות הפתוחים.${rate ? '' : ' אפשר לבדוק באתרים:'}</p>`}<div class="row abl"><span class="sub">${rate || t ? 'מה אומרים קוראים' : ''}</span>${siteLinks(b)}</div>`;
+  const [t, src] = blurbOf(b), w = W?.books[b.id], rate = w && w.rc >= 3 ? `<p class="abr"><b class="num">★ ${w.r.toFixed(1)}</b><span>${nf(w.rc)} דירוגים ב-Open Library${b.rating ? ` · שלך ${b.rating}` : ''}</span></p>` : '';
+  return `<h2>על הספר</h2>${rate}${t ? `<div class="abt${t.length > 260 ? ' cl' : ''}"><p>${esc(t)}</p></div>${t.length > 260 ? '<button class="btn s abm" data-act="abmore">להמשך התקציר</button>' : ''}<p class="sub abs">${src}</p>` : wait ? '<p class="sub">מחפש תקציר ודירוג…</p>' : `<p class="sub">לא נמצא תקציר במקורות הפתוחים.${rate ? '' : ' אפשר לבדוק באתרים:'}</p>`}<div class="row abl"><span class="sub">${rate || t ? 'מה אומרים קוראים' : ''}</span>${siteLinks(b)}</div>`;
 }
 const aboutBox = b => `<section class="abx" id="abx" data-id="${b.id}">${aboutIn(b, true)}</section>`;
 async function aboutLoad(id) {
   const b = book(id), draw = wait => { const e = $('#abx'), x = book(id); if (e && x && e.dataset.id === id) { const open = e.querySelector('.abt.op'); e.innerHTML = aboutIn(x, wait); if (open) e.querySelector('.abt')?.classList.add('op'); } }; if (!b) return;
-  if (!W) await loadW().catch(() => { W = { books: {}, authors: {} }; }); if (DEMO || !navigator.onLine) return draw(false); const w = W.books[id], needW = !w || (w.v || 0) < 2 && !w.rc || stale(w), needA = !abOf(b) && abNeed([b]).length; draw(needA || needW);
+  if (!W) await loadW().catch(() => { W = { books: {}, authors: {} }; }); if (DEMO || !navigator.onLine) return draw(false); const w = W.books[id], needW = !w || (w.v || 0) < 3 || stale(w), needA = !abOf(b) && abNeed([b]).length; draw(needA || needW);
   await Promise.allSettled([needA ? aboutFetch([b]).then(() => draw(needW && !W.books[id]?.v)) : 0, needW ? worldBook(b).then(async x => { W.books[id] = x; await saveW(); }) : 0]); draw(false);
 }
 
