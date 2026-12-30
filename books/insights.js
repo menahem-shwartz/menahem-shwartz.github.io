@@ -14,16 +14,10 @@ function pace(y, n, goal) {
   return d > 0 ? `${count(d, 'ספר אחד', 'ספרים')} לפני הקצב` : d === 0 ? 'בדיוק בקצב' : `${count(-d, 'ספר אחד', 'ספרים')} להשלמת הקצב`;
 }
 const ring = (n, g, r = 29, w = 9) => { const c = 2 * Math.PI * r, p = g ? Math.min(1, n / g) : 0; return `<svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" class="tr" style="stroke-width:${w}"/><circle cx="34" cy="34" r="${r}" class="fg" style="stroke-width:${w}" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 34 34)" ${p ? '' : 'opacity="0"'}/></svg>`; };
-// מסך הבית: החודש הנוכחי, ומתחתיו השנה והיום בקטן. חודש בלי יעד מחכה לבחירה
-// שני היעדים בתוך הראש של מסך הבית. נגיעה פותחת את הדף של התקופה
-function goalNums() {
-  const T = today(), y = T.slice(0, 4), ym = T.slice(0, 7), m = doneMonth(ym).length, n = doneIn(y).length, mg = goalM(ym), yg = S.set.goalYear, two = (k, nm, v, g) => `<button data-act="goals" data-v="${k}"><small>${nm}</small><span class="num"><b>${nf(v)}</b>${g ? ` מתוך ${nf(g)}` : v === 1 ? ' ספר' : ' ספרים'}</span><span class="bar${g ? '' : ' none'}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%"></i></span>${g ? '' : '<em>לבחור יעד</em>'}</button>`;
-  const lm = mg - m, ly = yg - n, say = mg && lm === 1 ? `עוד ספר אחד והיעד של ${mName(ym)} הושלם` : ly === 1 ? `עוד ספר אחד והיעד של ${y} הושלם` : mg && lm === 0 ? `היעד של ${mName(ym)} הושג` : ly === 0 ? `היעד של ${y} הושג` : '';
-  return `<div class="nums">${two(ym, mName(ym), m, mg)}${two(y, 'השנה', n, yg)}</div>${say ? `<p class="nsay">${say}</p>` : ''}`;
-}
-function dayCard() {
-  const n = daySum(today()), g = S.set.goalDay || 1, st = streak();
-  return `<button class="day" data-act="daily">${ring(n, g, 29, 6)}<span class="num"><b>${nf(n)}</b> מתוך ${nf(g)} ${unit()} היום</span>${st > 1 ? `<span class="num sub">${nf(st)} ימים ברצף</span>` : ''}</button>`;
+// מסך הבית: שלוש טבעות באותו סגנון. נגיעה פותחת את היעד של אותה תקופה, ותקופה בלי יעד מזמינה לבחור
+function goalRings() {
+  const T = today(), y = T.slice(0, 4), ym = T.slice(0, 7), st = streak(), one = (act, v, n, g, nm, sub = '') => { const s = nf(n); return `<button data-act="${act}"${v ? ` data-v="${v}"` : ''}><span class="g3r${s.length > 3 ? ' sm' : ''}">${ring(n, g, 30, 5)}<b class="num">${s}</b></span><span class="g3n">${nm}</span><span class="sub num">${g ? n > g ? `${nf(n - g)} מעל היעד` : n === g ? 'היעד הושלם' : `מתוך ${nf(g)}` : 'לבחור יעד'}</span>${sub ? `<span class="sub num">${sub}</span>` : ''}</button>`; };
+  return `<section class="g3" aria-label="היעדים שלי">${one('daily', '', daySum(T), S.set.goalDay || 1, `${unit()} היום`, st > 1 ? `${nf(st)} ימים ברצף` : '')}${one('goals', ym, doneMonth(ym).length, goalM(ym), `ספרים ב${mName(ym)}`)}${one('goals', y, doneIn(y).length, S.set.goalYear, 'ספרים השנה')}</section>`;
 }
 async function toggleNotify() {
   if (S.set.notify && window.Notification?.permission === 'granted') { await saveSet({ notify: 0 }); try { (await navigator.serviceWorker.ready).periodicSync?.unregister('goals'); } catch { /* לא נרשם */ } dailySheet(); return toast('התזכורות כובו'); }

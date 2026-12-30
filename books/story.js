@@ -3,7 +3,7 @@
 const ST = { W: 1080, H: 1920, gold: '#CFA550', ivory: '#F5EFE2', soft: '#CFC4E4' };
 // השנה שמסכמים: בדצמבר הנוכחית, ובינואר זו שנגמרה
 const storyYear = () => { const t = today(), m = t.slice(5); return m >= '12-10' ? t.slice(0, 4) : m <= '01-20' ? String(t.slice(0, 4) - 1) : ''; };
-const storyCard = () => { const y = storyYear(); return y && doneIn(y).length >= 3 && S.set.storySeen !== y ? `<button class="stc" data-act="story" data-v="${y}">${ic('play')}<span><b>${y} שלך בספרים</b><span class="sub">סיכום קצר ומונפש, מוכן לשיתוף</span></span></button>` : ''; };
+
 const ease = p => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3), part = (p, a, b) => ease((p - a) / (b - a));
 async function storySlides(y) {
   const l = doneIn(y).sort((a, b) => (a.finish || '').localeCompare(b.finish || '')), n = l.length, pg = l.reduce((a, b) => a + (b.pages || 0), 0), goal = goalOf(y), C = ST.W / 2, out = [];

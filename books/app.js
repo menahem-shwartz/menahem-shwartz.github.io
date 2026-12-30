@@ -212,14 +212,13 @@ function home() {
   if (!S.books.length) return `<header class="hero"><div class="top"><h1>המדף שלי</h1><button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>${homeShelf(today().slice(0, 4))}</header>` + `<div class="empty"><h1>המדף עוד ריק</h1><p class="sub">יומן קריאה אישי: מה קוראים עכשיו, כמה נשאר ומה כבר נקרא. הכול נשמר במכשיר שלך, בלי הרשמה.</p>
     <button class="btn p" data-act="add">${ic('plus')}הוספת הספר הראשון</button>${DEMO ? '' : `<button class="btn" data-act="demo">${ic('shelf')}הצצה למדף לדוגמה</button><h2>כבר יש לך רשימת ספרים?</h2><div class="row"><button class="btn s g" data-act="import">ייבוא מקובץ</button>${BK() ? '<button class="btn s g" data-act="cloudask">שחזור מהענן</button>' : ''}</div>`}</div>`;
   if (!now.some(b => b.id === cur)) cur = now[0]?.id || null;
-  // למעלה הספרים שבקריאה, אחד במרכז. מתחתם היעדים, ומדף שקט של מה שכבר נקרא. הכול נראה בלי לגלול
-  return `<header class="hero nowh"><div class="top"><h1>קורא עכשיו</h1>${allDone().length ? `<button class="lvc" data-act="allbadges">${level().name}</button>` : ''}<button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>` +
+  // שלושה דברים בלבד: הספר שבקריאה, שלוש טבעות (היום, החודש, השנה) והבא בתור. הדרגה והסיכום השנתי במסך הנתונים
+  return `<header class="hero nowh"><div class="top"><h1>קורא עכשיו</h1><button class="icon" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>` +
     (now.length ? `<div class="car" id="car">${now.map(b => `<button class="slide${b.id === cur ? ' on' : ''}" data-act="nowpick" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div><div class="now" id="now"></div>`
       : `<div class="nonow"><p>אין ספר בקריאה כרגע</p><button class="btn gold" data-act="add">${ic('plus')}מה קוראים עכשיו?</button>${later.length ? '<button class="btn" data-act="pick">לבחור מהרשימה שלי</button>' : ''}</div>`) +
-    (S.set.timer ? `<button class="btn tmr" data-act="timer" data-id="${S.set.timer.bookId}">${ic('clock')}הטיימר פועל. חזרה לטיימר</button>` : '') + goalNums() + homeShelf(today().slice(0, 4)) + '</header>' +
-    dayCard() + installCard() +
-    (later.length ? `<div class="row between" style="margin-top:28px"><h2 style="margin:0">הבא בתור</h2>${later.length > 1 ? '<button class="btn s" data-act="pick">מה לקרוא עכשיו?</button>' : ''}</div><div class="strip">${later.slice(0, 20).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '') +
-    storyCard() + cloudNote();
+    (S.set.timer ? `<button class="btn tmr" data-act="timer" data-id="${S.set.timer.bookId}">${ic('clock')}הטיימר פועל. חזרה לטיימר</button>` : '') + '</header>' + goalRings() + installCard() +
+    (later.length ? `<div class="row between nxt"><h2>הבא בתור</h2>${later.length > 1 ? '<button class="lnk" data-act="pick">לבחור בשבילי</button>' : ''}</div><div class="strip">${later.slice(0, 20).map(b => `<button data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>` : '') +
+    cloudNote();
 }
 // ספר בקריאה שהגיע לעמוד האחרון ועוד לא סומן כגמור
 const atEnd = b => b.status === 'reading' && b.pages > 0 && b.page >= b.pages;
@@ -232,7 +231,7 @@ function nowPanel() {
   el.innerHTML = `<div class="t">${esc(b.title)}</div><div class="sub">${esc(b.author)}</div>
    ${b.pages ? `<div class="bar"><i style="width:${pc}%"></i></div><div class="row between sub num"><span>עמוד ${nf(b.page)} מתוך ${nf(b.pages)}, ${pc}%</span><span>${end ? 'הגעת לסוף' : eta(b).replace('בקצב הזה תסיים ב-', 'סיום צפוי ')}</span></div>`
     : `<div class="sub num" style="margin-top:12px">${b.page ? `עמוד ${nf(b.page)}` : 'עוד לא נרשמה התקדמות'}</div><button class="btn s" style="margin-top:8px" data-act="field" data-id="${b.id}" data-f="pages">${ic('plus')}הוספת מספר העמודים בספר</button>`}
-   <div class="row" style="margin-top:10px">${end ? `<button class="btn gold g" data-act="finish" data-id="${b.id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${b.id}">תיקון עמוד</button>` : `<button class="btn gold g" data-act="progress" data-id="${b.id}">עדכון התקדמות</button><button class="btn" data-act="timer" data-id="${b.id}">${ic('clock')}טיימר</button>`}<button class="btn" style="padding:10px 14px" data-act="quote" data-book="${b.id}" aria-label="ציטוט חדש">${ic('quote')}</button></div>`;
+   <div class="row" style="margin-top:10px">${end ? `<button class="btn gold g" data-act="finish" data-id="${b.id}">סיימתי את הספר</button><button class="btn" data-act="progress" data-id="${b.id}">תיקון עמוד</button>` : `<button class="btn gold g" data-act="progress" data-id="${b.id}">עדכון התקדמות</button><button class="btn rnd" data-act="timer" data-id="${b.id}" aria-label="טיימר קריאה">${ic('clock')}<span>טיימר</span></button>`}<button class="btn rnd" data-act="quote" data-book="${b.id}" aria-label="ציטוט חדש">${ic('quote')}</button></div>`;
 }
 // גלילה לצד: הספר שבאמצע הוא הנבחר, והפרטים מתחתיו מתחלפים איתו
 function carousel() {
