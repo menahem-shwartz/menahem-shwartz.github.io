@@ -1,4 +1,9 @@
-@font-face{font-family:QType;src:url(fonts/cousine-he.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F;font-display:swap}
+@font-face{font-family:QSans;src:url(fonts/heebo-he.woff2) format('woff2');font-weight:100 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
+@font-face{font-family:QSans;src:url(fonts/heebo-la.woff2) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F;font-display:swap}
+@font-face{font-family:QSerif;src:url(fonts/nserif-he.woff2) format('woff2');font-weight:100 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
+@font-face{font-family:QSerif;src:url(fonts/nserif-la.woff2) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F;font-display:swap}
+@font-face{font-family:QSuez;src:url(fonts/suez-he.woff2) format('woff2');font-weight:400 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
+@font-face{font-family:QSuez;src:url(fonts/suez-la.woff2) format('woff2');font-weight:400 900;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F;font-display:swap}
 @font-face{font-family:QBook;src:url(fonts/frank-he.woff2) format('woff2');font-weight:300 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
 @font-face{font-family:QBook;src:url(fonts/frank-la.woff2) format('woff2');font-weight:300 900;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F;font-display:swap}
 @font-face{font-family:QPoster;src:url(fonts/karantina-he.woff2) format('woff2');font-weight:700;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
@@ -368,7 +373,7 @@ body:has(#demo) #view{padding-bottom:calc(170px + env(safe-area-inset-bottom))}b
 .forge{position:absolute;inset:-5%;width:110%;height:110%;transform:rotate(-90deg);z-index:3}.forge circle{fill:none;stroke:#FFE9B8;stroke-width:1;stroke-dasharray:1;stroke-linecap:round;filter:drop-shadow(0 0 2.5px #F0D79A)}.coin{overflow:hidden;border-radius:50%}.glint{position:absolute;inset:-5% 0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,250,232,.65),transparent);transform:translateX(-260%)}
 /* ההצגה של חודש ושנה */
 .rint{position:absolute;inset:36% 20px auto;text-align:center;z-index:3}.rint span{display:block;font-size:19px;color:#D9CFEB}.rint b{display:block;font:700 clamp(76px,25vw,150px)/1.05 Plex,sans-serif;color:#F0D79A}
-.cam{position:absolute;inset:0;perspective:620px;perspective-origin:50% 46%;overflow:hidden}.wld{position:absolute;left:50%;top:46%;transform-style:preserve-3d}.fc{position:absolute;left:0;top:0;border-radius:4px;box-shadow:0 0 0 1px rgba(255,240,205,.1)}
+.cam[aria-hidden]{position:absolute;inset:0;perspective:620px;perspective-origin:50% 46%;overflow:hidden}.wld{position:absolute;left:50%;top:46%;transform-style:preserve-3d}.fc{position:absolute;left:0;top:0;border-radius:4px;box-shadow:0 0 0 1px rgba(255,240,205,.1)}
 .fog{position:absolute;left:50%;top:46%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(255,240,205,.96) 0,rgba(255,222,158,.85) 1.6%,rgba(226,160,150,.5) 4.6%,rgba(104,72,170,.34) 8.5%,rgba(40,24,96,.16) 13%,transparent 19%)}
 .dawn{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 46%,#FFF3D6,#FFDFA3 38%,#E9B26A 78%,#C98A55)}
 .rcap.hc{inset:calc(46% + min(19.3dvh,45vw) + 8px) 16px auto}.rcap.hc span{font-size:15px;color:#EADFF8;text-shadow:0 1px 10px #150B36}.rcap.hc b{font-size:19px;color:#FFE9B8;text-shadow:0 1px 14px #150B36}
