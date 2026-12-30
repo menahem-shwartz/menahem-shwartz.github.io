@@ -15,6 +15,7 @@ async function keepAwake() { if (NA) return NA.awake(!!J && !J.done); try { if (
 const JOBS = {
   fill: { name: 'חיפוש כריכות ופרטים', size: 1, empty: false, async step(ids) { const b = book(ids[0]); if (!b) return true; const r = await fillOne(b); if (r.found === false && jobHid) return false; if (r.ok) J.ok++; if (r.left) J.left.push(b.id); await napJ(250); return true; } },
   pages: { name: 'בדיקת מספרי עמודים', size: 8, async step(ids) { const l = ids.map(book).filter(Boolean), r = l.length ? await pagesBatch(l) : []; if (!r) return false; J.rows.push(...r.filter(x => x.id)); J.bad += l.length - r.filter(x => x.id).length; return true; } },
+  genres: { name: "בדיקת ז'אנרים", size: 10, async step(ids) { const l = ids.map(book).filter(b => b && !abOf(b)); if (l.length && !await aboutFetch(l, 400)) return false; return true; } },
   covers: { name: 'החזרת הכריכות', size: 24, async step(ids) { await coversBatch(ids); if ($('#sheet').hidden && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); return true; } }
 };
 async function startJob(type, ids, extra = {}) {
@@ -59,6 +60,7 @@ function jobSheet() {
 }
 async function clearJob() { J = null; await saveJ(); paintJob(); }
 function jobResult() {
+  if (J.type === 'genres') return genresReview();
   if (J.type === 'pages') { pagesRun = { rows: J.rows, bad: J.bad }; return pagesReview(pagesRun); }
   const left = J.left.filter(id => { const b = book(id); return b && (b.coverTemp || !b.cover && !b.coverUrl); });
   sheet('השלמת פרטים', `<p id="fs">הושלמו פרטים ל-${count(J.ok, 'ספר אחד', 'ספרים')}.</p><div id="fr">${left.length ? `<h2>צריך לבחור כריכה (${left.length})</h2><div class="grid">${left.map(id => `<button data-act="coverpick" data-id="${id}">${cover(book(id))}</button>`).join('')}</div>` : ''}</div><button class="btn p" style="width:100%;margin-top:18px" data-act="jobdone" id="fx">סיום</button>`, { full: true });

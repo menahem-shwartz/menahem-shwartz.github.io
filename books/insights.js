@@ -242,10 +242,11 @@ const names = e => [...Object.values(e.labels || {}).map(x => x.value), ...Objec
 // נקודתיים בין ספרות הן חלק מהשם ("06:29") ולא התחלה של כותרת משנה
 const mainTitle = t => String(t).split(/\s*(?:[|(]|:(?!\d)|(?<!\d):)|\s+[–-]\s+/)[0].trim() || t;
 async function worldBook(b) {
-  const out = { at: Date.now(), n: 0, r: 0, rc: 0, langs: 0 }; if (!b.author) return out; let id = '';
-  const es = (await wdGet(await wdFind(mainTitle(b.title)), 'claims|sitelinks')).filter(e => vals(e, 'P50').length);
-  if (es.length) { const who = await wdGet([...new Set(es.flatMap(e => vals(e, 'P50')))].slice(0, 20), 'labels|aliases'), ok = new Set(who.filter(w => names(w).some(n => sameAuthor(n, b.author))).map(w => w.id)), e = es.find(e => vals(e, 'P50').some(a => ok.has(a))); if (e) { out.langs = wikis(e); id = vals(e, 'P648').find(x => /^OL\d+W$/.test(x)) || ''; } }
-  if (!id) { const d = await getJSON(`${OLB}/search.json?q=${encodeURIComponent(mainTitle(b.title))}&limit=5&fields=key,title,author_name,readinglog_count,ratings_average,ratings_count`), x = (d.docs || []).filter(x => norm(x.title) === norm(mainTitle(b.title)) && (x.author_name || []).some(a => sameAuthor(a, b.author))).sort((p, q) => (q.readinglog_count || 0) - (p.readinglog_count || 0))[0]; if (x) Object.assign(out, { n: x.readinglog_count || 0, r: x.ratings_average || 0, rc: x.ratings_count || 0 }); return out; }
+  const out = { at: Date.now(), v: 2, n: 0, r: 0, rc: 0, langs: 0 }; if (!b.author) return out; let id = '', en = '', enA = '';
+  const es = (await wdGet(await wdFind(mainTitle(b.title)), 'claims|sitelinks|labels')).filter(e => vals(e, 'P50').length);
+  if (es.length) { const who = await wdGet([...new Set(es.flatMap(e => vals(e, 'P50')))].slice(0, 20), 'labels|aliases'), ok = new Set(who.filter(w => names(w).some(n => sameAuthor(n, b.author))).map(w => w.id)), e = es.find(e => vals(e, 'P50').some(a => ok.has(a))); if (e) { en = out.en = e.labels?.en?.value || ''; enA = who.find(w => ok.has(w.id))?.labels?.en?.value || ''; out.langs = wikis(e); id = vals(e, 'P648').find(x => /^OL\d+W$/.test(x)) || ''; } }
+  if (!id) { // בלי מזהה: מחפשים לפי השם האנגלי שנמצא בוויקינתונים, ואם אין, לפי השם בעברית
+    const T = en || mainTitle(b.title), P = enA || b.author, d = await getJSON(`${OLB}/search.json?q=${encodeURIComponent(en ? `${en} ${enA}` : T)}&limit=5&fields=key,title,author_name,readinglog_count,ratings_average,ratings_count`), x = (d.docs || []).filter(x => norm(x.title) === norm(T) && (x.author_name || []).some(a => sameAuthor(a, P))).sort((p, q) => (q.readinglog_count || 0) - (p.readinglog_count || 0))[0]; if (x) Object.assign(out, { n: x.readinglog_count || 0, r: x.ratings_average || 0, rc: x.ratings_count || 0 }); return out; }
   const [s, r] = await Promise.all([getJSON(`${OLB}/works/${id}/bookshelves.json`), getJSON(`${OLB}/works/${id}/ratings.json`)]);
   return Object.assign(out, { n: Object.values(s.counts || {}).reduce((a, v) => a + int(v), 0), r: Number(r.summary?.average) || 0, rc: int(r.summary?.count) });
 }

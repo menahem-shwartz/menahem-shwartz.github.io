@@ -1,6 +1,7 @@
 // המדף שלי: חיפוש ספרים בעברית. קורא דפים ציבוריים של "עברית", "אינדיבוק" ו"צומת ספרים" ואת הקטלוג הפתוח (SRU) של
 // הספרייה הלאומית, ולא נוגע בבסיס הנתונים.
 //   ?q=שם ספר או ISBN   חיפוש. מספר העמודים מגיע מאינדיבוק או מהספרייה הלאומית
+//   ?lib=שם, סופר או שניהם   חיפוש חופשי בקטלוג הספרייה הלאומית, שיש בו כמעט כל ספר שיצא בארץ. בלי כריכות
 //   ?pages=שם|סופר|עמודים ביומן   מהדורות הספר בספרייה הלאומית. אפשר כמה ספרים, מופרדים בירידת שורה
 //   ?covers=שם|סופר   כריכות, בהתאמה סלחנית לכתיב
 //   ?url=...     פרטי ספר מתוך קישור לדף ספר
@@ -181,6 +182,25 @@ export async function covers(title: string, author: string) {
   const down = r.map((x, i) => x.status === "rejected" ? new URL(SITES[i].map).hostname : "").filter(Boolean);
   return { books: r.flatMap((x) => x.status === "fulfilled" ? x.value : []), down, seen };
 }
+// חיפוש חופשי: קודם כל המילים בכותרת, ואחר כך בכל הרשומה (כדי לתפוס "שם הספר ושם הסופר"). מהדורות של אותו ספר מוצגות פעם אחת
+export function libPick(recs: ReturnType<typeof parseMarc>, q: string, max = 12) {
+  const qs = bones(q).split(" ").filter((x) => x.length > 1), out: { title: string; author: string; pages: number; year: number; publisher: string; isbn: string; s: number }[] = [];
+  for (const r of recs) {
+    if (!r.book || !r.main || !/[\u05d0-\u05ea]/.test(r.main) && /[\u05d0-\u05ea]/.test(q)) continue;
+    const t = bones(r.main + " " + r.rest).split(" "), p = bones(r.people).split(" "), it = qs.filter((x) => t.some((y) => y === x || x.length > 2 && y.startsWith(x))).length, hit = qs.filter((x) => t.some((y) => y === x || x.length > 2 && y.startsWith(x)) || p.includes(x)).length;
+    if (hit < qs.length || !it && qs.length > 2) continue;
+    const e = { title: r.rest && r.rest.length < 60 ? r.main + ": " + r.rest : r.main, author: r.by.replace(/^(?:מאת|כתב[הו]?)\s+/, ""), pages: pagesOf(r.extent), year: r.year, publisher: r.publisher, isbn: r.isbn, s: (bones(r.main) === bones(q) ? 10 : 0) + it / Math.max(1, t.length) * 4 + (r.year > 1900 ? (r.year - 1900) / 200 : 0) };
+    const same = out.find((x) => bones(mainPart(x.title)) === bones(mainPart(e.title)) && samePerson(e.author || x.author, x.author));
+    if (!same) out.push(e); else { same.s = Math.max(same.s, e.s); if (!same.pages || e.pages && e.year > same.year) Object.assign(same, { pages: e.pages || same.pages, year: e.year, publisher: e.publisher, isbn: e.isbn || same.isbn }); }
+  }
+  return out.sort((a, b) => b.s - a.s).slice(0, max).map(({ s: _s, ...b }) => ({ ...b, category: "", cover: "", url: "", source: "הספרייה הלאומית" }));
+}
+async function library(q: string) {
+  const t = clean(q), a = await sru(`alma.title="${t}"`, 40).catch(() => null), l = a ? libPick(a, q) : [];
+  if (l.length > 3 || !t.includes(" ")) { if (!a) throw new Error("library"); return l; }
+  const b = await sru(`alma.all_for_ui="${t}"`, 40).catch(() => null); if (!a && !b) throw new Error("library");
+  return libPick([...(a || []), ...(b || [])], q);
+}
 async function byIsbn(isbn: string) {
   const r = (await sru(`alma.isbn="${isbn}"`, 3)).find((x) => x.main); if (!r) return null;
   return { title: r.main, author: r.by, pages: pagesOf(r.extent), year: r.year, category: "", cover: "", url: "", source: "הספרייה הלאומית", publisher: r.publisher, isbn };
@@ -201,6 +221,8 @@ export async function handler(req: Request) {
       const [t, a = ""] = cov.slice(0, 300).split("|"), c = await covers(t, a);
       return json(c, c.down.length ? 206 : 200);
     }
+    const lib = (p.get("lib") || "").slice(0, 120).trim();
+    if (lib) return json({ books: await library(lib) });
     const list = p.get("pages");
     if (list) {
       const rows = list.slice(0, 6000).split("\n").filter(Boolean).slice(0, 12).map((x) => x.split("|"));
