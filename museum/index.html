@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0c0f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://qnitiomemervfkgabjgd.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>כניסה</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;align-items:center;background:#0b0c0f;color:#f4f2ec;font:17px/1.5 system-ui,"Heebo",sans-serif}
+main{width:min(420px,100%);margin:auto;padding:32px 24px}h1{font-size:40px;line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}p{margin:0 0 24px;color:#b9b8b2}
+label{display:block;margin:0 0 16px;font-weight:600}input[type=email],input[type=password]{display:block;width:100%;margin-top:6px;min-height:52px;padding:0 14px;font:inherit;color:#fff;background:#17191e;border:1px solid #555a66;border-radius:10px;direction:ltr;text-align:left}
+button,.b{display:block;width:100%;min-height:52px;border:0;border-radius:10px;background:#e8b04b;color:#111;font:inherit;font-weight:700;cursor:pointer;text-align:center;line-height:52px;padding:0}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}.e{color:#ff9d8f;min-height:1.5em;margin:14px 0 0}progress{width:100%;height:10px;accent-color:#e8b04b;margin:18px 0 6px}.l{display:inline-block;margin-top:20px;color:#e8b04b}
+#f{position:absolute;opacity:0;width:1px;height:1px}#f:focus-visible+.b{outline:3px solid #8fb4ff}
+</style></head><body><main>
+<form id="login" hidden><h1>כניסה</h1><p>האתר הזה פרטי.</p>
+<label>מייל<input id="em" type="email" autocomplete="username" required></label><label>סיסמה<input id="pw" type="password" autocomplete="current-password" required></label>
+<button id="go">כניסה</button><p class="e" id="er" role="alert"></p></form>
+<section id="admin" hidden><h1>העלאת קבצים</h1><p>בוחרים את קובץ ה-ZIP שקיבלת. הקבצים עולים ישר לאחסון הפרטי.</p>
+<input id="f" type="file" accept=".zip,application/zip"><label class="b" for="f" id="fl">בחירת קובץ</label>
+<progress id="pr" max="1" value="0" hidden></progress><p id="st" role="status"></p><a class="l" href="v/">לאתר</a></section>
+<p id="wait">רגע…</p>
+</main><script>
+const U = 'https://qnitiomemervfkgabjgd.supabase.co', K = 'sb_publishable_jD48B5LtN2kX9gF5EScDqw_RbHg_Eq7', $ = i => document.getElementById(i);
+const db = () => new Promise((r, j) => { const q = indexedDB.open('museum', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+const kv = async (m, ...a) => { const d = await db(); try { return await new Promise((r, j) => { const q = d.transaction('s', m == 'get' ? 'readonly' : 'readwrite').objectStore('s')[m](...a); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }); } finally { d.close(); } };
+const auth = async (g, b) => { const r = await fetch(U + '/auth/v1/token?grant_type=' + g, { method: 'POST', headers: { apikey: K, 'content-type': 'application/json' }, body: JSON.stringify(b) }), n = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(n.msg || r.status), { status: r.status }); await kv('put', { access: n.access_token, refresh: n.refresh_token, exp: n.expires_at }, 'session'); return n.access_token; };
+const token = async () => { const s = await kv('get', 'session'); if (!s) throw Error('signed out'); return s.exp * 1000 > Date.now() + 60000 ? s.access : auth('refresh_token', { refresh_token: s.refresh }); };
+const show = i => { for (const k of ['login', 'admin', 'wait']) $(k).hidden = k != i; };
+const Q = new URLSearchParams(location.search);
+async function ready() { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), new Promise(r => setTimeout(r, 3000))]); }
+async function enter() { if (Q.has('admin')) return show('admin'); location.replace('v/' + location.hash); }
+(async () => {
+  if (!('serviceWorker' in navigator)) { $('wait').textContent = 'הדפדפן הזה לא מתאים. כדאי לפתוח בכרום או בספארי, לא בגלישה פרטית.'; return; }
+  await ready();
+  if (Q.has('out')) { const s = await kv('get', 'session'); if (s) fetch(U + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.access }, keepalive: true }).catch(() => {}); await kv('delete', 'session'); await caches.delete('museum-files'); history.replaceState(0, '', './'); return show('login'); }
+  await kv('get', 'session') ? enter() : show('login');
+})().catch(() => { $('wait').textContent = 'הדף לא נטען. כדאי לרענן.'; });
+$('login').onsubmit = async e => { e.preventDefault(); $('er').textContent = ''; $('go').disabled = true; try { await auth('password', { email: $('em').value.trim(), password: $('pw').value }); $('pw').value = ''; enter(); } catch (x) { $('er').textContent = x.status == 400 ? 'המייל או הסיסמה לא נכונים.' : 'הכניסה לא הצליחה. כדאי לנסות שוב בעוד רגע.'; } $('go').disabled = false; };
+// reads an uncompressed ZIP piece by piece, so a big file does not fill the phone's memory
+async function entries(f) {
+  const tail = f.slice(Math.max(0, f.size - 65557)), d = new DataView(await tail.arrayBuffer()); let i = d.byteLength - 22; while (i >= 0 && d.getUint32(i, true) != 0x06054b50) i--; if (i < 0) throw Error('zip');
+  const n = d.getUint16(i + 10, true), cs = d.getUint32(i + 12, true), co = d.getUint32(i + 16, true), c = new DataView(await f.slice(co, co + cs).arrayBuffer()), L = []; let p = 0;
+  for (let k = 0; k < n; k++) { const nl = c.getUint16(p + 28, true); L.push({ m: c.getUint16(p + 10, true), size: c.getUint32(p + 24, true), at: c.getUint32(p + 42, true), name: new TextDecoder().decode(new Uint8Array(c.buffer, p + 46, nl)) }); p += 46 + nl + c.getUint16(p + 30, true) + c.getUint16(p + 32, true); }
+  return L.filter(x => !x.name.endsWith('/'));
+}
+const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', mp4: 'video/mp4', woff2: 'font/woff2' };
+$('f').onchange = async () => {
+  const f = $('f').files[0]; if (!f) return; $('fl').hidden = true; $('pr').hidden = false; let lock; try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  try {
+    const L = await entries(f); if (!L.length || L.some(x => x.m || !TY[x.name.split('.').pop()] || x.name.includes('..'))) throw Error('zip');
+    let done = 0, i = 0; const one = async x => { const h = new DataView(await f.slice(x.at, x.at + 30).arrayBuffer()), s = x.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), body = f.slice(s, s + x.size), t = TY[x.name.split('.').pop()];
+      for (let k = 0; ; k++) { try { const r = await fetch(U + '/storage/v1/object/museum/' + x.name.split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + await token(), 'content-type': t, 'x-upsert': 'true' }, body: new Blob([body], { type: t }) }); if (!r.ok) throw Error(r.status); break; } catch (e) { if (k == 3) throw e; await new Promise(r => setTimeout(r, 1000 * 2 ** k)); } }
+      done++; $('pr').value = done / L.length; $('st').textContent = `${done} מתוך ${L.length}. משאירים את הדף פתוח.`; };
+    await token(); await Promise.all([1, 2, 3].map(async () => { while (i < L.length) await one(L[i++]); }));
+    await caches.delete('museum-files'); $('st').textContent = 'הכול עלה. האתר מוכן.';
+  } catch (e) { $('st').textContent = e.message == 'zip' ? 'זה לא קובץ האתר. צריך את קובץ ה-ZIP שקיבלת.' : 'ההעלאה נעצרה. בוחרים שוב את אותו קובץ והיא תתחיל מחדש.'; }
+  $('fl').hidden = false; $('f').value = ''; lock?.release?.();
+};
+</script></body></html>
