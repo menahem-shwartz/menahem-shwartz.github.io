@@ -14,7 +14,7 @@ const rcYes = (() => { let c = null; return () => c ||= (() => { // פענוח �
   const done = () => block.forEach((b, k) => { b.q = 1 - k / Math.max(6, block.length) * .6; });
   for (const l of L) { if (l[0] === '#') { done(); block = []; [tp, g] = l.slice(1).split(';'); continue; }
     const [t, a, p, y, f = '', x = ''] = l.split('|'), fic = f.includes('f'), gg = fic && !RCFIC.has(g) ? il.has(rcA(a)) ? 'ספרות ישראלית' : 'ספרות מתורגמת' : GENRES.includes(g) ? g : 'אחר';
-    const b = { id: 'c:' + rcId(t, a), title: t, author: a, pages: int(p), year: int(y), genre: gg, genres: fic && gg !== g && GENRES.includes(g) && g !== 'היסטוריה' ? [g] : [], tp: [...(tp === '-' ? [] : [tp]), ...x.split(',').filter(Boolean).map(k => TOPICS[+k][0])], en: f.includes('e'), canon: 1 }; block.push(b); out.push(b); }
+    const b = { id: rcId(t, a), title: t, author: a, pages: int(p), year: int(y), genre: gg, genres: fic && gg !== g && GENRES.includes(g) && g !== 'היסטוריה' ? [g] : [], tp: [...(tp === '-' ? [] : [tp]), ...x.split(',').filter(Boolean).map(k => TOPICS[+k][0])], en: f.includes('e'), canon: 1 }; block.push(b); out.push(b); }
   done(); return out; })(); })();
 
 /* ---------- תגיות ומצב ---------- */
@@ -23,11 +23,11 @@ function rcTags(b) {
   if (b.tags_) return b.tags_; const g = [b.genre, ...(b.genres || [])].filter(x => x && x !== 'אחר'), T = b.tp || topicsOf(b), l = [...new Set([...T.map(x => 'T:' + x), ...g.map(x => 'G:' + x), ...lnAuthors(b).map(a => 'A:' + rcA(a)), ...(g[0] ? ['K:' + (RCFIC.has(g[0]) ? 'f' : 'n')] : [])])];
   if (b.canon || b.live) b.tags_ = l; return l;
 }
-const rcNew = () => ({ n: 0, aff: {}, cnt: {}, sum: {}, rn: {}, tr: {}, out: {}, last: [], pages: [] });
+const rcNew = () => ({ n: 0, aff: {}, cnt: {}, uq: {}, had: new Set(), sum: {}, rn: {}, tr: {}, out: {}, last: [], pages: [] });
 // הוספת ספר למצב: מעבר מהספר הקודם, חיבה לתגיות (ציון גבוה מעלה, נמוך מוריד, וישן שווה פחות)
 function rcPush(s, b) {
   const t = b.t_, r = b.rating ? (b.rating - 3.1) / 1.2 : .35, p = s.last[0];
-  for (const k in s.aff) s.aff[k] *= .985; for (const k of t) { s.aff[k] = (s.aff[k] || 0) + r; s.cnt[k] = (s.cnt[k] || 0) + 1; if (b.rating) { s.sum[k] = (s.sum[k] || 0) + b.rating; s.rn[k] = (s.rn[k] || 0) + 1; } }
+  for (const k in s.aff) s.aff[k] *= .985; for (const k of t) { s.aff[k] = (s.aff[k] || 0) + r; s.cnt[k] = (s.cnt[k] || 0) + 1; if (!s.had.has(k + b.id)) { s.had.add(k + b.id); s.uq[k] = (s.uq[k] || 0) + 1; } if (b.rating) { s.sum[k] = (s.sum[k] || 0) + b.rating; s.rn[k] = (s.rn[k] || 0) + 1; } }
   if (p) for (const a of p.t_) if (a[0] !== 'K') { const o = s.tr[a] ||= {}; s.out[a] = (s.out[a] || 0) + 1; for (const k of t) o[k] = (o[k] || 0) + 1; }
   s.last = [b, ...s.last].slice(0, 6); s.n++; if (b.pages) s.pages.push(b.pages);
 }
@@ -56,51 +56,52 @@ function rcHabits(seq) {
 }
 
 /* ---------- ההמלצות ---------- */
-const rcNo = () => new Set(S.set.rcNo || []);
+const rcNo = () => new Set((S.set.rcNo || []).map(x => x.replace(/^[cl]:/, '')));
 // כל מה שכבר על המדף, בכל מהדורה וכתיב, וגם לפי השם באנגלית
 function rcOwn() {
-  const m = new Map(), en = new Set(); for (const b of S.books) { const k = rcT(b.title); (m.get(k) || m.set(k, []).get(k)).push(b); const e = W?.books?.[b.id]?.en; if (e) en.add(norm(mainTitle(e))); if (/^[a-z]/i.test(b.title)) en.add(norm(mainTitle(b.title))); }
-  return c => { if (c.en && en.has(norm(mainTitle(c.title)))) return true; const l = m.get(rcT(c.title)); return !!l && l.some(b => !norm(b.author) || sameAuthor(b.author, c.author) || rcA(b.author) === rcA(c.author) || rcB(c.title).length > 11); };
+  const m = new Map(), en = new Set(), by = new Map(); for (const b of S.books) { const au = rcA(lnAuthors(b)[0] || ''); if (au) (by.get(au) || by.set(au, []).get(au)).push(rcT(b.title)); const k = rcT(b.title); (m.get(k) || m.set(k, []).get(k)).push(b); const e = W?.books?.[b.id]?.en; if (e) en.add(norm(mainTitle(e))); if (/^[a-z]/i.test(b.title)) en.add(norm(mainTitle(b.title))); }
+  return c => { if (c.en && en.has(norm(mainTitle(c.title)))) return true; const l = m.get(rcT(c.title)); if (l?.some(b => !norm(b.author) || sameAuthor(b.author, c.author) || rcA(b.author) === rcA(c.author) || rcB(c.title).length > 11)) return true; const t = rcT(c.title); return t.length > 2 && !!by.get(rcA(c.author))?.some(x => x.startsWith(t + ' ') || x.length > 2 && t.startsWith(x + ' ')); };
 }
-let rcC = null, rcSeed = 0;
+let rcC = null, rcSeed = 0; const rcShown = new Set(); // מה שכבר הוצג ב"הצעות אחרות", עד סגירת האפליקציה
 function rcState() {
-  const line = allDone().filter(b => b.title).sort((a, b) => (a.finish || '0').localeCompare(b.finish || '0')).slice(-400), rd = S.books.filter(b => b.status === 'reading').sort((a, b) => (a.start || '').localeCompare(b.start || '')), sig = [line.length, line.at(-1)?.id, line.at(-1)?.finish, rd.map(b => b.id).join(), S.books.length, Object.keys(AB).length, line.reduce((a, b) => a + (b.rating || 0), 0), (S.set.rcNo || []).length, JSON.stringify(S.set.rcSeed || 0), today(), rcSeed, Object.keys(RC?.by || {}).length].join('~'); if (rcC?.sig === sig) return rcC;
+  const line = allDone().filter(b => b.title).sort((a, b) => (a.finish || '0').localeCompare(b.finish || '0')).slice(-400), rd = S.books.filter(b => b.status === 'reading').sort((a, b) => (a.start || '').localeCompare(b.start || '')), sig = [line.length, line.at(-1)?.id, line.at(-1)?.finish, rd.map(b => b.id).join(), S.books.length, Object.keys(AB).length, line.reduce((a, b) => a + (b.rating || 0), 0), (S.set.rcNo || []).length, JSON.stringify(S.set.rcSeed || 0), JSON.stringify(S.set.topics || 0).length, S.books.reduce((a, b) => (a * 31 + (b.status || '').length * 7 + genresOf(b).join().length + (b.author || '').length) | 0, 7), today(), rcSeed, Object.keys(RC?.by || {}).length].join('~'); if (rcC?.sig === sig) return rcC;
   const seq = line.map(b => ({ id: b.id, title: b.title, author: b.author, rating: b.rating, pages: b.pages, finish: b.finish, genre: b.genre, t_: rcTags(b) })), L = seq.length > 14 ? rcLearn(seq) : { w: RCP, h0: 0, h1: 0, ev: 0 }, s = rcNew(); seq.forEach(b => rcPush(s, b));
-  const sd = S.set.rcSeed; if (sd?.length && seq.length < 8) rcPush(s, { id: '', title: '', rating: 4.6, t_: sd.map(t => (GENRES.includes(t) ? 'G:' : 'T:') + t) });
-  for (const b of S.books) if (b.status === 'later') for (const k of rcTags(b)) s.aff[k] = (s.aff[k] || 0) + .25; rd.forEach(b => { s.last = [{ id: b.id, title: b.title, author: b.author, t_: rcTags(b) }, ...s.last].slice(0, 6); });
+  const sd = S.set.rcSeed; if (sd?.length && seq.length < 8) { const t = sd.map(x => (GENRES.includes(x) ? 'G:' : 'T:') + x); s.seed = new Set(t); t.forEach(k => { s.aff[k] = (s.aff[k] || 0) + 1.6; }); s.last = [...s.last, { id: '', title: '', t_: t }].slice(0, 6); }
+  for (const b of S.books) if (b.status === 'later') for (const k of rcTags(b)) s.aff[k] = (s.aff[k] || 0) + .25; for (const b of S.books) if (b.status === 'dropped') for (const k of rcTags(b)) if (k[0] !== 'K') s.aff[k] = (s.aff[k] || 0) - (k[0] === 'A' ? 1 : .5);
+  rd.forEach(b => { s.last = [{ id: b.id, title: b.title, author: b.author, t_: rcTags(b) }, ...s.last].slice(0, 6); });
   // מה שנדחה מוריד קצת את הנושא שלו, רק אחרי שתי דחיות
   const no = rcNo(), dn = {}; rcYes().forEach(c => { if (no.has(c.id)) rcTags(c).forEach(k => { dn[k] = (dn[k] || 0) + 1; }); }); for (const k in dn) if (dn[k] > 1 && k[0] !== 'K') s.aff[k] = (s.aff[k] || 0) - .4 * dn[k];
   return rcC = { sig, s, L, seq, hab: rcHabits(seq), cold: !seq.length && !rd.length && !sd?.length && !S.books.length };
 }
 const rcRnd = k => { let h = 2166136261; for (const c of k + today().slice(0, 7) + Math.ceil(+today().slice(8) / 7) + rcSeed) h = Math.imul(h ^ c.codePointAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
 function rcPool() {
-  const own = rcOwn(), no = rcNo(), seen = new Set(), out = []; const add = c => { if (seen.has(c.id) || no.has(c.id)) return; seen.add(c.id); out.push(c); };
-  const canon = rcYes(), cq = new Map(canon.map(c => [c.id, c])); for (const b of S.books) if (b.status === 'later') { const c = cq.get('c:' + rcId(b.title, b.author)); out.push({ id: b.id, own: b.id, title: b.title, author: b.author, pages: b.pages, genre: b.genre, genres: b.genres, tp: [...new Set([...topicsOf(b), ...(c?.tp || [])])], series: b.series, vol: b.vol, q: Math.max(.55, c?.q || 0), b }); }
+  const own = rcOwn(), no = rcNo(), seen = new Set(), out = []; const add = c => { if (seen.has(c.id) || no.has(c.id) || rcShown.has(c.id)) return; seen.add(c.id); out.push(c); };
+  const canon = rcYes(), cq = new Map(canon.map(c => [c.id, c])); for (const b of S.books) if (b.status === 'later' && !rcShown.has(b.id)) { const c = cq.get(rcId(b.title, b.author)); out.push({ id: b.id, own: b.id, title: b.title, author: b.author, pages: b.pages, genre: b.genre, genres: b.genres, tp: [...new Set([...topicsOf(b), ...(c?.tp || [])])], series: b.series, vol: b.vol, q: Math.max(.55, c?.q || 0), b }); }
   canon.forEach(c => { if (!own(c)) add(c); }); for (const a in RC?.by || {}) for (const c of RC.by[a].l) if (c.q > .4 && !own(c)) add(c); return out;
 }
 const rcAgo = d => { const n = Math.round((Date.now() - new Date(d)) / 864e5); return n < 45 ? '' : n < 365 ? `לפני ${nf(Math.round(n / 30))} חודשים` : n < 730 ? 'לפני יותר משנה' : `לפני ${nf(Math.round(n / 365))} שנים`; };
 function rcWhy(x, c, kind) {
   const { s, seq } = x, t = rcTags(c), out = [], add = (v, m) => out.push([v, m]), av = k => s.rn[k] > 1 ? s.sum[k] / s.rn[k] : 0, q = b => `"${mainTitle(b.title)}"`, nn = n => n === 2 ? 'שני ספרים' : nf(n) + ' ספרים';
   if (c.own && c.series && c.vol > 1 && S.books.some(o => norm(o.series) === norm(c.series) && o.vol === c.vol - 1 && o.status === 'done')) add(5, `הכרך הבא בסדרה "${c.series}"`);
-  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${av(au) >= 4 ? `. הציון הממוצע שלך: ${av(au).toFixed(1)}` : `, אחרי ${count(s.cnt[au], 'ספר אחד', 'ספרים')} שכבר קראת`}`);
+  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${av(au) >= 4 ? `. הציון הממוצע שלך: ${av(au).toFixed(1)}` : `, אחרי ${count(s.uq[au], 'ספר אחד', 'ספרים')} שכבר קראת`}`);
   if (kind === 'go') for (const [i, b] of s.last.slice(0, 3).entries()) { const k = b.title && t.find(k => k[0] === 'T' && b.t_.includes(k)); if (k) { add(2.6 - i * .5, `גם הוא על ${rcName(k)}, כמו ${q(b)}`); break; } }
   if (kind === 'go' && s.last[0]) { let bst = null; for (const a of s.last[0].t_) if (a[0] === 'T') for (const k of t) if (k[0] === 'T' && k !== a && (s.tr[a]?.[k] || 0) > 1 && (!bst || s.tr[a][k] > bst[0])) bst = [s.tr[a][k], a, k]; if (bst) add(2.2, `${nf(bst[0])} פעמים המשכת מ${rcName(bst[1])} ל${rcName(bst[2])}`); }
-  const lv = t.filter(k => k[0] === 'T' && s.cnt[k] > 1).sort((a, b) => s.aff[b] - s.aff[a])[0];
-  if (kind === 'near' && lv) { const l = seq.filter(b => b.t_.includes(lv)).at(-1), ago = l?.finish && rcAgo(l.finish); add(3, `${nn(s.cnt[lv])} קראת על ${rcName(lv)}${ago ? `, האחרון ${ago}` : ''}`); }
-  if (kind === 'far') { const nw = t.find(k => k[0] === 'T' && !(s.cnt[k] > 1)); if (nw) add(3, s.cnt[nw] ? `רק ספר אחד קראת על ${rcName(nw)}` : `עוד לא קראת על ${rcName(nw)}`); if (lv) add(2, `יש בו גם ${rcName(lv)}, שקראת עליו ${nn(s.cnt[lv])}`); }
-  if (kind === 'go' && lv) add(1.5, `${nn(s.cnt[lv])} קראת על ${rcName(lv)}${av(lv) >= 4 ? `, בציון ממוצע ${av(lv).toFixed(1)}` : ''}`);
+  const lv = t.filter(k => k[0] === 'T' && s.uq[k] > 1).sort((a, b) => s.aff[b] - s.aff[a])[0];
+  if (kind === 'near' && lv) { const l = seq.filter(b => b.t_.includes(lv)).at(-1), ago = l?.finish && rcAgo(l.finish); add(3, `${nn(s.uq[lv])} קראת על ${rcName(lv)}${ago ? `, האחרון ${ago}` : ''}`); }
+  if (kind === 'far') { const nw = t.find(k => k[0] === 'T' && !(s.uq[k] > 1)); if (nw) add(3, s.uq[nw] ? `רק ספר אחד קראת על ${rcName(nw)}` : `עוד לא קראת על ${rcName(nw)}`); if (lv) add(2, `יש בו גם ${rcName(lv)}, שקראת עליו ${nn(s.uq[lv])}`); }
+  if (kind === 'go' && lv) add(1.5, `${nn(s.uq[lv])} קראת על ${rcName(lv)}${av(lv) >= 4 ? `, בציון ממוצע ${av(lv).toFixed(1)}` : ''}`);
   const sd = (S.set.rcSeed || []).find(k => c.tp?.includes(k) || c.genre === k); if (sd && !out.length) add(1, `בחרת ב${sd}`);
   if (c.canon && c.q >= .7) add(1.2, c.tp?.[0] && !RCFIC.has(c.genre) ? `מספרי המפתח על ${c.tp[0]}` : `מספרי המפתח ב${c.genre}`); if (c.own) add(.5, 'כבר ברשימה שלך'); if (c.live && !out.length) add(1, 'מהקטלוג של הספרייה הלאומית');
-  const gs = t.find(k => k[0] === 'G' && s.cnt[k] > 2); if (!out.length && gs) add(.4, `${nf(s.cnt[gs])} ספרים קראת ב${rcName(gs)}`); return out.sort((a, b) => b[0] - a[0]).slice(0, 2).map(w => w[1]);
+  const gs = t.find(k => k[0] === 'G' && s.uq[k] > 2); if (!out.length && gs) add(.4, `${nf(s.uq[gs])} ספרים קראת ב${rcName(gs)}`); return out.sort((a, b) => b[0] - a[0]).slice(0, 2).map(w => w[1]);
 }
 function rcGet() {
-  const x = rcState(); if (x.res) return x.res; const { s, L } = x, pool = rcPool(), kid = (s.cnt['G:ילדים ונוער'] || 0) > 1, sc = pool.filter(c => kid || c.own || c.genre !== 'ילדים ונוער').map(c => { const f = rcFeat(s, c); return { c, f, v: f.reduce((a, v, k) => a + v * L.w[k], 0) + c.q * 1.1 + (c.own ? .35 : 0) - (c.en ? .55 : 0) + rcRnd(c.id) * .3 }; }).sort((a, b) => b.v - a.v);
+  const x = rcState(); if (x.res) return x.res; const { s, L } = x, pool = rcPool(), kid = (s.cnt['G:ילדים ונוער'] || 0) > 1, sc = pool.filter(c => kid || c.own || c.genre !== 'ילדים ונוער').map(c => { const f = rcFeat(s, c); if (c.q > .85) f[4] *= .35; /* ספר מפתח ארוך הוא עדיין ספר מפתח */ return { c, f, v: f.reduce((a, v, k) => a + v * L.w[k], 0) + c.q * 1.7 + (c.own ? .35 : 0) - (c.en ? .55 : 0) + rcRnd(c.id) * .22 }; }).sort((a, b) => b.v - a.v);
   const take = (l, n, used) => { const out = []; for (const o of l) { if (out.length >= n) break; const a = rcA(o.c.author), tp = o.c.tp?.[0] || o.c.genre; if (used.a.has(a) || o.c.en && used.en || out.filter(z => (z.c.tp?.[0] || z.c.genre) === tp || z.c.tp?.some(t => o.c.tp?.includes(t))).length > 1) continue; used.a.add(a); if (o.c.en) used.en = 1; out.push(o); } return out; }, used = { a: new Set(), en: 0 };
   // המשך טבעי צריך קשר אמיתי למה שנקרא. רק אם אין מספיק כאלה, משלימים מהשאר
-  const tie = o => !s.n || o.c.own && o.c.vol > 1 || rcTags(o.c).some(k => 'TA'.includes(k[0]) && s.cnt[k]) || rcTags(o.c).some(k => k[0] === 'G' && s.cnt[k] / s.n > .25 && s.last.slice(0, 3).some(b => b.t_.includes(k))) && !o.c.own, sg = [...sc.filter(tie), ...sc.filter(o => !tie(o))];
+  const tie = o => !s.n && !s.seed || rcTags(o.c).some(k => s.seed?.has(k)) || o.c.own && o.c.vol > 1 || rcTags(o.c).some(k => 'TA'.includes(k[0]) && s.cnt[k]) || rcTags(o.c).some(k => k[0] === 'G' && s.cnt[k] / s.n > .25 && s.last.slice(0, 3).some(b => b.t_.includes(k))) && !o.c.own, sg = [...sc.filter(tie), ...sc.filter(o => !tie(o))];
   const go = take(sg, 3, used), rec = new Set(s.last.slice(0, 5).flatMap(b => b.t_.filter(k => k[0] === 'T'))), fresh = sc.filter(o => !go.includes(o) && !rcTags(o.c).some(k => rec.has(k)) && !go.some(g => g.c.tp?.some(t => o.c.tp?.includes(t)))), T = o => rcTags(o.c).filter(k => k[0] === 'T');
-  const near = take(fresh.filter(o => T(o).some(k => s.cnt[k] > 1 && s.aff[k] > .3)).map(o => ({ ...o, v: Math.max(...T(o).map(k => Math.tanh((s.aff[k] || 0) / 2.5))) * 1.3 + o.c.q * 1.2 + Math.max(0, o.f[1]) * .5 - (o.c.en ? .6 : 0) + rcRnd('n' + o.c.id) * .7 })).sort((a, b) => b.v - a.v), 1, used);
-  const far = take(fresh.filter(o => o.c.q >= .55 && !o.c.own && !near.includes(o) && o.c.tp?.length && o.c.tp[0] !== 'הורות ומשפחה' && !(s.cnt['T:' + o.c.tp[0]] > 1)).map(o => { const br = Math.max(0, ...T(o).slice(1).map(k => Math.tanh((s.aff[k] || 0) / 2.5))), kd = Math.tanh((s.aff['K:' + (RCFIC.has(o.c.genre) ? 'f' : 'n')] || 0) / 6); return { ...o, v: o.c.q * 1.2 + br * .8 + kd * .3 - (o.c.en ? .6 : 0) + rcRnd('f' + o.c.id) * .9 }; }).sort((a, b) => b.v - a.v), 1, used);
+  const near = take(fresh.filter(o => T(o).some(k => s.uq[k] > 1 && s.aff[k] > .3)).map(o => ({ ...o, v: Math.max(...T(o).map(k => Math.tanh((s.aff[k] || 0) / 2.5))) * 1.3 + o.c.q * 1.2 + Math.max(0, o.f[1]) * .5 - (o.c.en ? .6 : 0) + rcRnd('n' + o.c.id) * .7 })).sort((a, b) => b.v - a.v), 1, used);
+  const far = take(fresh.filter(o => o.c.q >= .55 && !o.c.own && !near.includes(o) && o.c.tp?.length && o.c.tp[0] !== 'הורות ומשפחה' && !(s.uq['T:' + o.c.tp[0]] > 1)).map(o => { const br = Math.max(0, ...T(o).slice(1).map(k => Math.tanh((s.aff[k] || 0) / 2.5))), kd = Math.tanh((s.aff['K:' + (RCFIC.has(o.c.genre) ? 'f' : 'n')] || 0) / 6); return { ...o, v: o.c.q * 1.2 + br * .8 + kd * .3 - (o.c.en ? .6 : 0) + rcRnd('f' + o.c.id) * .9 }; }).sort((a, b) => b.v - a.v), 1, used);
   const pack = (l, k) => l.map(o => { rcReg.set(o.c.id, o.c); return { c: o.c, k, why: rcWhy(x, o.c, k) }; }); return x.res = { go: pack(go, 'go'), near: pack(near, 'near'), far: pack(far, 'far') };
 }
 // ספרי מפתח שעוד לא נקראו, לדף של נושא, ז'אנר או סופר
@@ -109,7 +110,9 @@ function rcKey(k, v, n = 6) { const own = rcOwn(), no = rcNo(), l = rcYes().filt
 /* ---------- מהרשת ---------- */
 const RECS = () => LOOK().replace(/book-lookup$/, 'book-recs');
 const rcTp = (t, about) => { const A = about.join(' ; '); return TRX.filter(x => { if (GEO.has(x.n)) return false; x.en.lastIndex = x.he.lastIndex = 0; return x.en.test(A) || x.he.test(hebFix(t)); }).map(x => x.n).slice(0, 4); };
-const rcLive = (b, q) => { const tp = rcTp(b.title, b.about || []); return { id: 'l:' + rcId(b.title, b.author), title: b.title, author: b.author, pages: b.pages, year: b.year, genre: b.lit ? 'ספרות מתורגמת' : tp.includes('שואה ונאציזם') ? 'שואה ונאציזם' : '', genres: [], tp, q, live: 1, isbn: b.isbn }; };
+// הז'אנר שמתאים לנושא, לפי רשימת היסוד
+const rcTG = (() => { let m; return () => m ||= Object.fromEntries(rcYes().filter(c => c.tp[0] && !RCFIC.has(c.genre) && c.genre !== 'אחר').reverse().map(c => [c.tp[0], c.genre])); })();
+const rcLive = (b, q) => { const tp = rcTp(b.title, b.about || []); return { id: rcId(b.title, b.author), title: b.title, author: b.author, pages: b.pages, year: b.year, genre: b.lit ? (b.about || []).some(x => /Hebrew fiction(?!.*Transl)|Israeli fiction/i.test(x)) ? 'ספרות ישראלית' : 'ספרות מתורגמת' : rcTG()[tp[0]] || '', genres: [], tp, q, live: 1, isbn: b.isbn }; };
 // ספרים של סופר שנמצאים בקטלוג בעברית, ונמכרים היום או יצאו ביותר ממהדורה אחת
 async function rcBy(a) {
   await loadRC(); const k = rcA(a), h = RC.by[k]; if (h && Date.now() - h.at < 60 * 864e5) return h.l; if (DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
@@ -121,24 +124,32 @@ async function rcFresh(v) {
   const d = await getJSON(RECS() + '?s=' + encodeURIComponent(RCS[v]), 40000), y = +today().slice(0, 4), l = (d.books || []).filter(b => b.sale && !/ ; |^דיגיטלי/.test(b.title) && b.year >= y - 2 && b.author).map(b => ({ ...rcLive(b, .3), tp: [...new Set([v, ...rcTp(b.title, b.about || [])])] })); RC.nw[v] = { at: Date.now(), l }; await saveRC(); return l;
 }
 // כריכה: בעברית מחנויות הספרים, באנגלית מ-Open Library. פעם אחת לכל ספר
-let rcQ = Promise.resolve();
-function rcCovers(root) {
-  if (DEMO || !navigator.onLine) return; for (const e of $$('[data-rcv]', root)) { const id = e.dataset.rcv, c = rcReg.get(id); e.removeAttribute('data-rcv'); if (!c) continue;
-    rcQ = rcQ.then(async () => { await loadRC(); if (!e.isConnected && RC.cv[id] === undefined && Math.random() < .5) return; let u = RC.cv[id]?.u; if (u === undefined || !u && Date.now() - RC.cv[id].at > 30 * 864e5) { try { if (c.en) { const d = (await getJSON(`https://openlibrary.org/search.json?title=${encodeURIComponent(mainTitle(c.title))}&author=${encodeURIComponent(c.author)}&limit=3&fields=cover_i`)).docs || [], i = d.find(x => x.cover_i)?.cover_i; u = i ? `https://covers.openlibrary.org/b/id/${i}-L.jpg` : ''; } else u = safeUrl((await srcCovers(c)).find(x => x.cover)?.cover) || ''; } catch { return; } RC.cv[id] = { u, at: Date.now() }; await saveRC(); } if (u) $$(`[data-rid="${CSS.escape(id)}"] .cover`).forEach(q => { if (!q.querySelector('img')) q.insertAdjacentHTML('beforeend', `<img src="${esc(u)}" alt="" style="position:relative" onerror="this.remove()">`); }); }).catch(() => {}); }
+async function rcCoverOf(c) {
+  const h = RC.cv[c.id]; if (h && (h.u || Date.now() - h.at < 30 * 864e5)) return h.u; let u = '';
+  if (c.en) { const i = ((await getJSON(`https://openlibrary.org/search.json?title=${encodeURIComponent(mainTitle(c.title))}&author=${encodeURIComponent(c.author)}&limit=3&fields=cover_i`)).docs || []).find(x => x.cover_i)?.cover_i; if (i) u = `https://covers.openlibrary.org/b/id/${i}-L.jpg`; }
+  else if (LOOK()) { const d = await getJSON(LOOK() + '?covers=' + encodeURIComponent([c.title, c.author].map(x => String(x || '').replace(/\|/g, ' ')).join('|')), 45000); u = safeUrl((d.books || []).find(x => x.cover)?.cover); if (!u && d.down?.length) return ''; }
+  RC.cv[c.id] = { u, at: Date.now() }; await saveRC(); return u;
 }
+// שלוש בקשות במקביל לכל היותר. תקלה ברשת לא נשמרת, וכריכה שהמסך שלה נסגר לא נטענת
+const rcWait = []; let rcRun = 0;
+async function rcPump() {
+  if (rcRun > 2) return; rcRun++; try { await loadRC(); for (let e; e = rcWait.shift();) { const c = rcReg.get(e.dataset.rid); if (!c || !e.isConnected) continue; try { const u = await rcCoverOf(c); if (u) $$(`[data-rid="${CSS.escape(c.id)}"] .cover`).forEach(q => { if (!q.querySelector('img')) q.insertAdjacentHTML('beforeend', `<img src="${esc(u)}" alt="" style="position:relative" onerror="this.remove()">`); }); } catch (x) { console.warn('rc cover', x); } } } finally { rcRun--; }
+}
+function rcCovers(root) { if (DEMO || !root || !navigator.onLine) return; const l = $$('[data-rcv]', root); l.forEach(e => e.removeAttribute('data-rcv')); rcWait.push(...l); for (let i = 0; i < Math.min(3, l.length); i++) rcPump(); }
 // ברקע, פעם בשבוע: הספרים של הסופרים שאהבת במיוחד
-async function rcWarm() { await loadRC(); if (DEMO || !LOOK() || !navigator.onLine) return; const { s } = rcState(), nm = new Map(allDone().map(b => [rcA(lnAuthors(b)[0] || ''), lnAuthors(b)[0]])), l = Object.entries(s.aff).filter(([k, v]) => k[0] === 'A' && v > .6 && nm.get(rcName(k)) && !RC.by[rcName(k)]).sort((a, b) => b[1] - a[1]).slice(0, 3); for (const [k] of l) { try { await rcBy(nm.get(rcName(k))); } catch { return; } await napJ(1500); } if (l.length && tab === 'home' && $('#sheet').hidden) { rcC = null; render(); } }
+async function rcWarm() { await loadRC(); if (DEMO || !LOOK() || !navigator.onLine) return; const { s } = rcState(), nm = new Map(allDone().map(b => [rcA(lnAuthors(b)[0] || ''), lnAuthors(b)[0]])), l = Object.entries(s.aff).filter(([k, v]) => k[0] === 'A' && v > .6 && nm.get(rcName(k)) && !RC.by[rcName(k)]).sort((a, b) => b[1] - a[1]).slice(0, 3); for (const [k] of l) { try { await rcBy(nm.get(rcName(k))); } catch { return; } await napJ(1500); } }
 
 /* ---------- המסכים ---------- */
 const rcCov = c => c.own ? cover(c.b) : cover(c, RC?.cv[c.id]?.u || ''), rcAct = c => c.own ? `data-act="book" data-id="${c.own}"` : `data-act="rcbook" data-v="${esc(c.id)}"`, rcAt = c => c.own ? '' : ` data-rid="${esc(c.id)}"${RC?.cv[c.id]?.u ? '' : ` data-rcv="${esc(c.id)}"`}`;
 const rcMeta = c => [c.pages && nf(c.pages) + ' עמודים', c.en && 'באנגלית', c.own && 'ברשימה שלך'].filter(Boolean).join(' · ');
 const rcThumb = (c, s) => `<button ${rcAct(c)}${rcAt(c)} aria-label="${esc(c.title)}, ${esc(c.author)}">${rcCov(c)}<span class="sub">${s}</span></button>`;
 // במסך הבית: המשך טבעי ושינוי כיוון בשורה אחת
-function rcHome() {
+const rcHome = () => `<section id="rchm">${rcHomeIn()}</section>`, rcRepaint = () => { const e = $('#rchm'); if (e) e.innerHTML = rcHomeIn(); };
+function rcHomeIn() {
   const r = rcGet(), l = [...r.go, ...r.near, ...r.far]; if (rcState().cold || !l.length) return `<div class="row between nxt"><h2>מה הלאה</h2></div><button class="card rch" data-act="recs"><span><b>לא יודעים מה לקרוא?</b><span class="sub">בוחרים שלושה נושאים ומקבלים המלצות</span></span>${ic('chev')}</button>`; setTimeout(() => rcCovers($('.rcs')), 300);
-  return `<div class="row between nxt"><h2>מה הלאה</h2><button class="lnk" data-act="recs">למה דווקא אלה?</button></div><div class="strip rcs">${l.map(({ c, k }, i) => `${i && k !== 'go' && l[i - 1].k === 'go' ? '<i class="rcd"></i>' : ''}${rcThumb(c, `<b>${{ go: 'המשך', near: 'כיוון אחר', far: 'הפתעה' }[k]}</b>${esc(mainTitle(c.title))}`)}`).join('')}</div>`;
+  return `<div class="row between nxt"><h2>מה הלאה</h2><button class="lnk" data-act="recs">למה דווקא אלה?</button></div><div class="strip rcs">${l.map(({ c, k }, i) => `${i && k !== 'go' && l[i - 1].k === 'go' ? '<i class="rcd"></i>' : ''}${rcThumb(c, `<b>${{ go: 'המשך', near: 'שינוי כיוון', far: 'הפתעה' }[k]}</b>${esc(mainTitle(c.title))}`)}`).join('')}</div>`;
 }
-const rcCard = ({ c, why, k }) => `<article class="card rcc ${k}"${rcAt(c)}><button class="rcm" ${rcAct(c)}>${rcCov(c)}<span class="rct"><b class="bt">${esc(mainTitle(c.title))}</b><span>${esc(c.author)}</span><span class="sub">${rcMeta(c)}</span></span></button><ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+const rcCard = ({ c, why, k }) => `<article class="card rcc ${k}"${rcAt(c)}><button class="rcm" ${rcAct(c)}>${rcCov(c)}<span class="rct"><b class="bt"><bdi>${esc(mainTitle(c.title))}</bdi></b><span>${esc(c.author)}</span><span class="sub">${rcMeta(c)}</span></span></button>${why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
   <div class="row">${c.own ? `<button class="btn p g" data-act="startread" data-id="${c.own}">מתחיל לקרוא</button>` : `<button class="btn p g" data-act="rcadd" data-v="${esc(c.id)}">${ic('plus')}לרשימה</button><button class="btn" data-act="rchad" data-v="${esc(c.id)}">קראתי</button><button class="btn" data-act="rcno" data-v="${esc(c.id)}">לא בשבילי</button>`}</div></article>`;
 function rcHabit(x) {
   const { s, hab } = x, l = s.last[0], t = l?.t_.find(k => k[0] === 'T'), out = []; if (x.seq.length < 8) return '';
@@ -149,15 +160,15 @@ const rcSeedUi = () => { const on = S.set.rcSeed || [], l = ['שואה ונאצ�
 function recSheet() {
   if (!RC) return loadRC().then(recSheet); const x = rcState(), r = rcGet(), none = !x.seq.length && !S.books.some(b => b.status === 'reading'), pickd = S.set.rcSeed?.length, last = x.s.last.find(b => b.title), lb = last && book(last.id), later = S.books.filter(b => b.status === 'later').length, hb = rcHabit(x);
   sheet('מה הלאה', `${none ? rcSeedUi() : ''}${lb ? `<div class="rcl"><span class="mc0">${cover(lb)}</span><span><span class="sub">${lb.status === 'reading' ? 'הספר שבקריאה' : 'הספר האחרון'}</span><b>${esc(mainTitle(lb.title))}</b></span></div>${hb ? `<p class="sub">${esc(hb)}</p>` : ''}` : ''}
-   ${none && !pickd && !later ? '' : `${r.go.length ? `<h2>המשך טבעי</h2>${r.go.map(rcCard).join('')}` : ''}${r.near.length || r.far.length ? `<h2>שינוי כיוון</h2>${r.near.map(o => `<p class="rck">קרוב: תחום שאהבת ועזבת</p>${rcCard(o)}`).join('')}${r.far.map(o => `<p class="rck">רחוק: משהו שכמעט לא נגעת בו</p>${rcCard(o)}`).join('')}` : ''}
+   ${none && !pickd && !later ? '' : `${r.go.length ? `<h2>המשך טבעי</h2>${r.go.map(rcCard).join('')}` : ''}${r.near.length || r.far.length ? `<h2>שינוי כיוון</h2>${r.near.map(o => `<p class="rck">תחום שאהבת ועזבת</p>${rcCard(o)}`).join('')}${r.far.map(o => `<p class="rck">הפתעה: משהו שכמעט לא נגעת בו</p>${rcCard(o)}`).join('')}` : ''}
    <button class="btn" style="width:100%;margin-top:18px" data-act="rcmore">הצעות אחרות</button>${later ? `<button class="btn" style="width:100%;margin-top:10px" data-act="pklist">לבחור רק מהרשימה שלי (${nf(later)})</button>` : ''}
-   ${!none && x.seq.length < 8 ? `<details class="gd"><summary>נושאים שמעניינים אותי</summary>${rcSeedUi()}</details>` : ''}<p class="sub" style="margin-top:18px">ההמלצות מחושבות בטלפון, לפי ${x.seq.length > 1 ? `${nf(x.seq.length)} הספרים שקראת והסדר ביניהם` : x.seq.length ? 'הספר שקראת' : 'הנושאים שבחרת'}. "באנגלית": לא נמצא תרגום בקטלוג של הספרייה הלאומית.</p>`}`, { full: true, key: 'recs', again: recSheet });
+   ${!none && x.seq.length < 8 ? `<details class="gd"><summary>נושאים שמעניינים אותי</summary>${rcSeedUi()}</details>` : ''}${rcNo().size ? `<button class="btn" style="width:100%;margin-top:10px" data-act="rcundo">להחזיר את מה שדחיתי (${nf(rcNo().size)})</button>` : ''}<p class="sub" style="margin-top:18px">ההמלצות מחושבות בטלפון, לפי ${x.seq.length > 1 ? `${nf(x.seq.length)} הספרים שקראת והסדר ביניהם` : x.seq.length ? 'הספר שקראת' : 'הנושאים שבחרת'}. "באנגלית": לא נמצא תרגום בקטלוג של הספרייה הלאומית.</p>`}`, { full: true, key: 'recs', again: recSheet });
   rcCovers($('#sheet'));
 }
 // דף של ספר שעוד לא על המדף
 function recBook(id) {
   const c = rcReg.get(id) || rcYes().find(x => x.id === id); if (!c) return; rcReg.set(id, c); const x = rcState(), all = Object.values(x.res || {}).flat().find(o => o.c.id === id), why = all?.why || rcWhy(x, c, 'go'), a = RC?.ab[id];
-  sheet('ספר מומלץ', `<div class="bkh" style="--c:${spineOf({ id, title: c.title, pages: c.pages }).c}"><span class="bkc"${rcAt(c)}>${rcCov(c)}</span><h1>${esc(c.title)}</h1><p>${lnByline(c)}</p><p class="sub">${rcMeta(c)}</p>${lnChipsOf(c)}</div>
+  sheet('ספר מומלץ', `<div class="bkh" style="--c:${spineOf({ id, title: c.title, pages: c.pages }).c}"><span class="bkc"${rcAt(c)}>${rcCov(c)}</span><h1><bdi>${esc(c.title)}</bdi></h1><p>${lnByline(c)}</p><p class="sub">${rcMeta(c)}</p>${lnChipsOf(c)}</div>
    <div class="row wrap" style="margin:18px 0 20px"><button class="btn p g" data-act="rcadd" data-v="${esc(id)}">${ic('plus')}לרשימה</button><button class="btn" data-act="rcstart" data-v="${esc(id)}">מתחיל לקרוא</button></div>
    ${why.length ? `<div class="card brief">${why.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : ''}<section id="rcab">${rcAbout(c, a)}</section>
    <div class="row" style="margin-top:20px"><button class="btn g" data-act="rchad" data-v="${esc(id)}">כבר קראתי</button><button class="btn g" data-act="rcno" data-v="${esc(id)}">לא בשבילי</button></div>`, { full: true, key: 'rc:' + id, again: () => recBook(id) });
@@ -179,15 +190,17 @@ async function rcLinkLoad(k, v) {
 }
 
 /* ---------- פעולות ---------- */
+const rcBusy = new Set();
 async function rcTake(id, st) {
-  const c = rcReg.get(id); if (!c) return null; const cv = RC?.cv[id]?.u || '', b = newBook({ title: c.title, author: c.author, pages: c.pages || 0, isbn: c.isbn || '', genre: c.genre === 'אחר' ? '' : c.genre || '', genres: c.genres || [], coverUrl: cv, status: st, start: st === 'reading' ? today() : '', touched: new Date().toISOString() });
+  const c = rcReg.get(id); if (!c || rcBusy.has(id)) return null; rcBusy.add(id); setTimeout(() => rcBusy.delete(id), 1500);
+  const h = dup(c); if (h) { if (st === 'reading' && h.status !== 'reading') await put('books', { ...h, status: 'reading', start: today(), page: 0, touched: new Date().toISOString() }); rcC = null; return book(h.id); } const cv = RC?.cv[id]?.u || '', b = newBook({ title: c.title, author: c.author, pages: c.pages || 0, isbn: c.isbn || '', genre: c.genre === 'אחר' ? '' : c.genre || '', genres: c.genres || [], coverUrl: cv, status: st, start: st === 'reading' ? today() : '', touched: new Date().toISOString() });
   await put('books', b); rcC = null; if (cv) saveCoverLater(b.id); else if (!c.en && !DEMO) srcCovers(b).then(async l => { const u = safeUrl(l.find(x => x.cover)?.cover); if (u && book(b.id)) { await put('books', { ...book(b.id), coverUrl: u }); saveCoverLater(b.id); } }).catch(() => {}); return b;
 }
 const rcBack = () => { rcC = null; if (here?.key?.startsWith('rc:')) { render(); up(); } else if (here?.key === 'recs') recSheet(); else render(); };
-const rcHide = id => saveSet({ rcNo: [...new Set([...(S.set.rcNo || []), id])].slice(-500) });
+const rcHide = id => saveSet({ rcNo: [...rcNo().add(id)].slice(-500) });
 const recActions = {
-  recs: () => recSheet(), pick: () => recSheet(), pklist: () => { pk = { len: 'all', g: '', seen: [] }; pickSheet(); }, rcbook: d => recBook(d.v), rcmore: () => { rcSeed++; recSheet(); $('#sheet').firstChild.scrollTop = 0; },
+  recs: () => recSheet(), pick: () => recSheet(), pklist: () => { pk = { len: 'all', g: '', seen: [] }; pickSheet(); }, rcbook: d => recBook(d.v), rcmore: () => { Object.values(rcGet()).flat().forEach(o => rcShown.add(o.c.id)); rcSeed++; rcC = null; if (Object.values(rcGet()).flat().length < 4) { rcShown.clear(); rcC = null; } recSheet(); $('#sheet').firstChild.scrollTop = 0; },
   rcadd: async d => { const b = await rcTake(d.v, 'later'); if (!b) return; toast('נוסף לרשימה: ' + mainTitle(b.title)); rcBack(); }, rcstart: async d => { const b = await rcTake(d.v, 'reading'); if (!b) return; cur = b.id; tab = 'home'; closeSheet(); render(); scrollTo(0, 0); toast('קריאה מהנה'); },
-  rchad: async d => { const b = await rcTake(d.v, 'done'); if (b) finishSheet(b.id); }, rcno: async d => { await rcHide(d.v); toast('לא יוצע שוב'); rcBack(); },
+  rchad: async d => { const b = await rcTake(d.v, 'done'); if (b) finishSheet(b.id); }, rcundo: async () => { await saveSet({ rcNo: [] }); rcC = null; recSheet(); toast('הספרים שדחית יכולים להופיע שוב'); }, rcno: async d => { await rcHide(d.v); toast('לא יוצע שוב'); rcBack(); },
   rcseed: async (d, el) => { const o = S.set.rcSeed || [], on = o.includes(d.v); if (!on && o.length > 2) return toast('אפשר לבחור עד שלושה'); await saveSet({ rcSeed: on ? o.filter(x => x !== d.v) : [...o, d.v] }); rcC = null; recSheet(); }
 };

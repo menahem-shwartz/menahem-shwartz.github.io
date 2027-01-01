@@ -17,8 +17,8 @@ const LN = {
 };
 // קבוצות לפי סוג, מהגדולה לקטנה: [{ n: שם, l: ספרים }]. כל ספר נספר פעם אחת
 function lnGroups(k, list) {
-  const out = [], by = new Map(), seen = new Set();
-  for (const b of list) { if (seen.has(b.id)) continue; seen.add(b.id); for (const v of LN[k].of(b)) { const key = norm(v) || v; let g = by.get(key); if (!g) { if (k === 'author') g = out.find(x => lnSame(x.n, v)); if (!g) out.push(g = { n: v, l: [] }); by.set(key, g); } if (v.length > g.n.length && k === 'author') g.n = v; if (!g.l.includes(b)) g.l.push(b); } }
+  const out = [], by = new Map(), seen = new Set(), last = new Map(), ln = x => norm(x).split(' ').at(-1);
+  for (const b of list) { if (seen.has(b.id)) continue; seen.add(b.id); for (const v of LN[k].of(b)) { const key = norm(v) || v; let g = by.get(key); if (!g) { const w = ln(v); if (k === 'author') g = (last.get(w) || []).find(x => lnSame(x.n, v)); if (!g) { out.push(g = { n: v, l: [], s: new Set() }); if (k === 'author') (last.get(w) || last.set(w, []).get(w)).push(g); } by.set(key, g); } if (v.length > g.n.length && k === 'author') g.n = v; if (!g.s.has(b.id)) { g.s.add(b.id); g.l.push(b); } } }
   return out.sort((a, b) => b.l.length - a.l.length || a.n.localeCompare(b.n, 'he'));
 }
 const lnAct = (k, v, y = '') => `data-act="link" data-k="${k}" data-v="${esc(v)}"${y ? ` data-y="${y}"` : ''}`;

@@ -31,7 +31,7 @@ const all = s => tx(s, 'readonly', t => t.objectStore(s).getAll());
 const S = { books: [], sessions: [], quotes: [], set: { goalType: 'pages', goalDay: 20, goalYear: 12, goalsBy: {}, wins: null, notify: 0, theme: 'auto', gkey: '', lastBackup: '', timer: null } };
 const put = async (store, o) => { const a = S[store], i = a.findIndex(x => x.id === o.id); await tx(store, 'readwrite', t => { t.objectStore(store).put(o); }); if (i < 0) a.push(o); else a[i] = o; };
 const del = async (store, id) => { await tx(store, 'readwrite', t => { t.objectStore(store).delete(id); }); S[store] = S[store].filter(x => x.id !== id); };
-const saveSet = p => { Object.assign(S.set, p); if ('goalYear' in p) touchCloud(); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
+const saveSet = p => { Object.assign(S.set, p); if (['goalYear', 'rcNo', 'rcSeed', 'topics', 'topicsOff'].some(k => k in p)) touchCloud(); return tx('kv', 'readwrite', t => { t.objectStore('kv').put(S.set, 'settings'); }); };
 const book = id => S.books.find(b => b.id === id);
 const newBook = o => ({ id: uid(), title: '', author: '', pages: 0, page: 0, isbn: '', publisher: '', year: 0, status: 'later', start: '', finish: '', rating: 0, review: '', tags: '', genre: '', genres: [], series: '', vol: 0, coverUrl: '', cover: null, added: today(), reads: [], ...o });
 const dup = o => S.books.find(b => norm(b.title) === norm(o.title) && (!norm(b.author) || !norm(o.author) || sameAuthor(b.author, o.author)));
@@ -694,6 +694,8 @@ async function restore(file, cloud = false) {
     ok(d.books).forEach(b => t.objectStore('books').put({ ...newBook({}), ...b, title: String(b.title || ''), author: String(b.author || ''), pages: int(b.pages), page: int(b.page), rating: half(b.rating), status: STAT[b.status] ? b.status : 'later', genre: String(b.genre || ''), genres: (Array.isArray(b.genres) ? b.genres : []).map(String), tags: String(b.tags || ''), series: String(b.series || ''), vol: int(b.vol), finish: String(b.finish || ''), start: String(b.start || ''), reads: (Array.isArray(b.reads) ? b.reads : []).filter(Boolean).map(r => ({ start: String(r.start || ''), finish: String(r.finish || ''), rating: half(r.rating) })), cover: unb64(b.cover) }));
     ok(d.sessions).forEach(s => t.objectStore('sessions').put({ ...s, bookId: String(s.bookId || ''), date: String(s.date || today()), pages: int(s.pages), minutes: int(s.minutes) })); ok(d.quotes).forEach(q => t.objectStore('quotes').put({ ...q, text: String(q.text || ''), page: int(q.page) || '', date: String(q.date || today()) }));
   });
+  // תיקוני נושאים, והמלצות שנדחו
+  if (d.set && !S.books.length) { const t = d.set, ids = a => (Array.isArray(a) ? a : []).map(String).slice(0, 500); await saveSet({ rcNo: ids(t.rcNo), rcSeed: ids(t.rcSeed).slice(0, 3), topicsOff: ids(t.topicsOff), topics: Object.fromEntries(Object.entries(t.topics && typeof t.topics === 'object' ? t.topics : {}).map(([k, v]) => [k, { add: ids(v?.add), del: ids(v?.del), ...(v?.ok ? { ok: 1 } : {}) }])) }); }
   const s = d.set; if (s && !S.books.length) await saveSet({ goalType: s.goalType === 'minutes' ? 'minutes' : 'pages', goalDay: int(s.goalDay) || 20, goalYear: int(s.goalYear) || 12, ...Object.fromEntries([['goalsM', 'goalMonth'], ['goalsMP', 'goalMonthP']].map(([k, old]) => [k, s[k] && typeof s[k] === 'object' ? Object.fromEntries(Object.entries(s[k]).filter(([m]) => /^\d{4}-\d\d$/.test(m)).map(([m, v]) => [m, int(v)])) : int(s[old]) ? { [String(d.at || today()).slice(0, 7)]: int(s[old]) } : {}])), goalsBy: Object.fromEntries(Object.entries(s.goalsBy || {}).filter(([k]) => /^\d{4}$/.test(k)).map(([k, v]) => [k, int(v)])), wins: s.wins && Array.isArray(s.wins.goals) ? { n: d.books.length, level: int(s.wins.level), badges: Object.fromEntries(Object.entries(s.wins.badges || {}).map(([k, v]) => [k, int(v)])), goals: s.wins.goals.map(String), day: String(s.wins.day || '') } : null, chal: (Array.isArray(s.chal) ? s.chal : []).filter(c => c && Object.hasOwn(CHT, c.type) && /^[a-z0-9]+$/i.test(c.id)).map(c => ({ id: c.id, type: c.type, val: String(c.val || ''), n: int(c.n) || 1, from: String(c.from || ''), to: String(c.to || '') })) }); await load(); closeSheet(); toast('הגיבוי שוחזר'); if (!cloud && d.books.some(b => b.coverTemp)) fillPrompt();
 }
 const fillPrompt = () => setTimeout(() => { if (!C.code) { afterImport = true; if (offerCloud()) return; afterImport = false; } showFill(); }, 400);
@@ -801,7 +803,7 @@ const F = {
     const b = book(d.id), err = dateErr(b.start, v.finish); if (err) { toast(err); return false; }
     if (S.set.timer?.bookId === b.id) await saveSet({ timer: null }); if (b.status === 'reading') await logRead(b, b.pages || b.page, int(d.min), v.finish || today());
     await put('books', { ...b, status: 'done', page: b.pages || b.page, finish: v.finish, rating: +d.r, review: v.review, genre: v.genre, genres: (v.genres || []).filter(g => g !== v.genre) }); 
-    if (v.finish) { tab = 'home'; closeSheet(); if (await finishShow(b.id)) return; } else settle(); toast('הספר עבר למדף');
+    if (v.finish) { tab = 'home'; closeSheet(); if (await finishShow(b.id)) return; } else { rcC = null; const t = [...trail].reverse().find(t => /^(recs$|ln)/.test(t.key)); t && !trail.some(x => x.key === 'book:' + b.id) ? t.again() : settle(); } toast('הספר עבר למדף');
   },
   async read(v, d) {
     const b = book(d.id), i = d.i, r = { start: v.start, finish: v.finish, rating: +d.r };
@@ -853,7 +855,7 @@ async function load() { for (const s of ['books', 'sessions', 'quotes']) S[s] = 
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   const p = new URLSearchParams(location.search), hash = /^#restore=(.+)/.exec(location.hash); if (C.dirty) setTimeout(() => cloudRun(), 4000); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : ''));
-  setTimeout(() => aboutGo(today().slice(0, 4)), 12000); loadRC().then(() => { if (tab === 'home' && $('#sheet').hidden) render(); setTimeout(rcWarm, 25000); }); // נושאים מהקטלוג, ברקע ופעם אחת לכל ספר
+  setTimeout(() => aboutGo(today().slice(0, 4)), 12000); loadRC().then(() => { rcRepaint(); setTimeout(rcWarm, 25000); }); // נושאים מהקטלוג, ברקע ופעם אחת לכל ספר
   if (fx()) setTimeout(() => hallWarm(DESK_IMG, false).catch(() => {}), 7000); // שולחן הקריאה של סיום ספר, פעם אחת
   paintJob(); runJob(); markAlive(); NA?.ready(); { const y = today().slice(0, 4); const g = int(S.set.goalsBy?.[y]); if (g && g !== S.set.goalYear) saveSet({ goalYear: g }).then(render); else if (!g) saveSet({ goalsBy: { ...(S.set.goalsBy || {}), [y]: S.set.goalYear } }); }
   // עד גרסה 15 היה יעד חודשי אחד לכל החודשים. הוא הופך ליעד של החודש הנוכחי
