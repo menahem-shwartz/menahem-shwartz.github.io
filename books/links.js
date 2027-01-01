@@ -40,7 +40,7 @@ function linkSheet(k, v, y = '') {
   sheet(L.one, `<div class="bkh lnh" style="--c:${tone}">${fan.length ? '<div class="ssf big" aria-hidden="true">' : '<div hidden>'}${fan.map((b, i) => `<span style="--i:${i - (fan.length - 1) / 2}">${cover(b)}</span>`).join('')}</div><h1>${esc(v)}</h1><p class="sub">${all.length ? lnSay(all) : 'עוד אין ספרים כאלה על המדף שלך'}</p>${done.length ? `<p class="sub num">${[pg && nf(pg) + ' עמודים', rt.length && `★ ${(rt.reduce((a, b) => a + b.rating, 0) / rt.length).toFixed(1)} בממוצע`].filter(Boolean).join(' · ')}</p>` : ''}</div>
    ${part('קורא עכשיו', at('reading'))}
    ${ys.length > 1 ? `<div class="card vpk lny" style="margin-top:22px"><div class="row between"><b>לאורך השנים</b>${sel ? `<button class="lnk" data-act="lky" data-k="${k}" data-v="${esc(v)}" data-y="">כל השנים</button>` : ''}</div>${vzPiles(ys.slice(-10).map(q => [q, reads.filter(b => yearOf(b) === q).reverse(), q]), 'lky').replace(/data-act="lky" data-v="(\d+)"/g, (m, q) => `data-act="lky" data-k="${k}" data-v="${esc(v)}" data-y="${q}" aria-pressed="${q === sel}"`)}</div>` : ''}
-   ${part(sel ? `קראתי ב-${sel}` : 'קראתי', show)}${side && !sel ? `<p class="sub" style="margin-top:12px">ב-${nf(side)} מהם ${esc(v)} הוא ז'אנר נוסף, לא הראשי.</p>` : ''}
+   ${part(sel ? `קראתי ב-${sel}` : 'קראתי', show)}${side && !sel ? `<p class="sub" style="margin-top:12px">${side === 1 ? 'באחד הספרים' : `ב-${nf(side)} מהם`} ${esc(v)} הוא ז'אנר נוסף, לא הראשי.</p>` : ''}
    ${part('ברשימה לקריאה', at('later'), b => by ? esc(b.author) : b.pages ? nf(b.pages) + ' עמודים' : '')}
    ${rcLinkBox(k, v)}
    ${part('ננטשו', at('dropped'))}
