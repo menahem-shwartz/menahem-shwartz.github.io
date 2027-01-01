@@ -23,31 +23,46 @@ function rcTags(b) {
   if (b.tags_) return b.tags_; const g = [b.genre, ...(b.genres || [])].filter(x => x && x !== 'אחר'), T = b.tp || topicsOf(b), l = [...new Set([...T.map(x => 'T:' + x), ...g.map(x => 'G:' + x), ...lnAuthors(b).map(a => 'A:' + rcA(a)), ...(g[0] ? ['K:' + (RCFIC.has(g[0]) ? 'f' : 'n')] : [])])];
   if (b.canon || b.live) b.tags_ = l; return l;
 }
-const rcNew = () => ({ n: 0, aff: {}, cnt: {}, uq: {}, had: new Set(), sum: {}, rn: {}, tr: {}, out: {}, last: [], pages: [] });
-// הוספת ספר למצב: מעבר מהספר הקודם, חיבה לתגיות (ציון גבוה מעלה, נמוך מוריד, וישן שווה פחות)
+/* הידע גדל עם הקורא, והסולם גדל איתו:
+   - הציון נמדד מול הממוצע והפיזור של הקורא עצמו, לא מול מספר קבוע. עד שיש מספיק דירוגים נשענים על ממוצע סביר
+   - לכל תגית שני זיכרונות: קצר (כ-30 ספרים) וארוך (כ-230). שניהם מתעדכנים בספר אחד בלי לחשב מחדש את כל ההיסטוריה
+   - החיבה מחולקת בכמות הידע, ולכן היא אומרת "איזה חלק מהקריאה, וכמה נהנית" גם אחרי 5 ספרים וגם אחרי 2,000 */
+const RCS1 = .977, RCS2 = .997;
+const rcBase = seq => { const r = seq.map(b => b.rating).filter(Boolean), n = r.length, m = (r.reduce((a, b) => a + b, 0) + 3.8 * 5) / (n + 5), v = (r.reduce((a, b) => a + (b - m) ** 2, 0) + .8 * 5) / (n + 5); return { m, d: Math.max(.5, Math.sqrt(v)) }; };
+const rcNew = (base = { m: 3.8, d: .9 }) => ({ base, n: 0, a: {}, b: {}, ga: 1, gb: 1, na: 0, nb: 0, cnt: {}, uq: {}, had: new Set(), sum: {}, rn: {}, tr: {}, out: {}, last: [], pages: [] });
+const rcLike = (s, b) => b.rating ? Math.max(-1.6, Math.min(1.6, (b.rating - s.base.m) / s.base.d)) + .3 : .35;
+const rcBump = (s, k, v) => { s.a[k] = (s.a[k] || 0) + v / s.ga; s.b[k] = (s.b[k] || 0) + v / s.gb; };
+const rcShort = (s, k) => Math.tanh((s.a[k] || 0) * s.ga / (1.2 + .1 * s.na)), rcLong = (s, k) => Math.tanh((s.b[k] || 0) * s.gb / (k[0] === 'A' ? .8 + .004 * s.nb : 1.2 + .1 * s.nb)), rcAff = (s, k) => k[0] === 'A' ? rcLong(s, k) : .55 * rcShort(s, k) + .45 * rcLong(s, k);
+// הוספת ספר למצב. מעבר מספר לספר נרשם רק כשהסדר ידוע (b.ord). l: כמה הספר מושך להמשך שלו. ספר שלא אהבת כמעט לא מושך
 function rcPush(s, b) {
-  const t = b.t_, r = b.rating ? (b.rating - 3.1) / 1.2 : .35, p = s.last[0];
-  for (const k in s.aff) s.aff[k] *= .985; for (const k of t) { s.aff[k] = (s.aff[k] || 0) + r; s.cnt[k] = (s.cnt[k] || 0) + 1; if (!s.had.has(k + b.id)) { s.had.add(k + b.id); s.uq[k] = (s.uq[k] || 0) + 1; } if (b.rating) { s.sum[k] = (s.sum[k] || 0) + b.rating; s.rn[k] = (s.rn[k] || 0) + 1; } }
+  const t = b.t_, r = rcLike(s, b), p = b.ord && s.last[0]; s.ga *= RCS1; s.gb *= RCS2; s.na = s.na * RCS1 + 1; s.nb = s.nb * RCS2 + 1;
+  for (const k of t) { rcBump(s, k, r); s.cnt[k] = (s.cnt[k] || 0) + 1; if (!s.had.has(k + b.id)) { s.had.add(k + b.id); s.uq[k] = (s.uq[k] || 0) + 1; } if (b.rating) { s.sum[k] = (s.sum[k] || 0) + b.rating; s.rn[k] = (s.rn[k] || 0) + 1; } }
   if (p) for (const a of p.t_) if (a[0] !== 'K') { const o = s.tr[a] ||= {}; s.out[a] = (s.out[a] || 0) + 1; for (const k of t) o[k] = (o[k] || 0) + 1; }
-  s.last = [b, ...s.last].slice(0, 6); s.n++; if (b.pages) s.pages.push(b.pages);
+  if (b.ord) s.last = [{ ...b, l: Math.max(0, Math.min(1.2, .8 + .6 * r)) }, ...s.last].slice(0, 6); s.n++; if (b.pages) s.pages.push(b.pages);
 }
 const rcMed = l => { const a = l.slice(-25).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; }, rcDec = [1, .55, .3, .15];
 // המאפיינים של מועמד: המשך של הספרים האחרונים, מעבר מוכר, טעם, סופר אהוב, אורך
 function rcFeat(s, c, t = rcTags(c)) {
-  let sim = 0; s.last.slice(0, 4).forEach((b, i) => { let v = 0; for (const k of t) if (b.t_.includes(k)) v += rcW(k); sim += Math.min(1.6, v) * rcDec[i]; });
-  let lift = 0, m = 0; if (s.last[0]) for (const k of t) { if (k[0] === 'K') continue; const pb = ((s.cnt[k] || 0) + .5) / (s.n + 8); let best = 0; for (const a of s.last[0].t_) if (s.out[a]) { const q = Math.log(((s.tr[a]?.[k] || 0) + 4 * pb) / (s.out[a] + 4) / pb); if (Math.abs(q) > Math.abs(best)) best = q; } lift += best * rcW(k); m += rcW(k); }
-  const ta = t.filter(k => k[0] !== 'A').map(k => Math.tanh((s.aff[k] || 0) / 3) * (k[0] === 'K' ? .5 : 1)).sort((x, y) => y - x).slice(0, 3), au = Math.max(0, ...t.filter(k => k[0] === 'A').map(k => Math.tanh(s.aff[k] || 0))), md = rcMed(s.pages);
-  return [Math.min(2, sim), m ? Math.max(-1.5, Math.min(1.5, lift / m)) : 0, ta.length ? ta.reduce((x, y) => x + y, 0) / ta.length : 0, au, c.pages && md ? -Math.min(1.5, Math.abs(Math.log(c.pages / md))) : -.3];
+  const ok = k => 1 + Math.min(0, rcAff(s, k)); // נושא שדורג נמוך שוב ושוב לא יוצע כהמשך, גם אם היה בספר האחרון
+  let sim = 0; s.last.slice(0, 4).forEach((b, i) => { let v = 0; for (const k of t) if (b.t_.includes(k)) v += rcW(k) * ok(k); sim += Math.min(1.6, v) * rcDec[i] * (b.l ?? 1); });
+  let lift = 0, m = 0; if (s.last[0]) for (const k of t) { if (k[0] === 'K' || !s.cnt[k]) continue; /* על מה שעוד לא נקרא אין מה ללמוד מהמעברים */ const pb = ((s.cnt[k] || 0) + .5) / (s.n + 8); let best = 0; for (const a of s.last[0].t_) if (s.out[a]) { const o = s.tr[a]?.[k] || 0, e = s.out[a] * pb, m = Math.max(o, e), q = Math.log((o + 4 * pb) / (s.out[a] + 4) / pb) * m / (m + 3); /* מעבר שקרה פעם אחת הוא עוד לא דפוס */ if (Math.abs(q) > Math.abs(best)) best = q; } lift += (best > 0 ? best * ok(k) : best) * rcW(k); m += rcW(k); }
+  // טעם: נושא מדויק קובע יותר מז'אנר רחב, וגם מה שלא אהבת נספר
+  let tw = 0, tv = 0; const hasT = t.some(k => k[0] === 'T'); for (const k of t) if (k[0] !== 'A') { const q = k[0] === 'T' ? 1 : k[0] === 'G' ? hasT ? .35 : 1 : .15; tw += q; tv += q * rcAff(s, k); }
+  const ta = tw ? tv / tw * (hasT ? 1 : .85) : 0, au = Math.max(0, ...t.filter(k => k[0] === 'A').map(k => rcAff(s, k))), md = rcMed(s.pages);
+  return [Math.min(2, sim), m ? Math.max(-1.5, Math.min(1.5, lift / m)) : 0, ta, au, c.pages && md ? -Math.min(1.5, Math.abs(Math.log(c.pages / md))) : -.3];
 }
-const RCP = [1, .7, .9, .6, .25];
-/* מכוון את עצמו על העבר: לכל מעבר שכבר היה, הספר שבאמת נבחר מול 12 ספרים אחרים שלו ומרשימת היסוד.
-   המשקלים זזים לאט מערכי ברירת המחדל, כך שעם מעט ספרים הם כמעט לא משתנים */
+const RCP = [1, .7, 1.3, .7, .25], RCLO = [0, 0, .6, .2, 0];
+/* מכוון את עצמו על העבר: לכל מעבר לספר שהקורא נהנה ממנו, הספר שנבחר מול 12 אחרים, שלו ומרשימת היסוד.
+   לומדים על 90 המעברים האחרונים, כך שהמשקלים הולכים עם הקורא כשהוא משתנה. שלושת הרבעים הראשונים ללמידה והרבע האחרון למבחן:
+   מה שלא שיפר את הניחוש על ספרים שהמנוע לא ראה, לא נכנס. עם מעט מעברים נשארים קרוב לברירת המחדל */
 function rcLearn(seq) {
-  const w = [...RCP], cn = rcYes(), s = rcNew(), N = seq.length, from = Math.max(6, N - 90), ev = []; let x = 7; const rnd = n => (x = (x * 1103515245 + 12345) & 0x7fffffff) % n;
-  seq.forEach((b, i) => { if (i >= from) { const neg = []; for (let k = 0; k < 12; k++) { const o = k % 3 ? seq[rnd(N)] : cn[rnd(cn.length)]; if (o.id !== b.id && !s.last.some(q => q.id === o.id)) neg.push(rcFeat(s, o, o.t_ || rcTags(o))); } ev.push([rcFeat(s, b, b.t_), neg]); } rcPush(s, b); });
-  const dot = f => f.reduce((a, v, k) => a + v * w[k], 0), hit = () => ev.filter(([p, n]) => n.filter(q => dot(q) > dot(p)).length < 3).length / (ev.length || 1), h0 = hit();
-  for (let r = 0; r < 12; r++) for (const [p, n] of ev) for (const q of n) { const e = 1 / (1 + Math.exp(dot(p) - dot(q))); for (let k = 0; k < w.length; k++) w[k] += .012 * (e * (p[k] - q[k]) - .02 * (w[k] - RCP[k])); }
-  for (let k = 0; k < w.length; k++) w[k] = Math.max(-.4, Math.min(3, w[k])); const h1 = hit(); return { w: h1 >= h0 ? w : [...RCP], h0, h1: Math.max(h0, h1), ev: ev.length };
+  const cn = rcYes(), s = rcNew(rcBase(seq)), N = seq.length, from = N - 90, ev = []; let x = 7; const rnd = n => (x = (x * 1103515245 + 12345) & 0x7fffffff) % n;
+  seq.forEach((b, i) => { if (i >= from && s.n > 4 && b.ord && s.last[0] && rcLike(s, b) >= 0) { const neg = []; for (let k = 0; k < 12; k++) { const o = k % 3 ? seq[rnd(N)] : cn[rnd(cn.length)]; if (o.id !== b.id && !s.last.some(q => q.id === o.id)) neg.push(rcFeat(s, o, o.t_ || rcTags(o))); } if (neg.length) ev.push([rcFeat(s, b, b.t_), neg]); } rcPush(s, b); });
+  const res = { w: [...RCP], ev: ev.length }; if (ev.length < 8) return res;
+  const dot = (f, w) => f.reduce((a, v, k) => a + v * w[k], 0), loss = (l, w) => l.reduce((a, [p, n]) => a + n.reduce((z, q) => z + Math.log(1 + Math.exp(dot(q, w) - dot(p, w))), 0) / n.length, 0) / l.length;
+  const fit = l => { const w = [...RCP]; for (let r = 0; r < 12; r++) for (const [p, n] of l) for (const q of n) { const e = 1 / (1 + Math.exp(dot(p, w) - dot(q, w))); for (let k = 0; k < w.length; k++) w[k] += .012 * (e * (p[k] - q[k]) - .02 * (w[k] - RCP[k])); } return w.map((v, k) => Math.max(RCLO[k], Math.min(3, v))); }, mix = (w, a) => RCP.map((v, k) => v + (w[k] - v) * a);
+  const cutAt = Math.ceil(ev.length * .75), tr = fit(ev.slice(0, cutAt)), te = ev.slice(cutAt), best = [0, .5, 1].map(a => [loss(te, mix(tr, a)), a]).sort((a, b) => a[0] - b[0])[0][1];
+  if (best) res.w = mix(fit(ev), best * ev.length / (ev.length + 15)); return res;
 }
 // כמה ספרים נשארים ברצף באותו נושא, ולאן עוברים ממנו
 function rcHabits(seq) {
@@ -64,44 +79,54 @@ function rcOwn() {
 }
 let rcC = null, rcSeed = 0; const rcShown = new Set(); // מה שכבר הוצג ב"הצעות אחרות", עד סגירת האפליקציה
 function rcState() {
-  const line = allDone().filter(b => b.title).sort((a, b) => (a.finish || '0').localeCompare(b.finish || '0')).slice(-400), rd = S.books.filter(b => b.status === 'reading').sort((a, b) => (a.start || '').localeCompare(b.start || '')), sig = [line.length, line.at(-1)?.id, line.at(-1)?.finish, rd.map(b => b.id).join(), S.books.length, Object.keys(AB).length, line.reduce((a, b) => a + (b.rating || 0), 0), (S.set.rcNo || []).length, JSON.stringify(S.set.rcSeed || 0), JSON.stringify(S.set.topics || 0).length, S.books.reduce((a, b) => (a * 31 + (b.status || '').length * 7 + genresOf(b).join().length + (b.author || '').length) | 0, 7), today(), rcSeed, Object.keys(RC?.by || {}).length].join('~'); if (rcC?.sig === sig) return rcC;
-  const seq = line.map(b => ({ id: b.id, title: b.title, author: b.author, rating: b.rating, pages: b.pages, finish: b.finish, genre: b.genre, t_: rcTags(b) })), L = seq.length > 14 ? rcLearn(seq) : { w: RCP, h0: 0, h1: 0, ev: 0 }, s = rcNew(); seq.forEach(b => rcPush(s, b));
-  const sd = S.set.rcSeed; if (sd?.length && seq.length < 8) { const t = sd.map(x => (GENRES.includes(x) ? 'G:' : 'T:') + x); s.seed = new Set(t); t.forEach(k => { s.aff[k] = (s.aff[k] || 0) + 1.6; }); s.last = [...s.last, { id: '', title: '', t_: t }].slice(0, 6); }
-  for (const b of S.books) if (b.status === 'later') for (const k of rcTags(b)) s.aff[k] = (s.aff[k] || 0) + .25; for (const b of S.books) if (b.status === 'dropped') for (const k of rcTags(b)) if (k[0] !== 'K') s.aff[k] = (s.aff[k] || 0) - (k[0] === 'A' ? 1 : .5);
+  const line = allDone().filter(b => b.title).sort((a, b) => (a.finish || '0').localeCompare(b.finish || '0')), rd = S.books.filter(b => b.status === 'reading').sort((a, b) => (a.start || '').localeCompare(b.start || '')), sig = [line.length, line.at(-1)?.id, line.at(-1)?.finish, rd.map(b => b.id).join(), S.books.length, Object.keys(AB).length, line.reduce((a, b) => a + (b.rating || 0), 0), (S.set.rcNo || []).length, JSON.stringify(S.set.rcSeed || 0), JSON.stringify(S.set.topics || 0).length, S.books.reduce((a, b) => (a * 31 + (b.status || '').length * 7 + genresOf(b).join().length + (b.author || '').length) | 0, 7), today(), rcSeed, Object.keys(RC?.by || {}).length].join('~'); if (rcC?.sig === sig) return rcC;
+  // סדר אמיתי יש רק לספר עם תאריך, ורק אם לא הוזנו הרבה ספרים באותו תאריך (ייבוא, "אי שם ב-2019")
+  const day = {}; line.forEach(b => { day[b.finish] = (day[b.finish] || 0) + 1; }); const seq = line.map(b => ({ id: b.id, title: b.title, author: b.author, rating: b.rating, pages: b.pages, finish: b.finish, genre: b.genre, ord: !!b.finish && day[b.finish] < 4, t_: rcTags(b) })), L = rcLearn(seq), s = rcNew(rcBase(seq)); seq.forEach(b => rcPush(s, b));
+  // הנושאים שנבחרו ביד נחלשים בהדרגה ככל שיש ספרים, ונעלמים אחרי שמונה
+  const sd = S.set.rcSeed, sw = Math.max(0, 1 - seq.length / 8); if (sd?.length && sw) { const t = sd.map(x => (GENRES.includes(x) ? 'G:' : 'T:') + x); s.seed = new Set(t); s.sw = sw; t.forEach(k => rcBump(s, k, 1.6 * sw)); s.last = [...s.last, { id: '', title: '', t_: t }].slice(0, 6); }
+  for (const b of S.books) if (b.status === 'later') for (const k of rcTags(b)) rcBump(s, k, .25); for (const b of S.books) if (b.status === 'dropped') for (const k of rcTags(b)) if (k[0] !== 'K') rcBump(s, k, k[0] === 'A' ? -1 : -.5);
   rd.forEach(b => { s.last = [{ id: b.id, title: b.title, author: b.author, t_: rcTags(b) }, ...s.last].slice(0, 6); });
   // מה שנדחה מוריד קצת את הנושא שלו, רק אחרי שתי דחיות
-  const no = rcNo(), dn = {}; rcYes().forEach(c => { if (no.has(c.id)) rcTags(c).forEach(k => { dn[k] = (dn[k] || 0) + 1; }); }); for (const k in dn) if (dn[k] > 1 && k[0] !== 'K') s.aff[k] = (s.aff[k] || 0) - .4 * dn[k];
+  const no = rcNo(), dn = {}; rcYes().forEach(c => { if (no.has(c.id)) rcTags(c).forEach(k => { dn[k] = (dn[k] || 0) + 1; }); }); for (const k in dn) if (dn[k] > 1 && k[0] !== 'K') rcBump(s, k, -.4 * dn[k]);
   return rcC = { sig, s, L, seq, hab: rcHabits(seq), cold: !seq.length && !rd.length && !sd?.length && !S.books.length };
 }
 const rcRnd = k => { let h = 2166136261; for (const c of k + today().slice(0, 7) + Math.ceil(+today().slice(8) / 7) + rcSeed) h = Math.imul(h ^ c.codePointAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
 function rcPool() {
   const own = rcOwn(), no = rcNo(), seen = new Set(), out = []; const add = c => { if (seen.has(c.id) || no.has(c.id) || rcShown.has(c.id)) return; seen.add(c.id); out.push(c); };
   const canon = rcYes(), cq = new Map(canon.map(c => [c.id, c])); for (const b of S.books) if (b.status === 'later' && !rcShown.has(b.id)) { const c = cq.get(rcId(b.title, b.author)); out.push({ id: b.id, own: b.id, title: b.title, author: b.author, pages: b.pages, genre: b.genre, genres: b.genres, tp: [...new Set([...topicsOf(b), ...(c?.tp || [])])], series: b.series, vol: b.vol, q: Math.max(.55, c?.q || 0), b }); }
-  canon.forEach(c => { if (!own(c)) add(c); }); for (const a in RC?.by || {}) for (const c of RC.by[a].l) if (c.q > .4 && !own(c)) add(c); return out;
+  canon.forEach(c => { if (!own(c)) add(c); }); for (const a in RC?.by || {}) for (const c of RC.by[a].l) if (c.q > .4 && !own(c)) add(c); for (const v in RC?.nw || {}) for (const c of RC.nw[v].l) if (c.genre && !own(c)) add(c); return out;
 }
 const rcAgo = d => { const n = Math.round((Date.now() - new Date(d)) / 864e5); return n < 45 ? '' : n < 365 ? `לפני ${nf(Math.round(n / 30))} חודשים` : n < 730 ? 'לפני יותר משנה' : `לפני ${nf(Math.round(n / 365))} שנים`; };
+// הנושא הראשי של ספר, או הז'אנר אם אין לו נושא. "כמעט לא נגעת בו" הוא עד אחוז אחד מהקריאה, כי למי שקרא 1,000 ספרים גם 5 זה כמעט כלום
+const rcHead = c => c.tp?.[0] ? 'T:' + c.tp[0] : 'G:' + c.genre, rcRare = (s, k) => (s.uq[k] || 0) <= Math.max(1, s.n * .01);
 function rcWhy(x, c, kind) {
-  const { s, seq } = x, t = rcTags(c), out = [], add = (v, m) => out.push([v, m]), av = k => s.rn[k] > 1 ? s.sum[k] / s.rn[k] : 0, q = b => `"${mainTitle(b.title)}"`, nn = n => n === 2 ? 'שני ספרים' : nf(n) + ' ספרים';
+  const { s, seq } = x, t = rcTags(c), out = [], add = (v, m) => out.push([v, m]), av = k => s.rn[k] > 1 ? s.sum[k] / s.rn[k] : 0, hi = k => av(k) >= 3 && av(k) >= Math.min(4.8, s.base.m + .2), q = b => `"${mainTitle(b.title)}"`, nn = n => n === 2 ? 'שני ספרים' : nf(n) + ' ספרים';
   if (c.own && c.series && c.vol > 1 && S.books.some(o => norm(o.series) === norm(c.series) && o.vol === c.vol - 1 && o.status === 'done')) add(5, `הכרך הבא בסדרה "${c.series}"`);
-  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${av(au) >= 4 ? `. הציון הממוצע שלך: ${av(au).toFixed(1)}` : `, אחרי ${count(s.uq[au], 'ספר אחד', 'ספרים')} שכבר קראת`}`);
+  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${hi(au) ? `. הציון הממוצע שלך: ${av(au).toFixed(1)}` : `, אחרי ${count(s.uq[au], 'ספר אחד', 'ספרים')} שכבר קראת`}`);
   if (kind === 'go') for (const [i, b] of s.last.slice(0, 3).entries()) { const k = b.title && t.find(k => k[0] === 'T' && b.t_.includes(k)); if (k) { add(2.6 - i * .5, `גם הוא על ${rcName(k)}, כמו ${q(b)}`); break; } }
   if (kind === 'go' && s.last[0]) { let bst = null; for (const a of s.last[0].t_) if (a[0] === 'T') for (const k of t) if (k[0] === 'T' && k !== a && (s.tr[a]?.[k] || 0) > 1 && (!bst || s.tr[a][k] > bst[0])) bst = [s.tr[a][k], a, k]; if (bst) add(2.2, `${nf(bst[0])} פעמים המשכת מ${rcName(bst[1])} ל${rcName(bst[2])}`); }
-  const lv = t.filter(k => k[0] === 'T' && s.uq[k] > 1).sort((a, b) => s.aff[b] - s.aff[a])[0];
+  const lv = t.filter(k => k[0] === 'T' && s.uq[k] > 1).sort((a, b) => rcLong(s, b) - rcLong(s, a))[0];
   if (kind === 'near' && lv) { const l = seq.filter(b => b.t_.includes(lv)).at(-1), ago = l?.finish && rcAgo(l.finish); add(3, `${nn(s.uq[lv])} קראת על ${rcName(lv)}${ago ? `, האחרון ${ago}` : ''}`); }
-  if (kind === 'far') { const nw = t.find(k => k[0] === 'T' && !(s.uq[k] > 1)); if (nw) add(3, s.uq[nw] ? `רק ספר אחד קראת על ${rcName(nw)}` : `עוד לא קראת על ${rcName(nw)}`); if (lv) add(2, `יש בו גם ${rcName(lv)}, שקראת עליו ${nn(s.uq[lv])}`); }
-  if (kind === 'go' && lv) add(1.5, `${nn(s.uq[lv])} קראת על ${rcName(lv)}${av(lv) >= 4 ? `, בציון ממוצע ${av(lv).toFixed(1)}` : ''}`);
+  if (kind === 'far') { const nw = rcHead(c), u = s.uq[nw] || 0, on = nw[0] === 'T' ? 'על ' + rcName(nw) : `בז'אנר ${rcName(nw)}`; if (rcRare(s, nw)) add(3, !u ? `עוד לא קראת ${nw[0] === 'T' ? '' : 'ספר '}${on}` : u === 1 ? `רק ספר אחד קראת ${on}` : `רק ${nf(u)} מתוך ${nf(seq.length)} הספרים שקראת הם ${on}`); if (lv) add(2, `יש בו גם ${rcName(lv)}, שקראת עליו ${nn(s.uq[lv])}`); }
+  if (kind === 'go' && lv) add(1.5, `${nn(s.uq[lv])} קראת על ${rcName(lv)}${hi(lv) ? `, בציון ממוצע ${av(lv).toFixed(1)}` : ''}`);
   const sd = (S.set.rcSeed || []).find(k => c.tp?.includes(k) || c.genre === k); if (sd && !out.length) add(1, `בחרת ב${sd}`);
   if (c.canon && c.q >= .7) add(1.2, c.tp?.[0] && !RCFIC.has(c.genre) ? `מספרי המפתח על ${c.tp[0]}` : `מספרי המפתח ב${c.genre}`); if (c.own) add(.5, 'כבר ברשימה שלך'); if (c.live && !out.length) add(1, 'מהקטלוג של הספרייה הלאומית');
   const gs = t.find(k => k[0] === 'G' && s.uq[k] > 2); if (!out.length && gs) add(.4, `${nf(s.uq[gs])} ספרים קראת ב${rcName(gs)}`); return out.sort((a, b) => b[0] - a[0]).slice(0, 2).map(w => w[1]);
 }
 function rcGet() {
-  const x = rcState(); if (x.res) return x.res; const { s, L } = x, pool = rcPool(), kid = (s.cnt['G:ילדים ונוער'] || 0) > 1, sc = pool.filter(c => kid || c.own || c.genre !== 'ילדים ונוער').map(c => { const f = rcFeat(s, c); if (c.q > .85) f[4] *= .35; /* ספר מפתח ארוך הוא עדיין ספר מפתח */ return { c, f, v: f.reduce((a, v, k) => a + v * L.w[k], 0) + c.q * 1.7 + (c.own ? .35 : 0) + (s.seed && rcTags(c).some(k => s.seed.has(k)) ? .9 : 0) - (c.en ? .55 : 0) + rcRnd(c.id) * .22 }; }).sort((a, b) => b.v - a.v);
-  const take = (l, n, used) => { const out = []; for (const o of l) { if (out.length >= n) break; const a = rcA(o.c.author), tp = o.c.tp?.[0] || o.c.genre; if (used.a.has(a) || o.c.en && used.en || out.filter(z => (z.c.tp?.[0] || z.c.genre) === tp || z.c.tp?.some(t => o.c.tp?.includes(t))).length > 1) continue; used.a.add(a); if (o.c.en) used.en = 1; out.push(o); } return out; }, used = { a: new Set(), en: 0 };
-  // המשך טבעי צריך קשר אמיתי למה שנקרא. רק אם אין מספיק כאלה, משלימים מהשאר
-  const tie = o => !s.n && !s.seed || rcTags(o.c).some(k => s.seed?.has(k)) || o.c.own && o.c.vol > 1 || rcTags(o.c).some(k => 'TA'.includes(k[0]) && s.cnt[k]) || rcTags(o.c).some(k => k[0] === 'G' && s.cnt[k] / s.n > .25 && s.last.slice(0, 3).some(b => b.t_.includes(k))) && !o.c.own, sg = [...sc.filter(tie), ...sc.filter(o => !tie(o))];
-  const go = take(sg, 3, used), rec = new Set(s.last.slice(0, 5).flatMap(b => b.t_.filter(k => k[0] === 'T'))), fresh = sc.filter(o => !go.includes(o) && !rcTags(o.c).some(k => rec.has(k)) && !go.some(g => g.c.tp?.some(t => o.c.tp?.includes(t)))), T = o => rcTags(o.c).filter(k => k[0] === 'T');
-  const near = take(fresh.filter(o => T(o).some(k => s.uq[k] > 1 && s.aff[k] > .3)).map(o => ({ ...o, v: Math.max(...T(o).map(k => Math.tanh((s.aff[k] || 0) / 2.5))) * 1.3 + o.c.q * 1.2 + Math.max(0, o.f[1]) * .5 - (o.c.en ? .6 : 0) + rcRnd('n' + o.c.id) * .7 })).sort((a, b) => b.v - a.v), 1, used);
-  const far = take(fresh.filter(o => o.c.q >= .55 && !o.c.own && !near.includes(o) && o.c.tp?.length && o.c.tp[0] !== 'הורות ומשפחה' && !(s.uq['T:' + o.c.tp[0]] > 1)).map(o => { const br = Math.max(0, ...T(o).slice(1).map(k => Math.tanh((s.aff[k] || 0) / 2.5))), kd = Math.tanh((s.aff['K:' + (RCFIC.has(o.c.genre) ? 'f' : 'n')] || 0) / 6); return { ...o, v: o.c.q * 1.2 + br * .8 + kd * .3 - (o.c.en ? .6 : 0) + rcRnd('f' + o.c.id) * .9 }; }).sort((a, b) => b.v - a.v), 1, used);
+  const x = rcState(); if (x.res) return x.res; const { s, L } = x, pool = rcPool(), kid = (s.cnt['G:ילדים ונוער'] || 0) > 1;
+  // בלי היסטוריה מובילים הספרים המוכרים. ככל שיש יותר, הטעם האישי מחליף אותם
+  const qw = .6 + 1.2 * 12 / (s.n + 12), sc = pool.filter(c => kid || c.own || c.genre !== 'ילדים ונוער').map(c => { const f = rcFeat(s, c); if (c.q > .85) f[4] *= .35; /* ספר מפתח ארוך הוא עדיין ספר מפתח */ return { c, f, v: f.reduce((a, v, k) => a + v * L.w[k], 0) + c.q * qw + (c.own ? .35 : 0) + (s.seed && rcTags(c).some(k => s.seed.has(k)) ? s.sw : 0) - (c.en ? .55 : 0) + rcRnd(c.id) * .22 }; }).sort((a, b) => b.v - a.v);
+  // עד שני ספרים מאותו תחום. מי שרוב הקריאה שלו בתחום אחד יקבל גם שלושה
+  const cap = o => s.seed?.size === 1 && s.n < 3 || s.n > 4 && (s.cnt[rcHead(o.c)] || 0) / s.n > .5 ? 3 : 2, take = (l, n, used) => { const out = []; for (const o of l) { if (out.length >= n) break; const a = rcA(o.c.author); if (used.a.has(a) || o.c.en && used.en || out.filter(z => rcHead(z.c) === rcHead(o.c) || z.c.tp?.some(t => o.c.tp?.includes(t))).length >= cap(o)) continue; used.a.add(a); if (o.c.en) used.en = 1; out.push(o); } return out; }, used = { a: new Set(), en: 0 };
+  // המשך טבעי צריך קשר אמיתי: נושא מהספרים האחרונים, או תחום וסופר שתופסים מקום של ממש. אם אין מספיק כאלה, משלימים מהשאר
+  const T = o => rcTags(o.c).filter(k => k[0] === 'T'), now = new Set(s.last.slice(0, 3).flatMap(b => b.t_)), rec = new Set(s.last.slice(0, 5).flatMap(b => b.t_.filter(k => k[0] === 'T')));
+  const tie = o => !s.n && !s.seed || o.c.own && o.c.vol > 1 || rcTags(o.c).some(k => s.seed?.has(k) || k[0] === 'A' && rcLong(s, k) > .1 || k[0] === 'T' && (now.has(k) && rcAff(s, k) > 0 || rcAff(s, k) > .2) || k[0] === 'G' && !o.c.own && (rcAff(s, k) > .35 || now.has(k) && s.cnt[k] / s.n > .25)), sg = [...sc.filter(tie), ...sc.filter(o => !tie(o))];
+  const go = take(sg, 3, used), fresh = sc.filter(o => !go.includes(o) && !rcTags(o.c).some(k => rec.has(k)) && !go.some(g => g.c.tp?.some(t => o.c.tp?.includes(t))));
+  // אהבת ועזבת: חזק בזיכרון הארוך, חלש בקצר
+  const gone = k => s.uq[k] > 1 && rcLong(s, k) > .04 ? rcLong(s, k) - .5 * Math.max(0, rcShort(s, k)) : 0, near = take(fresh.map(o => [o, Math.max(0, ...T(o).map(gone))]).filter(([, g]) => g > 0).map(([o, g]) => ({ ...o, v: g * 2 + o.c.q + Math.max(0, o.f[1]) * .5 - (o.c.en ? .6 : 0) + rcRnd('n' + o.c.id) * .5 })).sort((a, b) => b.v - a.v), 1, used);
+  // הפתעה: תחום שכמעט לא נגעת בו, ועדיף עם חוט אחד למשהו שאהבת
+  const far = take(fresh.filter(o => o.c.q >= .55 && !o.c.own && !near.includes(o) && o.c.genre !== 'אחר' && o.c.tp?.[0] !== 'הורות ומשפחה' && rcRare(s, rcHead(o.c)) && rcLong(s, rcHead(o.c)) >= 0).map(o => { const br = Math.max(0, ...rcTags(o.c).filter(k => k !== rcHead(o.c) && 'TG'.includes(k[0])).map(k => rcLong(s, k))), kd = rcLong(s, 'K:' + (RCFIC.has(o.c.genre) ? 'f' : 'n')); return { ...o, v: o.c.q * 1.2 + br * .8 + kd * .3 - (o.c.en ? .6 : 0) + rcRnd('f' + o.c.id) * .9 }; }).sort((a, b) => b.v - a.v), 1, used);
   const pack = (l, k) => l.map(o => { rcReg.set(o.c.id, o.c); return { c: o.c, k, why: rcWhy(x, o.c, k) }; }); return x.res = { go: pack(go, 'go'), near: pack(near, 'near'), far: pack(far, 'far') };
 }
 // ספרי מפתח שעוד לא נקראו, לדף של נושא, ז'אנר או סופר
@@ -118,10 +143,14 @@ async function rcBy(a) {
   await loadRC(); const k = rcA(a), h = RC.by[k]; if (h && Date.now() - h.at < 60 * 864e5) return h.l; if (DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
   const d = await getJSON(RECS() + '?by=' + encodeURIComponent(a), 40000), l = (d.books || []).filter(b => b.title && !/ ; |^דיגיטלי/.test(b.title) && lnSame(b.author || a, a)).map(b => rcLive({ ...b, author: a }, .3 + Math.min(4, b.n) * .07 + (b.sale ? .12 : 0))); RC.by[k] = { at: Date.now(), l }; await saveRC(); return l;
 }
-const RCS = { 'שואה ונאציזם': 'Holocaust Jewish', 'מלחמת העולם השנייה': 'World War 1939-1945 Campaigns', 'מלחמת העולם הראשונה': 'World War 1914-1918', 'המלחמה הקרה': 'Cold War', 'רוסיה וברית המועצות': 'Soviet Union History', 'סין': 'China History', 'יפן': 'Japan History', 'איראן': 'Iran History', 'העולם הערבי': 'Arab countries History', 'האסלאם': 'Islam', 'הסכסוך הישראלי-פלסטיני': 'Arab-Israeli conflict', 'הציונות וראשית המדינה': 'Zionism History', 'מוסד, שב״כ וריגול': 'Intelligence service Israel', 'פוליטיקה ישראלית': 'Israel Politics and government', 'יהדות ותנ״ך': 'Judaism', 'אנטישמיות': 'Antisemitism', 'קפיטליזם וכלכלה': 'Economics', 'בינה מלאכותית ומחשבים': 'Artificial intelligence', 'פסיכולוגיה והמוח': 'Psychology', 'פילוסופיה': 'Philosophy', 'חלל ופיזיקה': 'Physics', 'אבולוציה וטבע': 'Evolution', 'נשים ופמיניזם': 'Feminism', 'העולם העתיק': 'History Ancient', 'ימי הביניים': 'Middle Ages', 'תולדות האנושות': 'Civilization History', 'גרמניה': 'Germany History', 'ארצות הברית': 'United States History', 'דיקטטורה וטוטליטריות': 'Totalitarianism', 'מנהיגים וכוח': 'Heads of state Biography', 'מלחמות ישראל': 'Israel Defense Forces' };
+const RCS = { 'שואה ונאציזם': 'Holocaust Jewish', 'מלחמת העולם השנייה': 'World War 1939-1945 Campaigns', 'מלחמת העולם הראשונה': 'World War 1914-1918', 'המלחמה הקרה': 'Cold War', 'רוסיה וברית המועצות': 'Soviet Union History', 'סין': 'China History', 'יפן': 'Japan History', 'איראן': 'Iran History', 'העולם הערבי': 'Arab countries History', 'האסלאם': 'Islam', 'הסכסוך הישראלי-פלסטיני': 'Arab-Israeli conflict', 'הציונות וראשית המדינה': 'Zionism History', 'מוסד, שב״כ וריגול': 'Intelligence service Israel', 'פוליטיקה ישראלית': 'Israel Politics and government', 'יהדות ותנ״ך': 'Judaism', 'אנטישמיות': 'Antisemitism', 'קפיטליזם וכלכלה': 'Economics', 'בינה מלאכותית ומחשבים': 'Artificial intelligence', 'פסיכולוגיה והמוח': 'Psychology', 'פילוסופיה': 'Philosophy', 'חלל ופיזיקה': 'Physics', 'אבולוציה וטבע': 'Evolution', 'נשים ופמיניזם': 'Feminism', 'העולם העתיק': 'History Ancient', 'ימי הביניים': 'Middle Ages', 'תולדות האנושות': 'Civilization History', 'גרמניה': 'Germany History', 'ארצות הברית': 'United States History', 'דיקטטורה וטוטליטריות': 'Totalitarianism', 'מנהיגים וכוח': 'Heads of state Biography', 'מלחמות ישראל': 'Israel Defense Forces', 'הודו': 'India History', 'קוריאה': 'Korea History', 'בריטניה': 'Great Britain History', 'צרפת': 'France History', 'איטליה': 'Italy History', 'ספרד': 'Spain History', 'פולין': 'Poland History', 'טורקיה': 'Turkey History', 'אפריקה': 'Africa History', 'אמריקה הלטינית': 'Latin America History', 'נצרות והכנסייה': 'Christianity', 'החברה החרדית': 'Ultra-Orthodox Jews', 'קומוניזם': 'Communism', 'יזמות והייטק': 'Entrepreneurship', 'רפואה ומגפות': 'Medicine History', 'מוזיקה': 'Music History', 'אמנות': 'Art History', 'קולנוע ובמה': 'Motion pictures', 'ספורט': 'Sports', 'הרים, ים והרפתקאות': 'Voyages and travels', 'כתיבה וספרים': 'Authorship', 'אוכל ובישול': 'Cooking', 'הורות ומשפחה': 'Parenting', 'התפתחות אישית': 'Self-actualization', 'אובדן ואבל': 'Grief', 'להט״ב': 'Gay people',
+  // ז'אנרים: לקורא ספרות אין נושא, והוא זה שמסיים ראשון את רשימת היסוד
+  'מתח ובלש': 'Detective and mystery stories', 'מדע בדיוני ופנטזיה': 'Fantasy fiction;Science fiction', 'רומן היסטורי': 'Historical fiction', 'ספרות ישראלית': 'Israeli fiction 21st century', 'ספרות מתורגמת': 'American fiction Translations into Hebrew;French fiction Translations into Hebrew', 'שירה ומחזות': 'Hebrew poetry', 'סיפורים קצרים ונובלות': 'Short stories', 'הומור וסאטירה': 'Humorous stories'};
+const rcAge = b => b.year >= +today().slice(0, 4) - 2, rcKidB = b => /juvenile|children's stories|young adult|comics|graphic novels|history and criticism|in literature/i.test((b.about || []).join());
 async function rcFresh(v) {
-  await loadRC(); const h = RC.nw[v]; if (h && Date.now() - h.at < 30 * 864e5) return h.l; if (!RCS[v] || DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
-  const d = await getJSON(RECS() + '?s=' + encodeURIComponent(RCS[v]), 40000), y = +today().slice(0, 4), l = (d.books || []).filter(b => b.sale && !/ ; |^דיגיטלי/.test(b.title) && b.year >= y - 2 && b.author).map(b => ({ ...rcLive(b, .3), tp: [...new Set([v, ...rcTp(b.title, b.about || [])])] })); RC.nw[v] = { at: Date.now(), l }; await saveRC(); return l;
+  await loadRC(); const h = RC.nw[v]; if (h?.v === 2 && Date.now() - h.at < 30 * 864e5) return h.l; if (!RCS[v] || DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
+  const gen = GENRES.includes(v) && !TOPICS.some(t => t[0] === v), raw = []; for (const q of RCS[v].split(';')) raw.push(...((await getJSON(RECS() + '?s=' + encodeURIComponent(q), 40000)).books || []));
+  const l = [...new Map(raw.filter(b => b.sale && b.author && !/ ; |^דיגיטלי/.test(b.title) && !/^(עורכ|ערכ|עיבוד|עבוד)/.test(b.author) && !rcKidB(b) && !(gen && !b.lit)).map(b => { const c = rcLive(b, .25 + Math.min(4, b.n) * .06 + (rcAge(b) ? .05 : 0)); return gen ? { ...c, genres: c.genre && c.genre !== v ? [c.genre] : [], genre: v } : { ...c, tp: [...new Set([v, ...c.tp])], genre: c.genre || rcTG()[v] || '' }; }).map(c => [c.id, c])).values()]; RC.nw[v] = { at: Date.now(), v: 2, l }; await saveRC(); return l;
 }
 // כריכה: בעברית מחנויות הספרים, באנגלית מ-Open Library. פעם אחת לכל ספר
 async function rcCoverOf(c) {
@@ -136,8 +165,13 @@ async function rcPump() {
   if (rcRun > 2) return; rcRun++; try { await loadRC(); for (let e; e = rcWait.shift();) { const c = rcReg.get(e.dataset.rid); if (!c || !e.isConnected) continue; try { const u = await rcCoverOf(c); if (u) $$(`[data-rid="${CSS.escape(c.id)}"] .cover`).forEach(q => { if (!q.querySelector('img')) q.insertAdjacentHTML('beforeend', `<img src="${esc(u)}" alt="" style="position:relative" onerror="this.remove()">`); }); } catch (x) { console.warn('rc cover', x); } } } finally { rcRun--; }
 }
 function rcCovers(root) { if (DEMO || !root || !navigator.onLine) return; const l = $$('[data-rcv]', root); l.forEach(e => e.removeAttribute('data-rcv')); rcWait.push(...l); for (let i = 0; i < Math.min(3, l.length); i++) rcPump(); }
-// ברקע, פעם בשבוע: הספרים של הסופרים שאהבת במיוחד
-async function rcWarm() { await loadRC(); if (DEMO || !LOOK() || !navigator.onLine) return; const { s } = rcState(), nm = new Map(allDone().map(b => [rcA(lnAuthors(b)[0] || ''), lnAuthors(b)[0]])), l = Object.entries(s.aff).filter(([k, v]) => k[0] === 'A' && v > .6 && nm.get(rcName(k)) && !RC.by[rcName(k)]).sort((a, b) => b[1] - a[1]).slice(0, 3); for (const [k] of l) { try { await rcBy(nm.get(rcName(k))); } catch { return; } await napJ(1500); } }
+// ברקע: המאגר גדל לפי הקורא. ספרים של הסופרים שאהבת במיוחד, ועוד ספרים בתחומים שרשימת היסוד שלהם עומדת להיגמר לך
+async function rcWarm() {
+  await loadRC(); if (DEMO || !LOOK() || !navigator.onLine) return; const { s } = rcState(), nm = new Map(allDone().map(b => [rcA(lnAuthors(b)[0] || ''), lnAuthors(b)[0]])), stale = (h, d) => !h || Date.now() - h.at > d * 864e5, by = (p, f) => Object.keys(s.b).filter(k => p.includes(k[0]) && f(k)).sort((a, b) => rcAff(s, b) - rcAff(s, a));
+  const own = rcOwn(), left = {}; rcYes().forEach(c => { if (!c.en && !own(c)) rcTags(c).forEach(k => { left[k] = (left[k] || 0) + 1; }); });
+  const jobs = [...by('TG', k => RCS[rcName(k)] && rcAff(s, k) > .12 && (left[k] || 0) < 15 && (stale(RC.nw[rcName(k)], 30) || RC.nw[rcName(k)].v !== 2)).slice(0, 2).map(k => () => rcFresh(rcName(k))), ...by('A', k => rcAff(s, k) > .35 && nm.get(rcName(k)) && stale(RC.by[rcName(k)], 60)).slice(0, 3).map(k => () => rcBy(nm.get(rcName(k))))];
+  for (const j of jobs) { try { await j(); } catch { return; } await napJ(1500); }
+}
 
 /* ---------- המסכים ---------- */
 const rcCov = c => c.own ? cover(c.b) : cover(c, RC?.cv[c.id]?.u || ''), rcAct = c => c.own ? `data-act="book" data-id="${c.own}"` : `data-act="rcbook" data-v="${esc(c.id)}"`, rcAt = c => c.own ? '' : ` data-rid="${esc(c.id)}"${RC?.cv[c.id]?.u ? '' : ` data-rcv="${esc(c.id)}"`}`;
@@ -156,7 +190,7 @@ function rcHabit(x) {
   if (hab.avg) out.push(hab.avg < 1.35 ? 'בדרך כלל אתה מחליף נושא בכל ספר.' : `בדרך כלל אתה נשאר בנושא ${hab.avg < 1.8 ? 'ספר או שניים' : `בערך ${nf(Math.round(hab.avg))} ספרים`}.`);
   if (t && s.tr[t]) { const n = Object.entries(s.tr[t]).filter(([k, v]) => k[0] === 'T' && k !== t && v > 1).sort((a, b) => b[1] - a[1])[0]; if (n) out.push(`אחרי ${rcName(t)} המשכת הכי הרבה ל${rcName(n[0])}.`); } return out.join(' ');
 }
-const rcSeedUi = () => { const on = S.set.rcSeed || [], l = ['שואה ונאציזם', 'תולדות האנושות', 'מלחמת העולם השנייה', 'הציונות וראשית המדינה', 'מנהיגים וכוח', 'פסיכולוגיה והמוח', 'פילוסופיה', 'קפיטליזם וכלכלה', 'חלל ופיזיקה', 'אבולוציה וטבע', 'נשים ופמיניזם', 'יהדות ותנ״ך', 'העולם העתיק', 'רוסיה וברית המועצות', 'התפתחות אישית', 'דיסטופיה', 'ספרות ישראלית', 'ספרות מתורגמת', 'קלאסיקה', 'מתח ובלש', 'מדע בדיוני ופנטזיה']; return `<p>מה מעניין אותך? אפשר לבחור עד שלושה. ככל שיתווספו ספרים שקראת, ההמלצות יתבססו עליהם.</p><div class="chips wrap rcse">${l.map(t => `<button data-act="rcseed" data-v="${esc(t)}" aria-pressed="${on.includes(t)}">${esc(t)}</button>`).join('')}</div>`; };
+const rcSeedUi = () => { const on = S.set.rcSeed || [], l = ['ספרות ישראלית', 'ספרות מתורגמת', 'מתח ובלש', 'מדע בדיוני ופנטזיה', 'קלאסיקה', 'שירה ומחזות', 'תולדות האנושות', 'פסיכולוגיה והמוח', 'התפתחות אישית', 'קפיטליזם וכלכלה', 'חלל ופיזיקה', 'אבולוציה וטבע', 'פילוסופיה', 'מנהיגים וכוח', 'נשים ופמיניזם', 'יהדות ותנ״ך', 'הציונות וראשית המדינה', 'שואה ונאציזם', 'מלחמת העולם השנייה', 'העולם העתיק', 'אמנות', 'מוזיקה', 'ספורט', 'הרים, ים והרפתקאות']; return `<p>מה מעניין אותך? אפשר לבחור עד שלושה. ככל שיתווספו ספרים שקראת, ההמלצות יתבססו עליהם.</p><div class="chips wrap rcse">${l.map(t => `<button data-act="rcseed" data-v="${esc(t)}" aria-pressed="${on.includes(t)}">${esc(t)}</button>`).join('')}</div>`; };
 function recSheet() {
   if (!RC) return loadRC().then(recSheet); const x = rcState(), r = rcGet(), none = !x.seq.length && !S.books.some(b => b.status === 'reading'), pickd = S.set.rcSeed?.length, last = x.s.last.find(b => b.title), lb = last && book(last.id), later = S.books.filter(b => b.status === 'later').length, hb = rcHabit(x);
   sheet('מה הלאה', `${none ? rcSeedUi() : ''}${lb ? `<div class="rcl"><span class="mc0">${cover(lb)}</span><span><span class="sub">${lb.status === 'reading' ? 'הספר שבקריאה' : 'הספר האחרון'}</span><b>${esc(mainTitle(lb.title))}</b></span></div>${hb ? `<p class="sub">${esc(hb)}</p>` : ''}` : ''}
@@ -185,8 +219,8 @@ async function rcAbLoad(c) {
 // בדפים של נושא, ז'אנר וסופר
 function rcLinkBox(k, v) { const l = rcKey(k, v, 9); return `<section id="rclk">${l.length ? `<h2>${k === 'author' ? 'עוד ספרים' : 'ספרי מפתח שעוד לא קראת'}</h2><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}${c.en ? ' (אנגלית)' : ''}`)).join('')}</div>` : ''}</section><section id="rcnw"></section>`; }
 async function rcLinkLoad(k, v) {
-  rcCovers($('#rclk')); const key = `ln:${k}:${norm(v) || v}`, ok = () => here?.key === key && $('#rcnw'); if (k !== 'author' && k !== 'topic') return; const have = new Set(rcKey(k, v, 9).map(c => rcB(mainTitle(c.title)))), own = rcOwn(), no = rcNo(), l = (await (k === 'author' ? rcBy(v) : rcFresh(v))).filter(c => !own(c) && !no.has(c.id) && !have.has(rcB(mainTitle(c.title)))).slice(0, 10); if (!l.length || !ok()) return; l.forEach(c => rcReg.set(c.id, c));
-  $('#rcnw').innerHTML = `<h2>${k === 'author' ? have.size ? 'ועוד בקטלוג' : 'עוד ספרים' : 'יצאו לאחרונה'}</h2><p class="sub">${k === 'author' ? 'מהדורות בעברית, מהקטלוג של הספרייה הלאומית.' : 'ספרים חדשים בנושא, מהקטלוג של הספרייה הלאומית. עוד אין עליהם דירוג.'}</p><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}`)).join('')}</div>`; rcCovers($('#rcnw'));
+  rcCovers($('#rclk')); const key = `ln:${k}:${norm(v) || v}`, ok = () => here?.key === key && $('#rcnw'); if (k !== 'author' && !RCS[v]) return; const have = new Set(rcKey(k, v, 9).map(c => rcB(mainTitle(c.title)))), own = rcOwn(), no = rcNo(), l = (await (k === 'author' ? rcBy(v) : rcFresh(v))).filter(c => (k === 'author' || rcAge(c)) && !own(c) && !no.has(c.id) && !have.has(rcB(mainTitle(c.title)))).slice(0, 10); if (!l.length || !ok()) return; l.forEach(c => rcReg.set(c.id, c));
+  $('#rcnw').innerHTML = `<h2>${k === 'author' ? have.size ? 'ועוד בקטלוג' : 'עוד ספרים' : 'יצאו לאחרונה'}</h2><p class="sub">${k === 'author' ? 'מהדורות בעברית, מהקטלוג של הספרייה הלאומית.' : 'ספרים חדשים בתחום, מהקטלוג של הספרייה הלאומית. עוד אין עליהם דירוג.'}</p><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}`)).join('')}</div>`; rcCovers($('#rcnw'));
 }
 
 /* ---------- פעולות ---------- */
