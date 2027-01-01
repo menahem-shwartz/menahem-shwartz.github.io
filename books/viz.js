@@ -46,8 +46,8 @@ function vzGenreYears(years) {
   return rows.length ? `<div class="folds">${flap('gy', "ז'אנרים לפי שנה", `${ys[0]} עד ${ys.at(-1)}`, `<div class="scroll"><table class="gt"><tr><th>ספרים</th>${ys.map(y => `<th>${y}</th>`).join('')}</tr>${rows.map(([g, o]) => `<tr><th>${esc(g)}</th>${ys.map(y => { const v = o[y] || 0; return `<td class="num" style="background:rgba(120,96,200,${v ? (.1 + v / peak * .45).toFixed(2) : 0})">${v || ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`)}</div>` : '';
 }
 function vzAuthors(dy) {
-  const m = {}; dy.forEach(b => { if (b.author) (m[b.author] ||= []).push(b); }); const l = Object.entries(m).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'he')), back = l.filter(x => x[1].length > 1).slice(0, 8), show = back.length ? back : l.slice(0, 4);
-  return l.length > 1 ? `<h2>סופרים</h2><p class="sub">${nf(l.length)} סופרים${back.length ? `, ${count(l.filter(x => x[1].length > 1).length, 'אחד מהם', 'מהם')} עם יותר מספר אחד` : ''}</p><div class="card list vm">${show.map(([a, bs]) => `<button class="li vg" data-act="author" data-v="${esc(a)}">${vzFan(vzNew(bs))}<span class="vmt"><b>${esc(a)}</b><span class="sub">${count(bs.length, 'ספר אחד', 'ספרים')}</span></span></button>`).join('')}</div>` : '';
+  const l = lnGroups('author', dy).map(g => [g.n, g.l]), back = l.filter(x => x[1].length > 1).slice(0, 8), show = back.length ? back : l.slice(0, 4);
+  return l.length > 1 ? `<div class="row between" style="margin-top:28px"><h2 style="margin:0">סופרים</h2><button class="lnk" data-act="lkix" data-v="author">כל הסופרים</button></div><p class="sub">${nf(l.length)} סופרים${back.length ? `, ${count(l.filter(x => x[1].length > 1).length, 'אחד מהם', 'מהם')} עם יותר מספר אחד` : ''}</p><div class="card list vm">${show.map(([a, bs]) => `<button class="li vg" data-act="author" data-v="${esc(a)}">${vzFan(vzNew(bs))}<span class="vmt"><b>${esc(a)}</b><span class="sub">${count(bs.length, 'ספר אחד', 'ספרים')}</span></span></button>`).join('')}</div>` : '';
 }
 // הדירוגים: כל דירוג עם הספרים שקיבלו אותו
 function vzRates(dy) {

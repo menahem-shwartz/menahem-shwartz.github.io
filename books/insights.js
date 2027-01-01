@@ -128,7 +128,7 @@ function stats() {
   const y = statYear(), none = t => `<div class="empty"><p class="sub">${t}</p><button class="btn p" data-act="add">${ic('plus')}הוספת ספר</button></div>`, any = allDone().length;
   return topbar('נתונים') + `<div class="tabs" role="group" aria-label="סוג הנתונים">${STABS.map(([k, l]) => `<button data-act="sttab" data-v="${k}" aria-pressed="${stTab === k}">${l}</button>`).join('')}</div>` + {
     act: () => any || S.sessions.length ? overview(y) : none('כשתתחיל לקרוא, הנתונים יופיעו כאן.'),
-    genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + "<h2>ז'אנרים</h2>" : '') + (doneIn(y).length ? vzGenres(doneIn(y)) + vzAuthors(doneIn(y)) + vzGenreYears(statYears()) : `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
+    genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + `<div class="row between" style="margin-top:28px"><h2 style="margin:0 0 10px">ז'אנרים</h2><button class="lnk" data-act="lkix" data-v="genre">בכל השנים</button></div>` : '') + (doneIn(y).length ? vzGenres(doneIn(y)) + vzAuthors(doneIn(y)) + vzGenreYears(statYears()) : `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
     recs: () => chalCards() + badgeGrid() + records(allDone(), statYears())
   }[stTab]();
 }

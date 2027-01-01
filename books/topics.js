@@ -96,7 +96,7 @@ async function aboutFetch(l, gap = 900) {
   return got;
 }
 // השנה המבוקשת קודם, ואחריה כל מה שנקרא. בלי y: ממשיכים בשקט, עד 80 ספרים בכל פתיחה
-function aboutGo(y) { return abRun ||= (async () => { const l = abNeed([...(y ? doneIn(y) : []), ...allDone().sort((a, b) => (b.finish || '').localeCompare(a.finish || ''))]).slice(0, 80); const n = l.length ? await aboutFetch(l) : 0; if (n && tab === 'stats' && stTab === 'genres' && $('#sheet').hidden) render(); return n; })().finally(() => { abRun = null; }); }
+function aboutGo(y) { return abRun ||= (async () => { const l = abNeed([...(y ? doneIn(y) : []), ...allDone().sort((a, b) => (b.finish || '').localeCompare(a.finish || '')), ...S.books]).slice(0, 80); const n = l.length ? await aboutFetch(l) : 0; if (n && tab === 'stats' && stTab === 'genres' && $('#sheet').hidden) render(); return n; })().finally(() => { abRun = null; }); }
 
 // שנה אחת, מהר: שלוש בקשות במקביל. נקרא כשפותחים את מסך השנה או את ההצגה
 const abY = {};
@@ -122,7 +122,7 @@ function topicPick(n, y) {
 }
 const topicSave = p => saveSet({ topics: p }).then(() => { if (tab === 'stats') render(); });
 const topicActions = {
-  topic: d => topicSheet(d.v, d.y), topicadd: d => topicPick(d.v, d.y), topicnew: d => topicPick('', d.y), topictog: (d, el) => { const on = !tpNew.on.has(d.id); on ? tpNew.on.add(d.id) : tpNew.on.delete(d.id); el.setAttribute('aria-pressed', on); dirty = true; },
+  topicadd: d => topicPick(d.v, d.y), topicnew: d => topicPick('', d.y), topictog: (d, el) => { const on = !tpNew.on.has(d.id); on ? tpNew.on.add(d.id) : tpNew.on.delete(d.id); el.setAttribute('aria-pressed', on); dirty = true; },
   topicok: async d => { const t = { ...(S.set.topics || {}) }; t[d.v] = { add: [], del: [], ...(t[d.v] || {}), ok: 1 }; await topicSave(t); topicSheet(d.v, d.y); toast('הנושא יופיע בהצגה'); },
   topicoff: async d => { await saveSet({ topicsOff: [...new Set([...(S.set.topicsOff || []), d.v])] }); closeSheet(); render(); toast('הנושא לא יופיע יותר'); },
   topicdel: async d => { const t = { ...(S.set.topics || {}) }, q = t[d.v] || {}; t[d.v] = { ...q, add: (q.add || []).filter(x => x !== d.id), del: [...new Set([...(q.del || []), d.id])] }; await topicSave(t); topicSheet(d.v, d.y); },
