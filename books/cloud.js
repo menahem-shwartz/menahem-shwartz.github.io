@@ -168,7 +168,7 @@ async function savedCode() {
 async function autoRecover() {
   if (!BK()) return false; const code = await savedCode(); if (!code || S.books.length) return false;
   sheet('מחזיר את הספרים', '<p>הספרים לא נמצאים בטלפון. מביא אותם מהגיבוי…</p>');
-  try { const d = (await api('list', await ownerOf(code), { v: 2 })).days; if (!d.length) { closeSheet(); return false; } found = { code, d }; } catch { askCode(showCode(code), 'אין חיבור לשרת הגיבוי. כשיהיה אינטרנט, לחץ על "חיפוש הגיבוי".'); return true; }
+  try { const d = (await api('list', await ownerOf(code), { v: 2 })).days; if (!d.length) { closeSheet(); return false; } found = { code, d }; } catch { askCode(showCode(code), 'אין חיבור לשרת הגיבוי. כשיהיה אינטרנט, אפשר ללחוץ על "חיפוש הגיבוי".'); return true; }
   await cloudGet(0); return true;
 }
 const keepBtn = () => window.PasswordCredential ? `<button class="btn p" style="width:100%;margin-top:14px" data-act="cloudkeep">שמירת הקוד במנהל הסיסמאות</button>` : '';
@@ -187,13 +187,13 @@ async function healthSheet() {
   const rows = [['דפדפן', e.browser], ['נפתחה', e.mode === 'app' ? 'כאפליקציה מותקנת' : 'כלשונית בדפדפן'], ['מוגנת מפינוי מקום', ok ? 'כן' : 'לא'], ['הזיכרון הזה קיים מאז', fmtAt(C.born)], ['ספרים בטלפון', nf(S.books.length)], ['שימוש', `${mb(q.usage)} מתוך ${mb(q.quota)}`], ['גיבוי', cloudLine()], ['קוד במנהל הסיסמאות', C.kept ? 'נשלח לשמירה' : 'לא']];
   healthText = 'בדיקת אחסון, המדף שלי\n' + rows.map(r => r.join(': ')).join('\n') + '\n' + navigator.userAgent;
   sheet('בדיקת אחסון', `<div class="card list">${rows.map(([a, b]) => `<div class="row between" style="min-height:46px;border-bottom:1px solid var(--line)"><span>${a}</span><b style="text-align:end;font-weight:500">${esc(b)}</b></div>`).join('')}</div>
-   ${NA ? '<p class="note">הספרים שמורים בתיקייה הפרטית של האפליקציה. הם יימחקו רק אם האפליקציה תוסר או אם תמחק את הנתונים שלה בהגדרות הטלפון.</p>' : `<h2>אם הספרים נמחקים</h2><ol class="steps"><li>בהגדרות הדפדפן, חפש "נתוני אתרים". האפשרות למחוק נתונים כשסוגרים את החלונות צריכה להיות כבויה.</li><li>בדוק אם אפליקציית ניקוי או "טיפול במכשיר" מנקה את הדפדפן.</li><li>אל תפתח את האפליקציה בגלישה בסתר.</li></ol>`}
+   ${NA ? '<p class="note">הספרים שמורים בתיקייה הפרטית של האפליקציה. הם יימחקו רק אם האפליקציה תוסר או אם הנתונים שלה יימחקו בהגדרות הטלפון.</p>' : `<h2>אם הספרים נמחקים</h2><ol class="steps"><li>בהגדרות הדפדפן, מחפשים "נתוני אתרים". האפשרות למחוק נתונים כשסוגרים את החלונות צריכה להיות כבויה.</li><li>בודקים אם אפליקציית ניקוי או "טיפול במכשיר" מנקה את הדפדפן.</li><li>לא פותחים את האפליקציה בגלישה בסתר.</li></ol>`}
    ${C.code && !C.kept ? keepBtn() : ''}<button class="btn" style="width:100%;margin-top:10px" data-act="healthcopy">העתקת הדוח</button>`, { full: true });
 }
 
 const cloudActions = {
   health: healthSheet, healthcopy: async () => { await navigator.clipboard.writeText(healthText); toast('הועתק'); },
-  cloudkeep: async () => { try { await navigator.credentials.store(new PasswordCredential({ id: CRED, name: 'המדף שלי', password: showCode(C.code) })); await saveC({ kept: true, saved: true }); toast('אם הטלפון שואל, לחץ "שמירה"'); } catch (e) { console.warn(e); toast('השמירה לא הצליחה. אפשר לשלוח את הקוד לעצמך'); } },
+  cloudkeep: async () => { try { await navigator.credentials.store(new PasswordCredential({ id: CRED, name: 'המדף שלי', password: showCode(C.code) })); await saveC({ kept: true, saved: true }); toast('אם הטלפון שואל, בוחרים "שמירה"'); } catch (e) { console.warn(e); toast('השמירה לא הצליחה. אפשר לשלוח את הקוד לעצמך'); } },
   filelater: async () => { await saveC({ fileLater: addDays(today(), 7) }); render(); },
   cloud: () => cloudSheet(), cloudon: cloudOn, cloudask: async () => { const c = await savedCode(); if (c) daysSheet(c); else askCode(); }, clouddays: () => daysSheet(C.code), cloudget: d => cloudGet(+d.i),
   cloudlater: () => { const f = afterImport; afterImport = false; if (C.code) saveC({ saved: true }); closeSheet(); if (f) setTimeout(showFill, 400); },

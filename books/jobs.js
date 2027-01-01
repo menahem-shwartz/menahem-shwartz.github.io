@@ -56,7 +56,7 @@ function paintJob() {
 }
 function jobSheet() {
   if (!J) return; if (J.done) return jobResult();
-  sheet(JOBS[J.type].name, `<div id="jobs"><div class="bar"><i id="fb" style="width:0"></i></div><p class="sub" id="fs"></p><p style="margin-top:14px">אפשר לסגור את המסך הזה ולהמשיך להשתמש באפליקציה. אם תצא ממנה, התהליך ימשיך מאותו מקום כשתחזור.</p></div><button class="btn p" style="width:100%;margin-top:18px" data-act="close">להמשיך ברקע</button>${J.type === 'covers' ? '' : '<button class="btn" style="width:100%;margin-top:10px" data-act="jobstop">עצירה</button>'}`); paintJob();
+  sheet(JOBS[J.type].name, `<div id="jobs"><div class="bar"><i id="fb" style="width:0"></i></div><p class="sub" id="fs"></p><p style="margin-top:14px">אפשר לסגור את המסך הזה ולהמשיך להשתמש באפליקציה. אם היא נסגרת, התהליך ימשיך מאותו מקום בפתיחה הבאה.</p></div><button class="btn p" style="width:100%;margin-top:18px" data-act="close">להמשיך ברקע</button>${J.type === 'covers' ? '' : '<button class="btn" style="width:100%;margin-top:10px" data-act="jobstop">עצירה</button>'}`); paintJob();
 }
 async function clearJob() { J = null; await saveJ(); paintJob(); }
 function jobResult() {

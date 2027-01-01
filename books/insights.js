@@ -75,7 +75,7 @@ function badgeGrid() {
   const l = badgeState(), got = l.reduce((a, b) => a + b.t, 0), all = l.reduce((a, b) => a + b.tiers.length, 0), won = l.filter(b => b.t).sort((p, q) => tierOf(q) - tierOf(p)), lock = l.filter(b => !b.t);
   const near = l.filter(b => !b.top && b.v).sort((p, q) => q.v / q.next - p.v / p.next).slice(0, 2), cell = b => `<button data-act="badge" data-v="${b.id}" class="${b.t ? '' : 'lock'}">${medal(b)}<b>${b.name}</b><span class="sub">${b.top ? 'הושלם' : b.t ? `הבא: ${nf(b.next)}` : `${nf(b.v)} מתוך ${nf(b.next)}`}</span></button>`;
   return `${near.length ? `<h2>הכי קרוב אליך</h2>${near.map(b => `<button class="nx" data-act="badge" data-v="${b.id}">${medal({ ...b, t: b.t + 1, top: b.t + 1 === b.tiers.length })}<span><b>${b.name}</b><span class="bar" style="display:block"><i style="width:${b.v / b.next * 100}%"></i></span><span class="sub num">עוד ${nf(b.next - b.v)} ל-${nf(b.next)} ${b.what}</span></span></button>`).join('')}` : ''}
-   <div class="row between" style="margin-top:28px"><h2 style="margin:0">העיטורים שלי</h2><span class="sub num">${got} מתוך ${all}</span></div>${won.length ? '' : '<p class="sub" style="margin-top:10px">העיטור הראשון מחכה לספר הראשון שתסיים.</p>'}<div class="bgs">${[...won, ...lock].map(cell).join('')}</div>`;
+   <div class="row between" style="margin-top:28px"><h2 style="margin:0">העיטורים שלי</h2><span class="sub num">${got} מתוך ${all}</span></div>${won.length ? '' : '<p class="sub" style="margin-top:10px">העיטור הראשון מחכה לסיום הספר הראשון.</p>'}<div class="bgs">${[...won, ...lock].map(cell).join('')}</div>`;
 }
 function badgeSheet(id) {
   const b = badgeState().find(x => x.id === id);
@@ -114,7 +114,7 @@ const barsHtml = (r, line = 0, act = '') => { const m = Math.max(1, line, ...r.m
 const STABS = [['act', 'סקירה'], ['genres', 'מה קראתי'], ['recs', 'הישגים']];
 let stTab = 'act';
 const statYears = () => [...new Set([today().slice(0, 4), ...allDone().map(yearOf), ...S.sessions.map(s => s.date.slice(0, 4))].filter(y => /^\d{4}$/.test(y)))].sort();
-const statYear = () => { const l = statYears(), Y = today().slice(0, 4); if (year === 'all' || year && l.includes(year)) return year; return doneIn(Y).length || S.sessions.some(s => s.date.startsWith(Y)) ? Y : allDone().map(yearOf).filter(Boolean).sort().at(-1) || Y; };
+const statYear = () => { const l = statYears(), Y = today().slice(0, 4); if (year === 'all' || year && l.includes(year)) return year; return doneIn(Y).length || S.sessions.some(s => s.date.startsWith(Y)) ? Y : allDone().map(yearOf).filter(y => /^\d{4}$/.test(y)).sort().at(-1) || (allDone().length ? 'all' : Y); };
 function stepper(y, all = true) {
   const l = statYears(), i = l.indexOf(y), b = (v, a, s) => `<button class="icon" data-act="styear" data-v="${v || ''}" aria-label="${a}" ${v ? '' : 'disabled'}>${s}</button>`;
   return `<div class="stp">${b(y === 'all' ? '' : l[i - 1], 'השנה הקודמת', '›')}<select id="ysel" aria-label="בחירת שנה">${all ? `<option value="all" ${y === 'all' ? 'selected' : ''}>כל השנים</option>` : ''}${l.slice().reverse().map(x => `<option ${x === y ? 'selected' : ''}>${x}</option>`).join('')}</select>${b(y === 'all' ? '' : l[i + 1], 'השנה הבאה', '‹')}</div>`;
@@ -125,10 +125,10 @@ function monthBars(t) {
   return out;
 }
 function stats() {
-  const y = statYear(), none = t => `<div class="empty"><p class="sub">${t}</p><button class="btn p" data-act="add">${ic('plus')}הוספת ספר</button></div>`, any = allDone().length;
+  const y = statYear(), none = emptyStats, any = allDone().length;
   return topbar('נתונים') + `<div class="tabs" role="group" aria-label="סוג הנתונים">${STABS.map(([k, l]) => `<button data-act="sttab" data-v="${k}" aria-pressed="${stTab === k}">${l}</button>`).join('')}</div>` + {
-    act: () => any || S.sessions.length ? overview(y) : none('כשתתחיל לקרוא, הנתונים יופיעו כאן.'),
-    genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + `<div class="row between" style="margin-top:28px"><h2 style="margin:0 0 10px">ז'אנרים</h2><button class="lnk" data-act="lkix" data-v="genre">בכל השנים</button></div>` : '') + (doneIn(y).length ? vzGenres(doneIn(y)) + vzAuthors(doneIn(y)) + vzGenreYears(statYears()) : `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none("כשתסיים ספר, הז'אנרים יופיעו כאן."),
+    act: () => any || S.sessions.length ? overview(y) : none('הסיפור של הקריאה שלך', 'קצב, שעות, עונות ושיאים. הכול מתמלא לבד מתוך הספרים והרישומים.'),
+    genres: () => any ? stepper(y) + (doneIn(y).length ? topicCards(y, doneIn(y)) + `<div class="row between" style="margin-top:28px"><h2 style="margin:0 0 10px">ז'אנרים</h2><button class="lnk" data-act="lkix" data-v="genre">בכל השנים</button></div>` : '') + (doneIn(y).length ? vzGenres(doneIn(y)) + vzAuthors(doneIn(y)) + vzGenreYears(statYears()) : `<div class="empty"><p class="sub">לא הסתיימו ספרים ב-${y}.</p></div>`) : none('על מה קראת', "ז'אנרים, נושאים וסופרים, לפי הספרים שהסתיימו."),
     recs: () => chalCards() + badgeGrid() + records(allDone(), statYears())
   }[stTab]();
 }
@@ -140,7 +140,7 @@ function overview(y) {
   return stepper(y) + `<div class="yh"><div class="row between"><div><b class="num">${nf(n)}</b><span>${n === 1 ? 'ספר שסיימתי' : 'ספרים שסיימתי'}</span></div>${goal ? `<button class="yr2" data-act="goals" data-v="${y}" aria-label="${nf(n)} מתוך יעד של ${nf(goal)}">${ring(n, goal, 28, 8)}<span class="num">${Math.round(n / goal * 100)}%</span></button>` : ''}</div>
     ${goal ? `<p>${n >= goal ? `היעד של ${nf(goal)} הושג` : `עוד ${nf(goal - n)} ליעד של ${nf(goal)}`}${pace(y, n, goal) && n < goal ? ` · ${pace(y, n, goal)}` : ''}</p>` : ''}${prev ? `<p>${dif ? `${nf(Math.abs(dif))} ${dif > 0 ? 'יותר' : 'פחות'} מאשר` : 'בדיוק כמו'} ${y === Y ? 'בתאריך הזה ' : ''}ב-${py}</p>` : ''}
     <div class="row wrap" style="margin-top:14px">${n ? `<button class="btn s" data-act="sharecard" data-v="${y}">${ic('share')}שיתוף</button>` : ''}${!all && n >= 3 ? `<button class="btn s" data-act="story" data-v="${y}">${ic('play')}סיכום מונפש</button>` : ''}</div></div>
-   ${n ? all ? `<h2>שנה אחרי שנה</h2><div class="card vpk"><p class="sub">לחיצה על שנה פותחת אותה.</p>${vzYears()}</div>` : `<div class="row between" style="margin-top:28px"><h2 style="margin:0">חודש אחרי חודש</h2>${n > 1 ? `<button class="lnk" data-act="yearbooks" data-v="${y}">כל ה-${nf(n)}</button>` : ''}</div><div class="card vpk"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.${MON.some((_, i) => goalM(y + '-' + p2(i + 1))) ? ' מספר בזהב: היעד של החודש הושג.' : ''}</p>${vzMonths(y, dy)}</div>` : ''}
+   ${n ? all ? !allDone().some(b => /^\d{4}/.test(b.finish || '')) ? '<p class="note">הספרים האלה בלי תאריך סיום. ספרים שיסתיימו מעכשיו יבנו גם את הגרף של השנים.</p>' : `<h2>שנה אחרי שנה</h2><div class="card vpk"><p class="sub">לחיצה על שנה פותחת אותה.</p>${vzYears()}</div>` : `<div class="row between" style="margin-top:28px"><h2 style="margin:0">חודש אחרי חודש</h2>${n > 1 ? `<button class="lnk" data-act="yearbooks" data-v="${y}">כל ה-${nf(n)}</button>` : ''}</div><div class="card vpk"><p class="sub">לחיצה על חודש פותחת את הסיכום שלו.${MON.some((_, i) => goalM(y + '-' + p2(i + 1))) ? ' מספר בזהב: היעד של החודש הושג.' : ''}</p>${vzMonths(y, dy)}</div>` : ''}
    ${vzMoments(y, dy)}
    <h2>במספרים</h2><div class="tiles">${tile(nf(pg), 'עמודים בספרים שסיימתי')}${tile(n ? nf(Math.round(pg / n)) : '–', 'עמודים בספר בממוצע')}${tile(rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–', 'דירוג ממוצע')}${tile(nf(days), 'ימי קריאה ביומן')}</div>
    ${all || !n ? '' : vzWorld(y, n)}

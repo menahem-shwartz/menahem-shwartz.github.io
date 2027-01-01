@@ -50,7 +50,7 @@ function periodSheet(k = today().slice(0, 7), back) {
   const el = sheet(perName(k), `<div class="ptop"><div class="seg" role="group" aria-label="תקופה">${[[mon ? k : (k === T.slice(0, 4) ? T.slice(0, 7) : k + '-01'), 'חודש', mon], [k.slice(0, 4), 'שנה', !mon]].map(([v, t, on]) => `<button data-act="goals" data-v="${v}" aria-pressed="${on}">${t}</button>`).join('')}</div></div>
    <div class="pnav">${nav(P, 'הקודם', '›')}<h1>${perName(k)}</h1>${nav(N, 'הבא', '‹')}</div>
    ${g ? `<div class="pgo"><p><b class="num">${nf(n)}</b><span>מתוך ${count(g, 'ספר אחד', 'ספרים')}</span></p><button class="btn s" data-act="gpick" data-v="${k}">עדכון היעד</button></div><div class="bar"><i style="width:${Math.min(100, n / g * 100)}%"></i></div><p class="psay"><span>${say}</span>${pg ? `<span class="num" id="ppg">${nf(pg)} עמודים</span>` : ''}</p>`
-    : `<div class="pask"><p><b>${n ? `${count(n, 'ספר אחד', 'ספרים')} ${now ? 'עד עכשיו' : 'בלי יעד'}` : `היעד של ${nm} עוד לא נבחר`}</b><span>${future || now ? 'כמה ספרים תרצה לסיים?' : 'לא נקבע יעד לתקופה הזאת.'}</span></p><button class="btn gold" data-act="gpick" data-v="${k}">לבחור יעד</button></div>`}
+    : `<div class="pask"><p><b>${n ? `${count(n, 'ספר אחד', 'ספרים')} ${now ? 'עד עכשיו' : 'בלי יעד'}` : `היעד של ${nm} עוד לא נבחר`}</b><span>${future || now ? 'כמה ספרים לסיים?' : 'לא נקבע יעד לתקופה הזאת.'}</span></p><button class="btn gold" data-act="gpick" data-v="${k}">לבחור יעד</button></div>`}
    <div class="prs">${rows.join('')}</div>
    ${mon ? '' : pgGap(k)}
    ${n > 7 && !mon && fx() ? `<button class="hpk" data-act="hallpick"><img src="lib/hall/${hallKey()}/thumb.webp" alt="" width="54" height="72"><span><span>הספרייה של ההצגה</span><b>${HALLS[hallKey()].n}</b></span><em>החלפה</em></button>` : ''}
@@ -82,7 +82,7 @@ function goalYearPick(y) {
 function dailySheet() {
   const s = S.set, can = 'Notification' in window && 'serviceWorker' in navigator && !NA, on = s.notify && can && Notification.permission === 'granted';
   sheet('היעד היומי', `<div class="card"><div class="row between"><button class="icon rnd" data-act="gday" data-n="-5" aria-label="פחות">−</button><span style="text-align:center"><b class="gdn num" id="gdn">${nf(s.goalDay)}</b><span class="sub" id="gdu">${unit()} ביום</span></span><button class="icon rnd" data-act="gday" data-n="5" aria-label="יותר">+</button></div><div class="seg" style="margin:14px 0 0">${[['pages', 'עמודים'], ['minutes', 'דקות']].map(([k, t]) => `<button data-act="gtype" data-v="${k}" aria-pressed="${s.goalType === k}">${t}</button>`).join('')}</div></div>
-   <h2>תזכורות</h2><p class="sub" style="margin:4px 0 10px">${on ? 'פעילות. תקבל תזכורת כשהיעד היומי, הרצף או היעד החודשי בסכנה.' : 'כשתגיע ליעד, האפליקציה תחגוג איתך ברגע שזה קורה. אפשר לקבל גם תזכורות כשהיא סגורה.'}</p>
+   <h2>תזכורות</h2><p class="sub" style="margin:4px 0 10px">${on ? 'פעילות. תזכורת תגיע כשהיעד היומי, הרצף או היעד החודשי בסכנה.' : 'כשהיעד מושג, האפליקציה חוגגת ברגע שזה קורה. אפשר לקבל גם תזכורות כשהיא סגורה.'}</p>
    ${DEMO ? '' : NA ? '<p class="note">תזכורות כשהאפליקציה סגורה עוד לא נתמכות בגרסת האנדרואיד המותקנת.</p>' : `<button class="btn" style="width:100%" data-act="notify">${on ? 'כיבוי התזכורות' : 'הפעלת תזכורות'}</button>`}`, { key: 'daily', again: dailySheet });
 }
 const okState = (ok, v) => { const b = $('#gok'); $('#gun').textContent = v === 1 ? 'ספר' : 'ספרים'; b.disabled = !v && !$('#gmp') || ok; b.textContent = ok ? 'זה היעד שלך' : 'לקבל את האתגר'; };
