@@ -82,7 +82,7 @@ const rcAgo = d => { const n = Math.round((Date.now() - new Date(d)) / 864e5); r
 function rcWhy(x, c, kind) {
   const { s, seq } = x, t = rcTags(c), out = [], add = (v, m) => out.push([v, m]), av = k => s.rn[k] > 1 ? s.sum[k] / s.rn[k] : 0, q = b => `"${mainTitle(b.title)}"`, nn = n => n === 2 ? 'שני ספרים' : nf(n) + ' ספרים';
   if (c.own && c.series && c.vol > 1 && S.books.some(o => norm(o.series) === norm(c.series) && o.vol === c.vol - 1 && o.status === 'done')) add(5, `הכרך הבא בסדרה "${c.series}"`);
-  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${av(au) >= 4 ? `, שנתת לו ${av(au).toFixed(1)} בממוצע` : `, שקראת ממנו ${count(s.cnt[au], 'ספר אחד', 'ספרים')}`}`);
+  const au = t.find(k => k[0] === 'A' && s.cnt[k]); if (au) add(3, `עוד של ${c.author}${av(au) >= 4 ? `. הציון הממוצע שלך: ${av(au).toFixed(1)}` : `, אחרי ${count(s.cnt[au], 'ספר אחד', 'ספרים')} שכבר קראת`}`);
   if (kind === 'go') for (const [i, b] of s.last.slice(0, 3).entries()) { const k = b.title && t.find(k => k[0] === 'T' && b.t_.includes(k)); if (k) { add(2.6 - i * .5, `גם הוא על ${rcName(k)}, כמו ${q(b)}`); break; } }
   if (kind === 'go' && s.last[0]) { let bst = null; for (const a of s.last[0].t_) if (a[0] === 'T') for (const k of t) if (k[0] === 'T' && k !== a && (s.tr[a]?.[k] || 0) > 1 && (!bst || s.tr[a][k] > bst[0])) bst = [s.tr[a][k], a, k]; if (bst) add(2.2, `${nf(bst[0])} פעמים המשכת מ${rcName(bst[1])} ל${rcName(bst[2])}`); }
   const lv = t.filter(k => k[0] === 'T' && s.cnt[k] > 1).sort((a, b) => s.aff[b] - s.aff[a])[0];
@@ -113,12 +113,12 @@ const rcLive = (b, q) => { const tp = rcTp(b.title, b.about || []); return { id:
 // ספרים של סופר שנמצאים בקטלוג בעברית, ונמכרים היום או יצאו ביותר ממהדורה אחת
 async function rcBy(a) {
   await loadRC(); const k = rcA(a), h = RC.by[k]; if (h && Date.now() - h.at < 60 * 864e5) return h.l; if (DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
-  const d = await getJSON(RECS() + '?by=' + encodeURIComponent(a), 40000), l = (d.books || []).filter(b => b.title && lnSame(b.author || a, a)).map(b => rcLive({ ...b, author: a }, .3 + Math.min(4, b.n) * .07 + (b.sale ? .12 : 0))); RC.by[k] = { at: Date.now(), l }; await saveRC(); return l;
+  const d = await getJSON(RECS() + '?by=' + encodeURIComponent(a), 40000), l = (d.books || []).filter(b => b.title && !/ ; |^דיגיטלי/.test(b.title) && lnSame(b.author || a, a)).map(b => rcLive({ ...b, author: a }, .3 + Math.min(4, b.n) * .07 + (b.sale ? .12 : 0))); RC.by[k] = { at: Date.now(), l }; await saveRC(); return l;
 }
 const RCS = { 'שואה ונאציזם': 'Holocaust Jewish', 'מלחמת העולם השנייה': 'World War 1939-1945 Campaigns', 'מלחמת העולם הראשונה': 'World War 1914-1918', 'המלחמה הקרה': 'Cold War', 'רוסיה וברית המועצות': 'Soviet Union History', 'סין': 'China History', 'יפן': 'Japan History', 'איראן': 'Iran History', 'העולם הערבי': 'Arab countries History', 'האסלאם': 'Islam', 'הסכסוך הישראלי-פלסטיני': 'Arab-Israeli conflict', 'הציונות וראשית המדינה': 'Zionism History', 'מוסד, שב״כ וריגול': 'Intelligence service Israel', 'פוליטיקה ישראלית': 'Israel Politics and government', 'יהדות ותנ״ך': 'Judaism', 'אנטישמיות': 'Antisemitism', 'קפיטליזם וכלכלה': 'Economics', 'בינה מלאכותית ומחשבים': 'Artificial intelligence', 'פסיכולוגיה והמוח': 'Psychology', 'פילוסופיה': 'Philosophy', 'חלל ופיזיקה': 'Physics', 'אבולוציה וטבע': 'Evolution', 'נשים ופמיניזם': 'Feminism', 'העולם העתיק': 'History Ancient', 'ימי הביניים': 'Middle Ages', 'תולדות האנושות': 'Civilization History', 'גרמניה': 'Germany History', 'ארצות הברית': 'United States History', 'דיקטטורה וטוטליטריות': 'Totalitarianism', 'מנהיגים וכוח': 'Heads of state Biography', 'מלחמות ישראל': 'Israel Defense Forces' };
 async function rcFresh(v) {
   await loadRC(); const h = RC.nw[v]; if (h && Date.now() - h.at < 30 * 864e5) return h.l; if (!RCS[v] || DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
-  const d = await getJSON(RECS() + '?s=' + encodeURIComponent(RCS[v]), 40000), y = +today().slice(0, 4), l = (d.books || []).filter(b => b.sale && b.year >= y - 2 && b.author).map(b => ({ ...rcLive(b, .3), tp: [...new Set([v, ...rcTp(b.title, b.about || [])])] })); RC.nw[v] = { at: Date.now(), l }; await saveRC(); return l;
+  const d = await getJSON(RECS() + '?s=' + encodeURIComponent(RCS[v]), 40000), y = +today().slice(0, 4), l = (d.books || []).filter(b => b.sale && !/ ; |^דיגיטלי/.test(b.title) && b.year >= y - 2 && b.author).map(b => ({ ...rcLive(b, .3), tp: [...new Set([v, ...rcTp(b.title, b.about || [])])] })); RC.nw[v] = { at: Date.now(), l }; await saveRC(); return l;
 }
 // כריכה: בעברית מחנויות הספרים, באנגלית מ-Open Library. פעם אחת לכל ספר
 let rcQ = Promise.resolve();
@@ -172,10 +172,10 @@ async function rcAbLoad(c) {
   if (p.status === 'fulfilled' || q.status === 'fulfilled') { RC.ab[c.id] = a; await saveRC(); } put(a);
 }
 // בדפים של נושא, ז'אנר וסופר
-function rcLinkBox(k, v) { const l = rcKey(k, v, 9); return `<section id="rclk">${l.length ? `<h2>${k === 'author' ? 'עוד ספרים שלו' : 'ספרי מפתח שעוד לא קראת'}</h2><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}${c.en ? ' (אנגלית)' : ''}`)).join('')}</div>` : ''}</section><section id="rcnw"></section>`; }
+function rcLinkBox(k, v) { const l = rcKey(k, v, 9); return `<section id="rclk">${l.length ? `<h2>${k === 'author' ? 'עוד ספרים' : 'ספרי מפתח שעוד לא קראת'}</h2><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}${c.en ? ' (אנגלית)' : ''}`)).join('')}</div>` : ''}</section><section id="rcnw"></section>`; }
 async function rcLinkLoad(k, v) {
   rcCovers($('#rclk')); const key = `ln:${k}:${norm(v) || v}`, ok = () => here?.key === key && $('#rcnw'); if (k !== 'author' && k !== 'topic') return; const have = new Set(rcKey(k, v, 9).map(c => rcB(mainTitle(c.title)))), own = rcOwn(), no = rcNo(), l = (await (k === 'author' ? rcBy(v) : rcFresh(v))).filter(c => !own(c) && !no.has(c.id) && !have.has(rcB(mainTitle(c.title)))).slice(0, 10); if (!l.length || !ok()) return; l.forEach(c => rcReg.set(c.id, c));
-  $('#rcnw').innerHTML = `<h2>${k === 'author' ? have.size ? 'ועוד בקטלוג' : 'עוד ספרים שלו' : 'יצאו לאחרונה'}</h2><p class="sub">${k === 'author' ? 'מהדורות בעברית, מהקטלוג של הספרייה הלאומית.' : 'ספרים חדשים בנושא, מהקטלוג של הספרייה הלאומית. עוד אין עליהם דירוג.'}</p><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}`)).join('')}</div>`; rcCovers($('#rcnw'));
+  $('#rcnw').innerHTML = `<h2>${k === 'author' ? have.size ? 'ועוד בקטלוג' : 'עוד ספרים' : 'יצאו לאחרונה'}</h2><p class="sub">${k === 'author' ? 'מהדורות בעברית, מהקטלוג של הספרייה הלאומית.' : 'ספרים חדשים בנושא, מהקטלוג של הספרייה הלאומית. עוד אין עליהם דירוג.'}</p><div class="strip rcs">${l.map(c => rcThumb(c, `${k === 'author' ? '' : `<b>${esc(c.author)}</b>`}${esc(mainTitle(c.title))}`)).join('')}</div>`; rcCovers($('#rcnw'));
 }
 
 /* ---------- פעולות ---------- */

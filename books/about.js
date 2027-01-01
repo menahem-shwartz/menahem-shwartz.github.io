@@ -52,7 +52,7 @@ document.addEventListener('change', e => { const i = e.target?.dataset?.gn; if (
 
 /* ---------- תקציר ודירוג בדף הספר ---------- */
 // הטקסט של גב הספר מהספרייה הלאומית, ואם אין, הפתיחה של הערך בוויקיפדיה. טקסט שנקטע באמצע נגמר בשלוש נקודות
-const blurbTidy = t => { t = String(t || '').replace(/\s*-{1,2}\s*(?:מ?(?:ה)?מעטפת|מ?עטיפת|גב) ?(?:ה)?(?:אחורית|ספר|כריכה)?[^.]{0,30}\.?\s*$/, '').replace(/^["״“”'\s]+/, '').replace(/["״“”]+\s*\.?\s*$/, '').replace(/\s+/g, ' ').trim(); return t && !/[.!?…]["״”)]?$/.test(t) ? (t.length > 700 ? t.replace(/[\s,;:–-]+\S*$/, '') + '…' : t + '.') : t; };
+const blurbTidy = t => { t = String(t || '').replace(/\s*-{1,2}\s*(?:(?:מן )?מ?(?:ה)?מעטפת|מ?עטיפת|גב) ?(?:ה)?(?:אחורית|ספר|כריכה)?[^.]{0,30}\.?\s*$/, '').replace(/^["״“”'\s]+/, '').replace(/["״“”]+\s*\.?\s*$/, '').replace(/\s+/g, ' ').trim(); return t && !/[.!?…]["״”)]?$/.test(t) ? (t.length > 700 ? t.replace(/[\s,;:–-]+\S*$/, '') + '…' : t + '.') : t; };
 const blurbOf = b => { const a = blurbTidy(abOf(b)?.n), w = blurbTidy(W?.books[b.id]?.w); return a.length >= 60 ? [a, 'מהקטלוג של הספרייה הלאומית'] : w.length >= 60 ? [w, 'מוויקיפדיה'] : ['', '']; };
 const siteLinks = b => { const t = mainTitle(b.title), en = W?.books[b.id]?.en || '', a = (n, u) => `<a class="btn s" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`; return a('סימניה', 'https://simania.co.il/searchBooks.php?query=' + encodeURIComponent(t)) + a('Goodreads', 'https://www.goodreads.com/search?q=' + encodeURIComponent(en || t)); };
 function aboutIn(b, wait) {
