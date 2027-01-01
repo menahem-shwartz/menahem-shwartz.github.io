@@ -14,7 +14,7 @@ const rcYes = (() => { let c = null; return () => c ||= (() => { // פענוח �
   const done = () => block.forEach((b, k) => { b.q = 1 - k / Math.max(6, block.length) * .6; });
   for (const l of L) { if (l[0] === '#') { done(); block = []; [tp, g] = l.slice(1).split(';'); continue; }
     const [t, a, p, y, f = '', x = ''] = l.split('|'), fic = f.includes('f'), gg = fic && !RCFIC.has(g) ? il.has(rcA(a)) ? 'ספרות ישראלית' : 'ספרות מתורגמת' : GENRES.includes(g) ? g : 'אחר';
-    const b = { id: rcId(t, a), title: t, author: a, pages: int(p), year: int(y), genre: gg, genres: fic && gg !== g && GENRES.includes(g) && g !== 'היסטוריה' ? [g] : [], tp: [...(tp === '-' ? [] : [tp]), ...x.split(',').filter(Boolean).map(k => TOPICS[+k][0])], en: f.includes('e'), canon: 1 }; block.push(b); out.push(b); }
+    const b = { id: rcId(t, a), title: t, author: a, pages: int(p), year: int(y), genre: gg, genres: [...(fic && gg !== g && GENRES.includes(g) && g !== 'היסטוריה' ? [g] : []), ...(f.includes('h') ? ['רומן היסטורי'] : [])], tp: [...(tp === '-' ? [] : [tp]), ...x.split(',').filter(Boolean).map(k => TOPICS[+k][0])], en: f.includes('e'), canon: 1 }; block.push(b); out.push(b); }
   done(); return out; })(); })();
 
 /* ---------- תגיות ומצב ---------- */
