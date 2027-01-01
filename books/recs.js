@@ -148,9 +148,9 @@ const RCS = { 'שואה ונאציזם': 'Holocaust Jewish', 'מלחמת העו�
   'מתח ובלש': 'Detective and mystery stories', 'מדע בדיוני ופנטזיה': 'Fantasy fiction;Science fiction', 'רומן היסטורי': 'Historical fiction', 'ספרות ישראלית': 'Israeli fiction', 'ספרות מתורגמת': 'American fiction Translations into Hebrew;French fiction Translations into Hebrew', 'שירה ומחזות': 'Hebrew poetry', 'סיפורים קצרים ונובלות': 'Short stories', 'הומור וסאטירה': 'Humorous stories'};
 const rcAge = b => b.year >= +today().slice(0, 4) - 2, rcKidB = b => /juvenile|children's stories|young adult|comics|graphic novels|history and criticism|criticism and interpretation|in literature|erotic|sadomasochism/i.test((b.about || []).join());
 async function rcFresh(v) {
-  await loadRC(); const h = RC.nw[v]; if (h?.v === 2 && Date.now() - h.at < 30 * 864e5) return h.l; if (!RCS[v] || DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
+  await loadRC(); const h = RC.nw[v]; if (h?.v === 3 && Date.now() - h.at < (h.l.length ? 30 : 2) * 864e5) return h.l; if (!RCS[v] || DEMO || !LOOK() || !navigator.onLine) return h?.l || [];
   const gen = GENRES.includes(v) && !TOPICS.some(t => t[0] === v), raw = []; for (const q of RCS[v].split(';')) raw.push(...((await getJSON(RECS() + '?s=' + encodeURIComponent(q), 40000)).books || []));
-  const l = [...new Map(raw.filter(b => b.sale && b.author && !/ ; |^דיגיטלי/.test(b.title) && !/^(עורכ|ערכ|עיבוד|עבוד|מוגש)/.test(b.author) && !rcKidB(b) && !(gen && !b.lit && !/poetry|short stories|drama/i.test((b.about || []).join())) && !(gen && /-- biography/i.test((b.about || []).join()))).map(b => { const c = rcLive(b, .25 + Math.min(4, b.n) * .06 + (rcAge(b) ? .05 : 0)); return gen ? { ...c, genres: c.genre && c.genre !== v ? [c.genre] : [], genre: v } : { ...c, tp: [...new Set([v, ...c.tp])], genre: c.genre || rcTG()[v] || '' }; }).map(c => [c.id, c])).values()]; RC.nw[v] = { at: Date.now(), v: 2, l }; await saveRC(); return l;
+  const l = [...new Map(raw.filter(b => b.sale && b.author && !/ ; |^דיגיטלי/.test(b.title) && !/^(עורכ|ערכ|עיבוד|עבוד|מוגש)/.test(b.author) && !rcKidB(b) && !(gen && !b.lit && !/poetry|short stories|drama/i.test((b.about || []).join())) && !(gen && /-- biography/i.test((b.about || []).join()))).map(b => { const c = rcLive(b, .25 + Math.min(4, b.n) * .06 + (rcAge(b) ? .05 : 0)); return gen ? { ...c, genres: c.genre && c.genre !== v ? [c.genre] : [], genre: v } : { ...c, tp: [...new Set([v, ...c.tp])], genre: c.genre || rcTG()[v] || '' }; }).map(c => [c.id, c])).values()]; RC.nw[v] = { at: Date.now(), v: 3, l }; await saveRC(); return l;
 }
 // כריכה: בעברית מחנויות הספרים, באנגלית מ-Open Library. פעם אחת לכל ספר
 async function rcCoverOf(c) {
@@ -169,7 +169,7 @@ function rcCovers(root) { if (DEMO || !root || !navigator.onLine) return; const 
 async function rcWarm() {
   await loadRC(); if (DEMO || !LOOK() || !navigator.onLine) return; const { s } = rcState(), nm = new Map(allDone().map(b => [rcA(lnAuthors(b)[0] || ''), lnAuthors(b)[0]])), stale = (h, d) => !h || Date.now() - h.at > d * 864e5, by = (p, f) => Object.keys(s.b).filter(k => p.includes(k[0]) && f(k)).sort((a, b) => rcAff(s, b) - rcAff(s, a));
   const own = rcOwn(), left = {}; rcYes().forEach(c => { if (!c.en && !own(c)) rcTags(c).forEach(k => { left[k] = (left[k] || 0) + 1; }); });
-  const jobs = [...by('TG', k => RCS[rcName(k)] && rcAff(s, k) > .12 && (left[k] || 0) < 15 && (stale(RC.nw[rcName(k)], 30) || RC.nw[rcName(k)].v !== 2)).slice(0, 2).map(k => () => rcFresh(rcName(k))), ...by('A', k => rcAff(s, k) > .35 && nm.get(rcName(k)) && stale(RC.by[rcName(k)], 60)).slice(0, 3).map(k => () => rcBy(nm.get(rcName(k))))];
+  const jobs = [...by('TG', k => RCS[rcName(k)] && rcAff(s, k) > .12 && (left[k] || 0) < 15 && (stale(RC.nw[rcName(k)], 30) || RC.nw[rcName(k)].v !== 3)).slice(0, 2).map(k => () => rcFresh(rcName(k))), ...by('A', k => rcAff(s, k) > .35 && nm.get(rcName(k)) && stale(RC.by[rcName(k)], 60)).slice(0, 3).map(k => () => rcBy(nm.get(rcName(k))))];
   for (const j of jobs) { try { await j(); } catch { return; } await napJ(1500); }
 }
 
