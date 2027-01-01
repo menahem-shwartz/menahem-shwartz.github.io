@@ -99,10 +99,10 @@ async function verify(sha: string, from: number, n: number) {
   const src = await (await get(`https://raw.githubusercontent.com/menahem-shwartz/menahem-shwartz.github.io/${sha}/supabase/functions/book-recs/canon.txt`)).text(), rows = src.split("\n").filter((x) => x && !/^[#*]/.test(x)).slice(from, from + n), out: string[] = [];
   let i = 0; await Promise.all(Array.from({ length: 5 }, async () => { while (i < rows.length) { const k = i++, [t, a] = rows[k].split("|"), last = clean(a).split(" ").pop() || ""; try {
     let l: Rec[] = []; for (const q of [`alma.title="${clean(t)}" and alma.creator="${last}"${HEB}`, `alma.title all "${clean(t)}"${HEB}`]) { l = (await sru(q, 25)).filter((r) => isHeb(r) && sameTitle(t, r) && samePerson(a, r.people)); if (l.length) break; }
-    if (l.length) { const g = group(l).sort((x, y) => y.n - x.n)[0]; out[k] = `+${from + k}|${g.pages}|${g.first}|${l.length}|${g.lit}|${g.isbn}`; }
-    else { const o = group((await sru(`alma.creator="${last}"${HEB}`, 40)).filter((r) => isHeb(r) && samePerson(a, r.people))).sort((x, y) => y.n - x.n).slice(0, 7); out[k] = `-${from + k}|${t}|${a}|${o.map((x) => x.title).join(" ; ")}`; }
+    if (l.length) { const g = group(l).sort((x, y) => y.n - x.n)[0]; out[k] = `${from + k},${g.pages},${g.first},${l.length}${g.lit ? "f" : ""}`; }
+    else { const o = group((await sru(`alma.creator="${last}"${HEB}`, 40)).filter((r) => isHeb(r) && samePerson(a, r.people) && bones(r.people).includes(bones(a.split(" ")[0])))).sort((x, y) => y.n - x.n).slice(0, 5), w = (await sru(`alma.title="${clean(t)}"${HEB}`, 20)).filter((r) => isHeb(r) && sameTitle(t, r)).slice(0, 2); out[k] = `\n-${from + k}|${t}|${a}|${o.map((x) => x.title.slice(0, 40)).join(";")}|${w.map((x) => "T " + x.by.slice(0, 30)).join(";")}\n`; }
   } catch (e) { out[k] = `?${from + k}|${t}|${String(e).slice(0, 40)}`; } } }));
-  return out;
+  return out.join(" ");
 }
 export async function handler(req: Request) {
   const o = req.headers.get("origin") || "", h: Record<string, string> = { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin", "Access-Control-Allow-Headers": "content-type" };
