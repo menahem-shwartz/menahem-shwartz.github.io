@@ -1,7 +1,6 @@
 // המדף שלי: ספרים מומלצים מהקטלוג של הספרייה הלאומית. לא נוגע בבסיס הנתונים.
 //   ?s=Holocaust, Jewish (1939-1945)   ספרים בעברית על הנושא. מדורגים לפי מספר המהדורות, ולפי מה שנמכר גם היום
 //   ?by=שם הסופר                       ספרים של סופר בעברית
-//   ?verify=קומיט&from=0&n=40         בדיקה של רשימת היסוד (canon.txt) מול הקטלוג
 // פונקציות העזר זהות לאלה שב-book-about.
 const MAP = "https://www.e-vrit.co.il/sitemaps/product/sitemap/0.xml";
 const ORIGINS = ["https://menahem-shwartz.github.io"];
@@ -94,25 +93,14 @@ async function topic(q: string, by: boolean) {
   return group(uniq.filter((x) => isHeb(x) && x.solo && !x.young && (!x.pages || x.pages >= 90) && !DULL.test(x.main + " " + x.rest))).map((b) => { const sale = near(items, b.title, 1).length ? 1 : 0; return { ...b, sale, s: Math.min(4, b.n) * 1.2 + sale * 3 + (b.year > now - 12 ? 1 : 0) }; })
     .filter((b) => by || b.sale || b.n > 1).sort((a, b) => b.s - a.s || b.year - a.year).slice(0, 30);
 }
-// בדיקה של רשימת היסוד. מה שלא נמצא חוזר עם השמות בעברית של אותו סופר, כדי לתקן
-async function verify(sha: string, from: number, n: number) {
-  const src = await (await get(`https://raw.githubusercontent.com/menahem-shwartz/menahem-shwartz.github.io/${sha}/supabase/functions/book-recs/canon.txt`)).text(), rows = src.split("\n").filter((x) => x && !/^[#*]/.test(x)).slice(from, from + n), out: string[] = [];
-  let i = 0; await Promise.all(Array.from({ length: 5 }, async () => { while (i < rows.length) { const k = i++, [t, a] = rows[k].split("|"), last = clean(a).split(" ").pop() || ""; try {
-    let l: Rec[] = []; for (const q of [`alma.title="${clean(t)}" and alma.creator="${last}"${HEB}`, `alma.title all "${clean(t)}"${HEB}`]) { l = (await sru(q, 25)).filter((r) => isHeb(r) && sameTitle(t, r) && samePerson(a, r.people)); if (l.length) break; }
-    if (l.length) { const g = group(l).sort((x, y) => y.n - x.n)[0]; out[k] = `${from + k},${g.pages},${g.first},${l.length}${g.lit ? "f" : ""}`; }
-    else { const o = group((await sru(`alma.creator="${last}"${HEB}`, 40)).filter((r) => isHeb(r) && samePerson(a, r.people) && bones(r.people).includes(bones(a.split(" ")[0])))).sort((x, y) => y.n - x.n).slice(0, 5), w = (await sru(`alma.title="${clean(t)}"${HEB}`, 20)).filter((r) => isHeb(r) && sameTitle(t, r)).slice(0, 2); out[k] = `\n-${from + k}|${t}|${a}|${o.map((x) => x.title.slice(0, 40)).join(";")}|${w.map((x) => "T " + x.by.slice(0, 30)).join(";")}\n`; }
-  } catch (e) { out[k] = `?${from + k}|${t}|${String(e).slice(0, 40)}`; } } }));
-  return out.join(" ");
-}
 export async function handler(req: Request) {
   const o = req.headers.get("origin") || "", h: Record<string, string> = { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin", "Access-Control-Allow-Headers": "content-type" };
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...h, "Content-Type": "application/json; charset=utf-8", "Cache-Control": status === 200 ? "public, max-age=604800" : "no-store" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   if (req.method !== "GET") return json({ error: "method" }, 405);
   if (o && !ORIGINS.includes(o)) return json({ error: "origin" }, 403);
-  const p = new URL(req.url).searchParams, v = p.get("verify") || "";
+  const p = new URL(req.url).searchParams;
   try {
-    if (/^[0-9a-f]{40}$/.test(v)) return json(await verify(v, Math.max(0, +(p.get("from") || 0) || 0), Math.min(60, +(p.get("n") || 40) || 40)));
     const s = (p.get("s") || "").slice(0, 120), by = (p.get("by") || "").slice(0, 80); if (clean(s || by).length < 3) return json({ error: "missing query" }, 400);
     return json({ books: await topic(s || by, !s) });
   } catch { return json({ error: "source" }, 502); }

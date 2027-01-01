@@ -42,12 +42,13 @@ function linkSheet(k, v, y = '') {
    ${ys.length > 1 ? `<div class="card vpk lny" style="margin-top:22px"><div class="row between"><b>לאורך השנים</b>${sel ? `<button class="lnk" data-act="lky" data-k="${k}" data-v="${esc(v)}" data-y="">כל השנים</button>` : ''}</div>${vzPiles(ys.slice(-10).map(q => [q, reads.filter(b => yearOf(b) === q).reverse(), q]), 'lky').replace(/data-act="lky" data-v="(\d+)"/g, (m, q) => `data-act="lky" data-k="${k}" data-v="${esc(v)}" data-y="${q}" aria-pressed="${q === sel}"`)}</div>` : ''}
    ${part(sel ? `קראתי ב-${sel}` : 'קראתי', show)}${side && !sel ? `<p class="sub" style="margin-top:12px">ב-${nf(side)} מהם ${esc(v)} הוא ז'אנר נוסף, לא הראשי.</p>` : ''}
    ${part('ברשימה לקריאה', at('later'), b => by ? esc(b.author) : b.pages ? nf(b.pages) + ' עמודים' : '')}
+   ${rcLinkBox(k, v)}
    ${part('ננטשו', at('dropped'))}
    ${qs.length ? `<h2>ציטוטים <span class="sub">${nf(qs.length)}</span></h2>${qs.slice(0, 2).map(q => quoteCard(q)).join('')}${qs.length > 2 ? `<details class="gd"><summary>עוד ${count(qs.length - 2, 'ציטוט אחד', 'ציטוטים')}</summary>${qs.slice(2, 40).map(q => quoteCard(q)).join('')}</details>` : ''}` : ''}
    ${near.length ? `<h2>${k === 'author' ? 'סופרים קרובים' : 'הסופרים'}</h2><div class="card list vm">${near.map(g => lnRow('author', g, g.why)).join('')}</div>` : ''}
    ${lnChips('topic', T, k === 'topic' ? v : '') && `<h2>${k === 'topic' ? 'נושאים קרובים' : 'נושאים'}</h2>${lnChips('topic', T, k === 'topic' ? v : '')}`}
    ${lnChips('genre', G, k === 'genre' ? v : '') && `<h2>${k === 'genre' ? "ז'אנרים קרובים" : "ז'אנרים"}</h2>${lnChips('genre', G, k === 'genre' ? v : '')}`}
-   ${k === 'author' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="lkadd" data-v="${esc(v)}">${ic('plus')}חיפוש ספרים נוספים של ${esc(v)}</button>` : k === 'topic' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="topicedit" data-v="${esc(v)}" data-y="all">עריכת הנושא</button>` : k === 'series' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="series">כל הסדרות והכרכים החסרים</button>` : ''}`, { full: true, key: `ln:${k}:${norm(v) || v}`, again: () => linkSheet(k, v, sel) });
+   ${k === 'author' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="lkadd" data-v="${esc(v)}">${ic('plus')}חיפוש ספרים נוספים של ${esc(v)}</button>` : k === 'topic' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="topicedit" data-v="${esc(v)}" data-y="all">עריכת הנושא</button>` : k === 'series' ? `<button class="btn" style="width:100%;margin-top:24px" data-act="series">כל הסדרות והכרכים החסרים</button>` : ''}`, { full: true, key: `ln:${k}:${norm(v) || v}`, again: () => linkSheet(k, v, sel) }); rcLinkLoad(k, v).catch(e => console.warn('rc', e));
 }
 // סופרים קרובים: כאלה שהספרים שלהם חולקים איתו נושאים וז'אנרים. נושא נדיר שווה יותר
 function lnNear(v, mine) {

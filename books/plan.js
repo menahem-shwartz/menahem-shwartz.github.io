@@ -116,7 +116,7 @@ function chalSheet(id) {
 const saveChal = l => saveSet({ chal: l, goalYear: S.set.goalYear });
 
 const planActions = {
-  story: d => story(d.v), pick: () => { pk = { len: 'all', g: '', seen: [] }; pickSheet(); }, pk: d => { if (d.k === 'seen') pk.seen.push(d.v); else { pk[d.k] = d.v; pk.seen = []; } pickSheet(); },
+  story: d => story(d.v), pk: d => { if (d.k === 'seen') pk.seen.push(d.v); else { pk[d.k] = d.v; pk.seen = []; } pickSheet(); },
   series: seriesSheet, serscan: seriesScan, serstop: () => { serStop = true; }, serparts: d => serPartsGo(d.v), seradd: d => addSheet(d.v, 'later'),
   chalnew: () => chalNew(), chalpre: d => { const [type, val, n] = PRE[+d.v]; chalNew({ type, val, n, i: +d.v }); }, chal: d => chalSheet(d.v),
   chaldel: async d => { if (!await ask('האתגר יימחק. הספרים עצמם לא ישתנו.', { title: 'למחוק את האתגר?', ok: 'מחיקה', bad: true })) return; await saveChal((S.set.chal || []).filter(c => c.id !== d.v)); closeSheet(); toast('האתגר נמחק'); }
